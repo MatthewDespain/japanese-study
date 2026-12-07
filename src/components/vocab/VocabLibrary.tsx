@@ -11,7 +11,8 @@ import {
   ArrowDown,
   ArrowUpDown,
   Languages,
-  X
+  X,
+  FolderPlus
 } from 'lucide-react'
 
 import type {
@@ -21,10 +22,18 @@ import type {
 
 import { COURSES } from '../../data/courses'
 
+import {
+  PARTS_OF_SPEECH,
+  normalizePartOfSpeech
+} from '../../data/partsOfSpeech'
+
+import { useFolders } from '../../hooks/useFolders'
+
 import VocabForm from './VocabForm'
 import CourseSelector from './CourseSelector'
 import type { CourseSelection } from './CourseSelector'
 import FuriganaText from './FuriganaText'
+import FolderTree from './FolderTree'
 
 import {
   getPlainReading,
@@ -93,10 +102,14 @@ function VocabLibrary({
   onDelete
 }: VocabLibraryProps) {
 
+  // ========================================
+  // State
+  // ========================================
+
   // Search state
   const [search, setSearch] = useState('')
 
-  // Course and multi-lesson filters
+  // Course and lesson filters
   const [locationFilter, setLocationFilter] =
     useState<CourseSelection>({
       ...emptyLocationFilter
@@ -117,19 +130,40 @@ function VocabLibrary({
   const [form, setForm] =
     useState<FormState>(null)
 
+  // Custom folder management
+  const folderManager = useFolders()
+
+  // Currently selected custom folder
+  const [selectedFolderId, setSelectedFolderId] =
+    useState<string | null>(null)
+
+  // Vocabulary being assigned to folders
+  const [organizingWord, setOrganizingWord] =
+    useState<VocabularyWord | null>(null)
+
 
   // ========================================
   // Search and filtering
   // ========================================
 
-  const partsOfSpeech = [
-    ...new Set(
-      words.map(word => word.partOfSpeech)
-    )
-  ].sort()
+  // Use the six standardized categories.
+  const partsOfSpeech = PARTS_OF_SPEECH
 
+  // Normalize the search query.
   const query = normalizeSearch(search)
 
+  // Retrieve all vocabulary belonging to
+  // the selected folder and its descendants.
+  const selectedFolderWordIds =
+    selectedFolderId
+      ? new Set(
+          folderManager.getFolderWordIds(
+            selectedFolderId
+          )
+        )
+      : null
+
+  // Apply all active filters.
   const filteredWords = words.filter(word => {
 
     const plainReading =
@@ -138,39 +172,49 @@ function VocabLibrary({
     const romaji =
       getRomaji(word.furigana)
 
-    // Search Japanese, kana, romaji,
-    // English meaning, and metadata.
+    // Search vocabulary content only.
+    // Metadata is handled by dedicated filters.
     const searchableText = normalizeSearch([
       word.japanese,
       plainReading,
       romaji,
-      word.meaning,
-      word.partOfSpeech,
-      word.course,
-      word.lesson
+      word.meaning
     ].join(' '))
 
     const matchesSearch =
       searchableText.includes(query)
 
+    // Filter by selected course.
     const matchesCourse =
       !locationFilter.course ||
       word.course === locationFilter.course
 
-    // An empty lesson selection means all lessons.
+    // An empty lesson array means that
+    // no lessons are selected.
+    //
+    // If no course is selected, however,
+    // vocabulary from all courses is allowed.
     const matchesLesson =
-      locationFilter.lessons.length === 0 ||
+      !locationFilter.course ||
       locationFilter.lessons.includes(word.lesson)
 
+    // Normalize older part-of-speech values.
     const matchesPart =
       !partFilter ||
-      word.partOfSpeech === partFilter
+      normalizePartOfSpeech(word.partOfSpeech) ===
+        partFilter
+
+    // Filter by custom folder membership.
+    const matchesFolder =
+      selectedFolderWordIds === null ||
+      selectedFolderWordIds.has(word.id)
 
     return (
       matchesSearch &&
       matchesCourse &&
       matchesLesson &&
-      matchesPart
+      matchesPart &&
+      matchesFolder
     )
   })
 
@@ -185,6 +229,7 @@ function VocabLibrary({
 
       if (sortField === 'createdAt') {
 
+        // Sort by creation timestamp.
         comparison =
           a.createdAt - b.createdAt
 
@@ -199,6 +244,7 @@ function VocabLibrary({
           { numeric: true }
         )
 
+        // Use Japanese spelling as a tiebreaker.
         if (comparison === 0) {
           comparison = a.japanese.localeCompare(
             b.japanese,
@@ -208,8 +254,7 @@ function VocabLibrary({
 
       } else if (sortField === 'course') {
 
-        // Sort courses in curriculum order:
-        // Japanese I, II, III, IV, V, VI.
+        // Sort courses in curriculum order.
         const courseA = COURSES.findIndex(
           course => course.id === a.course
         )
@@ -230,6 +275,17 @@ function VocabLibrary({
             { numeric: true }
           )
         }
+
+      } else if (sortField === 'partOfSpeech') {
+
+        // Sort using the simplified categories.
+        comparison = normalizePartOfSpeech(
+          a.partOfSpeech
+        ).localeCompare(
+          normalizePartOfSpeech(b.partOfSpeech),
+          'en',
+          { sensitivity: 'base' }
+        )
 
       } else {
 
@@ -253,19 +309,22 @@ function VocabLibrary({
 
 
   // ========================================
-  // Event handlers
+  // Filter management
   // ========================================
 
   const hasFilters = Boolean(
     search ||
     locationFilter.course ||
     locationFilter.lessons.length > 0 ||
-    partFilter
+    partFilter ||
+    selectedFolderId
   )
 
+  // Reset all filters.
   function clearFilters() {
     setSearch('')
     setPartFilter('')
+    setSelectedFolderId(null)
 
     setLocationFilter({
       course: '',
@@ -273,6 +332,32 @@ function VocabLibrary({
     })
   }
 
+  // Select a course or its lessons.
+  function handleLocationChange(
+    selection: CourseSelection
+  ) {
+    setLocationFilter(selection)
+
+    // Academic folders and custom folders
+    // are independent navigation locations.
+    setSelectedFolderId(null)
+  }
+
+  // Select a custom folder.
+  function handleFolderSelect(
+    folderId: string | null
+  ) {
+    setSelectedFolderId(folderId)
+
+    // Clear academic filters when navigating
+    // into a custom folder.
+    setLocationFilter({
+      course: '',
+      lessons: []
+    })
+  }
+
+  // Change the active sorting column.
   function handleSort(field: SortField) {
     if (sortField === field) {
 
@@ -288,6 +373,12 @@ function VocabLibrary({
     }
   }
 
+
+  // ========================================
+  // Vocabulary management
+  // ========================================
+
+  // Save a new or edited vocabulary word.
   function handleSave(
     input: VocabularyInput
   ): boolean {
@@ -301,6 +392,7 @@ function VocabLibrary({
     return onAdd(input)
   }
 
+  // Confirm permanent vocabulary deletion.
   function handleDelete(word: VocabularyWord) {
     const confirmed = window.confirm(
       `Delete "${word.japanese}" (${word.meaning})?\n\n` +
@@ -308,10 +400,103 @@ function VocabLibrary({
       'will also be permanently deleted.'
     )
 
-    if (confirmed) {
-      onDelete(word.id)
+    if (confirmed && onDelete(word.id)) {
+
+      // Remove references to the deleted word
+      // from every custom folder.
+      folderManager.removeWordMemberships(
+        word.id
+      )
+
+      // Close the organization panel if it
+      // was displaying the deleted word.
+      if (organizingWord?.id === word.id) {
+        setOrganizingWord(null)
+      }
     }
   }
+
+
+  // ========================================
+  // Custom folder management
+  // ========================================
+
+  // Delete a folder and all its descendants.
+  function handleFolderDelete(
+    folderId: string
+  ): boolean {
+
+    const deletedIds =
+      folderManager.getDescendantIds(folderId)
+
+    const success =
+      folderManager.deleteFolder(folderId)
+
+    // Return to All vocabulary if the
+    // selected folder was deleted.
+    if (
+      success &&
+      selectedFolderId &&
+      deletedIds.includes(selectedFolderId)
+    ) {
+      setSelectedFolderId(null)
+    }
+
+    return success
+  }
+
+  // Retrieve the full path of a folder.
+  //
+  // Example:
+  // Travel / Transportation / Trains
+  function getFolderPath(
+    folderId: string
+  ): string {
+    const names: string[] = []
+    const visited = new Set<string>()
+
+    let currentId: string | null = folderId
+
+    while (
+      currentId !== null &&
+      !visited.has(currentId)
+    ) {
+      visited.add(currentId)
+
+      const folder = folderManager.folders.find(
+        item => item.id === currentId
+      )
+
+      if (!folder) {
+        break
+      }
+
+      names.unshift(folder.name)
+
+      currentId = folder.parentId
+    }
+
+    return names.join(' / ')
+  }
+
+  // Retrieve folder assignments for the
+  // vocabulary currently being organized.
+  const assignedFolderIds = new Set(
+    organizingWord
+      ? folderManager.getWordFolderIds(
+          organizingWord.id
+        )
+      : []
+  )
+
+  // Sort folders by their full path.
+  const sortedFolders = [
+    ...folderManager.folders
+  ].sort((a, b) =>
+    getFolderPath(a.id).localeCompare(
+      getFolderPath(b.id)
+    )
+  )
 
 
   // ========================================
@@ -321,7 +506,9 @@ function VocabLibrary({
   return (
     <section className="vocab-library">
 
-      {/* Library header */}
+      {/* ========================================
+          Library header
+          ======================================== */}
 
       <div className="vocab-section-header">
 
@@ -361,22 +548,54 @@ function VocabLibrary({
       </div>
 
 
-      {/* Course and lesson filters */}
+      {/* ========================================
+          Academic course and lesson filters
+          ======================================== */}
 
       <div className="vocab-location-filters">
 
         <CourseSelector
           mode="filter"
           value={locationFilter}
-          onChange={setLocationFilter}
+          onChange={handleLocationChange}
         />
 
       </div>
 
 
-      {/* Search and additional filters */}
+      {/* ========================================
+          Custom folder tree
+          ======================================== */}
+
+      <FolderTree
+        folders={folderManager.folders}
+        selectedId={selectedFolderId}
+        onSelect={handleFolderSelect}
+        onCreate={folderManager.createFolder}
+        onRename={folderManager.renameFolder}
+        onDelete={handleFolderDelete}
+      />
+
+
+      {/* Folder management errors */}
+
+      {folderManager.error && (
+        <p
+          className="vocab-error"
+          role="alert"
+        >
+          {folderManager.error}
+        </p>
+      )}
+
+
+      {/* ========================================
+          Search and additional filters
+          ======================================== */}
 
       <div className="vocab-toolbar">
+
+        {/* Vocabulary search bar */}
 
         <div className="vocab-search">
 
@@ -393,6 +612,9 @@ function VocabLibrary({
           />
 
         </div>
+
+
+        {/* Part-of-speech filter */}
 
         <div className="vocab-filters">
 
@@ -419,6 +641,9 @@ function VocabLibrary({
 
           </select>
 
+
+          {/* Clear all filters */}
+
           {hasFilters && (
             <button
               type="button"
@@ -436,7 +661,9 @@ function VocabLibrary({
       </div>
 
 
-      {/* Vocabulary table */}
+      {/* ========================================
+          Vocabulary table
+          ======================================== */}
 
       <div className="vocab-table-container">
 
@@ -511,19 +738,24 @@ function VocabLibrary({
 
                   </td>
 
+
                   {/* English meaning */}
 
                   <td className="vocab-meaning">
                     {word.meaning}
                   </td>
 
-                  {/* Part of speech */}
+
+                  {/* Simplified part of speech */}
 
                   <td>
                     <span className="vocab-pos-tag">
-                      {word.partOfSpeech}
+                      {normalizePartOfSpeech(
+                        word.partOfSpeech
+                      )}
                     </span>
                   </td>
+
 
                   {/* Course */}
 
@@ -531,23 +763,46 @@ function VocabLibrary({
                     {word.course}
                   </td>
 
+
                   {/* Lesson */}
 
                   <td>
                     {word.lesson}
                   </td>
 
-                  {/* Edit and delete actions */}
+
+                  {/* Vocabulary actions */}
 
                   <td>
 
                     <div className="vocab-row-actions">
 
+                      {/* Organize into folders */}
+
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title="Organize into folders"
+                        aria-label={
+                          `Organize ${word.japanese}`
+                        }
+                        onClick={() =>
+                          setOrganizingWord(word)
+                        }
+                      >
+                        <FolderPlus size={16} />
+                      </button>
+
+
+                      {/* Edit vocabulary */}
+
                       <button
                         type="button"
                         className="icon-button"
                         title="Edit word"
-                        aria-label={`Edit ${word.japanese}`}
+                        aria-label={
+                          `Edit ${word.japanese}`
+                        }
                         onClick={() =>
                           setForm({
                             mode: 'edit',
@@ -558,11 +813,16 @@ function VocabLibrary({
                         <Pencil size={16} />
                       </button>
 
+
+                      {/* Delete vocabulary */}
+
                       <button
                         type="button"
                         className="icon-button danger-button"
                         title="Delete word"
-                        aria-label={`Delete ${word.japanese}`}
+                        aria-label={
+                          `Delete ${word.japanese}`
+                        }
                         onClick={() =>
                           handleDelete(word)
                         }
@@ -584,7 +844,9 @@ function VocabLibrary({
         </div>
 
 
-        {/* Empty states */}
+        {/* ========================================
+            Empty states
+            ======================================== */}
 
         {sortedWords.length === 0 && (
 
@@ -617,6 +879,52 @@ function VocabLibrary({
                   <Plus size={16} />
                   Add your first word
                 </button>
+              </>
+
+            ) : selectedFolderId &&
+                selectedFolderWordIds?.size === 0 ? (
+
+              <>
+                <FolderPlus
+                  size={36}
+                  strokeWidth={1.4}
+                />
+
+                <h3>
+                  This folder is empty
+                </h3>
+
+                <p>
+                  Use the folder icon next to a vocabulary
+                  word to add it to this folder.
+                </p>
+
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={clearFilters}
+                >
+                  Browse all vocabulary
+                </button>
+              </>
+
+            ) : locationFilter.course &&
+                locationFilter.lessons.length === 0 ? (
+
+              <>
+                <Languages
+                  size={36}
+                  strokeWidth={1.4}
+                />
+
+                <h3>
+                  No lessons selected
+                </h3>
+
+                <p>
+                  Select one or more lessons
+                  to display their vocabulary.
+                </p>
               </>
 
             ) : (
@@ -652,7 +960,9 @@ function VocabLibrary({
         )}
 
 
-        {/* Table footer */}
+        {/* ========================================
+            Table footer
+            ======================================== */}
 
         <div className="vocab-table-footer">
 
@@ -665,7 +975,102 @@ function VocabLibrary({
       </div>
 
 
-      {/* Add/Edit Word modal */}
+      {/* ========================================
+          Folder assignment panel
+          ======================================== */}
+
+      {organizingWord && (
+
+        <section className="card folder-assignment">
+
+          <div className="vocab-section-header">
+
+            <div>
+              <h2>Organize vocabulary</h2>
+
+              <p>
+                Select folders for
+                {' '}
+                {organizingWord.japanese}
+                {' '}
+                ({organizingWord.meaning}).
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="icon-button"
+              aria-label="Close folder assignment"
+              onClick={() =>
+                setOrganizingWord(null)
+              }
+            >
+              <X size={18} />
+            </button>
+
+          </div>
+
+
+          {/* No custom folders */}
+
+          {sortedFolders.length === 0 && (
+            <p>
+              Create a custom folder first.
+            </p>
+          )}
+
+
+          {/* Folder membership checkboxes */}
+
+          {sortedFolders.map(folder => {
+
+            const assigned =
+              assignedFolderIds.has(folder.id)
+
+            return (
+              <label
+                key={folder.id}
+                className="folder-assignment-option"
+              >
+
+                <input
+                  type="checkbox"
+                  checked={assigned}
+                  onChange={() =>
+                    folderManager.toggleMembership(
+                      organizingWord.id,
+                      folder.id
+                    )
+                  }
+                />
+
+                {getFolderPath(folder.id)}
+
+              </label>
+            )
+          })}
+
+
+          {/* Close assignment panel */}
+
+          <button
+            type="button"
+            className="primary-button"
+            onClick={() =>
+              setOrganizingWord(null)
+            }
+          >
+            Done
+          </button>
+
+        </section>
+
+      )}
+
+
+      {/* ========================================
+          Add/Edit Word modal
+          ======================================== */}
 
       {form && (
         <VocabForm

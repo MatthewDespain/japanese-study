@@ -10,6 +10,10 @@ import {
   isValidCourseLesson
 } from '../data/courses'
 
+import {
+  normalizePartOfSpeech
+} from '../data/partsOfSpeech'
+
 const STORAGE_KEY = 'japanese-study-vocab-v1'
 
 type LegacyVocabularyWord =
@@ -96,7 +100,7 @@ export function loadVocabulary(): VocabularyData {
         japanese: word.japanese,
         furigana,
         meaning: word.meaning,
-        partOfSpeech: word.partOfSpeech,
+        partOfSpeech: normalizePartOfSpeech(word.partOfSpeech),
         course: word.course,
         lesson,
         createdAt: word.createdAt,

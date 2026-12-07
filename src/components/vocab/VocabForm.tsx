@@ -10,6 +10,11 @@ import type {
 
 import { isValidCourseLesson } from '../../data/courses'
 
+import {
+  PARTS_OF_SPEECH,
+  normalizePartOfSpeech
+} from '../../data/partsOfSpeech'
+
 import CourseSelector from './CourseSelector'
 import FuriganaText from './FuriganaText'
 
@@ -18,31 +23,17 @@ import {
   getPlainReading
 } from '../../utils/furigana'
 
+
+// ========================================
+// Types and configuration
+// ========================================
+
 interface VocabFormProps {
   word?: VocabularyWord
   words: VocabularyWord[]
   onSave: (input: VocabularyInput) => boolean
   onClose: () => void
 }
-
-const partsOfSpeech = [
-  'Noun',
-  'Godan verb',
-  'Ichidan verb',
-  'Irregular verb',
-  'い-adjective',
-  'な-adjective',
-  'Adverb',
-  'Particle',
-  'Pronoun',
-  'Conjunction',
-  'Interjection',
-  'Prefix',
-  'Suffix',
-  'Counter',
-  'Expression',
-  'Other'
-]
 
 const emptyInput: VocabularyInput = {
   japanese: '',
@@ -53,6 +44,11 @@ const emptyInput: VocabularyInput = {
   lesson: ''
 }
 
+
+// ========================================
+// Utility functions
+// ========================================
+
 function normalize(value: string): string {
   return value
     .normalize('NFKC')
@@ -60,6 +56,11 @@ function normalize(value: string): string {
     .toLowerCase()
     .replace(/\s+/g, ' ')
 }
+
+
+// ========================================
+// Vocabulary form component
+// ========================================
 
 function VocabForm({
   word,
@@ -70,20 +71,26 @@ function VocabForm({
 
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // Initialize the form.
+  // Initialize the form with existing vocabulary
+  // when editing, or empty fields when adding.
   const [input, setInput] = useState<VocabularyInput>(
     word
       ? {
           japanese: word.japanese,
           furigana: word.furigana,
           meaning: word.meaning,
-          partOfSpeech: word.partOfSpeech,
+
+          partOfSpeech: normalizePartOfSpeech(
+            word.partOfSpeech
+          ),
+
           course: word.course,
           lesson: word.lesson
         }
       : { ...emptyInput }
   )
 
+  // Validation and storage errors.
   const [error, setError] = useState('')
 
   // Validate furigana for the live preview.
@@ -92,7 +99,11 @@ function VocabForm({
     input.furigana
   )
 
-  // Open the native modal.
+
+  // ========================================
+  // Modal lifecycle
+  // ========================================
+
   useEffect(() => {
     const dialog = dialogRef.current
 
@@ -102,6 +113,11 @@ function VocabForm({
       dialog?.close()
     }
   }, [])
+
+
+  // ========================================
+  // Form event handlers
+  // ========================================
 
   // Update an individual vocabulary field.
   function updateField(
@@ -122,6 +138,7 @@ function VocabForm({
   ) {
     event.preventDefault()
 
+    // Remove unnecessary whitespace.
     const cleaned: VocabularyInput = {
       japanese: input.japanese.trim(),
       furigana: input.furigana.trim(),
@@ -135,7 +152,10 @@ function VocabForm({
     if (
       Object.values(cleaned).some(value => !value)
     ) {
-      setError('Please complete all required fields.')
+      setError(
+        'Please complete all required fields.'
+      )
+
       return
     }
 
@@ -169,7 +189,15 @@ function VocabForm({
       return
     }
 
+    // Ensure the part of speech uses one
+    // of the six supported categories.
+    cleaned.partOfSpeech =
+      normalizePartOfSpeech(
+        cleaned.partOfSpeech
+      )
+
     // Check for duplicate vocabulary.
+    // Ignore the current word when editing.
     const duplicate = words.some(existing =>
       existing.id !== word?.id &&
 
@@ -206,6 +234,11 @@ function VocabForm({
     }
   }
 
+
+  // ========================================
+  // Render vocabulary form
+  // ========================================
+
   return (
     <dialog
       ref={dialogRef}
@@ -217,10 +250,14 @@ function VocabForm({
       }}
     >
 
-      {/* Modal header */}
+      {/* ========================================
+          Modal header
+          ======================================== */}
 
       <div className="vocab-modal-header">
+
         <div>
+
           <h2 id="vocab-form-title">
             {word
               ? 'Edit vocabulary'
@@ -232,6 +269,7 @@ function VocabForm({
               ? 'Update your vocabulary information.'
               : 'Add a new word to your vocabulary library.'}
           </p>
+
         </div>
 
         <button
@@ -242,7 +280,13 @@ function VocabForm({
         >
           <X size={20} />
         </button>
+
       </div>
+
+
+      {/* ========================================
+          Vocabulary form
+          ======================================== */}
 
       <form onSubmit={handleSubmit}>
 
@@ -251,6 +295,7 @@ function VocabForm({
           {/* Japanese spelling */}
 
           <label className="form-field">
+
             <span>Japanese *</span>
 
             <input
@@ -266,11 +311,14 @@ function VocabForm({
               required
               autoFocus
             />
+
           </label>
+
 
           {/* Bracket-based furigana */}
 
           <label className="form-field">
+
             <span>Furigana *</span>
 
             <input
@@ -289,11 +337,14 @@ function VocabForm({
             <small className="form-hint">
               Place kanji readings inside brackets.
             </small>
+
           </label>
+
 
           {/* Live furigana preview */}
 
           {input.japanese && input.furigana && (
+
             <div className="furigana-preview full-width">
 
               <span className="form-hint">
@@ -301,24 +352,33 @@ function VocabForm({
               </span>
 
               {validFurigana ? (
+
                 <div className="furigana-preview-word">
+
                   <FuriganaText
                     japanese={input.japanese}
                     furigana={input.furigana}
                   />
+
                 </div>
+
               ) : (
+
                 <span className="form-hint">
                   Enter valid furigana notation.
                 </span>
+
               )}
 
             </div>
+
           )}
+
 
           {/* English meaning */}
 
           <label className="form-field full-width">
+
             <span>English meaning *</span>
 
             <textarea
@@ -333,11 +393,14 @@ function VocabForm({
               }
               required
             />
+
           </label>
 
-          {/* Part of speech */}
+
+          {/* Simplified part-of-speech selection */}
 
           <label className="form-field full-width">
+
             <span>Part of speech *</span>
 
             <select
@@ -350,26 +413,26 @@ function VocabForm({
               }
               required
             >
+
               <option value="">
                 Select part of speech
               </option>
 
-              {input.partOfSpeech &&
-                !partsOfSpeech.includes(
-                  input.partOfSpeech
-                ) && (
-                  <option value={input.partOfSpeech}>
-                    {input.partOfSpeech}
-                  </option>
-                )}
+              {PARTS_OF_SPEECH.map(part => (
 
-              {partsOfSpeech.map(part => (
-                <option key={part} value={part}>
+                <option
+                  key={part}
+                  value={part}
+                >
                   {part}
                 </option>
+
               ))}
+
             </select>
+
           </label>
+
 
           {/* Course and lesson selection */}
 
@@ -386,6 +449,7 @@ function VocabForm({
                   : []
               }}
               onChange={selection => {
+
                 setInput(previous => ({
                   ...previous,
                   course: selection.course,
@@ -400,15 +464,26 @@ function VocabForm({
 
         </div>
 
-        {/* Validation and storage errors */}
+
+        {/* ========================================
+            Validation and storage errors
+            ======================================== */}
 
         {error && (
-          <p className="vocab-error" role="alert">
+
+          <p
+            className="vocab-error"
+            role="alert"
+          >
             {error}
           </p>
+
         )}
 
-        {/* Modal footer */}
+
+        {/* ========================================
+            Modal footer
+            ======================================== */}
 
         <div className="vocab-modal-footer">
 
@@ -432,7 +507,9 @@ function VocabForm({
               type="submit"
               className="primary-button"
             >
-              {word ? 'Save changes' : 'Add word'}
+              {word
+                ? 'Save changes'
+                : 'Add word'}
             </button>
 
           </div>

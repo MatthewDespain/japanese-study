@@ -2,6 +2,11 @@
 import { Check } from 'lucide-react'
 import { COURSES } from '../../data/courses'
 
+
+// ========================================
+// Types and configuration
+// ========================================
+
 export interface CourseSelection {
   course: string
   lessons: string[]
@@ -13,20 +18,41 @@ interface CourseSelectorProps {
   mode?: 'filter' | 'form'
 }
 
+
+// ========================================
+// Course Selector component
+// ========================================
+
 function CourseSelector({
   value,
   onChange,
   mode = 'filter'
 }: CourseSelectorProps) {
+
   const isFilter = mode === 'filter'
 
+  // Retrieve the selected course.
   const selectedCourse = COURSES.find(
     course => course.id === value.course
   )
 
+  // Retrieve lessons belonging to the course.
   const availableLessons =
     selectedCourse?.lessons ?? []
 
+  // Determine whether every lesson is selected.
+  const allLessonsSelected =
+    availableLessons.length > 0 &&
+    availableLessons.every(lesson =>
+      value.lessons.includes(lesson.id)
+    )
+
+
+  // ========================================
+  // Selection handlers
+  // ========================================
+
+  // Select a course and reset lesson selections.
   function selectCourse(course: string) {
     if (course === value.course) {
       return
@@ -38,8 +64,10 @@ function CourseSelector({
     })
   }
 
+  // Select or deselect an individual lesson.
   function selectLesson(lesson: string) {
-    // Form mode: only one lesson.
+
+    // Form mode: only one lesson can be selected.
     if (!isFilter) {
       onChange({
         ...value,
@@ -63,24 +91,40 @@ function CourseSelector({
     })
   }
 
+  // Toggle all available lessons.
   function selectAllLessons() {
     onChange({
       ...value,
-      lessons: []
+      lessons: allLessonsSelected
+        ? []
+        : availableLessons.map(
+            lesson => lesson.id
+          )
     })
   }
+
+
+  // ========================================
+  // Render course selector
+  // ========================================
 
   return (
     <div className="course-selector">
 
-      {/* Course selection */}
+      {/* ========================================
+          Course selection
+          ======================================== */}
 
       <div className="course-selector-group">
+
         <span className="course-selector-label">
           Course
         </span>
 
         <div className="course-bubbles">
+
+          {/* All courses — filter mode only */}
+
           {isFilter && (
             <button
               type="button"
@@ -93,6 +137,9 @@ function CourseSelector({
               All courses
             </button>
           )}
+
+
+          {/* Individual courses */}
 
           {COURSES.map(course => (
             <button
@@ -113,39 +160,61 @@ function CourseSelector({
               {course.label}
             </button>
           ))}
+
         </div>
+
       </div>
 
-      {/* Lesson selection */}
+
+      {/* ========================================
+          Lesson selection
+          ======================================== */}
 
       {selectedCourse && (
+
         <div className="course-selector-group">
+
           <span className="course-selector-label">
             Lessons
           </span>
 
           {availableLessons.length > 0 ? (
+
             <>
+
               <div className="course-bubbles">
+
+                {/* All lessons — filter mode only */}
 
                 {isFilter && (
                   <button
                     type="button"
                     className={`course-bubble ${
-                      value.lessons.length === 0
+                      allLessonsSelected
                         ? 'active'
                         : ''
                     }`}
-                    aria-pressed={
-                      value.lessons.length === 0
-                    }
+                    aria-pressed={allLessonsSelected}
                     onClick={selectAllLessons}
                   >
+
+                    {allLessonsSelected && (
+                      <Check
+                        size={13}
+                        strokeWidth={2}
+                      />
+                    )}
+
                     All lessons
+
                   </button>
                 )}
 
+
+                {/* Individual lessons */}
+
                 {availableLessons.map(lesson => {
+
                   const isSelected =
                     value.lessons.includes(
                       lesson.id
@@ -163,6 +232,7 @@ function CourseSelector({
                         selectLesson(lesson.id)
                       }
                     >
+
                       {isSelected && isFilter && (
                         <Check
                           size={13}
@@ -171,31 +241,45 @@ function CourseSelector({
                       )}
 
                       {lesson.label}
+
                     </button>
                   )
                 })}
+
               </div>
+
+
+              {/* Lesson selection summary */}
 
               {isFilter && (
                 <span className="lesson-selection-hint">
+
                   {value.lessons.length === 0
-                    ? 'Showing all lessons'
-                    : `${value.lessons.length} ${
-                        value.lessons.length === 1
-                          ? 'lesson'
-                          : 'lessons'
-                      } selected`}
+                    ? 'No lessons selected'
+                    : `${value.lessons.length} of ${
+                        availableLessons.length
+                      } lessons selected`}
+
                 </span>
               )}
+
             </>
+
           ) : (
+
+            /* Course has no configured lessons */
+
             <span className="lesson-selection-hint">
               Lessons have not been configured
               for this course.
             </span>
+
           )}
+
         </div>
+
       )}
+
     </div>
   )
 }
