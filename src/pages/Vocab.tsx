@@ -1,7 +1,44 @@
 
+import { useState } from 'react'
+
+import {
+  Languages,
+  Layers,
+  Clock,
+  LibraryBig,
+  RotateCcw
+} from 'lucide-react'
+
 import { useVocabulary } from '../hooks/useVocabulary'
 
+import VocabLibrary from '../components/vocab/VocabLibrary'
+
+import '../styles/vocab.css'
+
+type VocabTab = 'library' | 'flashcards' | 'review'
+
+const tabs = [
+  {
+    id: 'library',
+    label: 'Library',
+    icon: LibraryBig
+  },
+  {
+    id: 'flashcards',
+    label: 'Flashcards',
+    icon: Layers
+  },
+  {
+    id: 'review',
+    label: 'Review',
+    icon: RotateCcw
+  }
+] as const
+
 function Vocab() {
+  const [activeTab, setActiveTab] =
+    useState<VocabTab>('library')
+
   const {
     words,
     cards,
@@ -9,103 +46,149 @@ function Vocab() {
     difficultCards,
     storageError,
     addWord,
+    updateWord,
     deleteWord
   } = useVocabulary()
 
-  function addTestWord() {
-    addWord({
-      japanese: '地理',
-      furigana: 'ちり',
-      meaning: 'Geography',
-      partOfSpeech: 'Noun',
-      course: 'Japanese III',
-      chapter: 'Test'
-    })
-  }
+  const statistics = [
+    {
+      label: 'Vocabulary words',
+      value: words.length,
+      icon: Languages
+    },
+    {
+      label: 'Total flashcards',
+      value: cards.length,
+      icon: Layers
+    },
+    {
+      label: 'Due for review',
+      value: dueCards.length,
+      icon: Clock
+    }
+  ]
 
   return (
-    <div className="page">
+    <div className="page vocab-page">
+
       <header className="page-header">
-        <span className="page-label">Vocabulary</span>
+        <span className="page-label">
+          Vocabulary
+        </span>
+
         <h1 lang="ja">単語</h1>
-        <p>Vocabulary system development test.</p>
+
+        <p>
+          Learn, organize, and review Japanese vocabulary.
+        </p>
       </header>
 
       {storageError && (
-        <p role="alert">{storageError}</p>
+        <div className="vocab-error" role="alert">
+          {storageError}
+        </div>
       )}
 
       <div className="stats-grid">
-        <div className="card stat-card">
-          <h2>{words.length}</h2>
-          <p>Vocabulary words</p>
-        </div>
+        {statistics.map(stat => {
+          const Icon = stat.icon
 
-        <div className="card stat-card">
-          <h2>{cards.length}</h2>
-          <p>Total flashcards</p>
-        </div>
+          return (
+            <div
+              key={stat.label}
+              className="card stat-card"
+            >
+              <Icon
+                size={22}
+                strokeWidth={1.7}
+                className="vocab-stat-icon"
+              />
 
-        <div className="card stat-card">
-          <h2>{dueCards.length}</h2>
-          <p>Due for review</p>
-        </div>
+              <h2>{stat.value}</h2>
+
+              <p>{stat.label}</p>
+            </div>
+          )
+        })}
       </div>
 
-      <section className="card">
-        <h2>Storage test</h2>
+      <nav
+        className="vocab-tabs"
+        aria-label="Vocabulary sections"
+      >
+        {tabs.map(tab => {
+          const Icon = tab.icon
 
-        <p style={{ margin: '16px 0' }}>
-          Difficult cards: {difficultCards.length}
-        </p>
-
-        <button
-          className="primary-button"
-          onClick={addTestWord}
-          disabled={Boolean(storageError)}
-        >
-          Add test word
-        </button>
-
-        {words.map(word => (
-          <div
-            key={word.id}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginTop: '16px',
-              padding: '16px',
-              border: '1px solid var(--color-border)',
-              borderRadius: '8px'
-            }}
-          >
-            <div>
-              <h2 lang="ja">{word.japanese}</h2>
-              <p>{word.furigana}</p>
-              <p>{word.meaning}</p>
-              <p>
-                {
-                  cards.filter(
-                    card => card.wordId === word.id
-                  ).length
-                } flashcards
-              </p>
-            </div>
-
+          return (
             <button
-              className="primary-button"
-              style={{
-                backgroundColor:
-                  'var(--color-secondary)'
-              }}
-              onClick={() => deleteWord(word.id)}
+              key={tab.id}
+              className={
+                `vocab-tab ${
+                  activeTab === tab.id
+                    ? 'active'
+                    : ''
+                }`
+              }
+              aria-pressed={activeTab === tab.id}
+              onClick={() => setActiveTab(tab.id)}
             >
-              Delete
+              <Icon size={17} strokeWidth={1.8} />
+              {tab.label}
             </button>
-          </div>
-        ))}
-      </section>
+          )
+        })}
+      </nav>
+
+      {activeTab === 'library' && (
+        <VocabLibrary
+          words={words}
+          onAdd={addWord}
+          onUpdate={updateWord}
+          onDelete={deleteWord}
+        />
+      )}
+
+      {activeTab === 'flashcards' && (
+        <section className="card vocab-placeholder">
+          <Layers size={40} strokeWidth={1.4} />
+
+          <h2>Spaced repetition</h2>
+
+          <p>
+            Study vocabulary through independent English
+            and Japanese recall flashcards.
+          </p>
+
+          <span className="vocab-placeholder-count">
+            {dueCards.length} cards due for review
+          </span>
+
+          <span className="vocab-coming-soon">
+            Coming in Milestone 3D
+          </span>
+        </section>
+      )}
+
+      {activeTab === 'review' && (
+        <section className="card vocab-placeholder">
+          <RotateCcw size={40} strokeWidth={1.4} />
+
+          <h2>Review difficult vocabulary</h2>
+
+          <p>
+            Revisit previously incorrect answers and
+            vocabulary that requires additional practice.
+          </p>
+
+          <span className="vocab-placeholder-count">
+            {difficultCards.length} difficult cards
+          </span>
+
+          <span className="vocab-coming-soon">
+            Coming in Milestone 3E
+          </span>
+        </section>
+      )}
     </div>
   )
 }

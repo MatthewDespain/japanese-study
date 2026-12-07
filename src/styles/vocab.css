@@ -1,0 +1,849 @@
+
+/* ========================================
+   Vocabulary page
+   ======================================== */
+
+.vocab-page {
+  gap: 24px;
+}
+
+.vocab-stat-icon {
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   Tab navigation
+   ======================================== */
+
+.vocab-tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.vocab-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 12px 4px 15px;
+
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: color 150ms ease,
+              border-color 150ms ease;
+}
+
+.vocab-tab:hover {
+  color: var(--color-primary);
+}
+
+.vocab-tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: 600;
+}
+
+
+/* ========================================
+   Vocabulary library
+   ======================================== */
+
+.vocab-library {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vocab-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vocab-section-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.vocab-section-header p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.vocab-library-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vocab-page .primary-button,
+.vocab-modal .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.vocab-page .secondary-button,
+.vocab-modal .secondary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 11px 16px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 150ms ease;
+}
+
+.vocab-page .secondary-button:hover,
+.vocab-modal .secondary-button:hover {
+  background: var(--color-sidebar);
+}
+
+.vocab-page button:disabled,
+.vocab-modal button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+
+/* ========================================
+   Search and filters
+   ======================================== */
+
+.vocab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.vocab-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  flex: 1 1 240px;
+  min-width: 0;
+
+  padding: 10px 12px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  color: var(--color-text-secondary);
+}
+
+.vocab-search:focus-within {
+  border-color: var(--color-primary);
+}
+
+.vocab-search input {
+  width: 100%;
+  min-width: 0;
+
+  background: transparent;
+  border: none;
+  outline: none;
+
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.vocab-search input:focus-visible {
+  outline: none;
+}
+
+.vocab-search input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.vocab-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.vocab-filters select {
+  padding: 10px 12px;
+
+  max-width: 220px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  color: var(--color-text);
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+
+/* ========================================
+   Vocabulary table
+   ======================================== */
+
+.vocab-table-container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  overflow: hidden;
+}
+
+.vocab-table-scroll {
+  overflow-x: auto;
+}
+
+.vocab-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.vocab-table thead {
+  background: var(--color-sidebar);
+}
+
+.vocab-table th {
+  padding: 14px 16px;
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.table-sort-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  padding: 0;
+
+  background: none;
+  border: none;
+
+  color: inherit;
+  font: inherit;
+
+  cursor: pointer;
+}
+
+.table-sort-button:hover {
+  color: var(--color-primary);
+}
+
+.vocab-table th[aria-sort="ascending"],
+.vocab-table th[aria-sort="descending"] {
+  color: var(--color-primary);
+}
+
+.vocab-table td {
+  padding: 16px;
+
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 1.6;
+
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.vocab-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.vocab-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+.vocab-table .vocab-japanese {
+  font-family: var(--font-japanese);
+  font-size: 19px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.vocab-meaning {
+  min-width: 150px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.vocab-pos-tag {
+  display: inline-block;
+
+  padding: 4px 8px;
+
+  background: var(--color-sidebar);
+  border-radius: 5px;
+
+  color: var(--color-text-secondary);
+  font-size: 11px;
+
+  white-space: nowrap;
+}
+
+.vocab-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vocab-page .icon-button,
+.vocab-modal .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  transition: background 150ms ease,
+              color 150ms ease;
+}
+
+.vocab-page .icon-button:hover,
+.vocab-modal .icon-button:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.vocab-page .danger-button:hover {
+  background: #f9e8e8;
+  color: var(--color-secondary);
+}
+
+.vocab-table-footer {
+  padding: 14px 16px;
+
+  border-top: 1px solid var(--color-border);
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+
+/* ========================================
+   Empty states
+   ======================================== */
+
+.vocab-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 280px;
+  padding: 32px;
+
+  text-align: center;
+}
+
+.vocab-empty-state > svg {
+  color: var(--color-primary);
+  margin-bottom: 4px;
+}
+
+.vocab-empty-state h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.vocab-empty-state p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.vocab-empty-state button {
+  margin-top: 8px;
+}
+
+
+/* ========================================
+   Add and edit vocabulary modal
+   ======================================== */
+
+.vocab-modal {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+
+  margin: auto;
+  padding: 28px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  color: var(--color-text);
+
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.12);
+
+  overflow-y: auto;
+}
+
+.vocab-modal::backdrop {
+  background: rgba(41, 41, 41, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.vocab-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 24px;
+}
+
+.vocab-modal-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.vocab-modal-header p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vocab-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.form-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-field span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+
+  padding: 11px 12px;
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.form-field input[lang="ja"] {
+  font-family: var(--font-japanese);
+  font-size: 17px;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.65;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.vocab-modal-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.vocab-modal-footer p {
+  flex: 1 1 160px;
+
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vocab-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.vocab-error {
+  padding: 12px 16px;
+
+  background: #fff0f0;
+  border: 1px solid #ebc7c7;
+  border-radius: 7px;
+
+  color: var(--color-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.vocab-modal .vocab-error {
+  margin-top: 16px;
+}
+
+
+/* ========================================
+   Flashcards and Review placeholders
+   ======================================== */
+
+.vocab-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 340px;
+
+  text-align: center;
+}
+
+.vocab-placeholder > svg {
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.vocab-placeholder h2 {
+  font-size: 20px;
+}
+
+.vocab-placeholder p {
+  max-width: 420px;
+  line-height: 1.7;
+}
+
+.vocab-placeholder-count {
+  padding: 8px 14px;
+
+  background: var(--color-primary-light);
+  border-radius: 6px;
+
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vocab-coming-soon {
+  margin-top: 8px;
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+
+/* ========================================
+   Responsive layout
+   ======================================== */
+
+@media (max-width: 900px) {
+  .vocab-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .vocab-search {
+    flex: auto;
+  }
+
+  .vocab-filters {
+    width: 100%;
+  }
+
+  .vocab-filters select {
+    flex: 1 1 140px;
+    min-width: 0;
+    max-width: none;
+  }
+}
+
+@media (max-width: 650px) {
+  .vocab-tabs {
+    gap: 16px;
+  }
+
+  .vocab-tab {
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .vocab-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vocab-library-actions {
+    width: 100%;
+  }
+
+  .vocab-library-actions button {
+    flex: 1;
+  }
+
+  .vocab-modal {
+    padding: 20px;
+  }
+
+  .vocab-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .vocab-form-actions {
+    width: 100%;
+  }
+
+  .vocab-form-actions button {
+    flex: 1;
+  }
+}
+
+/* ========================================
+   Furigana rendering
+   ======================================== */
+
+.furigana-text {
+  font-family: var(--font-japanese);
+  white-space: nowrap;
+}
+
+.furigana-text ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+.vocab-japanese rt,
+.furigana-text rt {
+  font-family: var(--font-japanese);
+  font-size: 0.52em;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.vocab-table .vocab-japanese {
+  font-size: 21px;
+  line-height: 1.8;
+}
+
+.form-hint {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.furigana-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  grid-column: 1 / -1;
+
+  min-height: 100px;
+  padding: 16px;
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.furigana-preview-word {
+  font-family: var(--font-japanese);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+
+/* ========================================
+   Hierarchical course selection
+   ======================================== */
+
+.course-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.course-selector-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.course-selector-label {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.course-bubbles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.course-bubble {
+  padding: 8px 15px;
+
+  background: var(--color-sidebar);
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.course-bubble:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.course-bubble.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: white;
+}
+
+.vocab-location-filters {
+  padding: 20px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.vocab-modal .course-selector {
+  margin-top: 4px;
+}
+
+.vocab-modal .course-bubble {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .course-bubble {
+    padding: 7px 11px;
+    font-size: 11px;
+  }
+
+  .vocab-location-filters {
+    padding: 14px;
+  }
+}
+/* ========================================
+   Multiple lesson selection
+   ======================================== */
+
+.course-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.course-bubble svg {
+  flex-shrink: 0;
+}
+
+.lesson-selection-hint {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.vocab-unassigned {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-style: italic;
+}

@@ -44,28 +44,34 @@ export function useVocabulary() {
     useState<string | null>(initial.error)
 
   // Save and update vocabulary data.
-  function commitData(nextData: VocabularyData) {
+  function commitData(nextData: VocabularyData): boolean {
     // Protect existing data if loading failed.
     if (initial.error) {
-      return
+      return false
     }
 
     try {
       saveVocabulary(nextData)
       setData(nextData)
       setStorageError(null)
+
+      return true
     } catch {
       setStorageError(
         'Unable to save vocabulary to browser storage.'
       )
+
+      return false
     }
   }
 
-  function addWord(input: VocabularyInput) {
-    addWords([input])
+  // Add a single vocabulary word.
+  function addWord(input: VocabularyInput): boolean {
+    return addWords([input])
   }
 
-  function addWords(inputs: VocabularyInput[]) {
+  // Add multiple vocabulary words.
+  function addWords(inputs: VocabularyInput[]): boolean {
     const now = Date.now()
 
     const newWords: VocabularyWord[] =
@@ -76,23 +82,28 @@ export function useVocabulary() {
         updatedAt: now
       }))
 
+    // Generate two independent flashcards per word.
     const newCards = newWords.flatMap(word => [
       createCard(word.id, 'english-recall'),
       createCard(word.id, 'japanese-recall')
     ])
 
-    commitData({
+    return commitData({
       ...data,
+
       words: [...data.words, ...newWords],
+
       cards: [...data.cards, ...newCards]
     })
   }
 
+  // Update an existing vocabulary word.
+  // Associated flashcards and study history are preserved.
   function updateWord(
     wordId: string,
     input: VocabularyInput
-  ) {
-    commitData({
+  ): boolean {
+    return commitData({
       ...data,
 
       words: data.words.map(word =>
@@ -107,8 +118,9 @@ export function useVocabulary() {
     })
   }
 
-  function deleteWord(wordId: string) {
-    commitData({
+  // Delete a vocabulary word and its associated flashcards.
+  function deleteWord(wordId: string): boolean {
+    return commitData({
       ...data,
 
       words: data.words.filter(
@@ -121,12 +133,13 @@ export function useVocabulary() {
     })
   }
 
+  // Record a flashcard review.
   function reviewCard(
     cardId: string,
     rating: CardRating,
     mode: ReviewMode = 'scheduled'
-  ) {
-    commitData({
+  ): boolean {
+    return commitData({
       ...data,
 
       cards: data.cards.map(card =>
@@ -137,24 +150,32 @@ export function useVocabulary() {
     })
   }
 
+  // Retrieve cards currently due for spaced repetition.
   const dueCards = getDueCards(data.cards)
 
+  // Retrieve cards requiring additional practice.
   const difficultCards =
     getDifficultCards(data.cards)
 
   return {
+    // Vocabulary data
     words: data.words,
     cards: data.cards,
 
+    // Study queues
     dueCards,
     difficultCards,
 
+    // Storage status
     storageError,
 
+    // Vocabulary management
     addWord,
     addWords,
     updateWord,
     deleteWord,
+
+    // Flashcard management
     reviewCard
   }
 }

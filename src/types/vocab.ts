@@ -5,8 +5,10 @@ export interface VocabularyWord {
   furigana: string
   meaning: string
   partOfSpeech: string
+
   course: string
-  chapter: string
+  lesson: string
+
   createdAt: number
   updatedAt: number
 }
