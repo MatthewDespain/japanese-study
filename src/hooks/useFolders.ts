@@ -1,23 +1,22 @@
-
 import { useRef, useState } from 'react'
-
-import {
-  CUSTOM_CONTENT_FOLDER_ID
-} from '../types/folder'
-
-import type {
-  FolderData,
-  VocabularyFolder
-} from '../types/folder'
 
 import type {
   VocabularyWord
 } from '../types/vocab'
 
+import type {
+  VocabularyFolder,
+  FolderData
+} from '../types/folder'
+
 import {
-  createEmptyFolderData,
+  CUSTOM_CONTENT_FOLDER_ID
+} from '../types/folder'
+
+import {
   loadFolders,
-  saveFolders
+  saveFolders,
+  createEmptyFolderData
 } from '../utils/folderStorage'
 
 import {
@@ -42,82 +41,103 @@ import {
 
 export function useFolders() {
 
-  const [initial] = useState(() => {
+  // ========================================
+  // Initialize folder storage
+  // ========================================
 
+  const [initialState] = useState(() => {
     try {
       return {
         data: loadFolders(),
         error: ''
       }
-    } catch {
+    } catch (error) {
       return {
         data: createEmptyFolderData(),
-        error: 'Unable to load saved folders.'
+        error:
+          error instanceof Error
+            ? error.message
+            : 'Unable to load folder data.'
       }
     }
-
   })
 
   const [data, setData] =
-    useState<FolderData>(initial.data)
+    useState<FolderData>(initialState.data)
 
   const [error, setError] =
-    useState(initial.error)
+    useState(initialState.error)
 
-  // Maintain the latest committed data.
-  const dataRef = useRef(initial.data)
+  const dataRef = useRef(data)
 
-  const nodes = buildFolderNodes(
-    data.folders
-  )
+  const nodes = buildFolderNodes(data.folders)
 
 
-// ========================================
-// Storage operations
-// ========================================
+  // ========================================
+  // Save folder data
+  // ========================================
 
   function commitData(
-    next: FolderData
+    nextData: FolderData
   ): boolean {
 
-    if (initial.error) {
+    if (initialState.error) {
+      setError(
+        'Folder changes cannot be saved because ' +
+        'the original folder data failed to load.'
+      )
+
       return false
     }
 
     try {
 
-      saveFolders(next)
+      saveFolders(nextData)
 
-      dataRef.current = next
+      dataRef.current = nextData
 
-      setData(next)
+      setData(nextData)
       setError('')
 
       return true
 
-    } catch {
+    } catch (error) {
 
       setError(
-        'Unable to save folder changes.'
+        error instanceof Error
+          ? error.message
+          : 'Unable to save folder data.'
       )
 
       return false
+
     }
   }
 
-  function fail(message: string): false {
-    setError(message)
-    return false
+
+  // ========================================
+  // Normalize folder names
+  // ========================================
+
+  function normalizeFolderName(
+    name: string
+  ): string {
+
+    return name
+      .normalize('NFKC')
+      .trim()
+      .toLowerCase()
+
   }
 
 
-// ========================================
-// Folder name validation
-// ========================================
+  // ========================================
+  // Check for duplicate sibling names
+  // ========================================
 
-  function isDuplicateName(
+  function hasDuplicateFolderName(
     name: string,
-    parentId: string,
+    parentId: string | null,
     excludedId?: string
   ): boolean {
 
@@ -125,237 +145,274 @@ export function useFolders() {
       dataRef.current.folders
     )
 
-    const normalized = name
-      .normalize('NFKC')
-      .trim()
-      .toLowerCase()
+    const normalizedName =
+      normalizeFolderName(name)
 
     return currentNodes.some(node =>
+
       node.id !== excludedId &&
+
       node.parentId === parentId &&
-      node.name
-        .normalize('NFKC')
-        .trim()
-        .toLowerCase() === normalized
+
+      normalizeFolderName(node.name) ===
+        normalizedName
+
     )
   }
 
 
-// ========================================
-// Create folder
-// ========================================
+  // ========================================
+  // Create a custom folder
+  // ========================================
 
   function createFolder(
     name: string,
-    parentId: string | null =
-      CUSTOM_CONTENT_FOLDER_ID
+    parentId: string = CUSTOM_CONTENT_FOLDER_ID
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
     const currentNodes = buildFolderNodes(
-      current.folders
+      currentData.folders
     )
 
-    const cleaned = name.trim()
+    const cleanedName = name.trim()
 
-    const targetParentId =
-      parentId ?? CUSTOM_CONTENT_FOLDER_ID
-
-    if (!cleaned) {
-      return fail('Enter a folder name.')
+    if (!cleanedName) {
+      setError('Folder name is required.')
+      return false
     }
 
     if (
       !currentNodes.some(
-        node => node.id === targetParentId
+        node => node.id === parentId
       )
     ) {
-      return fail(
-        'The parent folder does not exist.'
-      )
+      setError('The destination folder does not exist.')
+      return false
     }
 
     if (
-      isDuplicateName(
-        cleaned,
-        targetParentId
+      hasDuplicateFolderName(
+        cleanedName,
+        parentId
       )
     ) {
-      return fail(
-        'A folder with this name already exists.'
+      setError(
+        'A folder with this name already exists ' +
+        'in the selected location.'
       )
+
+      return false
     }
 
     const now = Date.now()
 
     const folder: VocabularyFolder = {
       id: crypto.randomUUID(),
-      name: cleaned,
-      parentId: targetParentId,
+
+      name: cleanedName,
+
+      parentId,
+
       createdAt: now,
+
       updatedAt: now
     }
 
-    return commitData({
-      ...current,
+    const saved = commitData({
+      ...currentData,
+
       folders: [
-        ...current.folders,
+        ...currentData.folders,
         folder
       ]
     })
+
+    return saved
   }
 
 
-// ========================================
-// Rename folder
-// ========================================
+  // ========================================
+  // Rename a custom folder
+  // ========================================
 
   function renameFolder(
     folderId: string,
     name: string
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
-    const folder = current.folders.find(
+    const folder = currentData.folders.find(
       item => item.id === folderId
     )
 
     if (!folder) {
-      return fail(
-        'Built-in folders cannot be renamed.'
+      setError(
+        'Only custom folders can be renamed.'
       )
+
+      return false
     }
 
-    const cleaned = name.trim()
+    const cleanedName = name.trim()
 
-    if (!cleaned) {
-      return fail('Enter a folder name.')
+    if (!cleanedName) {
+      setError('Folder name is required.')
+      return false
     }
 
     if (
-      isDuplicateName(
-        cleaned,
-        folder.parentId ?? CUSTOM_CONTENT_FOLDER_ID,
+      hasDuplicateFolderName(
+        cleanedName,
+        folder.parentId,
         folderId
       )
     ) {
-      return fail(
-        'A folder with this name already exists.'
+      setError(
+        'A folder with this name already exists ' +
+        'in the selected location.'
       )
+
+      return false
+    }
+
+    if (folder.name === cleanedName) {
+      return true
     }
 
     return commitData({
-      ...current,
+      ...currentData,
 
-      folders: current.folders.map(item =>
+      folders: currentData.folders.map(item =>
+
         item.id === folderId
+
           ? {
               ...item,
-              name: cleaned,
+
+              name: cleanedName,
+
               updatedAt: Date.now()
             }
+
           : item
+
       )
     })
   }
 
 
-// ========================================
-// Move folder
-// ========================================
+  // ========================================
+  // Move a custom folder
+  // ========================================
 
   function moveFolder(
     folderId: string,
-    newParentId: string | null
+    newParentId: string
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
     const currentNodes = buildFolderNodes(
-      current.folders
+      currentData.folders
     )
 
-    const targetParentId =
-      newParentId ?? CUSTOM_CONTENT_FOLDER_ID
-
-    const folder = current.folders.find(
+    const folder = currentData.folders.find(
       item => item.id === folderId
     )
 
     if (!folder) {
-      return fail(
-        'Built-in folders cannot be moved.'
+      setError(
+        'Only custom folders can be moved.'
       )
+
+      return false
+    }
+
+    if (folder.parentId === newParentId) {
+      return true
     }
 
     if (
       !canMoveFolder(
         currentNodes,
         folderId,
-        targetParentId
+        newParentId
       )
     ) {
-      return fail(
-        'This folder cannot be moved to that location.'
+      setError(
+        'The folder cannot be moved to this destination.'
       )
+
+      return false
     }
 
     if (
-      isDuplicateName(
+      hasDuplicateFolderName(
         folder.name,
-        targetParentId,
+        newParentId,
         folderId
       )
     ) {
-      return fail(
+      setError(
         'A folder with this name already exists ' +
         'in the destination.'
       )
+
+      return false
     }
 
     return commitData({
-      ...current,
+      ...currentData,
 
-      folders: current.folders.map(item =>
+      folders: currentData.folders.map(item =>
+
         item.id === folderId
+
           ? {
               ...item,
-              parentId: targetParentId,
+
+              parentId: newParentId,
+
               updatedAt: Date.now()
             }
+
           : item
+
       )
     })
   }
 
 
-// ========================================
-// Delete folder
-// ========================================
+  // ========================================
+  // Delete a custom folder and descendants
+  // ========================================
 
   function deleteFolder(
     folderId: string
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
     const currentNodes = buildFolderNodes(
-      current.folders
+      currentData.folders
     )
 
-    const folder = current.folders.find(
+    const folder = currentData.folders.find(
       item => item.id === folderId
     )
 
     if (!folder) {
-      return fail(
-        'Built-in folders cannot be deleted.'
+      setError(
+        'Only custom folders can be deleted.'
       )
+
+      return false
     }
 
-    const deletedIds = new Set(
+    const deletedFolderIds = new Set(
       getDescendantIds(
         currentNodes,
         folderId
@@ -363,70 +420,62 @@ export function useFolders() {
     )
 
     return commitData({
-      ...current,
+      ...currentData,
 
-      folders: current.folders.filter(
-        item => !deletedIds.has(item.id)
+      folders: currentData.folders.filter(
+        item => !deletedFolderIds.has(item.id)
       ),
 
-      memberships: current.memberships.filter(
+      memberships: currentData.memberships.filter(
         membership =>
-          !deletedIds.has(membership.folderId)
+          !deletedFolderIds.has(
+            membership.folderId
+          )
       )
     })
   }
 
 
-// ========================================
-// Retrieve custom folder memberships
-// ========================================
-
-  function getCustomWordFolderIds(
-    wordId: string
-  ): string[] {
-
-    return dataRef.current.memberships
-      .filter(item => item.wordId === wordId)
-      .map(item => item.folderId)
-  }
-
-
-// ========================================
-// Assign vocabulary to a custom folder
-// ========================================
+  // ========================================
+  // Assign a word to a custom folder
+  // ========================================
 
   function assignWordToFolder(
     wordId: string,
     folderId: string
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
-    if (
-      !current.folders.some(
-        folder => folder.id === folderId
-      )
-    ) {
-      return fail(
-        'Select a valid custom folder.'
-      )
-    }
-
-    const exists = current.memberships.some(
-      item =>
-        item.wordId === wordId &&
-        item.folderId === folderId
+    const folderExists = currentData.folders.some(
+      folder => folder.id === folderId
     )
 
-    if (exists) {
+    if (!folderExists) {
+      setError(
+        'The selected custom folder does not exist.'
+      )
+
+      return false
+    }
+
+    const alreadyAssigned =
+      currentData.memberships.some(
+        membership =>
+          membership.wordId === wordId &&
+          membership.folderId === folderId
+      )
+
+    if (alreadyAssigned) {
       return true
     }
 
     return commitData({
-      ...current,
+      ...currentData,
 
       memberships: [
-        ...current.memberships,
+        ...currentData.memberships,
+
         {
           wordId,
           folderId
@@ -436,49 +485,67 @@ export function useFolders() {
   }
 
 
-// ========================================
-// Remove vocabulary from a custom folder
-// ========================================
+  // ========================================
+  // Remove a word from a custom folder
+  // ========================================
 
   function removeWordFromFolder(
     wordId: string,
     folderId: string
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
+
+    const remainingMemberships =
+      currentData.memberships.filter(
+        membership =>
+
+          !(
+            membership.wordId === wordId &&
+            membership.folderId === folderId
+          )
+
+      )
+
+    if (
+      remainingMemberships.length ===
+      currentData.memberships.length
+    ) {
+      return true
+    }
 
     return commitData({
-      ...current,
+      ...currentData,
 
-      memberships: current.memberships.filter(
-        item =>
-          !(
-            item.wordId === wordId &&
-            item.folderId === folderId
-          )
-      )
+      memberships: remainingMemberships
     })
   }
 
 
-// ========================================
-// Toggle folder membership
-// ========================================
+  // ========================================
+  // Toggle individual folder membership
+  // ========================================
 
   function toggleMembership(
     wordId: string,
     folderId: string
   ): boolean {
 
-    const exists =
-      getCustomWordFolderIds(wordId)
-        .includes(folderId)
+    const currentData = dataRef.current
 
-    return exists
+    const assigned = currentData.memberships.some(
+      membership =>
+        membership.wordId === wordId &&
+        membership.folderId === folderId
+    )
+
+    return assigned
+
       ? removeWordFromFolder(
           wordId,
           folderId
         )
+
       : assignWordToFolder(
           wordId,
           folderId
@@ -486,145 +553,413 @@ export function useFolders() {
   }
 
 
-// ========================================
-// Replace all custom folder memberships
-// ========================================
+  // ========================================
+  // Replace a word's custom assignments
+  // ========================================
 
   function setWordFolders(
     wordId: string,
     folderIds: string[]
   ): boolean {
 
-    const current = dataRef.current
+    const currentData = dataRef.current
 
-    const uniqueIds = [...new Set(folderIds)]
+    const uniqueFolderIds = [
+      ...new Set(folderIds)
+    ]
 
-    const valid = uniqueIds.every(id =>
-      current.folders.some(
-        folder => folder.id === id
+    const validFolderIds = new Set(
+      currentData.folders.map(
+        folder => folder.id
       )
     )
 
-    if (!valid) {
-      return fail(
-        'One or more selected folders are invalid.'
+    if (
+      uniqueFolderIds.some(
+        id => !validFolderIds.has(id)
       )
+    ) {
+      setError(
+        'One or more selected custom folders ' +
+        'do not exist.'
+      )
+
+      return false
     }
 
+    const previousFolderIds =
+      currentData.memberships
+
+        .filter(
+          membership =>
+            membership.wordId === wordId
+        )
+
+        .map(
+          membership =>
+            membership.folderId
+        )
+
+    const unchanged =
+
+      previousFolderIds.length ===
+        uniqueFolderIds.length &&
+
+      previousFolderIds.every(
+        id => uniqueFolderIds.includes(id)
+      )
+
+    if (unchanged) {
+      return true
+    }
+
+    const remainingMemberships =
+      currentData.memberships.filter(
+        membership =>
+          membership.wordId !== wordId
+      )
+
+    const newMemberships =
+      uniqueFolderIds.map(folderId => ({
+        wordId,
+        folderId
+      }))
+
     return commitData({
-      ...current,
+      ...currentData,
 
       memberships: [
-        ...current.memberships.filter(
-          item => item.wordId !== wordId
-        ),
-
-        ...uniqueIds.map(folderId => ({
-          wordId,
-          folderId
-        }))
+        ...remainingMemberships,
+        ...newMemberships
       ]
     })
   }
 
 
-// ========================================
-// Remove all custom memberships for a word
-// ========================================
+  // ========================================
+  // Remove all memberships for one word
+  // ========================================
 
   function removeWordMemberships(
     wordId: string
   ): boolean {
 
-    return setWordFolders(wordId, [])
+    return removeImportedWordMemberships([
+      wordId
+    ])
+
   }
 
 
-// ========================================
-// Legacy folder word retrieval
-// ========================================
+  // ========================================
+  // NEW: Assign imported vocabulary
+  // to multiple custom folders
+  // ========================================
 
-  function getFolderWordIds(
-    folderId: string
-  ): string[] {
+  function assignImportedWords(
+    wordIds: string[],
+    folderIds: string[]
+  ): boolean {
 
-    const descendants = new Set(
-      getDescendantIds(
-        nodes,
-        folderId
+    const currentData = dataRef.current
+
+    const uniqueWordIds = [
+      ...new Set(wordIds)
+    ]
+
+    const uniqueFolderIds = [
+      ...new Set(folderIds)
+    ]
+
+    // Nothing to assign.
+
+    if (uniqueWordIds.length === 0) {
+      return true
+    }
+
+    // Reject duplicate or empty vocabulary IDs.
+
+    if (
+      uniqueWordIds.length !== wordIds.length ||
+
+      uniqueWordIds.some(
+        id => !id.trim()
+      )
+    ) {
+      setError(
+        'The import contains invalid vocabulary IDs.'
+      )
+
+      return false
+    }
+
+    // Only custom folders can receive
+    // explicit folder memberships.
+
+    const validFolderIds = new Set(
+      currentData.folders.map(
+        folder => folder.id
       )
     )
 
-    return [
-      ...new Set(
-        data.memberships
-          .filter(item =>
-            descendants.has(item.folderId)
-          )
-          .map(item => item.wordId)
+    if (
+      uniqueFolderIds.some(
+        id => !validFolderIds.has(id)
       )
-    ]
+    ) {
+      setError(
+        'One or more import destination folders ' +
+        'do not exist.'
+      )
+
+      return false
+    }
+
+    // Prevent imported IDs from colliding
+    // with existing folder memberships.
+
+    const importedIdSet = new Set(
+      uniqueWordIds
+    )
+
+    if (
+      currentData.memberships.some(
+        membership =>
+          importedIdSet.has(
+            membership.wordId
+          )
+      )
+    ) {
+      setError(
+        'One or more imported vocabulary IDs ' +
+        'already have folder memberships.'
+      )
+
+      return false
+    }
+
+    // No custom memberships are needed
+    // for academic-only or default assignments.
+
+    if (uniqueFolderIds.length === 0) {
+      return true
+    }
+
+    // Generate every word-folder combination.
+
+    const newMemberships =
+      uniqueWordIds.flatMap(wordId =>
+
+        uniqueFolderIds.map(folderId => ({
+          wordId,
+          folderId
+        }))
+
+      )
+
+    // Save the entire membership batch.
+
+    return commitData({
+      ...currentData,
+
+      memberships: [
+        ...currentData.memberships,
+        ...newMemberships
+      ]
+    })
   }
 
 
-// ========================================
-// Hook interface
-// ========================================
+  // ========================================
+  // NEW: Remove imported memberships
+  // during rollback
+  // ========================================
+
+  function removeImportedWordMemberships(
+    wordIds: string[]
+  ): boolean {
+
+    if (wordIds.length === 0) {
+      return true
+    }
+
+    const currentData = dataRef.current
+
+    const importedIdSet = new Set(wordIds)
+
+    const remainingMemberships =
+      currentData.memberships.filter(
+        membership =>
+          !importedIdSet.has(
+            membership.wordId
+          )
+      )
+
+    // Avoid unnecessary storage writes.
+
+    if (
+      remainingMemberships.length ===
+      currentData.memberships.length
+    ) {
+      return true
+    }
+
+    return commitData({
+      ...currentData,
+
+      memberships: remainingMemberships
+    })
+  }
+
+
+  // ========================================
+  // Retrieve a word's custom folder IDs
+  // ========================================
+
+  function getCustomWordFolderIds(
+    wordId: string
+  ): string[] {
+
+    return dataRef.current.memberships
+
+      .filter(
+        membership =>
+          membership.wordId === wordId
+      )
+
+      .map(
+        membership =>
+          membership.folderId
+      )
+  }
+
+
+  // ========================================
+  // Expose folder management interface
+  // ========================================
 
   return {
 
-    // Persistent custom folders.
+    // Folder data
+
     folders: data.folders,
 
-    // Unified Main, course, lesson,
-    // and custom folder nodes.
     nodes,
 
     memberships: data.memberships,
+
     error,
 
-    // Folder management.
+
+    // ========================================
+    // Folder management
+    // ========================================
+
     createFolder,
+
     renameFolder,
+
     moveFolder,
+
     deleteFolder,
 
-    // Membership management.
+
+    // ========================================
+    // Individual membership management
+    // ========================================
+
     assignWordToFolder,
+
     removeWordFromFolder,
+
     toggleMembership,
+
     setWordFolders,
+
     removeWordMemberships,
 
+
+    // ========================================
+    // Bulk membership management
+    // ========================================
+
+    assignImportedWords,
+
+    removeImportedWordMemberships,
+
+
+    // ========================================
+    // Custom membership retrieval
+    // ========================================
+
+    getCustomWordFolderIds,
+
     // Legacy compatibility.
-    getFolderWordIds,
-    getWordFolderIds: getCustomWordFolderIds,
 
-    // Hierarchy traversal.
-    getChildFolders: (parentId: string) =>
-      getChildFolders(nodes, parentId),
+    getWordFolderIds:
+      getCustomWordFolderIds,
 
-    getDescendantIds: (folderId: string) =>
-      getDescendantIds(nodes, folderId),
 
-    getAncestorIds: (folderId: string) =>
-      getAncestorIds(nodes, folderId),
+    // ========================================
+    // Folder hierarchy traversal
+    // ========================================
 
-    getFolderPath: (folderId: string) =>
-      getFolderPath(nodes, folderId),
-
-    canMoveFolder: (
-      folderId: string,
+    getChildFolders: (
       parentId: string
     ) =>
-      canMoveFolder(
+
+      getChildFolders(
         nodes,
-        folderId,
         parentId
       ),
 
-    // Unified vocabulary retrieval.
-    getWordLocations: (word: VocabularyWord) =>
+    getDescendantIds: (
+      folderId: string
+    ) =>
+
+      getDescendantIds(
+        nodes,
+        folderId
+      ),
+
+    getAncestorIds: (
+      folderId: string
+    ) =>
+
+      getAncestorIds(
+        nodes,
+        folderId
+      ),
+
+    getFolderPath: (
+      folderId: string
+    ) =>
+
+      getFolderPath(
+        nodes,
+        folderId
+      ),
+
+    canMoveFolder: (
+      folderId: string,
+      newParentId: string
+    ) =>
+
+      canMoveFolder(
+        nodes,
+        folderId,
+        newParentId
+      ),
+
+
+    // ========================================
+    // Unified vocabulary retrieval
+    // ========================================
+
+    getAllWordFolderIds: (
+      word: VocabularyWord
+    ) =>
+
       getWordFolderIds(
         word,
         nodes,
@@ -635,6 +970,7 @@ export function useFolders() {
       folderId: string,
       words: VocabularyWord[]
     ) =>
+
       getDirectFolderWords(
         folderId,
         nodes,
@@ -646,6 +982,7 @@ export function useFolders() {
       folderId: string,
       words: VocabularyWord[]
     ) =>
+
       getFolderWords(
         folderId,
         nodes,
@@ -657,6 +994,7 @@ export function useFolders() {
       selectedIds: string[],
       words: VocabularyWord[]
     ) =>
+
       getSelectedFolderWords(
         selectedIds,
         nodes,
@@ -664,11 +1002,16 @@ export function useFolders() {
         data.memberships
       ),
 
-    // Checkbox selection.
+
+    // ========================================
+    // Folder checkbox selection
+    // ========================================
+
     getFolderSelectionState: (
       folderId: string,
       selectedIds: string[]
     ) =>
+
       getFolderSelectionState(
         nodes,
         folderId,
@@ -679,10 +1022,12 @@ export function useFolders() {
       folderId: string,
       selectedIds: string[]
     ) =>
+
       toggleFolderSelection(
         nodes,
         folderId,
         selectedIds
       )
+
   }
 }

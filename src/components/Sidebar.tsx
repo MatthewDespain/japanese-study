@@ -79,7 +79,7 @@ function Sidebar() {
 
       <div className="sidebar-footer">
         <p lang="ja">毎日少しずつ。</p>
-        <span>A little every day.</span>
+        <span>--- Report Bug ---</span>
       </div>
     </aside>
   )

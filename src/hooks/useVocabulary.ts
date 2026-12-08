@@ -66,81 +66,105 @@ export function useVocabulary() {
   }
 
   // Add a single vocabulary word.
+
   function addWord(
     input: VocabularyInput,
     wordId: string = crypto.randomUUID()
   ): boolean {
 
+    return addWords(
+      [input],
+      [wordId]
+    )
+  }
+
+  // Add multiple vocabulary words.
+  function addWords(
+    inputs: VocabularyInput[],
+    wordIds?: string[]
+  ): boolean {
+
+    if (inputs.length === 0) {
+      return true
+    }
+
+    // Validate the number of preallocated IDs.
+
     if (
-      data.words.some(word => word.id === wordId)
+      wordIds !== undefined &&
+      wordIds.length !== inputs.length
+    ) {
+      return false
+    }
+
+    const ids = wordIds ??
+      inputs.map(() => crypto.randomUUID())
+
+    // Prevent duplicate or empty IDs.
+
+    if (
+      new Set(ids).size !== ids.length ||
+      ids.some(id => !id.trim())
+    ) {
+      return false
+    }
+
+    // Prevent collisions with existing vocabulary.
+
+    const existingIds = new Set(
+      data.words.map(word => word.id)
+    )
+
+    if (
+      ids.some(id => existingIds.has(id))
     ) {
       return false
     }
 
     const now = Date.now()
 
-    const newWord: VocabularyWord = {
-      ...input,
-      id: wordId,
-      createdAt: now,
-      updatedAt: now
-    }
+    // Create all vocabulary records.
 
-    const newCards = [
+    const newWords: VocabularyWord[] =
+      inputs.map((input, index) => ({
+        ...input,
 
+        id: ids[index],
+
+        createdAt: now,
+
+        updatedAt: now
+      }))
+
+    // Generate two independent flashcards
+    // for each vocabulary entry.
+
+    const newCards = newWords.flatMap(word => [
       createCard(
-        newWord.id,
+        word.id,
         'english-recall'
       ),
 
       createCard(
-        newWord.id,
+        word.id,
         'japanese-recall'
       )
+    ])
 
-    ]
+    // Save the entire batch together.
 
     return commitData({
-
       ...data,
 
       words: [
         ...data.words,
-        newWord
+        ...newWords
       ],
 
       cards: [
         ...data.cards,
         ...newCards
       ]
-
-    })
-  }
-
-  // Add multiple vocabulary words.
-  function addWords(inputs: VocabularyInput[]): boolean {
-    const now = Date.now()
-
-    const newWords: VocabularyWord[] =
-      inputs.map(input => ({
-        ...input,
-        id: crypto.randomUUID(),
-        createdAt: now,
-        updatedAt: now
-      }))
-
-    // Generate two independent flashcards per word.
-    const newCards = newWords.flatMap(word => [
-      createCard(word.id, 'english-recall'),
-      createCard(word.id, 'japanese-recall')
-    ])
-
-    return commitData({
-      ...data,
-
-      words: [...data.words, ...newWords],
-
-      cards: [...data.cards, ...newCards]
     })
   }
 

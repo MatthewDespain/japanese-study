@@ -137,17 +137,6 @@ export default function PartOfSpeechPicker({
           triggerRef.current?.focus()
         }
       }}
-
-      onBlur={event => {
-
-        if (
-          !event.currentTarget.contains(
-            event.relatedTarget
-          )
-        ) {
-          setOpen(false)
-        }
-      }}
     >
 
       <button
@@ -211,25 +200,19 @@ export default function PartOfSpeechPicker({
 
             <label
               key={part}
-              className="pos-picker-option"
+              className={`pos-picker-option ${
+                value.includes(part) ? 'selected' : ''
+              }`}
             >
 
               <input
                 type="checkbox"
-
-                checked={
-                  value.includes(part)
-                }
-
-                onChange={() =>
-                  togglePart(part)
-                }
+                checked={value.includes(part)}
+                onChange={() => togglePart(part)}
               />
 
               <span
-                className={
-                  `vocab-pos-tag ${PART_OF_SPEECH_CLASSES[part]}`
-                }
+                className={`vocab-pos-tag ${PART_OF_SPEECH_CLASSES[part]}`}
               >
                 {part}
               </span>

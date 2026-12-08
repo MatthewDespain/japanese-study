@@ -17,7 +17,6 @@ import VocabLibrary from '../components/vocab/VocabLibrary'
 
 import '../styles/vocab.css'
 
-
 // ========================================
 // Vocabulary tab types
 // ========================================
@@ -87,6 +86,8 @@ export default function Vocab() {
     storageError,
 
     addWord,
+
+    addWords,
 
     updateWord,
 
@@ -283,6 +284,8 @@ export default function Vocab() {
           words={words}
 
           onAdd={addWord}
+
+          onAddWords={addWords}
 
           onUpdate={updateWord}
 
