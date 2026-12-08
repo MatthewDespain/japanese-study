@@ -1,15 +1,9 @@
 
-import { useState } from 'react'
-
 import {
   ChevronRight,
   ChevronDown,
   Folder,
-  FolderOpen,
-  FolderPlus,
-  MoreHorizontal,
-  Pencil,
-  Trash2
+  FolderOpen
 } from 'lucide-react'
 
 import type {
@@ -18,7 +12,12 @@ import type {
 } from '../../../types/folder'
 
 import FolderCheckbox from './FolderCheckbox'
+import FolderContextMenu from './FolderContextMenu'
 
+
+// ========================================
+// Component types
+// ========================================
 
 interface FolderNodeProps {
 
@@ -57,13 +56,23 @@ interface FolderNodeProps {
     folderId: string
   ) => void
 
+  onMove: (
+    folderId: string
+  ) => void
+
   onDelete: (
     folderId: string
   ) => void
 }
 
 
-function FolderNode(props: FolderNodeProps) {
+// ========================================
+// Recursive folder node
+// ========================================
+
+export default function FolderNode(
+  props: FolderNodeProps
+) {
 
   const {
     node,
@@ -76,11 +85,14 @@ function FolderNode(props: FolderNodeProps) {
     onNavigate,
     onCreate,
     onRename,
+    onMove,
     onDelete
   } = props
 
-  const [menuOpen, setMenuOpen] =
-    useState(false)
+
+  // ========================================
+  // Folder state
+  // ========================================
 
   const children = getChildren(node.id)
 
@@ -91,46 +103,54 @@ function FolderNode(props: FolderNodeProps) {
   const selectionState =
     getSelectionState(node.id)
 
-  const isCustom = node.type === 'custom'
-
   const FolderIcon =
-    expanded && hasChildren
-      ? FolderOpen
-      : Folder
+      expanded && hasChildren
+        ? FolderOpen
+        : Folder
 
+
+  // ========================================
+  // Render folder
+  // ========================================
 
   return (
+
     <div className="explorer-node">
 
       <div
-        className={
-          `explorer-row ${
-            selectionState === 'checked'
-              ? 'selected'
-              : ''
-          } ${
-            node.type === 'root'
-              ? 'root-folder'
-              : ''
-          }`
-        }
+        className={[
+          'explorer-row',
+
+          selectionState === 'checked'
+            ? 'selected'
+            : '',
+
+          node.type === 'root'
+            ? 'root-folder'
+            : ''
+        ].join(' ')}
+
         style={{
           paddingLeft: `${8 + depth * 16}px`
         }}
       >
 
-        {/* Expand / collapse */}
+
+        {/* Expand or collapse */}
 
         <button
           type="button"
           className="explorer-expand-button"
           disabled={!hasChildren}
+
           aria-label={
             `${expanded ? 'Collapse' : 'Expand'} ${node.name}`
           }
+
           aria-expanded={
             hasChildren ? expanded : undefined
           }
+
           onClick={() =>
             onToggleExpanded(node.id)
           }
@@ -145,32 +165,32 @@ function FolderNode(props: FolderNodeProps) {
         </button>
 
 
-        {/* Folder checkbox */}
+        {/* Folder selection checkbox */}
 
         <FolderCheckbox
           state={selectionState}
+
           label={`Select ${node.name}`}
+
           onChange={() =>
             onToggleSelection(node.id)
           }
         />
 
 
-        {/* Folder name and icon */}
+        {/* Folder navigation */}
 
         <button
           type="button"
           className="explorer-folder-button"
           title={node.name}
+
           onClick={() =>
             onNavigate(node.id)
           }
         >
 
-          <FolderIcon
-            size={17}
-            strokeWidth={1.7}
-          />
+          <FolderIcon size={17} />
 
           <span>
             {node.name}
@@ -179,114 +199,41 @@ function FolderNode(props: FolderNodeProps) {
         </button>
 
 
-        {/* Folder actions */}
+        {/* Reusable context menu */}
 
-        <div className="explorer-menu-wrapper">
-
-          <button
-            type="button"
-            className="explorer-menu-button"
-            aria-label={`Actions for ${node.name}`}
-            aria-expanded={menuOpen}
-            onClick={() =>
-              setMenuOpen(previous => !previous)
-            }
-          >
-            <MoreHorizontal size={17} />
-          </button>
-
-
-          {menuOpen && (
-            <>
-
-              <button
-                type="button"
-                className="explorer-menu-backdrop"
-                aria-label="Close folder actions"
-                onClick={() => setMenuOpen(false)}
-              />
-
-              <div
-                className="explorer-context-menu"
-                onKeyDown={event => {
-                  if (event.key === 'Escape') {
-                    setMenuOpen(false)
-                  }
-                }}
-              >
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false)
-                    onCreate(node.id)
-                  }}
-                >
-                  <FolderPlus size={15} />
-                  New subfolder
-                </button>
-
-
-                {isCustom && (
-                  <>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onRename(node.id)
-                      }}
-                    >
-                      <Pencil size={15} />
-                      Rename
-                    </button>
-
-                    <div className="explorer-menu-divider" />
-
-                    <button
-                      type="button"
-                      className="explorer-danger-action"
-                      onClick={() => {
-                        setMenuOpen(false)
-                        onDelete(node.id)
-                      }}
-                    >
-                      <Trash2 size={15} />
-                      Delete folder
-                    </button>
-
-                  </>
-                )}
-
-              </div>
-
-            </>
-          )}
-
-        </div>
+        <FolderContextMenu
+          node={node}
+          onCreate={onCreate}
+          onRename={onRename}
+          onMove={onMove}
+          onDelete={onDelete}
+        />
 
       </div>
 
 
-      {/* Recursively render child folders */}
+      {/* Recursive child folders */}
 
       {expanded && hasChildren && (
+
         <div className="explorer-children">
 
           {children.map(child => (
+
             <FolderNode
               {...props}
               key={child.id}
               node={child}
               depth={depth + 1}
             />
+
           ))}
 
         </div>
+
       )}
 
     </div>
+
   )
 }
-
-export default FolderNode

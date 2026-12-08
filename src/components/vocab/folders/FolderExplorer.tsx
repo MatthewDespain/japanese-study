@@ -1,4 +1,6 @@
 
+import { useState } from 'react'
+
 import {
   FolderPlus,
   ChevronsDown,
@@ -12,11 +14,17 @@ import {
 
 import type {
   FolderNode as FolderNodeData,
+  FolderMembership,
   FolderSelectionState
 } from '../../../types/folder'
 
+import type {
+  VocabularyWord
+} from '../../../types/vocab'
+
 import {
-  getChildFolders
+  getChildFolders,
+  getAncestorIds
 } from '../../../utils/folderUtils'
 
 import {
@@ -24,13 +32,24 @@ import {
 } from '../../../hooks/useFolderExpansion'
 
 import FolderNode from './FolderNode'
+import FolderForm from './FolderForm'
+import FolderMoveDialog from './FolderMoveDialog'
+import FolderDeleteDialog from './FolderDeleteDialog'
 
 import '../../../styles/folderExplorer.css'
 
 
+// ========================================
+// Component types
+// ========================================
+
 interface FolderExplorerProps {
 
   nodes: FolderNodeData[]
+
+  words: VocabularyWord[]
+
+  memberships: FolderMembership[]
 
   getSelectionState: (
     folderId: string
@@ -54,122 +73,210 @@ interface FolderExplorerProps {
     name: string
   ) => boolean
 
+  onMove: (
+    folderId: string,
+    parentId: string
+  ) => boolean
+
   onDelete: (
     folderId: string
   ) => boolean
 }
 
 
-function FolderExplorer({
+// ========================================
+// Dialog state
+// ========================================
+
+type FolderDialogState =
+  | {
+      type: 'create'
+      parentId: string
+    }
+  | {
+      type: 'rename'
+      folderId: string
+    }
+  | {
+      type: 'move'
+      folderId: string
+    }
+  | {
+      type: 'delete'
+      folderId: string
+    }
+  | null
+
+
+// ========================================
+// Folder explorer component
+// ========================================
+
+export default function FolderExplorer({
   nodes,
+  words,
+  memberships,
   getSelectionState,
   onToggleSelection,
   onNavigate,
   onCreate,
   onRename,
+  onMove,
   onDelete
 }: FolderExplorerProps) {
 
-  const expansion = useFolderExpansion()
+
+  // ========================================
+  // State
+  // ========================================
+
+  const [dialog, setDialog] =
+    useState<FolderDialogState>(null)
+
+  const expansion =
+    useFolderExpansion()
+
+
+  // ========================================
+  // Root folders
+  // ========================================
 
   const roots = ROOT_FOLDER_IDS.flatMap(
-  rootId => {
+    rootId => {
 
-    const root = nodes.find(
-      node => node.id === rootId
-    )
+      const root = nodes.find(
+        node => node.id === rootId
+      )
 
-    return root ? [root] : []
+      return root ? [root] : []
+    }
+  )
+
+
+  // ========================================
+  // Active dialog folder
+  // ========================================
+
+  const activeFolder =
+    dialog && dialog.type !== 'create'
+
+      ? nodes.find(
+          node => node.id === dialog.folderId
+        )
+
+      : undefined
+
+
+  // ========================================
+  // Open folder dialogs
+  // ========================================
+
+  function handleCreate(parentId: string) {
+
+    setDialog({
+      type: 'create',
+      parentId
+    })
   }
-)
+
+  function handleRename(folderId: string) {
+
+    setDialog({
+      type: 'rename',
+      folderId
+    })
+  }
+
+  function handleMove(folderId: string) {
+
+    setDialog({
+      type: 'move',
+      folderId
+    })
+  }
+
+  function handleDelete(folderId: string) {
+
+    setDialog({
+      type: 'delete',
+      folderId
+    })
+  }
+
+  function closeDialog() {
+    setDialog(null)
+  }
+
 
   // ========================================
-  // Create folder
+  // Expand a folder and its ancestors
   // ========================================
 
-  function handleCreate(
+  function revealFolder(folderId: string) {
+
+    expansion.expandAll([
+      ...expansion.expandedIds,
+      ...getAncestorIds(nodes, folderId),
+      folderId
+    ])
+  }
+
+
+  // ========================================
+  // Save new folder
+  // ========================================
+
+  function saveNewFolder(
+    name: string,
     parentId: string
-  ) {
+  ): boolean {
 
-    const name = window.prompt(
-      'Enter a folder name:'
-    )
+    const saved = onCreate(name, parentId)
 
-    if (name === null) {
-      return
+    if (saved) {
+      revealFolder(parentId)
     }
 
-    if (onCreate(name, parentId)) {
-      expansion.expandFolder(parentId)
-    }
+    return saved
   }
 
 
   // ========================================
-  // Rename folder
+  // Save moved folder
   // ========================================
 
-  function handleRename(
-    folderId: string
-  ) {
+  function saveMovedFolder(
+    folderId: string,
+    parentId: string
+  ): boolean {
 
-    const folder = nodes.find(
-      node => node.id === folderId
-    )
+    const saved = onMove(folderId, parentId)
 
-    if (!folder || folder.type !== 'custom') {
-      return
+    if (saved) {
+      revealFolder(parentId)
     }
 
-    const name = window.prompt(
-      'Rename folder:',
-      folder.name
-    )
-
-    if (name !== null) {
-      onRename(folderId, name)
-    }
+    return saved
   }
 
 
   // ========================================
-  // Delete folder
-  // ========================================
-
-  function handleDelete(
-    folderId: string
-  ) {
-
-    const folder = nodes.find(
-      node => node.id === folderId
-    )
-
-    if (!folder || folder.type !== 'custom') {
-      return
-    }
-
-    const confirmed = window.confirm(
-      `Delete "${folder.name}" and its subfolders?\n\n` +
-      'Vocabulary and flashcard progress will be preserved.'
-    )
-
-    if (confirmed) {
-      onDelete(folderId)
-    }
-  }
-
-
-  // ========================================
-  // Render
+  // Render explorer
   // ========================================
 
   return (
+
     <aside
       className="folder-explorer"
       aria-label="Vocabulary folders"
     >
 
-      <header className="explorer-header">
+
+      {/* ========================================
+          Explorer header
+          ======================================== */}
+
+      <div className="explorer-header">
 
         <h3>Folders</h3>
 
@@ -180,11 +287,14 @@ function FolderExplorer({
             className="explorer-header-button"
             title="New folder"
             aria-label="New folder"
+
             onClick={() =>
-              handleCreate(CUSTOM_CONTENT_FOLDER_ID)
+              handleCreate(
+                CUSTOM_CONTENT_FOLDER_ID
+              )
             }
           >
-            <FolderPlus size={18} />
+            <FolderPlus size={17} />
           </button>
 
           <button
@@ -192,6 +302,7 @@ function FolderExplorer({
             className="explorer-header-button"
             title="Expand all"
             aria-label="Expand all folders"
+
             onClick={() =>
               expansion.expandAll(
                 nodes.map(node => node.id)
@@ -206,16 +317,23 @@ function FolderExplorer({
             className="explorer-header-button"
             title="Collapse all"
             aria-label="Collapse all folders"
-            onClick={expansion.collapseAll}
+
+            onClick={() =>
+              expansion.collapseAll()
+            }
           >
             <ChevronsUp size={17} />
           </button>
 
         </div>
 
-      </header>
+      </div>
 
-      
+
+      {/* ========================================
+          Dual-root folder tree
+          ======================================== */}
+
       <div className="explorer-tree">
 
         {roots.map(root => (
@@ -249,21 +367,12 @@ function FolderExplorer({
                 onToggleSelection
               }
 
-              onNavigate={
-                onNavigate
-              }
+              onNavigate={onNavigate}
 
-              onCreate={
-                handleCreate
-              }
-
-              onRename={
-                handleRename
-              }
-
-              onDelete={
-                handleDelete
-              }
+              onCreate={handleCreate}
+              onRename={handleRename}
+              onMove={handleMove}
+              onDelete={handleDelete}
             />
 
           </div>
@@ -273,8 +382,100 @@ function FolderExplorer({
       </div>
 
 
+      {/* ========================================
+          Create folder dialog
+          ======================================== */}
+
+      {dialog?.type === 'create' && (
+
+        <FolderForm
+          key={`create:${dialog.parentId}`}
+          mode="create"
+          nodes={nodes}
+          parentId={dialog.parentId}
+
+          onSave={name =>
+            saveNewFolder(
+              name,
+              dialog.parentId
+            )
+          }
+
+          onClose={closeDialog}
+        />
+
+      )}
+
+
+      {/* ========================================
+          Rename folder dialog
+          ======================================== */}
+
+      {dialog?.type === 'rename' &&
+       activeFolder?.type === 'custom' && (
+
+        <FolderForm
+          key={`rename:${activeFolder.id}`}
+          mode="rename"
+          nodes={nodes}
+          folder={activeFolder}
+
+          parentId={
+            activeFolder.parentId ??
+            CUSTOM_CONTENT_FOLDER_ID
+          }
+
+          onSave={name =>
+            onRename(
+              activeFolder.id,
+              name
+            )
+          }
+
+          onClose={closeDialog}
+        />
+
+      )}
+
+
+      {/* ========================================
+          Move folder dialog
+          ======================================== */}
+
+      {dialog?.type === 'move' &&
+       activeFolder?.type === 'custom' && (
+
+        <FolderMoveDialog
+          key={`move:${activeFolder.id}`}
+          nodes={nodes}
+          folder={activeFolder}
+          onMove={saveMovedFolder}
+          onClose={closeDialog}
+        />
+
+      )}
+
+
+      {/* ========================================
+          Delete folder dialog
+          ======================================== */}
+
+      {dialog?.type === 'delete' &&
+       activeFolder?.type === 'custom' && (
+
+        <FolderDeleteDialog
+          key={`delete:${activeFolder.id}`}
+          nodes={nodes}
+          folder={activeFolder}
+          words={words}
+          memberships={memberships}
+          onDelete={onDelete}
+          onClose={closeDialog}
+        />
+
+      )}
+
     </aside>
+
   )
 }
-
-export default FolderExplorer

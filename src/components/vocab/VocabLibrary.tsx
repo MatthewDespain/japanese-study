@@ -575,7 +575,12 @@ function VocabLibrary({
             ======================================== */}
 
         <FolderExplorer
+
           nodes={folderManager.nodes}
+
+          words={words}
+
+          memberships={folderManager.memberships}
 
           getSelectionState={
             folderSelection.getSelectionState
@@ -597,9 +602,14 @@ function VocabLibrary({
             folderManager.renameFolder
           }
 
+          onMove={
+            folderManager.moveFolder
+          }
+
           onDelete={
             folderManager.deleteFolder
           }
+
         />
 
 

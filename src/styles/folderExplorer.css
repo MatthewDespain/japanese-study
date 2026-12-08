@@ -340,3 +340,46 @@
   width: 18px;
   height: 18px;
 }
+
+/* ========================================
+   Folder management context menu
+   ======================================== */
+
+.explorer-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.explorer-menu-button[aria-expanded="true"] {
+  opacity: 1;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.explorer-context-menu {
+  min-width: 180px;
+}
+
+.explorer-context-menu button {
+  white-space: nowrap;
+}
+
+.explorer-context-menu button svg {
+  flex-shrink: 0;
+}
+
+.explorer-menu-divider {
+  height: 1px;
+
+  margin: 5px 3px;
+
+  background: var(--color-border);
+}
+
+.explorer-context-menu
+.explorer-danger-action:hover {
+  background: #fff0f0;
+
+  color: var(--color-secondary);
+}

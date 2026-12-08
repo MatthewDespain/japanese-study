@@ -1,0 +1,567 @@
+
+/* ========================================
+   Shared folder dialog
+   ======================================== */
+
+.folder-dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+
+  margin: auto;
+  padding: 28px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.12);
+
+  overflow-y: auto;
+}
+
+.folder-dialog::backdrop {
+  background: rgba(35, 35, 35, 0.32);
+  backdrop-filter: blur(2px);
+}
+
+
+/* ========================================
+   Dialog header
+   ======================================== */
+
+.folder-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.folder-dialog-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.folder-dialog-header p {
+  margin-top: 6px;
+
+  color: var(--color-text-secondary);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   Dialog content
+   ======================================== */
+
+.folder-dialog-content {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.folder-dialog-label {
+  display: block;
+
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.folder-dialog-hint {
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   Folder location card
+   ======================================== */
+
+.folder-dialog-location {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+  padding: 15px;
+
+  background: var(--color-sidebar);
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.folder-dialog-location-row {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.folder-dialog-location-row svg {
+  flex-shrink: 0;
+
+  color: var(--color-primary);
+}
+
+.folder-dialog-location-row span,
+.folder-dialog-location-row strong {
+  overflow-wrap: anywhere;
+}
+
+.folder-dialog-location small {
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+
+/* ========================================
+   Form fields
+   ======================================== */
+
+.folder-dialog-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+}
+
+.folder-dialog-field > span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.folder-dialog-field input {
+  width: 100%;
+
+  padding: 12px 14px;
+
+  background: var(--color-background);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  font-family: var(--font-main);
+  font-size: 14px;
+
+  outline: none;
+
+  transition: border-color 0.15s ease;
+}
+
+.folder-dialog-field input:focus {
+  border-color: var(--color-primary);
+}
+
+.folder-dialog-field input[aria-invalid="true"] {
+  border-color: var(--color-secondary);
+}
+
+
+/* ========================================
+   Destination preview
+   ======================================== */
+
+.folder-dialog-preview {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+  padding: 14px;
+
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+
+  border-radius: 7px;
+
+  font-size: 13px;
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.folder-dialog-preview .folder-dialog-label {
+  color: var(--color-primary);
+}
+
+.folder-dialog-preview strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.folder-dialog-preview p {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   Validation errors
+   ======================================== */
+
+.folder-dialog-error {
+  padding: 12px 14px;
+
+  background: #fff0f0;
+  color: var(--color-secondary);
+
+  border: 1px solid #ebc7c7;
+  border-radius: 7px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   Dialog footer
+   ======================================== */
+
+.folder-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.folder-dialog .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  border: none;
+
+  cursor: pointer;
+}
+
+.folder-dialog .primary-button:disabled,
+.folder-dialog .secondary-button:disabled,
+.folder-danger-button:disabled {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+}
+
+
+/* ========================================
+   Folder picker container
+   ======================================== */
+
+.folder-picker {
+  max-height: 280px;
+
+  padding: 7px;
+
+  overflow: auto;
+
+  background: var(--color-surface);
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.folder-picker-node {
+  min-width: 0;
+}
+
+
+/* ========================================
+   Folder picker row
+   ======================================== */
+
+.folder-picker-row {
+  display: flex;
+  align-items: center;
+
+  min-height: 37px;
+
+  gap: 5px;
+  padding: 3px 8px 3px 0;
+
+  border-radius: 6px;
+}
+
+.folder-picker-row:not(.disabled):hover {
+  background: var(--color-sidebar);
+}
+
+.folder-picker-row.selected {
+  background: var(--color-primary-light);
+}
+
+.folder-picker-row.selected:hover {
+  background: var(--color-primary-light);
+}
+
+.folder-picker-row.disabled
+.folder-picker-select {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+
+/* ========================================
+   Picker expansion button
+   ======================================== */
+
+.folder-picker-expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 18px;
+  height: 26px;
+
+  padding: 0;
+
+  background: transparent;
+
+  color: var(--color-text-secondary);
+
+  border: none;
+  border-radius: 4px;
+
+  flex-shrink: 0;
+
+  cursor: pointer;
+}
+
+.folder-picker-expand:not(:disabled):hover {
+  background: var(--color-primary-light);
+}
+
+.folder-picker-expand:disabled {
+  cursor: default;
+}
+
+
+/* ========================================
+   Picker folder selection
+   ======================================== */
+
+.folder-picker-select {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+  min-width: 0;
+
+  gap: 8px;
+  padding: 7px 2px;
+
+  background: transparent;
+  color: var(--color-text);
+
+  border: none;
+
+  font-size: 12px;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.folder-picker-select svg {
+  flex-shrink: 0;
+
+  color: var(--color-primary);
+}
+
+.folder-picker-select span {
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.folder-picker-check {
+  margin-left: auto;
+}
+
+.folder-picker-row.selected
+.folder-picker-select {
+  color: var(--color-primary);
+
+  font-weight: 600;
+}
+
+
+/* ========================================
+   Folder deletion warning
+   ======================================== */
+
+.folder-delete-warning {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+  padding: 15px;
+
+  background: #fff4f3;
+  color: var(--color-secondary);
+
+  border: 1px solid #ebc7c7;
+  border-radius: 8px;
+}
+
+.folder-delete-warning svg {
+  flex-shrink: 0;
+}
+
+.folder-delete-warning strong {
+  display: block;
+
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.folder-delete-warning p {
+  margin-top: 5px;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ========================================
+   Deletion impact summary
+   ======================================== */
+
+.folder-delete-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.folder-delete-summary > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+  padding: 16px;
+
+  background: var(--color-background);
+
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.folder-delete-summary strong {
+  color: var(--color-text);
+
+  font-size: 25px;
+  font-weight: 600;
+}
+
+.folder-delete-summary span {
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   Destructive action button
+   ======================================== */
+
+.folder-danger-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  padding: 12px 18px;
+
+  background: var(--color-secondary);
+  color: white;
+
+  border: none;
+  border-radius: 7px;
+
+  font-family: var(--font-main);
+  font-size: 13px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition: background-color 0.15s ease;
+}
+
+.folder-danger-button:not(:disabled):hover {
+  background: #a33b3d;
+}
+
+
+/* ========================================
+   Responsive dialog layout
+   ======================================== */
+
+@media (max-width: 650px) {
+
+  .folder-dialog {
+    width: calc(100% - 24px);
+
+    padding: 20px;
+  }
+
+  .folder-dialog-header {
+    margin-bottom: 20px;
+  }
+
+  .folder-dialog-header h2 {
+    font-size: 18px;
+  }
+
+  .folder-dialog-content {
+    gap: 15px;
+  }
+
+  .folder-dialog-footer {
+    gap: 8px;
+  }
+
+  .folder-delete-summary {
+    gap: 8px;
+  }
+
+  .folder-delete-summary > div {
+    padding: 12px;
+  }
+
+  .folder-picker {
+    max-height: 240px;
+  }
+}
