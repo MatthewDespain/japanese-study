@@ -1,4 +1,3 @@
-
 import type {
   VocabularyData,
   VocabularyWord
@@ -11,10 +10,20 @@ import {
 } from '../data/courses'
 
 import {
-  normalizePartOfSpeech
+  normalizePartsOfSpeech
 } from '../data/partsOfSpeech'
 
+
+// ========================================
+// Storage configuration
+// ========================================
+
 const STORAGE_KEY = 'japanese-study-vocab-v1'
+
+
+// ========================================
+// Legacy vocabulary types
+// ========================================
 
 type LegacyVocabularyWord =
   Omit<VocabularyWord, 'lesson'> & {
@@ -29,7 +38,13 @@ interface LegacyVocabularyData {
   cards: VocabularyData['cards']
 }
 
+
+// ========================================
+// Empty vocabulary data
+// ========================================
+
 export function createEmptyVocabulary(): VocabularyData {
+
   return {
     version: 3,
     words: [],
@@ -37,8 +52,15 @@ export function createEmptyVocabulary(): VocabularyData {
   }
 }
 
+
+// ========================================
+// Load vocabulary
+// ========================================
+
 export function loadVocabulary(): VocabularyData {
-  const saved = localStorage.getItem(STORAGE_KEY)
+
+  const saved =
+    localStorage.getItem(STORAGE_KEY)
 
   if (!saved) {
     return createEmptyVocabulary()
@@ -46,6 +68,11 @@ export function loadVocabulary(): VocabularyData {
 
   const data =
     JSON.parse(saved) as LegacyVocabularyData
+
+
+  // ========================================
+  // Validate stored data
+  // ========================================
 
   if (
     !Array.isArray(data.words) ||
@@ -64,12 +91,32 @@ export function loadVocabulary(): VocabularyData {
     )
   }
 
+
+  // ========================================
+  // Normalize vocabulary records
+  // ========================================
+
   const words: VocabularyWord[] =
     data.words.map(word => {
-      let furigana = word.furigana
 
-      // Preserve the version 1 furigana migration.
-      if (data.version === 1) {
+
+      // ========================================
+      // Optional Furigana
+      // ========================================
+
+      let furigana =
+        word.furigana ?? ''
+
+
+      // ========================================
+      // Preserve version 1 Furigana migration
+      // ========================================
+
+      if (
+        data.version === 1 &&
+        furigana.trim()
+      ) {
+
         const bracketed = `[${furigana}]`
 
         if (
@@ -77,6 +124,7 @@ export function loadVocabulary(): VocabularyData {
             word.japanese,
             furigana
           ) &&
+
           parseFurigana(
             word.japanese,
             bracketed
@@ -86,27 +134,58 @@ export function loadVocabulary(): VocabularyData {
         }
       }
 
+
+      // ========================================
+      // Validate academic assignment
+      // ========================================
+
       const lesson =
         word.lesson &&
+
         isValidCourseLesson(
           word.course,
           word.lesson
         )
+
           ? word.lesson
+
           : ''
 
+
+      // ========================================
+      // Restore vocabulary record
+      // ========================================
+
       return {
+
         id: word.id,
+
         japanese: word.japanese,
+
         furigana,
+
         meaning: word.meaning,
-        partOfSpeech: normalizePartOfSpeech(word.partOfSpeech),
+
+        partOfSpeech:
+          normalizePartsOfSpeech(
+            word.partOfSpeech ?? ''
+          ),
+
         course: word.course,
+
         lesson,
+
         createdAt: word.createdAt,
+
         updatedAt: word.updatedAt
+
       }
     })
+
+
+  // ========================================
+  // Return vocabulary and existing flashcards
+  // ========================================
 
   return {
     version: 3,
@@ -115,9 +194,15 @@ export function loadVocabulary(): VocabularyData {
   }
 }
 
+
+// ========================================
+// Save vocabulary
+// ========================================
+
 export function saveVocabulary(
   data: VocabularyData
 ): void {
+
   localStorage.setItem(
     STORAGE_KEY,
     JSON.stringify(data)

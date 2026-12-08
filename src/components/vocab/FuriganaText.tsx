@@ -17,8 +17,16 @@ function FuriganaText({
   furigana,
   showFurigana = true
 }: FuriganaTextProps) {
-  if (!showFurigana) {
-    return <span lang="ja">{japanese}</span>
+  if (
+    !showFurigana ||
+    !furigana.trim()
+  ) {
+
+    return (
+      <span lang="ja">
+        {japanese}
+      </span>
+    )
   }
 
   const segments = parseFurigana(

@@ -14,13 +14,18 @@ import type {
   VocabularyWord
 } from '../../types/vocab'
 
-import {
-  isValidCourseLesson
-} from '../../data/courses'
+import type {
+  FolderNode
+} from '../../types/folder'
+
+import type {
+  VocabularyFolderAssignment
+} from '../../types/folderAssignment'
 
 import {
-  PARTS_OF_SPEECH,
-  normalizePartOfSpeech
+  normalizePartsOfSpeech,
+  parsePartsOfSpeech,
+  formatPartsOfSpeech
 } from '../../data/partsOfSpeech'
 
 import {
@@ -28,24 +33,40 @@ import {
   getPlainReading
 } from '../../utils/furigana'
 
-import CourseSelector from './CourseSelector'
+import {
+  normalizeAssignment,
+  applyFolderAssignment
+} from '../../utils/folderAssignmentUtils'
+
 import FuriganaText from './FuriganaText'
+
+import PartOfSpeechPicker from './PartOfSpeechPicker'
+
+import VocabularyFolderPicker from
+  './folders/VocabularyFolderPicker'
 
 
 // ========================================
-// Component types
+// Component properties
 // ========================================
 
 interface VocabFormProps {
+
   word?: VocabularyWord
 
   words: VocabularyWord[]
 
+  nodes: FolderNode[]
+
+  initialAssignment: VocabularyFolderAssignment
+
   onSave: (
-    input: VocabularyInput
-  ) => boolean
+    input: VocabularyInput,
+    assignment: VocabularyFolderAssignment
+  ) => string | null
 
   onClose: () => void
+
 }
 
 
@@ -54,12 +75,19 @@ interface VocabFormProps {
 // ========================================
 
 const emptyInput: VocabularyInput = {
+
   japanese: '',
+
   furigana: '',
+
   meaning: '',
+
   partOfSpeech: '',
+
   course: '',
+
   lesson: ''
+
 }
 
 
@@ -74,6 +102,7 @@ function normalize(value: string): string {
     .trim()
     .toLowerCase()
     .replace(/\s+/g, ' ')
+
 }
 
 
@@ -81,12 +110,17 @@ function normalize(value: string): string {
 // Vocabulary form component
 // ========================================
 
-function VocabForm({
+export default function VocabForm({
+
   word,
   words,
+  nodes,
+  initialAssignment,
   onSave,
   onClose
+
 }: VocabFormProps) {
+
 
   const dialogRef =
     useRef<HTMLDialogElement>(null)
@@ -95,7 +129,7 @@ function VocabForm({
 
 
   // ========================================
-  // Form state
+  // Vocabulary form state
   // ========================================
 
   const [input, setInput] =
@@ -104,22 +138,48 @@ function VocabForm({
       if (word) {
 
         return {
+
           japanese: word.japanese,
+
           furigana: word.furigana,
+
           meaning: word.meaning,
 
           partOfSpeech:
-            normalizePartOfSpeech(
+            normalizePartsOfSpeech(
               word.partOfSpeech
             ),
 
           course: word.course,
+
           lesson: word.lesson
+
         }
       }
 
       return { ...emptyInput }
+
     })
+
+
+  // ========================================
+  // Folder assignment state
+  // ========================================
+
+  const [assignment, setAssignment] =
+    useState<VocabularyFolderAssignment>(() =>
+
+      normalizeAssignment(
+        initialAssignment,
+        nodes
+      )
+
+    )
+
+
+  // ========================================
+  // Validation state
+  // ========================================
 
   const [error, setError] =
     useState('')
@@ -130,29 +190,17 @@ function VocabForm({
   // ========================================
 
   const validFurigana = Boolean(
+
     input.japanese.trim() &&
+
     input.furigana.trim() &&
 
     parseFurigana(
       input.japanese.trim(),
       input.furigana.trim()
     )
+
   )
-
-
-  // ========================================
-  // Academic assignment state
-  // ========================================
-
-  const hasAcademicLocation = Boolean(
-    input.course || input.lesson
-  )
-
-  const validAcademicLocation =
-    isValidCourseLesson(
-      input.course,
-      input.lesson
-    )
 
 
   // ========================================
@@ -164,50 +212,46 @@ function VocabForm({
     const dialog = dialogRef.current
 
     if (dialog && !dialog.open) {
+
       dialog.showModal()
+
     }
 
     return () => {
 
       if (dialog?.open) {
+
         dialog.close()
+
       }
+
     }
 
   }, [])
 
 
   // ========================================
-  // Update individual form fields
+  // Update individual vocabulary fields
   // ========================================
 
   function updateField(
+
     field: keyof VocabularyInput,
+
     value: string
+
   ) {
 
     setInput(previous => ({
+
       ...previous,
+
       [field]: value
+
     }))
 
     setError('')
-  }
 
-
-  // ========================================
-  // Clear academic assignment
-  // ========================================
-
-  function clearAcademicLocation() {
-
-    setInput(previous => ({
-      ...previous,
-      course: '',
-      lesson: ''
-    }))
-
-    setError('')
   }
 
 
@@ -224,15 +268,30 @@ function VocabForm({
     setError('')
 
 
-    // Remove unnecessary whitespace.
+    // ========================================
+    // Clean vocabulary input
+    // ========================================
 
     const cleaned: VocabularyInput = {
-      japanese: input.japanese.trim(),
-      furigana: input.furigana.trim(),
-      meaning: input.meaning.trim(),
-      partOfSpeech: input.partOfSpeech.trim(),
-      course: input.course.trim(),
-      lesson: input.lesson.trim()
+
+      japanese:
+        input.japanese.trim(),
+
+      furigana:
+        input.furigana.trim(),
+
+      meaning:
+        input.meaning.trim(),
+
+      partOfSpeech:
+        normalizePartsOfSpeech(
+          input.partOfSpeech
+        ),
+
+      course: '',
+
+      lesson: ''
+
     }
 
 
@@ -240,67 +299,54 @@ function VocabForm({
     // Required-field validation
     // ========================================
 
-    // Course and lesson are now optional.
+    // Only Japanese and English meaning
+    // are required.
 
     if (
+
       !cleaned.japanese ||
-      !cleaned.furigana ||
-      !cleaned.meaning ||
-      !cleaned.partOfSpeech
+
+      !cleaned.meaning
+
     ) {
 
       setError(
-        'Please complete all required fields.'
+        'Japanese and English meaning are required.'
       )
 
       return
+
     }
 
 
     // ========================================
-    // Academic assignment validation
+    // Optional Furigana validation
     // ========================================
 
-    const hasAcademicAssignment = Boolean(
-      cleaned.course || cleaned.lesson
-    )
+    // Validate Furigana only when the user
+    // has provided a reading.
 
     if (
-      hasAcademicAssignment &&
 
-      !isValidCourseLesson(
-        cleaned.course,
-        cleaned.lesson
+      cleaned.furigana &&
+
+      !parseFurigana(
+        cleaned.japanese,
+        cleaned.furigana
       )
+
     ) {
 
       setError(
-        'Select a valid course and lesson, ' +
-        'or clear the academic location.'
+
+        'The furigana does not match the Japanese word. ' +
+
+        'Use brackets around kanji readings, such as [たの]しむ.'
+
       )
 
       return
-    }
 
-
-    // ========================================
-    // Furigana validation
-    // ========================================
-
-    const parsedFurigana = parseFurigana(
-      cleaned.japanese,
-      cleaned.furigana
-    )
-
-    if (!parsedFurigana) {
-
-      setError(
-        'The furigana does not match the ' +
-        'Japanese word. Use brackets around ' +
-        'kanji readings, such as [たの]しむ.'
-      )
-
-      return
     }
 
 
@@ -310,64 +356,141 @@ function VocabForm({
 
     const duplicate = words.some(existing => {
 
+
       // Exclude the word currently being edited.
 
       if (existing.id === word?.id) {
+
         return false
+
       }
 
+
+      // Compare Japanese words.
+
       const sameJapanese =
+
         normalize(existing.japanese) ===
+
         normalize(cleaned.japanese)
 
-      const sameReading =
-        normalize(
-          getPlainReading(existing.furigana)
-        ) ===
-        normalize(
-          getPlainReading(cleaned.furigana)
-        )
+
+      // Compare English meanings.
 
       const sameMeaning =
+
         normalize(existing.meaning) ===
+
         normalize(cleaned.meaning)
 
-      return (
-        sameJapanese &&
-        sameReading &&
-        sameMeaning
+
+      // Compare optional readings.
+
+      const existingReading = normalize(
+        getPlainReading(existing.furigana)
       )
+
+      const newReading = normalize(
+        getPlainReading(cleaned.furigana)
+      )
+
+
+      // If either reading is missing, matching
+      // Japanese and English meanings are
+      // considered duplicates.
+
+      const sameReading =
+
+        !existingReading ||
+
+        !newReading ||
+
+        existingReading === newReading
+
+
+      return (
+
+        sameJapanese &&
+
+        sameReading &&
+
+        sameMeaning
+
+      )
+
     })
+
 
     if (duplicate) {
 
       setError(
+
         'This vocabulary entry already exists. ' +
-        'You can organize the existing word ' +
-        'into additional folders instead.'
+
+        'You can organize the existing word into ' +
+
+        'additional folders instead.'
+
       )
 
       return
+
     }
 
 
     // ========================================
-    // Save vocabulary
+    // Validate folder assignments
     // ========================================
 
-    const saved = onSave(cleaned)
+    const validAssignment =
+      normalizeAssignment(
+        assignment,
+        nodes
+      )
 
-    if (saved) {
+
+    // ========================================
+    // Derive academic metadata
+    // ========================================
+
+    // Academic metadata remains internal.
+    // No USF assignment is required.
+
+    const finalInput =
+      applyFolderAssignment(
+
+        cleaned,
+
+        validAssignment,
+
+        nodes
+
+      )
+
+
+    // ========================================
+    // Save vocabulary and folder assignments
+    // ========================================
+
+    const saveError = onSave(
+
+      finalInput,
+
+      validAssignment
+
+    )
+
+
+    if (saveError === null) {
 
       onClose()
 
     } else {
 
-      setError(
-        'Unable to save vocabulary. ' +
-        'Please try again.'
-      )
+      setError(saveError)
+
     }
+
   }
 
 
@@ -378,8 +501,11 @@ function VocabForm({
   return (
 
     <dialog
+
       ref={dialogRef}
+
       className="vocab-modal"
+
       aria-labelledby="vocab-form-title"
 
       onCancel={event => {
@@ -387,7 +513,9 @@ function VocabForm({
         event.preventDefault()
 
         onClose()
+
       }}
+
     >
 
 
@@ -402,7 +530,9 @@ function VocabForm({
           <h2 id="vocab-form-title">
 
             {isEditing
+
               ? 'Edit vocabulary'
+
               : 'Add vocabulary'}
 
           </h2>
@@ -410,20 +540,30 @@ function VocabForm({
           <p>
 
             {isEditing
+
               ? 'Update this vocabulary entry.'
+
               : 'Add a new word to your study library.'}
 
           </p>
 
         </div>
 
+
         <button
+
           type="button"
+
           className="icon-button"
+
           aria-label="Close vocabulary form"
+
           onClick={onClose}
+
         >
+
           <X size={20} />
+
         </button>
 
       </div>
@@ -439,87 +579,127 @@ function VocabForm({
 
 
           {/* ========================================
-              Japanese word
+              Japanese word — Required
               ======================================== */}
 
           <label className="form-field">
 
             <span>
+
               Japanese *
+
             </span>
 
             <input
+
               type="text"
+
               lang="ja"
+
               className="japanese"
+
               placeholder="楽しむ"
+
               value={input.japanese}
+
               autoFocus
+
               required
 
               onChange={event =>
+
                 updateField(
+
                   'japanese',
+
                   event.target.value
+
                 )
+
               }
+
             />
 
           </label>
 
 
           {/* ========================================
-              Furigana
+              Furigana — Optional
               ======================================== */}
 
           <label className="form-field">
 
             <span>
-              Furigana *
+
+              Furigana
+
             </span>
 
             <input
+
               type="text"
+
               lang="ja"
+
               className="japanese"
+
               placeholder="[たの]しむ"
+
               value={input.furigana}
-              required
 
               onChange={event =>
+
                 updateField(
+
                   'furigana',
+
                   event.target.value
+
                 )
+
               }
+
             />
-
-            <small className="form-hint">
-
-              Place kanji readings inside brackets.
-
-            </small>
 
           </label>
 
 
           {/* ========================================
-              Live furigana preview
+              Live Furigana preview
               ======================================== */}
 
           <div className="furigana-preview">
 
             <small className="form-hint">
+
               Furigana preview
+
             </small>
 
-            {validFurigana ? (
+
+            {!input.japanese.trim() ? (
+
+              <span className="form-hint">
+
+                Enter a Japanese word to preview.
+
+              </span>
+
+            ) : !input.furigana.trim() ||
+                validFurigana ? (
 
               <div className="furigana-preview-word">
 
                 <FuriganaText
-                  japanese={input.japanese.trim()}
-                  furigana={input.furigana.trim()}
+
+                  japanese={
+                    input.japanese.trim()
+                  }
+
+                  furigana={
+                    input.furigana.trim()
+                  }
+
                 />
 
               </div>
@@ -528,11 +708,7 @@ function VocabForm({
 
               <span className="form-hint">
 
-                {input.japanese && input.furigana
-
-                  ? 'Check your furigana formatting.'
-
-                  : 'Enter Japanese and furigana to preview.'}
+                Check your furigana formatting.
 
               </span>
 
@@ -542,225 +718,129 @@ function VocabForm({
 
 
           {/* ========================================
-              English meaning
+              English meaning — Required
               ======================================== */}
 
           <label className="form-field full-width">
 
             <span>
+
               English meaning *
+
             </span>
 
-            <textarea
+            <input
+
+              type="text"
+
               placeholder="To enjoy"
-              rows={3}
+
               value={input.meaning}
+
               required
 
               onChange={event =>
+
                 updateField(
+
                   'meaning',
+
                   event.target.value
+
                 )
+
               }
+
             />
 
           </label>
 
 
           {/* ========================================
-              Part of speech
-              ======================================== */}
-
-          <label className="form-field full-width">
-
-            <span>
-              Part of speech *
-            </span>
-
-            <select
-              value={input.partOfSpeech}
-              required
-
-              onChange={event =>
-                updateField(
-                  'partOfSpeech',
-                  event.target.value
-                )
-              }
-            >
-
-              <option value="">
-                Select part of speech
-              </option>
-
-              {PARTS_OF_SPEECH.map(part => (
-
-                <option
-                  key={part}
-                  value={part}
-                >
-                  {part}
-                </option>
-
-              ))}
-
-            </select>
-
-          </label>
-
-
-          {/* ========================================
-              Optional academic location
+              Part of speech — Optional
+              Multiple selections supported
               ======================================== */}
 
           <div className="form-field full-width">
 
             <span>
-              Academic location (optional)
+
+              Part of speech
+
             </span>
 
-            <small className="form-hint">
+            <PartOfSpeechPicker
 
-              Assign this word to a USF Modern Japanese
-              course and lesson, or leave the academic
-              location empty.
+              value={
 
-            </small>
+                parsePartsOfSpeech(
+                  input.partOfSpeech
+                )
 
+              }
 
-            {/* Course and lesson selection */}
+              onChange={parts =>
 
-            <CourseSelector
-              mode="form"
+                updateField(
 
-              value={{
-                course: input.course,
+                  'partOfSpeech',
 
-                lessons: input.lesson
-                  ? [input.lesson]
-                  : []
-              }}
+                  formatPartsOfSpeech(parts)
 
-              onChange={selection => {
+                )
 
-                setInput(previous => ({
-                  ...previous,
+              }
 
-                  course: selection.course,
+              placeholder="Select parts of speech"
 
-                  lesson:
-                    selection.lessons[0] ?? ''
-                }))
+              label="Part of speech"
 
-                setError('')
-              }}
             />
-
-
-            {/* Clear academic location */}
-
-            {hasAcademicLocation && (
-
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={clearAcademicLocation}
-              >
-                Clear academic location
-              </button>
-
-            )}
-
-
-            {/* ========================================
-                Default vocabulary destination
-                ======================================== */}
-
-            {!hasAcademicLocation && (
-
-              <div className="vocab-default-location">
-
-                <span>
-
-                  {isEditing
-                    ? 'No academic location selected'
-                    : 'Default destination: Custom Content'}
-
-                </span>
-
-                <small>
-
-                  {isEditing
-
-                    ? 'Existing custom folder memberships ' +
-                      'will be preserved. Words without any ' +
-                      'folder assignments belong to Custom Content.'
-
-                    : 'This word will be placed directly ' +
-                      'inside Custom Content. You can organize ' +
-                      'it into additional folders later.'}
-
-                </small>
-
-              </div>
-
-            )}
-
-
-            {/* ========================================
-                Selected academic destination
-                ======================================== */}
-
-            {validAcademicLocation && (
-
-              <div className="vocab-default-location">
-
-                <span>
-                  Academic destination
-                </span>
-
-                <small>
-
-                  USF Modern Japanese /{' '}
-                  {input.course} /{' '}
-                  {input.lesson}
-
-                </small>
-
-              </div>
-
-            )}
-
-
-            {/* ========================================
-                Incomplete academic assignment
-                ======================================== */}
-
-            {hasAcademicLocation &&
-             !validAcademicLocation && (
-
-              <small className="form-hint">
-
-                Select a valid lesson or clear the
-                academic location.
-
-              </small>
-
-            )}
 
           </div>
 
 
           {/* ========================================
-              Validation errors
+              Unified folder assignments
+              ======================================== */}
+
+          <div className="vocab-folder-assignment-field">
+
+            <VocabularyFolderPicker
+
+              nodes={nodes}
+
+              value={assignment}
+
+              onChange={nextAssignment => {
+
+                setAssignment(nextAssignment)
+
+                setError('')
+
+              }}
+
+            />
+
+          </div>
+
+
+          {/* ========================================
+              Validation and storage errors
               ======================================== */}
 
           {error && (
 
             <div
+
               className="vocab-error full-width"
+
               role="alert"
+
+              style={{
+                gridColumn: '1 / -1'
+              }}
+
             >
 
               {error}
@@ -778,36 +858,51 @@ function VocabForm({
 
         <div className="vocab-modal-footer">
 
-          <small className="form-hint">
+
+          {/* Flashcard notification */}
+
+          <small className="vocab-footer-note">
 
             {isEditing
 
-              ? 'Existing flashcard progress and review ' +
-                'history will be preserved.'
+              ? 'Existing flashcard progress and review history will be preserved.'
 
-              : 'Two flashcards will be generated ' +
-                'automatically for this word.'}
+              : 'Two flashcards will be generated automatically.'}
 
           </small>
 
 
+          {/* Form actions */}
+
           <div className="vocab-form-actions">
 
             <button
+
               type="button"
+
               className="secondary-button"
+
               onClick={onClose}
+
             >
+
               Cancel
+
             </button>
 
+
             <button
+
               type="submit"
+
               className="primary-button"
+
             >
 
               {isEditing
+
                 ? 'Save changes'
+
                 : 'Add word'}
 
             </button>
@@ -821,6 +916,5 @@ function VocabForm({
     </dialog>
 
   )
-}
 
-export default VocabForm
+}

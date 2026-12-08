@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 
 import type {
@@ -16,11 +15,11 @@ export function useFolderSelection(
   nodes: FolderNode[]
 ) {
 
-  // Null represents the entire library,
-  // including both root folders.
-
   const [selection, setSelection] =
     useState<string[] | null>(null)
+
+  const [navigatedFolder, setNavigatedFolder] =
+    useState<string | null>(null)
 
   const validIds = new Set(
     nodes.map(node => node.id)
@@ -28,14 +27,24 @@ export function useFolderSelection(
 
   const selectedIds =
     selection === null
+
       ? nodes.map(node => node.id)
+
       : selection.filter(
           id => validIds.has(id)
         )
 
+  const currentFolderId =
+    navigatedFolder &&
+    validIds.has(navigatedFolder)
+
+      ? navigatedFolder
+
+      : null
+
 
   // ========================================
-  // Retrieve checkbox state
+  // Retrieve selection state
   // ========================================
 
   function getSelectionState(
@@ -51,18 +60,25 @@ export function useFolderSelection(
 
 
   // ========================================
-  // Toggle a folder branch
+  // Toggle folder checkbox
   // ========================================
 
   function toggleFolder(
     folderId: string
   ) {
 
+    // Checkbox selection is independent
+    // from direct folder navigation.
+
+    setNavigatedFolder(null)
+
     setSelection(previous => {
 
       const current =
         previous === null
+
           ? nodes.map(node => node.id)
+
           : previous.filter(
               id => validIds.has(id)
             )
@@ -74,7 +90,9 @@ export function useFolderSelection(
       )
 
       return updated.length === nodes.length
+
         ? null
+
         : updated
     })
   }
@@ -88,6 +106,12 @@ export function useFolderSelection(
     folderId: string
   ) {
 
+    if (!validIds.has(folderId)) {
+      return
+    }
+
+    setNavigatedFolder(folderId)
+
     setSelection(
       getDescendantIds(
         nodes,
@@ -98,19 +122,25 @@ export function useFolderSelection(
 
 
   // ========================================
-  // Select the entire library
+  // Select entire library
   // ========================================
 
   function selectAll() {
+
+    setNavigatedFolder(null)
+
     setSelection(null)
   }
 
 
   // ========================================
-  // Deselect everything
+  // Clear selection
   // ========================================
 
   function clearSelection() {
+
+    setNavigatedFolder(null)
+
     setSelection([])
   }
 
@@ -118,10 +148,17 @@ export function useFolderSelection(
   return {
 
     selectedIds,
+
+    currentFolderId,
+
     getSelectionState,
+
     toggleFolder,
+
     selectOnlyFolder,
+
     selectAll,
+
     clearSelection,
 
     isAllSelected:

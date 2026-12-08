@@ -2,6 +2,8 @@
 import { Languages, BookOpen, PenTool } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
+import PageHeader from '../components/PageHeader'
+
 const statistics = [
   { label: 'Vocabulary', value: 0, icon: Languages },
   { label: 'Grammar points', value: 0, icon: BookOpen },
@@ -11,11 +13,11 @@ const statistics = [
 function Dashboard() {
   return (
     <div className="page">
-      <header className="page-header">
-        <span className="page-label">Dashboard</span>
-        <h1 lang="ja">おかえりなさい！</h1>
-        <p>A little progress every day.</p>
-      </header>
+      <PageHeader
+        title="Dashboard"
+        japanese="おかえりなさい！"
+        description="A little progress every day."
+      />
 
       <div className="stats-grid">
         {statistics.map((stat) => (

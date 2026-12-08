@@ -1,12 +1,14 @@
 
+import PageHeader from '../components/PageHeader'
+
 function Statistics() {
   return (
     <div className="page">
-      <header className="page-header">
-        <span className="page-label">Statistics</span>
-        <h1 lang="ja">学習記録</h1>
-        <p>Track your learning progress and study habits.</p>
-      </header>
+      <PageHeader
+        title="Statistics"
+        japanese="統計"
+        description="Track your study habits and progress."
+      />
 
       <section className="card">
         <h2>Study statistics</h2>

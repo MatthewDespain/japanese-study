@@ -1,12 +1,14 @@
 
+import PageHeader from '../components/PageHeader'
+
 function Kanji() {
   return (
     <div className="page">
-      <header className="page-header">
-        <span className="page-label">Kanji</span>
-        <h1 lang="ja">漢字</h1>
-        <p>Practice kanji meanings, readings, and recognition.</p>
-      </header>
+      <PageHeader
+        title="Kanji"
+        japanese="漢字"
+        description="Learn and review Japanese kanji."
+      />
 
       <section className="card">
         <h2>Kanji library</h2>

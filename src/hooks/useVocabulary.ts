@@ -66,8 +66,55 @@ export function useVocabulary() {
   }
 
   // Add a single vocabulary word.
-  function addWord(input: VocabularyInput): boolean {
-    return addWords([input])
+  function addWord(
+    input: VocabularyInput,
+    wordId: string = crypto.randomUUID()
+  ): boolean {
+
+    if (
+      data.words.some(word => word.id === wordId)
+    ) {
+      return false
+    }
+
+    const now = Date.now()
+
+    const newWord: VocabularyWord = {
+      ...input,
+      id: wordId,
+      createdAt: now,
+      updatedAt: now
+    }
+
+    const newCards = [
+
+      createCard(
+        newWord.id,
+        'english-recall'
+      ),
+
+      createCard(
+        newWord.id,
+        'japanese-recall'
+      )
+
+    ]
+
+    return commitData({
+
+      ...data,
+
+      words: [
+        ...data.words,
+        newWord
+      ],
+
+      cards: [
+        ...data.cards,
+        ...newCards
+      ]
+
+    })
   }
 
   // Add multiple vocabulary words.
