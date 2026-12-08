@@ -1,6 +1,12 @@
 
-import { useEffect, useRef, useState } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState
+} from 'react'
+
 import type { FormEvent } from 'react'
+
 import { X } from 'lucide-react'
 
 import type {
@@ -8,32 +14,44 @@ import type {
   VocabularyWord
 } from '../../types/vocab'
 
-import { isValidCourseLesson } from '../../data/courses'
+import {
+  isValidCourseLesson
+} from '../../data/courses'
 
 import {
   PARTS_OF_SPEECH,
   normalizePartOfSpeech
 } from '../../data/partsOfSpeech'
 
-import CourseSelector from './CourseSelector'
-import FuriganaText from './FuriganaText'
-
 import {
   parseFurigana,
   getPlainReading
 } from '../../utils/furigana'
 
+import CourseSelector from './CourseSelector'
+import FuriganaText from './FuriganaText'
+
 
 // ========================================
-// Types and configuration
+// Component types
 // ========================================
 
 interface VocabFormProps {
   word?: VocabularyWord
+
   words: VocabularyWord[]
-  onSave: (input: VocabularyInput) => boolean
+
+  onSave: (
+    input: VocabularyInput
+  ) => boolean
+
   onClose: () => void
 }
+
+
+// ========================================
+// Default form values
+// ========================================
 
 const emptyInput: VocabularyInput = {
   japanese: '',
@@ -46,10 +64,11 @@ const emptyInput: VocabularyInput = {
 
 
 // ========================================
-// Utility functions
+// Text normalization
 // ========================================
 
 function normalize(value: string): string {
+
   return value
     .normalize('NFKC')
     .trim()
@@ -69,61 +88,104 @@ function VocabForm({
   onClose
 }: VocabFormProps) {
 
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogRef =
+    useRef<HTMLDialogElement>(null)
 
-  // Initialize the form with existing vocabulary
-  // when editing, or empty fields when adding.
-  const [input, setInput] = useState<VocabularyInput>(
-    word
-      ? {
+  const isEditing = Boolean(word)
+
+
+  // ========================================
+  // Form state
+  // ========================================
+
+  const [input, setInput] =
+    useState<VocabularyInput>(() => {
+
+      if (word) {
+
+        return {
           japanese: word.japanese,
           furigana: word.furigana,
           meaning: word.meaning,
 
-          partOfSpeech: normalizePartOfSpeech(
-            word.partOfSpeech
-          ),
+          partOfSpeech:
+            normalizePartOfSpeech(
+              word.partOfSpeech
+            ),
 
           course: word.course,
           lesson: word.lesson
         }
-      : { ...emptyInput }
-  )
+      }
 
-  // Validation and storage errors.
-  const [error, setError] = useState('')
+      return { ...emptyInput }
+    })
 
-  // Validate furigana for the live preview.
-  const validFurigana = parseFurigana(
-    input.japanese,
-    input.furigana
+  const [error, setError] =
+    useState('')
+
+
+  // ========================================
+  // Furigana validation
+  // ========================================
+
+  const validFurigana = Boolean(
+    input.japanese.trim() &&
+    input.furigana.trim() &&
+
+    parseFurigana(
+      input.japanese.trim(),
+      input.furigana.trim()
+    )
   )
 
 
   // ========================================
-  // Modal lifecycle
+  // Academic assignment state
+  // ========================================
+
+  const hasAcademicLocation = Boolean(
+    input.course || input.lesson
+  )
+
+  const validAcademicLocation =
+    isValidCourseLesson(
+      input.course,
+      input.lesson
+    )
+
+
+  // ========================================
+  // Dialog lifecycle
   // ========================================
 
   useEffect(() => {
+
     const dialog = dialogRef.current
 
-    dialog?.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+    }
 
     return () => {
-      dialog?.close()
+
+      if (dialog?.open) {
+        dialog.close()
+      }
     }
+
   }, [])
 
 
   // ========================================
-  // Form event handlers
+  // Update individual form fields
   // ========================================
 
-  // Update an individual vocabulary field.
   function updateField(
     field: keyof VocabularyInput,
     value: string
   ) {
+
     setInput(previous => ({
       ...previous,
       [field]: value
@@ -132,13 +194,38 @@ function VocabForm({
     setError('')
   }
 
-  // Validate and save the vocabulary entry.
+
+  // ========================================
+  // Clear academic assignment
+  // ========================================
+
+  function clearAcademicLocation() {
+
+    setInput(previous => ({
+      ...previous,
+      course: '',
+      lesson: ''
+    }))
+
+    setError('')
+  }
+
+
+  // ========================================
+  // Form submission
+  // ========================================
+
   function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
+
     event.preventDefault()
 
+    setError('')
+
+
     // Remove unnecessary whitespace.
+
     const cleaned: VocabularyInput = {
       japanese: input.japanese.trim(),
       furigana: input.furigana.trim(),
@@ -148,10 +235,20 @@ function VocabForm({
       lesson: input.lesson.trim()
     }
 
-    // Ensure all required fields are completed.
+
+    // ========================================
+    // Required-field validation
+    // ========================================
+
+    // Course and lesson are now optional.
+
     if (
-      Object.values(cleaned).some(value => !value)
+      !cleaned.japanese ||
+      !cleaned.furigana ||
+      !cleaned.meaning ||
+      !cleaned.partOfSpeech
     ) {
+
       setError(
         'Please complete all required fields.'
       )
@@ -159,77 +256,116 @@ function VocabForm({
       return
     }
 
-    // Validate the selected course and lesson.
+
+    // ========================================
+    // Academic assignment validation
+    // ========================================
+
+    const hasAcademicAssignment = Boolean(
+      cleaned.course || cleaned.lesson
+    )
+
     if (
+      hasAcademicAssignment &&
+
       !isValidCourseLesson(
         cleaned.course,
         cleaned.lesson
       )
     ) {
+
       setError(
-        'Please select a valid lesson for the selected course.'
+        'Select a valid course and lesson, ' +
+        'or clear the academic location.'
       )
 
       return
     }
 
-    // Validate bracket-based furigana notation.
-    if (
-      !parseFurigana(
-        cleaned.japanese,
-        cleaned.furigana
-      )
-    ) {
-      setError(
-        'Invalid furigana notation. ' +
-        'Place kanji readings inside brackets, ' +
-        'such as [たの]しむ.'
-      )
 
-      return
-    }
+    // ========================================
+    // Furigana validation
+    // ========================================
 
-    // Ensure the part of speech uses one
-    // of the six supported categories.
-    cleaned.partOfSpeech =
-      normalizePartOfSpeech(
-        cleaned.partOfSpeech
-      )
-
-    // Check for duplicate vocabulary.
-    // Ignore the current word when editing.
-    const duplicate = words.some(existing =>
-      existing.id !== word?.id &&
-
-      normalize(existing.japanese) ===
-        normalize(cleaned.japanese) &&
-
-      normalize(
-        getPlainReading(existing.furigana)
-      ) ===
-        normalize(
-          getPlainReading(cleaned.furigana)
-        ) &&
-
-      normalize(existing.meaning) ===
-        normalize(cleaned.meaning)
+    const parsedFurigana = parseFurigana(
+      cleaned.japanese,
+      cleaned.furigana
     )
 
-    if (duplicate) {
+    if (!parsedFurigana) {
+
       setError(
-        'This vocabulary word already exists ' +
-        'in your library.'
+        'The furigana does not match the ' +
+        'Japanese word. Use brackets around ' +
+        'kanji readings, such as [たの]しむ.'
       )
 
       return
     }
 
-    // Close the modal only if saving succeeds.
-    if (onSave(cleaned)) {
-      onClose()
-    } else {
+
+    // ========================================
+    // Duplicate vocabulary detection
+    // ========================================
+
+    const duplicate = words.some(existing => {
+
+      // Exclude the word currently being edited.
+
+      if (existing.id === word?.id) {
+        return false
+      }
+
+      const sameJapanese =
+        normalize(existing.japanese) ===
+        normalize(cleaned.japanese)
+
+      const sameReading =
+        normalize(
+          getPlainReading(existing.furigana)
+        ) ===
+        normalize(
+          getPlainReading(cleaned.furigana)
+        )
+
+      const sameMeaning =
+        normalize(existing.meaning) ===
+        normalize(cleaned.meaning)
+
+      return (
+        sameJapanese &&
+        sameReading &&
+        sameMeaning
+      )
+    })
+
+    if (duplicate) {
+
       setError(
-        'Unable to save vocabulary. Please try again.'
+        'This vocabulary entry already exists. ' +
+        'You can organize the existing word ' +
+        'into additional folders instead.'
+      )
+
+      return
+    }
+
+
+    // ========================================
+    // Save vocabulary
+    // ========================================
+
+    const saved = onSave(cleaned)
+
+    if (saved) {
+
+      onClose()
+
+    } else {
+
+      setError(
+        'Unable to save vocabulary. ' +
+        'Please try again.'
       )
     }
   }
@@ -240,15 +376,20 @@ function VocabForm({
   // ========================================
 
   return (
+
     <dialog
       ref={dialogRef}
       className="vocab-modal"
       aria-labelledby="vocab-form-title"
+
       onCancel={event => {
+
         event.preventDefault()
+
         onClose()
       }}
     >
+
 
       {/* ========================================
           Modal header
@@ -259,15 +400,19 @@ function VocabForm({
         <div>
 
           <h2 id="vocab-form-title">
-            {word
+
+            {isEditing
               ? 'Edit vocabulary'
               : 'Add vocabulary'}
+
           </h2>
 
           <p>
-            {word
-              ? 'Update your vocabulary information.'
-              : 'Add a new word to your vocabulary library.'}
+
+            {isEditing
+              ? 'Update this vocabulary entry.'
+              : 'Add a new word to your study library.'}
+
           </p>
 
         </div>
@@ -275,8 +420,8 @@ function VocabForm({
         <button
           type="button"
           className="icon-button"
+          aria-label="Close vocabulary form"
           onClick={onClose}
-          aria-label="Close form"
         >
           <X size={20} />
         </button>
@@ -292,126 +437,157 @@ function VocabForm({
 
         <div className="vocab-form-grid">
 
-          {/* Japanese spelling */}
+
+          {/* ========================================
+              Japanese word
+              ======================================== */}
 
           <label className="form-field">
 
-            <span>Japanese *</span>
+            <span>
+              Japanese *
+            </span>
 
             <input
+              type="text"
               lang="ja"
-              value={input.japanese}
+              className="japanese"
               placeholder="楽しむ"
+              value={input.japanese}
+              autoFocus
+              required
+
               onChange={event =>
                 updateField(
                   'japanese',
                   event.target.value
                 )
               }
-              required
-              autoFocus
             />
 
           </label>
 
 
-          {/* Bracket-based furigana */}
+          {/* ========================================
+              Furigana
+              ======================================== */}
 
           <label className="form-field">
 
-            <span>Furigana *</span>
+            <span>
+              Furigana *
+            </span>
 
             <input
+              type="text"
               lang="ja"
-              value={input.furigana}
+              className="japanese"
               placeholder="[たの]しむ"
+              value={input.furigana}
+              required
+
               onChange={event =>
                 updateField(
                   'furigana',
                   event.target.value
                 )
               }
-              required
             />
 
             <small className="form-hint">
+
               Place kanji readings inside brackets.
+
             </small>
 
           </label>
 
 
-          {/* Live furigana preview */}
+          {/* ========================================
+              Live furigana preview
+              ======================================== */}
 
-          {input.japanese && input.furigana && (
+          <div className="furigana-preview">
 
-            <div className="furigana-preview full-width">
+            <small className="form-hint">
+              Furigana preview
+            </small>
+
+            {validFurigana ? (
+
+              <div className="furigana-preview-word">
+
+                <FuriganaText
+                  japanese={input.japanese.trim()}
+                  furigana={input.furigana.trim()}
+                />
+
+              </div>
+
+            ) : (
 
               <span className="form-hint">
-                Furigana preview
+
+                {input.japanese && input.furigana
+
+                  ? 'Check your furigana formatting.'
+
+                  : 'Enter Japanese and furigana to preview.'}
+
               </span>
 
-              {validFurigana ? (
+            )}
 
-                <div className="furigana-preview-word">
-
-                  <FuriganaText
-                    japanese={input.japanese}
-                    furigana={input.furigana}
-                  />
-
-                </div>
-
-              ) : (
-
-                <span className="form-hint">
-                  Enter valid furigana notation.
-                </span>
-
-              )}
-
-            </div>
-
-          )}
+          </div>
 
 
-          {/* English meaning */}
+          {/* ========================================
+              English meaning
+              ======================================== */}
 
           <label className="form-field full-width">
 
-            <span>English meaning *</span>
+            <span>
+              English meaning *
+            </span>
 
             <textarea
-              value={input.meaning}
               placeholder="To enjoy"
-              rows={2}
+              rows={3}
+              value={input.meaning}
+              required
+
               onChange={event =>
                 updateField(
                   'meaning',
                   event.target.value
                 )
               }
-              required
             />
 
           </label>
 
 
-          {/* Simplified part-of-speech selection */}
+          {/* ========================================
+              Part of speech
+              ======================================== */}
 
           <label className="form-field full-width">
 
-            <span>Part of speech *</span>
+            <span>
+              Part of speech *
+            </span>
 
             <select
               value={input.partOfSpeech}
+              required
+
               onChange={event =>
                 updateField(
                   'partOfSpeech',
                   event.target.value
                 )
               }
-              required
             >
 
               <option value="">
@@ -434,51 +610,166 @@ function VocabForm({
           </label>
 
 
-          {/* Course and lesson selection */}
+          {/* ========================================
+              Optional academic location
+              ======================================== */}
 
           <div className="form-field full-width">
 
-            <span>Course location *</span>
+            <span>
+              Academic location (optional)
+            </span>
+
+            <small className="form-hint">
+
+              Assign this word to a USF Modern Japanese
+              course and lesson, or leave the academic
+              location empty.
+
+            </small>
+
+
+            {/* Course and lesson selection */}
 
             <CourseSelector
               mode="form"
+
               value={{
                 course: input.course,
+
                 lessons: input.lesson
                   ? [input.lesson]
                   : []
               }}
+
               onChange={selection => {
 
                 setInput(previous => ({
                   ...previous,
+
                   course: selection.course,
-                  lesson: selection.lessons[0] ?? ''
+
+                  lesson:
+                    selection.lessons[0] ?? ''
                 }))
 
                 setError('')
               }}
             />
 
+
+            {/* Clear academic location */}
+
+            {hasAcademicLocation && (
+
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={clearAcademicLocation}
+              >
+                Clear academic location
+              </button>
+
+            )}
+
+
+            {/* ========================================
+                Default vocabulary destination
+                ======================================== */}
+
+            {!hasAcademicLocation && (
+
+              <div className="vocab-default-location">
+
+                <span>
+
+                  {isEditing
+                    ? 'No academic location selected'
+                    : 'Default destination: Custom Content'}
+
+                </span>
+
+                <small>
+
+                  {isEditing
+
+                    ? 'Existing custom folder memberships ' +
+                      'will be preserved. Words without any ' +
+                      'folder assignments belong to Custom Content.'
+
+                    : 'This word will be placed directly ' +
+                      'inside Custom Content. You can organize ' +
+                      'it into additional folders later.'}
+
+                </small>
+
+              </div>
+
+            )}
+
+
+            {/* ========================================
+                Selected academic destination
+                ======================================== */}
+
+            {validAcademicLocation && (
+
+              <div className="vocab-default-location">
+
+                <span>
+                  Academic destination
+                </span>
+
+                <small>
+
+                  USF Modern Japanese /{' '}
+                  {input.course} /{' '}
+                  {input.lesson}
+
+                </small>
+
+              </div>
+
+            )}
+
+
+            {/* ========================================
+                Incomplete academic assignment
+                ======================================== */}
+
+            {hasAcademicLocation &&
+             !validAcademicLocation && (
+
+              <small className="form-hint">
+
+                Select a valid lesson or clear the
+                academic location.
+
+              </small>
+
+            )}
+
           </div>
 
+
+          {/* ========================================
+              Validation errors
+              ======================================== */}
+
+          {error && (
+
+            <div
+              className="vocab-error full-width"
+              role="alert"
+            >
+
+              {error}
+
+            </div>
+
+          )}
+
         </div>
-
-
-        {/* ========================================
-            Validation and storage errors
-            ======================================== */}
-
-        {error && (
-
-          <p
-            className="vocab-error"
-            role="alert"
-          >
-            {error}
-          </p>
-
-        )}
 
 
         {/* ========================================
@@ -487,11 +778,18 @@ function VocabForm({
 
         <div className="vocab-modal-footer">
 
-          <p>
-            {word
-              ? 'Existing flashcard progress will be preserved.'
-              : 'Two flashcards will be generated automatically.'}
-          </p>
+          <small className="form-hint">
+
+            {isEditing
+
+              ? 'Existing flashcard progress and review ' +
+                'history will be preserved.'
+
+              : 'Two flashcards will be generated ' +
+                'automatically for this word.'}
+
+          </small>
+
 
           <div className="vocab-form-actions">
 
@@ -507,9 +805,11 @@ function VocabForm({
               type="submit"
               className="primary-button"
             >
-              {word
+
+              {isEditing
                 ? 'Save changes'
                 : 'Add word'}
+
             </button>
 
           </div>
@@ -519,6 +819,7 @@ function VocabForm({
       </form>
 
     </dialog>
+
   )
 }
 

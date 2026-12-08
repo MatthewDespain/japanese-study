@@ -1,0 +1,342 @@
+
+/* ========================================
+   Vocabulary library layout
+   ======================================== */
+
+.vocab-library-layout {
+  display: grid;
+  grid-template-columns:290px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.vocab-library-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+
+/* ========================================
+   Folder explorer
+   ======================================== */
+
+.folder-explorer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.explorer-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.explorer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.explorer-header-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.explorer-header-button:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   Folder hierarchy
+   ======================================== */
+
+.explorer-tree {
+  padding: 8px 5px;
+  min-height: 100px;
+}
+
+.explorer-node {
+  min-width: 0;
+}
+
+.explorer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 35px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  transition: background 120ms ease;
+}
+
+.explorer-row:hover {
+  background: var(--color-sidebar);
+}
+
+.explorer-row.selected {
+  background: var(--color-primary-light);
+}
+
+.explorer-row.root-folder {
+  margin-bottom: 4px;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button {
+  font-weight: 600;
+}
+
+.explorer-children {
+  min-width: 0;
+}
+
+
+/* ========================================
+   Expand / collapse button
+   ======================================== */
+
+.explorer-expand-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.explorer-expand-button:disabled {
+  cursor: default;
+}
+
+
+/* ========================================
+   Folder checkbox
+   ======================================== */
+
+.folder-checkbox {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+
+/* ========================================
+   Folder name
+   ======================================== */
+
+.explorer-folder-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.explorer-folder-button svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.explorer-folder-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer-row.selected
+.explorer-folder-button {
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   Folder context menu
+   ======================================== */
+
+.explorer-menu-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.explorer-menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.explorer-row:hover .explorer-menu-button,
+.explorer-row:focus-within .explorer-menu-button,
+.explorer-menu-button[aria-expanded="true"] {
+  opacity: 1;
+}
+
+.explorer-menu-button:hover {
+  background: var(--color-border);
+}
+
+.explorer-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: none;
+  background: transparent;
+  cursor: default;
+}
+
+.explorer-context-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 175px;
+  padding: 5px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.explorer-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.explorer-context-menu button:hover {
+  background: var(--color-sidebar);
+}
+
+.explorer-context-menu
+.explorer-danger-action {
+  color: var(--color-secondary);
+}
+
+.explorer-context-menu
+.explorer-danger-action:hover {
+  background: #f9e8e8;
+}
+
+.explorer-menu-divider {
+  height: 1px;
+  margin: 3px 0;
+  background: var(--color-border);
+}
+
+
+/* ========================================
+   Responsive layout
+   ======================================== */
+
+@media (max-width: 1100px) {
+  .vocab-library-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 850px) {
+  .vocab-library-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (hover: none) {
+  .explorer-menu-button {
+    opacity: 1;
+  }
+}
+
+/* ========================================
+   Dual-root folder hierarchy
+   ======================================== */
+
+.explorer-root-branch {
+  min-width: 0;
+}
+
+.explorer-root-branch +
+.explorer-root-branch {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.explorer-row.root-folder {
+  min-height: 40px;
+  margin-bottom: 4px;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button svg {
+  width: 18px;
+  height: 18px;
+}

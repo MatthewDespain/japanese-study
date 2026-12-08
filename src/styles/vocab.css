@@ -1037,3 +1037,31 @@
     opacity: 1;
   }
 }
+
+/* ========================================
+   Vocabulary destination indicator
+   ======================================== */
+
+.vocab-default-location {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 14px;
+  background: var(--color-primary-light);
+  border-radius: 7px;
+  color: var(--color-primary);
+}
+
+.vocab-default-location span {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vocab-default-location small {
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.vocab-modal .form-field > .secondary-button {
+  align-self: flex-start;
+}

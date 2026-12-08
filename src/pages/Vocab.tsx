@@ -1,3 +1,4 @@
+import { runFolderTests } from '../utils/folderTests'
 
 import { useState } from 'react'
 
@@ -82,6 +83,14 @@ function Vocab() {
           Learn, organize, and review Japanese vocabulary.
         </p>
       </header>
+
+      <button
+        type="button"
+        className="primary-button"
+        onClick={() => runFolderTests()}
+      >
+        Run folder tests
+      </button>
 
       {storageError && (
         <div className="vocab-error" role="alert">
