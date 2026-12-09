@@ -11,7 +11,8 @@ import {
   ArrowDown,
   ArrowUpDown,
   Languages,
-  FolderPlus
+  FolderPlus,
+  AlertTriangle
 } from 'lucide-react'
 
 import type {
@@ -223,6 +224,35 @@ export default function VocabLibrary({
   // ========================================
 
   const folderManager = useFolders()
+
+  // Repair only memberships whose vocabulary IDs no longer exist.
+  const validWordIds = new Set(words.map(word => word.id))
+  const orphanedMembershipCount = folderManager.memberships.filter(
+    membership => !validWordIds.has(membership.wordId)
+  ).length
+  const canRepairOrphans =
+    canRepairMemberships && !folderManager.error && !bulkManagementBlocked
+
+  function handleRepairMemberships() {
+    if (!canRepairOrphans) return
+
+    const currentWordIds = getCurrentWords().map(word => word.id)
+    const currentIds = new Set(currentWordIds)
+    const currentCount = folderManager.getCurrentFolderSnapshot().memberships.filter(
+      membership => !currentIds.has(membership.wordId)
+    ).length
+
+    if (currentCount === 0) return
+
+    if (!window.confirm(
+      `Remove ${currentCount} orphaned folder membership(s)?\n\n` +
+      'No vocabulary, flashcards, or folders will be deleted.'
+    )) return
+
+    if (!folderManager.removeOrphanedMemberships(currentWordIds)) {
+      window.alert('Unable to repair folder memberships. No repair was confirmed. Inspect the storage error before retrying.')
+    }
+  }
 
   const folderSelection = useFolderSelection(
     folderManager.nodes
@@ -924,6 +954,32 @@ export default function VocabLibrary({
 
       )}
 
+
+      {canRepairMemberships && orphanedMembershipCount > 0 && (
+        <div className="vocab-storage-warning">
+          <AlertTriangle size={20} aria-hidden="true" />
+          <div className="vocab-storage-warning-text" role="status">
+            <strong>
+              {orphanedMembershipCount.toLocaleString()} orphaned folder {orphanedMembershipCount === 1 ? 'membership' : 'memberships'} detected
+            </strong>
+            <p>
+              Some folder memberships reference vocabulary that no longer exists.
+              Repairing them will not delete vocabulary, flashcards, or folders.
+            </p>
+            {bulkManagementBlocked && (
+              <p>Repair is blocked until the previous storage outcome has been inspected.</p>
+            )}
+          </div>
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={!canRepairOrphans}
+            onClick={handleRepairMemberships}
+          >
+            Repair memberships
+          </button>
+        </div>
+      )}
 
       {/* ========================================
           Library layout
