@@ -16,7 +16,6 @@ function Dashboard() {
       <PageHeader
         title="Dashboard"
         japanese="おかえりなさい！"
-        description="A little progress every day."
       />
 
       <div className="stats-grid">

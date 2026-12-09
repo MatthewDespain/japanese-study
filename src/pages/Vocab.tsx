@@ -115,8 +115,6 @@ export default function Vocab() {
 
         japanese="単語"
 
-        description="Learn, organize, and review Japanese vocabulary."
-
       />
 
 

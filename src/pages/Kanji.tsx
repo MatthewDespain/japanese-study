@@ -7,7 +7,6 @@ function Kanji() {
       <PageHeader
         title="Kanji"
         japanese="漢字"
-        description="Learn and review Japanese kanji."
       />
 
       <section className="card">

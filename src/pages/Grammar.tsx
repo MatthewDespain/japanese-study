@@ -7,7 +7,6 @@ function Grammar() {
       <PageHeader
         title="Grammar"
         japanese="文法"
-        description="Learn, understand, and practice Japanese grammar."
       />
 
       <section className="card">

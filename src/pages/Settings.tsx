@@ -7,7 +7,6 @@ function Settings() {
       <PageHeader
         title="Settings"
         japanese="設定"
-        description="Customize your Japanese study experience."
       />
 
       <section className="card">

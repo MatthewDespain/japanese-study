@@ -7,7 +7,6 @@ function Statistics() {
       <PageHeader
         title="Statistics"
         japanese="統計"
-        description="Track your study habits and progress."
       />
 
       <section className="card">

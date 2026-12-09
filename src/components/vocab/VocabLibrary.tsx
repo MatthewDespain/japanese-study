@@ -58,6 +58,7 @@ import {
 
 import { useFolders } from '../../hooks/useFolders'
 import { useFolderSelection } from '../../hooks/useFolderSelection'
+import { useVocabularySelection } from '../../hooks/useVocabularySelection'
 
 import VocabForm from './VocabForm'
 import FuriganaText from './FuriganaText'
@@ -66,6 +67,10 @@ import PartOfSpeechTags from './PartOfSpeechTags'
 import VocabAssignmentDialog from './VocabAssignmentDialog'
 import FolderExplorer from './folders/FolderExplorer'
 import VocabImportDialog from './import/VocabImportDialog'
+import VocabularySelectionCheckbox from './VocabularySelectionCheckbox'
+import VocabularySelectionToolbar from './VocabularySelectionToolbar'
+
+import '../../styles/vocabSelection.css'
 
 
 // ========================================
@@ -408,6 +413,15 @@ export default function VocabLibrary({
 
 
   // ========================================
+  // Vocabulary row selection
+  // ========================================
+
+  const selection = useVocabularySelection({
+    allWordIds: words.map(word => word.id),
+    visibleWordIds: sortedWords.map(word => word.id)
+  })
+
+  // ========================================
   // Determine whether filters are active
   // ========================================
 
@@ -672,6 +686,9 @@ export default function VocabLibrary({
     const deleted = onDelete(word.id)
 
     if (deleted) {
+      if (selection.isSelected(word.id)) {
+        selection.toggleWord(word.id)
+      }
 
       folderManager.removeWordMemberships(
         word.id
@@ -888,6 +905,13 @@ export default function VocabLibrary({
           </div>
 
 
+          <VocabularySelectionToolbar
+            selectedCount={selection.selectedCount}
+            visibleSelectedCount={selection.visibleSelectedCount}
+            hiddenSelectedCount={selection.hiddenSelectedCount}
+            onClear={selection.clearSelection}
+          />
+
           {/* ========================================
               Vocabulary table
               ======================================== */}
@@ -905,6 +929,16 @@ export default function VocabLibrary({
                   <thead>
 
                     <tr>
+
+                      <th scope="col" className="vocab-selection-cell">
+                        <VocabularySelectionCheckbox
+                          checked={selection.isAllVisibleSelected}
+                          indeterminate={selection.isSomeVisibleSelected}
+                          disabled={sortedWords.length === 0}
+                          label="Select all displayed vocabulary"
+                          onToggle={() => selection.toggleAllVisible()}
+                        />
+                      </th>
 
                       {/* Japanese */}
 
@@ -1030,7 +1064,25 @@ export default function VocabLibrary({
 
                     {sortedWords.map(word => (
 
-                      <tr key={word.id}>
+                      <tr
+                        key={word.id}
+                        className={selection.isSelected(word.id)
+                          ? 'vocab-row-selected'
+                          : undefined}
+                      >
+                        <td className="vocab-selection-cell">
+                          <VocabularySelectionCheckbox
+                            checked={selection.isSelected(word.id)}
+                            label={`Select ${word.japanese} (${word.meaning})`}
+                            onToggle={shiftKey => {
+                              if (shiftKey) {
+                                selection.selectRange(word.id)
+                              } else {
+                                selection.toggleWord(word.id)
+                              }
+                            }}
+                          />
+                        </td>
 
                         {/* Japanese and Furigana */}
 
@@ -1242,6 +1294,10 @@ export default function VocabLibrary({
               {words.length === 1
                 ? 'word'
                 : 'words'}
+
+              {selection.selectedCount > 0 && (
+                <> · {selection.selectedCount.toLocaleString()} selected</>
+              )}
 
             </div>
 
