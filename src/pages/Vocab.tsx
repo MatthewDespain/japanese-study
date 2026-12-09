@@ -58,7 +58,18 @@ const tabs = [
 // Vocabulary page
 // ========================================
 
+// Keep the recovery lock for the lifetime of this loaded application,
+// even if the Vocabulary page is unmounted during navigation.
+let bulkAssignmentRecoveryRequired = false
+
 export default function Vocab() {
+  const [bulkAssignmentBlocked, setBulkAssignmentBlocked] =
+    useState(() => bulkAssignmentRecoveryRequired)
+
+  function blockBulkAssignment() {
+    bulkAssignmentRecoveryRequired = true
+    setBulkAssignmentBlocked(true)
+  }
 
 
   // ========================================
@@ -91,7 +102,11 @@ export default function Vocab() {
 
     updateWord,
 
-    deleteWord
+    deleteWord,
+
+    updateAcademicAssignments,
+
+    getCurrentWords
 
   } = useVocabulary()
 
@@ -135,6 +150,13 @@ export default function Vocab() {
 
       )}
 
+      {bulkAssignmentBlocked && (
+        <div className="vocab-error" role="alert">
+          Bulk organization is blocked because a previous save could not
+          be verified. Reload the website and inspect the saved assignments
+          before retrying.
+        </div>
+      )}
 
       {/* ========================================
           Compact vocabulary statistics
@@ -290,6 +312,10 @@ export default function Vocab() {
           onDelete={deleteWord}
 
           canRepairMemberships={!storageError}
+          getCurrentWords={getCurrentWords}
+          onUpdateAcademicAssignments={updateAcademicAssignments}
+          bulkAssignmentBlocked={bulkAssignmentBlocked}
+          onBulkAssignmentBlocked={blockBulkAssignment}
 
         />
 

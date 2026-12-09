@@ -1,0 +1,209 @@
+warning: in the working copy of 'src/hooks/useFolders.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/hooks/useVocabulary.ts', LF will be replaced by CRLF the next time Git touches it
+[1mdiff --git a/src/hooks/useFolders.ts b/src/hooks/useFolders.ts[m
+[1mindex 802273f..88bf01f 100644[m
+[1m--- a/src/hooks/useFolders.ts[m
+[1m+++ b/src/hooks/useFolders.ts[m
+[36m@@ -1,4 +1,6 @@[m
+ import { useRef, useState } from 'react'[m
+[32m+[m[32mimport type { CustomMembershipUpdate } from '../types/bulkFolderAssignment'[m
+[32m+[m[32mimport { applyCustomMembershipBatch } from '../utils/bulkAssignmentStorage'[m
+ [m
+ import type {[m
+   VocabularyWord[m
+[36m@@ -811,6 +813,28 @@[m [mexport function useFolders() {[m
+     })[m
+   }[m
+ [m
+[32m+[m[32m  // Replace custom memberships for multiple existing words in one write.[m
+[32m+[m[32m  function updateCustomMemberships(updates: CustomMembershipUpdate[]): boolean {[m
+[32m+[m[32m    if (initialState.error) return false[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const current = dataRef.current[m
+[32m+[m[32m      const next = applyCustomMembershipBatch(current, updates)[m
+[32m+[m[32m      return next === current || commitData(next)[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      setError(error instanceof Error ? error.message : 'Invalid batch membership update.')[m
+[32m+[m[32m      return false[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  function getCurrentFolderSnapshot() {[m
+[32m+[m[32m    const current = dataRef.current[m
+[32m+[m[32m    return {[m
+[32m+[m[32m      nodes: buildFolderNodes(current.folders),[m
+[32m+[m[32m      memberships: current.memberships[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+   function removeOrphanedMemberships([m
+     validWordIds: string[][m
+   ): boolean {[m
+[36m@@ -912,6 +936,8 @@[m [mexport function useFolders() {[m
+     removeImportedWordMemberships,[m
+ [m
+     removeOrphanedMemberships,[m
+[32m+[m[32m    updateCustomMemberships,[m
+[32m+[m[32m    getCurrentFolderSnapshot,[m
+ [m
+ [m
+     // ========================================[m
+[1mdiff --git a/src/hooks/useVocabulary.ts b/src/hooks/useVocabulary.ts[m
+[1mindex c094f9f..ccf7203 100644[m
+[1m--- a/src/hooks/useVocabulary.ts[m
+[1m+++ b/src/hooks/useVocabulary.ts[m
+[36m@@ -1,5 +1,7 @@[m
+ [m
+[31m-import { useState } from 'react'[m
+[32m+[m[32mimport { useRef, useState } from 'react'[m
+[32m+[m[32mimport type { AcademicAssignmentUpdate } from '../types/bulkFolderAssignment'[m
+[32m+[m[32mimport { applyAcademicAssignmentBatch } from '../utils/bulkAssignmentStorage'[m
+ [m
+ import type {[m
+   VocabularyData,[m
+[36m@@ -43,6 +45,8 @@[m [mexport function useVocabulary() {[m
+   const [storageError, setStorageError] =[m
+     useState<string | null>(initial.error)[m
+ [m
+[32m+[m[32m  const dataRef = useRef(data)[m
+[32m+[m
+   // Save and update vocabulary data.[m
+   function commitData(nextData: VocabularyData): boolean {[m
+     // Protect existing data if loading failed.[m
+[36m@@ -52,6 +56,7 @@[m [mexport function useVocabulary() {[m
+ [m
+     try {[m
+       saveVocabulary(nextData)[m
+[32m+[m[32m      dataRef.current = nextData[m
+       setData(nextData)[m
+       setStorageError(null)[m
+ [m
+[36m@@ -112,7 +117,7 @@[m [mexport function useVocabulary() {[m
+     // Prevent collisions with existing vocabulary.[m
+ [m
+     const existingIds = new Set([m
+[31m-      data.words.map(word => word.id)[m
+[32m+[m[32m      dataRef.current.words.map(word => word.id)[m
+     )[m
+ [m
+     if ([m
+[36m@@ -154,15 +159,15 @@[m [mexport function useVocabulary() {[m
+     // Save the entire batch together.[m
+ [m
+     return commitData({[m
+[31m-      ...data,[m
+[32m+[m[32m      ...dataRef.current,[m
+ [m
+       words: [[m
+[31m-        ...data.words,[m
+[32m+[m[32m        ...dataRef.current.words,[m
+         ...newWords[m
+       ],[m
+ [m
+       cards: [[m
+[31m-        ...data.cards,[m
+[32m+[m[32m        ...dataRef.current.cards,[m
+         ...newCards[m
+       ][m
+     })[m
+[36m@@ -175,9 +180,9 @@[m [mexport function useVocabulary() {[m
+     input: VocabularyInput[m
+   ): boolean {[m
+     return commitData({[m
+[31m-      ...data,[m
+[32m+[m[32m      ...dataRef.current,[m
+ [m
+[31m-      words: data.words.map(word =>[m
+[32m+[m[32m      words: dataRef.current.words.map(word =>[m
+         word.id === wordId[m
+           ? {[m
+               ...word,[m
+[36m@@ -192,13 +197,13 @@[m [mexport function useVocabulary() {[m
+   // Delete a vocabulary word and its associated flashcards.[m
+   function deleteWord(wordId: string): boolean {[m
+     return commitData({[m
+[31m-      ...data,[m
+[32m+[m[32m      ...dataRef.current,[m
+ [m
+[31m-      words: data.words.filter([m
+[32m+[m[32m      words: dataRef.current.words.filter([m
+         word => word.id !== wordId[m
+       ),[m
+ [m
+[31m-      cards: data.cards.filter([m
+[32m+[m[32m      cards: dataRef.current.cards.filter([m
+         card => card.wordId !== wordId[m
+       )[m
+     })[m
+[36m@@ -211,9 +216,9 @@[m [mexport function useVocabulary() {[m
+     mode: ReviewMode = 'scheduled'[m
+   ): boolean {[m
+     return commitData({[m
+[31m-      ...data,[m
+[32m+[m[32m      ...dataRef.current,[m
+ [m
+[31m-      cards: data.cards.map(card =>[m
+[32m+[m[32m      cards: dataRef.current.cards.map(card =>[m
+         card.id === cardId[m
+           ? rateCard(card, rating, mode)[m
+           : card[m
+[36m@@ -221,6 +226,20 @@[m [mexport function useVocabulary() {[m
+     })[m
+   }[m
+ [m
+[32m+[m[32m  // Batch academic updates also touch the update timestamp of custom-only changes.[m
+[32m+[m[32m  function updateAcademicAssignments(updates: AcademicAssignmentUpdate[]): boolean {[m
+[32m+[m[32m    if (initial.error) return false[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const current = dataRef.current[m
+[32m+[m[32m      const next = applyAcademicAssignmentBatch(current, updates)[m
+[32m+[m[32m      return next === current || commitData(next)[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      setStorageError(error instanceof Error ? error.message : 'Invalid batch assignment.')[m
+[32m+[m[32m      return false[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+   // Retrieve cards currently due for spaced repetition.[m
+   const dueCards = getDueCards(data.cards)[m
+ [m
+[36m@@ -244,6 +263,8 @@[m [mexport function useVocabulary() {[m
+     addWord,[m
+     addWords,[m
+     updateWord,[m
+[32m+[m[32m    updateAcademicAssignments,[m
+[32m+[m[32m    getCurrentWords: () => dataRef.current.words,[m
+     deleteWord,[m
+ [m
+     // Flashcard management[m
+[1mdiff --git a/src/pages/Vocab.tsx b/src/pages/Vocab.tsx[m
+[1mindex 534e448..ae2811f 100644[m
+[1m--- a/src/pages/Vocab.tsx[m
+[1m+++ b/src/pages/Vocab.tsx[m
+[36m@@ -17,6 +17,10 @@[m [mimport VocabLibrary from '../components/vocab/VocabLibrary'[m
+ [m
+ import '../styles/vocab.css'[m
+ [m
+[32m+[m[32mimport {[m
+[32m+[m[32m  runBulkFolderAssignmentTests[m
+[32m+[m[32m} from '../utils/bulkFolderAssignmentTests'[m
+[32m+[m
+ // ========================================[m
+ // Vocabulary tab types[m
+ // ========================================[m
+[36m@@ -135,6 +139,13 @@[m [mexport default function Vocab() {[m
+ [m
+       )}[m
+ [m
+[32m+[m[32m      <button[m
+[32m+[m[32m        type="button"[m
+[32m+[m[32m        className="secondary-button"[m
+[32m+[m[32m        onClick={() => runBulkFolderAssignmentTests()}[m
+[32m+[m[32m      >[m
+[32m+[m[32m        Run bulk assignment tests[m
+[32m+[m[32m      </button>[m
+ [m
+       {/* ========================================[m
+           Compact vocabulary statistics[m

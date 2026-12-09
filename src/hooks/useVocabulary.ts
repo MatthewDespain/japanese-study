@@ -1,5 +1,7 @@
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type { AcademicAssignmentUpdate } from '../types/bulkFolderAssignment'
+import { applyAcademicAssignmentBatch } from '../utils/bulkAssignmentStorage'
 
 import type {
   VocabularyData,
@@ -43,6 +45,8 @@ export function useVocabulary() {
   const [storageError, setStorageError] =
     useState<string | null>(initial.error)
 
+  const dataRef = useRef(data)
+
   // Save and update vocabulary data.
   function commitData(nextData: VocabularyData): boolean {
     // Protect existing data if loading failed.
@@ -52,6 +56,7 @@ export function useVocabulary() {
 
     try {
       saveVocabulary(nextData)
+      dataRef.current = nextData
       setData(nextData)
       setStorageError(null)
 
@@ -112,7 +117,7 @@ export function useVocabulary() {
     // Prevent collisions with existing vocabulary.
 
     const existingIds = new Set(
-      data.words.map(word => word.id)
+      dataRef.current.words.map(word => word.id)
     )
 
     if (
@@ -154,15 +159,15 @@ export function useVocabulary() {
     // Save the entire batch together.
 
     return commitData({
-      ...data,
+      ...dataRef.current,
 
       words: [
-        ...data.words,
+        ...dataRef.current.words,
         ...newWords
       ],
 
       cards: [
-        ...data.cards,
+        ...dataRef.current.cards,
         ...newCards
       ]
     })
@@ -175,9 +180,9 @@ export function useVocabulary() {
     input: VocabularyInput
   ): boolean {
     return commitData({
-      ...data,
+      ...dataRef.current,
 
-      words: data.words.map(word =>
+      words: dataRef.current.words.map(word =>
         word.id === wordId
           ? {
               ...word,
@@ -192,13 +197,13 @@ export function useVocabulary() {
   // Delete a vocabulary word and its associated flashcards.
   function deleteWord(wordId: string): boolean {
     return commitData({
-      ...data,
+      ...dataRef.current,
 
-      words: data.words.filter(
+      words: dataRef.current.words.filter(
         word => word.id !== wordId
       ),
 
-      cards: data.cards.filter(
+      cards: dataRef.current.cards.filter(
         card => card.wordId !== wordId
       )
     })
@@ -211,14 +216,28 @@ export function useVocabulary() {
     mode: ReviewMode = 'scheduled'
   ): boolean {
     return commitData({
-      ...data,
+      ...dataRef.current,
 
-      cards: data.cards.map(card =>
+      cards: dataRef.current.cards.map(card =>
         card.id === cardId
           ? rateCard(card, rating, mode)
           : card
       )
     })
+  }
+
+  // Batch academic updates also touch the update timestamp of custom-only changes.
+  function updateAcademicAssignments(updates: AcademicAssignmentUpdate[]): boolean {
+    if (initial.error) return false
+
+    try {
+      const current = dataRef.current
+      const next = applyAcademicAssignmentBatch(current, updates)
+      return next === current || commitData(next)
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Invalid batch assignment.')
+      return false
+    }
   }
 
   // Retrieve cards currently due for spaced repetition.
@@ -244,6 +263,8 @@ export function useVocabulary() {
     addWord,
     addWords,
     updateWord,
+    updateAcademicAssignments,
+    getCurrentWords: () => dataRef.current.words,
     deleteWord,
 
     // Flashcard management

@@ -1,0 +1,81 @@
+/* Bulk vocabulary organization — scoped to the native dialog. */
+.vocab-modal.vocab-bulk-assignment-dialog {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  width: min(780px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  height: min(850px, calc(100dvh - 32px));
+  padding: 0;
+  margin: auto;
+  overflow: hidden;
+}
+.vocab-bulk-assignment-dialog[open] { display: flex; flex-direction: column; }
+.vocab-bulk-assignment-dialog .vocab-modal-header {
+  flex: 0 0 auto; margin: 0; padding: 22px 24px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+.bulk-assignment-body {
+  flex: 1 1 auto; min-height: 0; min-width: 0;
+  padding: 20px 24px; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.bulk-assignment-body > * { flex-shrink: 0; }
+.bulk-assignment-selection {
+  display: flex; flex-direction: column; gap: 5px;
+  background: var(--color-primary-light); color: var(--color-primary);
+  border-radius: 8px; padding: 12px 14px; font-size: 13px;
+}
+.bulk-assignment-selection span { font-size: 12px; line-height: 1.5; }
+.bulk-assignment-fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+.bulk-assignment-fieldset legend { font-size: 14px; font-weight: 600; margin-bottom: 10px; }
+.bulk-assignment-modes { display: grid; gap: 8px; }
+.bulk-assignment-mode {
+  display: flex; align-items: center; gap: 10px; padding: 12px;
+  border: 1px solid var(--color-border); border-radius: 8px; cursor: pointer;
+  background: var(--color-surface);
+}
+.bulk-assignment-mode.active { background: #F1F6F3; border-color: var(--color-primary); }
+.bulk-assignment-mode input, .bulk-assignment-conflicts input { accent-color: var(--color-primary); flex-shrink: 0; }
+.bulk-assignment-mode > svg { color: var(--color-primary); flex-shrink: 0; }
+.bulk-assignment-mode > span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.bulk-assignment-mode strong { font-size: 13px; font-weight: 600; }
+.bulk-assignment-mode small, .bulk-assignment-help { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; }
+.bulk-assignment-help { margin-top: 9px; }
+.bulk-assignment-warning, .bulk-assignment-conflicts {
+  padding: 12px; border: 1px solid #E8DDBD; border-radius: 8px;
+  background: #FAF6EA; color: #795E1D; font-size: 12px; line-height: 1.6;
+}
+.bulk-assignment-fieldset > .bulk-assignment-warning { margin-top: 10px; }
+.bulk-assignment-conflicts legend { padding: 0 4px; }
+.bulk-assignment-conflicts label { display: flex; align-items: center; gap: 8px; margin-top: 8px; cursor: pointer; }
+.bulk-assignment-conflicts small { display: block; margin-top: 8px; }
+.bulk-assignment-preview { border: 1px solid var(--color-border); border-radius: 8px; padding: 14px; }
+.bulk-assignment-preview h3 { font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.bulk-assignment-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bulk-assignment-stats > div { display: flex; flex-direction: column; gap: 5px; padding: 10px; background: var(--color-background); border-radius: 6px; }
+.bulk-assignment-stats strong { font-size: 23px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.bulk-assignment-stats > div:nth-child(2) strong { color: var(--color-primary); }
+.bulk-assignment-stats span { color: var(--color-text-secondary); font-size: 11px; }
+.bulk-assignment-details { margin: 12px 0 0; }
+.bulk-assignment-details > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 12px; }
+.bulk-assignment-details dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bulk-assignment-protection { display: flex; align-items: flex-start; gap: 8px; font-size: 12px; color: var(--color-primary); line-height: 1.6; }
+.bulk-assignment-protection svg { flex-shrink: 0; }
+.vocab-bulk-assignment-dialog .vocab-error { margin: 0; }
+.vocab-bulk-assignment-dialog .vocab-modal-footer {
+  flex: 0 0 auto; margin: 0; padding: 14px 24px;
+  background: var(--color-surface); flex-wrap: wrap;
+}
+.vocab-bulk-assignment-dialog fieldset:disabled { opacity: .65; }
+.vocab-bulk-assignment-dialog :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (max-width: 550px) {
+  .vocab-modal.vocab-bulk-assignment-dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); }
+  .vocab-bulk-assignment-dialog .vocab-modal-header, .bulk-assignment-body, .vocab-bulk-assignment-dialog .vocab-modal-footer { padding: 12px; }
+  .vocab-bulk-assignment-dialog .vocab-form-actions { flex-wrap: wrap; max-width: 100%; }
+}
+@media (max-height: 420px) {
+  .vocab-modal.vocab-bulk-assignment-dialog[open] { overflow-y: auto; }
+  .bulk-assignment-body { flex: 0 0 auto; overflow: visible; }
+}

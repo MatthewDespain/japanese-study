@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import type { CustomMembershipUpdate } from '../types/bulkFolderAssignment'
+import { applyCustomMembershipBatch } from '../utils/bulkAssignmentStorage'
 
 import type {
   VocabularyWord
@@ -811,6 +813,28 @@ export function useFolders() {
     })
   }
 
+  // Replace custom memberships for multiple existing words in one write.
+  function updateCustomMemberships(updates: CustomMembershipUpdate[]): boolean {
+    if (initialState.error) return false
+
+    try {
+      const current = dataRef.current
+      const next = applyCustomMembershipBatch(current, updates)
+      return next === current || commitData(next)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Invalid batch membership update.')
+      return false
+    }
+  }
+
+  function getCurrentFolderSnapshot() {
+    const current = dataRef.current
+    return {
+      nodes: buildFolderNodes(current.folders),
+      memberships: current.memberships
+    }
+  }
+
   function removeOrphanedMemberships(
     validWordIds: string[]
   ): boolean {
@@ -912,6 +936,8 @@ export function useFolders() {
     removeImportedWordMemberships,
 
     removeOrphanedMemberships,
+    updateCustomMemberships,
+    getCurrentFolderSnapshot,
 
 
     // ========================================

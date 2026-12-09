@@ -56,6 +56,14 @@ import {
   executeBulkImport
 } from '../../utils/vocabImportBatch'
 
+import type {
+  BulkAssignmentOperations,
+  BulkAssignmentRequest,
+  BulkAssignmentPlan,
+  BulkAssignmentResult
+} from '../../types/bulkFolderAssignment'
+import { executeBulkAssignment } from '../../utils/executeBulkAssignment'
+
 import { useFolders } from '../../hooks/useFolders'
 import { useFolderSelection } from '../../hooks/useFolderSelection'
 import { useVocabularySelection } from '../../hooks/useVocabularySelection'
@@ -65,6 +73,7 @@ import FuriganaText from './FuriganaText'
 import PartOfSpeechPicker from './PartOfSpeechPicker'
 import PartOfSpeechTags from './PartOfSpeechTags'
 import VocabAssignmentDialog from './VocabAssignmentDialog'
+import VocabBulkAssignmentDialog from './VocabBulkAssignmentDialog'
 import FolderExplorer from './folders/FolderExplorer'
 import VocabImportDialog from './import/VocabImportDialog'
 import VocabularySelectionCheckbox from './VocabularySelectionCheckbox'
@@ -100,6 +109,10 @@ interface VocabLibraryProps {
   ) => boolean
 
   canRepairMemberships: boolean
+  getCurrentWords: () => readonly VocabularyWord[]
+  onUpdateAcademicAssignments: BulkAssignmentOperations['updateAcademicAssignments']
+  bulkAssignmentBlocked: boolean
+  onBulkAssignmentBlocked: () => void
 }
 
 
@@ -142,7 +155,12 @@ export default function VocabLibrary({
   onAdd,
   onAddWords,
   onUpdate,
-  onDelete
+  onDelete,
+  canRepairMemberships,
+  getCurrentWords,
+  onUpdateAcademicAssignments,
+  bulkAssignmentBlocked,
+  onBulkAssignmentBlocked
 }: VocabLibraryProps) {
 
   // ========================================
@@ -179,6 +197,9 @@ export default function VocabLibrary({
 
   const [importOpen, setImportOpen] =
     useState(false)
+
+  const [bulkAssignmentSelection, setBulkAssignmentSelection] =
+    useState<{ ids: string[]; hiddenCount: number } | null>(null)
 
 
   // ========================================
@@ -420,6 +441,53 @@ export default function VocabLibrary({
     allWordIds: words.map(word => word.id),
     visibleWordIds: sortedWords.map(word => word.id)
   })
+
+  const canOrganizeSelected =
+    selection.selectedCount > 0 &&
+    canRepairMemberships &&
+    !folderManager.error &&
+    !bulkAssignmentBlocked
+
+  function openBulkAssignment() {
+    if (!canOrganizeSelected) return
+
+    setBulkAssignmentSelection({
+      ids: [...selection.selectedIds],
+      hiddenCount: selection.hiddenSelectedCount
+    })
+  }
+
+  function handleBulkAssignment(
+    request: BulkAssignmentRequest,
+    reviewedPlan: BulkAssignmentPlan
+  ): BulkAssignmentResult {
+    if (bulkAssignmentBlocked || !bulkAssignmentSelection) {
+      return {
+        success: false,
+        error: 'Bulk organization is unavailable. Reload and inspect your saved assignments before retrying.'
+      }
+    }
+
+    const result = executeBulkAssignment({
+      selectedIds: bulkAssignmentSelection.ids,
+      request,
+      reviewedPlan,
+      getCurrentWords,
+      getCurrentFolderSnapshot: folderManager.getCurrentFolderSnapshot,
+      operations: {
+        updateAcademicAssignments: onUpdateAcademicAssignments,
+        updateCustomMemberships: folderManager.updateCustomMemberships
+      }
+    })
+
+    if (result.success) {
+      selection.clearSelection()
+    } else if (result.rollbackFailed) {
+      onBulkAssignmentBlocked()
+    }
+
+    return result
+  }
 
   // ========================================
   // Determine whether filters are active
@@ -910,6 +978,7 @@ export default function VocabLibrary({
             visibleSelectedCount={selection.visibleSelectedCount}
             hiddenSelectedCount={selection.hiddenSelectedCount}
             onClear={selection.clearSelection}
+            onOrganize={canOrganizeSelected ? openBulkAssignment : undefined}
           />
 
           {/* ========================================
@@ -1393,6 +1462,20 @@ export default function VocabLibrary({
 
       )}
 
+
+      {/* Bulk organization modal */}
+      {bulkAssignmentSelection && (
+        <VocabBulkAssignmentDialog
+          selectedIds={bulkAssignmentSelection.ids}
+          hiddenSelectedCount={bulkAssignmentSelection.hiddenCount}
+          words={words}
+          nodes={folderManager.nodes}
+          memberships={folderManager.memberships}
+          onApply={handleBulkAssignment}
+          onBlocked={onBulkAssignmentBlocked}
+          onClose={() => setBulkAssignmentSelection(null)}
+        />
+      )}
 
       {/* ========================================
           Bulk vocabulary import modal
