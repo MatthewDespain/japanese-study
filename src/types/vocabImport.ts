@@ -191,11 +191,17 @@ export interface PreparedImportWord {
 // Completed import summary
 // ========================================
 
+export interface ImportDestination {
+  folderId: string
+  path: string
+}
+
 export interface BulkImportSummary {
   imported: number
   flashcardsCreated: number
   duplicatesSkipped: number
   invalidSkipped: number
+  destinations: ImportDestination[]
 }
 
 

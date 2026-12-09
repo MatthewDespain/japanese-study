@@ -811,6 +811,30 @@ export function useFolders() {
     })
   }
 
+  function removeOrphanedMemberships(
+    validWordIds: string[]
+  ): boolean {
+    const currentData = dataRef.current
+    const validIds = new Set(validWordIds)
+
+    const remainingMemberships =
+      currentData.memberships.filter(
+        membership => validIds.has(membership.wordId)
+      )
+
+    if (
+      remainingMemberships.length ===
+      currentData.memberships.length
+    ) {
+      return true
+    }
+
+    return commitData({
+      ...currentData,
+      memberships: remainingMemberships
+    })
+  }
+
 
   // ========================================
   // Retrieve a word's custom folder IDs
@@ -886,6 +910,8 @@ export function useFolders() {
     assignImportedWords,
 
     removeImportedWordMemberships,
+
+    removeOrphanedMemberships,
 
 
     // ========================================

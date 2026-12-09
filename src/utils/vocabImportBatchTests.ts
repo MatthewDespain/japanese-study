@@ -376,6 +376,39 @@ export function runVocabImportBatchTests() {
     successState.rollbackWrites === 0
   )
 
+  assert(
+    'Reports all three destination folders',
+    successfulImport.success &&
+    successfulImport.summary.destinations.length === 3
+  )
+
+  assert(
+    'Includes the selected academic lesson',
+    successfulImport.success &&
+    successfulImport.summary.destinations.some(
+      destination =>
+        destination.folderId === assignment.academicFolderId
+    )
+  )
+
+  assert(
+    'Includes both custom folder destinations',
+    successfulImport.success &&
+    assignment.customFolderIds.every(folderId =>
+      successfulImport.summary.destinations.some(
+        destination => destination.folderId === folderId
+      )
+    )
+  )
+
+  assert(
+    'Reports full destination paths',
+    successfulImport.success &&
+    successfulImport.summary.destinations.every(
+      destination => destination.path.includes(' / ')
+    )
+  )
+
   console.groupEnd()
 
   // ========================================
@@ -413,6 +446,26 @@ export function runVocabImportBatchTests() {
         input.course === '' &&
         input.lesson === ''
     )
+  )
+
+  assert(
+    'Reports one default destination',
+    defaultImport.success &&
+    defaultImport.summary.destinations.length === 1
+  )
+
+  assert(
+    'Reports Custom Content as the default destination',
+    defaultImport.success &&
+    defaultImport.summary.destinations[0]?.folderId ===
+      CUSTOM_CONTENT_FOLDER_ID
+  )
+
+  assert(
+    'Reports the correct default destination path',
+    defaultImport.success &&
+    defaultImport.summary.destinations[0]?.path ===
+      'Custom Content'
   )
 
   console.groupEnd()

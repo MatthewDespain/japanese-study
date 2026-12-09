@@ -26,6 +26,9 @@ import {
   getImportableVocabulary
 } from './vocabImport'
 
+import { getFolderPath } from './folderUtils'
+
+import { CUSTOM_CONTENT_FOLDER_ID } from '../types/folder'
 
 // ========================================
 // Storage operation callbacks
@@ -199,6 +202,22 @@ export function executeBulkImport({
   const hasCustomAssignments =
     validAssignment.customFolderIds.length > 0
 
+  const destinationIds = [
+    ...(validAssignment.academicFolderId
+      ? [validAssignment.academicFolderId]
+      : []),
+    ...validAssignment.customFolderIds
+  ]
+
+  if (destinationIds.length === 0) {
+    destinationIds.push(CUSTOM_CONTENT_FOLDER_ID)
+  }
+
+  const destinations = [...new Set(destinationIds)].map(folderId => ({
+    folderId,
+    path: getFolderPath(nodes, folderId)
+  }))
+
   // ========================================
   // Save custom folder memberships
   // ========================================
@@ -287,17 +306,12 @@ export function executeBulkImport({
 
   return {
     success: true,
-
     summary: {
       imported: batch.length,
-
       flashcardsCreated: batch.length * 2,
-
-      duplicatesSkipped:
-        result.summary.duplicate,
-
-      invalidSkipped:
-        result.summary.invalid
+      duplicatesSkipped: result.summary.duplicate,
+      invalidSkipped: result.summary.invalid,
+      destinations
     }
   }
 }

@@ -212,11 +212,11 @@ export default function ImportMappingStep({
 
           <tbody>
 
-            {sampleRows.map(row => (
+            {sampleRows.map((row, rowIndex) => (
 
               <tr key={row.rowNumber}>
 
-                <td>{row.rowNumber}</td>
+                <td>{rowIndex + 1}</td>
 
                 {document.headers.map((_, index) => (
 

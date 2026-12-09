@@ -291,6 +291,8 @@ export default function Vocab() {
 
           onDelete={deleteWord}
 
+          canRepairMemberships={!storageError}
+
         />
 
       )}

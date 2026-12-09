@@ -1540,3 +1540,49 @@ input[type="checkbox"] {
 .pos-picker-option input[type="checkbox"] {
   cursor: pointer;
 }
+/* Folder storage integrity warning */
+
+.vocab-storage-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #FAF6EA;
+  color: #927325;
+  border: 1px solid #E8DDBD;
+  border-radius: 8px;
+}
+
+.vocab-storage-warning > svg {
+  flex-shrink: 0;
+}
+
+.vocab-storage-warning-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-storage-warning-text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vocab-storage-warning-text p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vocab-storage-warning button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .vocab-storage-warning {
+    flex-wrap: wrap;
+  }
+
+  .vocab-storage-warning button {
+    margin-left: auto;
+  }
+}

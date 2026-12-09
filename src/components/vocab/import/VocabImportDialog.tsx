@@ -1,10 +1,5 @@
 
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState
-} from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   X,
@@ -12,16 +7,15 @@ import {
   CheckCircle2,
   ArrowLeft,
   ArrowRight,
-  Download
+  Download,
+  Folder,
+  Plus,
+  Layers,
+  ListFilter
 } from 'lucide-react'
 
-import type {
-  VocabularyWord
-} from '../../../types/vocab'
-
-import type {
-  FolderNode
-} from '../../../types/folder'
+import type { VocabularyWord } from '../../../types/vocab'
+import type { FolderNode } from '../../../types/folder'
 
 import type {
   VocabularyFolderAssignment
@@ -57,24 +51,19 @@ import {
 } from '../../../utils/folderAssignmentUtils'
 
 import VocabularyFolderPicker from '../folders/VocabularyFolderPicker'
-
 import ImportSourceStep from './ImportSourceStep'
 import ImportMappingStep from './ImportMappingStep'
 import ImportPreviewStep from './ImportPreviewStep'
 
 import '../../../styles/vocabImport.css'
 
-
 // ========================================
 // Component properties
 // ========================================
 
 interface VocabImportDialogProps {
-
   words: VocabularyWord[]
-
   nodes: FolderNode[]
-
   initialAssignment?: VocabularyFolderAssignment
 
   onImport: (
@@ -83,13 +72,7 @@ interface VocabImportDialogProps {
   ) => BulkImportResult
 
   onClose: () => void
-
 }
-
-
-// ========================================
-// Wizard configuration
-// ========================================
 
 type ImportStep = 0 | 1 | 2 | 3
 
@@ -100,9 +83,8 @@ const STEPS = [
   'Folders'
 ] as const
 
-
 // ========================================
-// Vocabulary import dialog
+// Import dialog component
 // ========================================
 
 export default function VocabImportDialog({
@@ -112,20 +94,16 @@ export default function VocabImportDialog({
   onImport,
   onClose
 }: VocabImportDialogProps) {
-
   const dialogRef = useRef<HTMLDialogElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const importLockRef = useRef(false)
 
   // ========================================
   // Wizard state
   // ========================================
 
-  const [step, setStep] =
-    useState<ImportStep>(0)
-
-  const [error, setError] =
-    useState('')
-
+  const [step, setStep] = useState<ImportStep>(0)
+  const [error, setError] = useState('')
 
   // ========================================
   // Import operation state
@@ -137,22 +115,20 @@ export default function VocabImportDialog({
   const [importBlocked, setImportBlocked] =
     useState(false)
 
-  const importLockRef = useRef(false)
-
+  const [sourceLoading, setSourceLoading] =
+    useState(false)
 
   // ========================================
   // Source state
   // ========================================
 
-  const [text, setText] =
-    useState('')
+  const [text, setText] = useState('')
 
   const [options, setOptions] =
     useState<ImportParseOptions>({
       delimiter: 'auto',
       hasHeader: 'auto'
     })
-
 
   // ========================================
   // Parsed document and column mapping
@@ -166,7 +142,6 @@ export default function VocabImportDialog({
       createEmptyColumnMapping
     )
 
-
   // ========================================
   // Folder assignments
   // ========================================
@@ -179,13 +154,11 @@ export default function VocabImportDialog({
       )
     )
 
-
   // ========================================
-  // Derived column mapping errors
+  // Derived validation results
   // ========================================
 
   const mappingErrors = useMemo(() => {
-
     if (!document) {
       return []
     }
@@ -194,16 +167,9 @@ export default function VocabImportDialog({
       mapping,
       document.columnCount
     )
-
   }, [document, mapping])
 
-
-  // ========================================
-  // Derived validation results
-  // ========================================
-
   const validationResult = useMemo(() => {
-
     if (
       !document ||
       mappingErrors.length > 0 ||
@@ -217,7 +183,6 @@ export default function VocabImportDialog({
       mapping,
       words
     )
-
   }, [
     document,
     mapping,
@@ -226,30 +191,17 @@ export default function VocabImportDialog({
     completedImport
   ])
 
-
-  // ========================================
-  // Extract importable vocabulary
-  // ========================================
-
   const importableWords = useMemo(() => {
-
     return validationResult
-
-      ? getImportableVocabulary(
-          validationResult
-        )
-
+      ? getImportableVocabulary(validationResult)
       : []
-
   }, [validationResult])
-
 
   // ========================================
   // Native dialog lifecycle
   // ========================================
 
   useEffect(() => {
-
     const dialog = dialogRef.current
 
     if (dialog && !dialog.open) {
@@ -257,236 +209,220 @@ export default function VocabImportDialog({
     }
 
     return () => {
-
       if (dialog?.open) {
         dialog.close()
       }
-
     }
-
   }, [])
 
-
-  // ========================================
-  // Reset scrolling when switching steps
-  // or completing an import
-  // ========================================
+  // Reset scrolling when navigating between
+  // steps or displaying import completion.
 
   useEffect(() => {
-
     if (bodyRef.current) {
       bodyRef.current.scrollTop = 0
     }
 
+    if (dialogRef.current) {
+      dialogRef.current.scrollTop = 0
+    }
   }, [step, completedImport])
-
 
   // ========================================
   // Update source text
   // ========================================
 
   function updateText(value: string) {
-
     setText(value)
 
-    // Invalidate previous parsing results.
+    // Source changes invalidate previous
+    // parsing and column mappings.
 
     setDocument(null)
-
-    setMapping(
-      createEmptyColumnMapping()
-    )
+    setMapping(createEmptyColumnMapping())
 
     setStep(0)
-
     setError('')
   }
-
 
   // ========================================
   // Update parsing options
   // ========================================
 
-  function updateOptions(
-    value: ImportParseOptions
-  ) {
-
+  function updateOptions(value: ImportParseOptions) {
     setOptions(value)
 
-    // Invalidate previous parsing results.
-
     setDocument(null)
-
-    setMapping(
-      createEmptyColumnMapping()
-    )
+    setMapping(createEmptyColumnMapping())
 
     setError('')
   }
 
+  // ========================================
+  // Navigate to a specific import step
+  // ========================================
+
+  function navigateToStep(targetStep: ImportStep) {
+    if (
+      sourceLoading ||
+      importBlocked ||
+      completedImport ||
+      targetStep === step
+    ) {
+      return
+    }
+
+    setError('')
+
+    // Previous steps are always accessible
+    // during an active import session.
+
+    if (targetStep < step) {
+      setStep(targetStep)
+      return
+    }
+
+    // ========================================
+    // Validate and parse source
+    // ========================================
+
+    if (!text.trim()) {
+      setError(
+        'Enter or upload vocabulary data first.'
+      )
+
+      setStep(0)
+      return
+    }
+
+    let nextDocument = document
+    let nextMapping = mapping
+
+    // Parse only if the source has changed
+    // or has not yet been parsed.
+
+    if (!nextDocument) {
+      try {
+        nextDocument = parseImportText(
+          text,
+          options
+        )
+
+        if (nextDocument.rows.length === 0) {
+          throw new Error(
+            'The source contains no vocabulary rows.'
+          )
+        }
+
+        nextMapping = suggestColumnMapping(
+          nextDocument
+        )
+
+        setDocument(nextDocument)
+        setMapping(nextMapping)
+
+      } catch (error) {
+        setError(
+          error instanceof Error
+            ? error.message
+            : 'Unable to parse the vocabulary source.'
+        )
+
+        setStep(0)
+        return
+      }
+    }
+
+    // Mapping requires only a successfully
+    // parsed source document.
+
+    if (targetStep === 1) {
+      setStep(1)
+      return
+    }
+
+    // ========================================
+    // Validate column mapping
+    // ========================================
+
+    const errors = validateColumnMapping(
+      nextMapping,
+      nextDocument.columnCount
+    )
+
+    if (errors.length > 0) {
+      setError(errors.join(' '))
+      setStep(1)
+      return
+    }
+
+    // Preview requires a valid mapping.
+
+    if (targetStep === 2) {
+      setStep(2)
+      return
+    }
+
+    // ========================================
+    // Validate importable vocabulary
+    // ========================================
+
+    const result = validateImport(
+      nextDocument,
+      nextMapping,
+      words
+    )
+
+    if (result.summary.valid === 0) {
+      setError(
+        'There are no valid vocabulary rows to import.'
+      )
+
+      setStep(2)
+      return
+    }
+
+    // All prerequisites have been satisfied.
+
+    setStep(3)
+  }
 
   // ========================================
   // Move forward through the wizard
   // ========================================
 
   function handleNext() {
-
-    if (
-      importBlocked ||
-      completedImport ||
-      importLockRef.current
-    ) {
-      return
+    if (step < 3) {
+      navigateToStep(
+        (step + 1) as ImportStep
+      )
     }
-
-    setError('')
-
-
-    // ========================================
-    // Source -> Mapping
-    // ========================================
-
-    if (step === 0) {
-
-      try {
-
-        // Preserve the existing document and
-        // mapping when returning from later steps.
-
-        if (document) {
-
-          setStep(1)
-
-          return
-        }
-
-        const parsed = parseImportText(
-          text,
-          options
-        )
-
-        if (parsed.rows.length === 0) {
-
-          throw new Error(
-            'The source contains no vocabulary rows.'
-          )
-        }
-
-        setDocument(parsed)
-
-        setMapping(
-          suggestColumnMapping(parsed)
-        )
-
-        setStep(1)
-
-      } catch (error) {
-
-        setError(
-          error instanceof Error
-
-            ? error.message
-
-            : 'Unable to parse the vocabulary source.'
-        )
-
-      }
-
-      return
-    }
-
-
-    // ========================================
-    // Mapping -> Preview
-    // ========================================
-
-    if (step === 1) {
-
-      if (!document) {
-        return
-      }
-
-      if (mappingErrors.length > 0) {
-
-        setError(
-          mappingErrors.join(' ')
-        )
-
-        return
-      }
-
-      setStep(2)
-
-      return
-    }
-
-
-    // ========================================
-    // Preview -> Folders
-    // ========================================
-
-    if (step === 2) {
-
-      if (importableWords.length === 0) {
-
-        setError(
-          'There are no valid vocabulary rows to import.'
-        )
-
-        return
-      }
-
-      setStep(3)
-    }
-
   }
-
 
   // ========================================
   // Move backward through the wizard
   // ========================================
 
   function handleBack() {
-
-    if (
-      importBlocked ||
-      completedImport ||
-      importLockRef.current
-    ) {
-      return
+    if (step > 0) {
+      navigateToStep(
+        (step - 1) as ImportStep
+      )
     }
-
-    setError('')
-
-    if (step === 3) {
-
-      setStep(2)
-
-    } else if (step === 2) {
-
-      setStep(1)
-
-    } else if (step === 1) {
-
-      setStep(0)
-
-    }
-
   }
 
-
   // ========================================
-  // Execute bulk vocabulary import
+  // Execute vocabulary import
   // ========================================
 
   function handleImport() {
-
-    // Prevent repeated or invalid submissions.
+    // Prevent repeated submissions.
 
     if (
       importLockRef.current ||
       completedImport ||
       importBlocked ||
+      sourceLoading ||
       step !== 3 ||
       !document ||
       !validationResult
@@ -495,16 +431,13 @@ export default function VocabImportDialog({
     }
 
     setError('')
-
     importLockRef.current = true
 
     let importSucceeded = false
 
     try {
-
-      // ========================================
-      // Revalidate against the current library
-      // ========================================
+      // Revalidate against the current
+      // vocabulary library.
 
       const freshResult = validateImport(
         document,
@@ -513,275 +446,267 @@ export default function VocabImportDialog({
       )
 
       const freshInputs =
-        getImportableVocabulary(
-          freshResult
-        )
-
-
-      // ========================================
-      // Reject imports with no valid entries
-      // ========================================
+        getImportableVocabulary(freshResult)
 
       if (freshInputs.length === 0) {
-
         setError(
           'There are no valid vocabulary entries to import.'
         )
 
         setStep(2)
-
         return
       }
 
-
-      // ========================================
-      // Detect changed validation results
-      // ========================================
+      // Return to preview if the validation
+      // results have changed.
 
       if (
         JSON.stringify(freshResult.rows) !==
         JSON.stringify(validationResult.rows)
       ) {
-
         setError(
           'The vocabulary library has changed. ' +
           'Review the updated import preview before continuing.'
         )
 
         setStep(2)
-
         return
       }
 
-
-      // ========================================
-      // Execute storage operation
-      // ========================================
+      // Execute the bulk storage operation.
 
       const result = onImport(
         freshResult,
         assignment
       )
 
-
-      // ========================================
-      // Handle unsuccessful imports
-      // ========================================
+      // Handle unsuccessful imports.
 
       if (!result.success) {
-
         setError(result.error)
 
-        // Prevent repeated writes after
-        // an unsuccessful rollback.
-
         if (result.rollbackFailed) {
-
           setImportBlocked(true)
-
         }
 
         return
       }
 
-
-      // ========================================
-      // Preserve completed import results
-      // ========================================
+      // Preserve successful import results.
 
       importSucceeded = true
 
-      setCompletedImport(
-        result.summary
-      )
-
+      setCompletedImport(result.summary)
 
     } catch (error) {
-
-      // ========================================
-      // Handle unexpected errors
-      // ========================================
-
       setError(
         error instanceof Error
-
           ? error.message
-
           : 'An unexpected import error occurred.'
       )
 
-      // An unexpected failure may have
-      // interrupted a storage operation.
+      // Prevent uncertain storage operations
+      // from being repeated.
 
       setImportBlocked(true)
 
-
     } finally {
-
-      // Release the submission lock only
-      // if the import did not succeed.
+      // Keep the submission lock engaged
+      // after a successful import.
 
       if (!importSucceeded) {
-
         importLockRef.current = false
-
       }
-
     }
-
   }
 
+  // ========================================
+  // Start another import
+  // ========================================
+
+  function handleImportAnother() {
+    if (!completedImport) {
+      return
+    }
+
+    importLockRef.current = false
+
+    // Reset operation state.
+
+    setCompletedImport(null)
+    setImportBlocked(false)
+    setSourceLoading(false)
+    setError('')
+
+    // Reset source and parsing options.
+
+    setText('')
+
+    setOptions({
+      delimiter: 'auto',
+      hasHeader: 'auto'
+    })
+
+    // Reset parsed document and mapping.
+
+    setDocument(null)
+    setMapping(createEmptyColumnMapping())
+
+    // Restore the original default
+    // folder assignment.
+
+    setAssignment(
+      normalizeAssignment(
+        initialAssignment ?? createEmptyAssignment(),
+        nodes
+      )
+    )
+
+    setStep(0)
+  }
+
+  // ========================================
+  // Request dialog closure
+  // ========================================
+
+  function handleRequestClose() {
+    // Prevent closure during file reading.
+
+    if (sourceLoading) {
+      return
+    }
+
+    // Completed, empty, and blocked import
+    // sessions can close directly.
+
+    if (
+      completedImport ||
+      importBlocked ||
+      !text.trim()
+    ) {
+      onClose()
+      return
+    }
+
+    // Protect unfinished import sessions.
+
+    const confirmed = window.confirm(
+      'Discard this import?\n\n' +
+      'Your source text, column mappings, and folder selections will be lost. ' +
+      'No vocabulary from this unfinished import will be saved.'
+    )
+
+    if (confirmed) {
+      onClose()
+    }
+  }
 
   // ========================================
   // Determine navigation availability
   // ========================================
 
   const canContinue =
-
     step === 0
-
-      ? Boolean(text.trim())
-
+      ? Boolean(text.trim()) && !sourceLoading
       : step === 1
-
         ? Boolean(
             document &&
             mappingErrors.length === 0
           )
-
         : step === 2
-
           ? importableWords.length > 0
-
           : false
 
+  const navigationDisabled =
+    Boolean(completedImport) ||
+    sourceLoading ||
+    importBlocked
 
   // ========================================
   // Render import wizard
   // ========================================
 
   return (
-
     <dialog
       ref={dialogRef}
       className="vocab-import-dialog"
       aria-labelledby="vocab-import-title"
-
       onCancel={event => {
-
         event.preventDefault()
-
-        onClose()
-
+        handleRequestClose()
       }}
     >
-
-
       {/* ========================================
           Modal header
           ======================================== */}
 
       <div className="import-dialog-header">
-
         <div>
-
           <h2 id="vocab-import-title">
-
             {completedImport
-
               ? 'Import complete'
-
               : 'Import vocabulary'}
-
           </h2>
 
           <p>
-
             {completedImport
-
               ? 'Your vocabulary library has been updated.'
-
               : 'Add multiple vocabulary entries to your library.'}
-
           </p>
-
         </div>
 
         <button
           type="button"
           className="icon-button"
           aria-label="Close import dialog"
-          onClick={onClose}
+          disabled={sourceLoading}
+          onClick={handleRequestClose}
         >
-
           <X size={20} />
-
         </button>
-
       </div>
 
-
       {/* ========================================
-          Wizard progress indicator
+          Clickable wizard progress indicator
           ======================================== */}
 
       <nav
         className="import-stepper"
         aria-label="Import progress"
       >
-
         {STEPS.map((label, index) => (
-
-          <div
-
+          <button
             key={label}
-
+            type="button"
             className={`import-stepper-item ${
               completedImport
-
                 ? 'completed'
-
                 : index === step
-
                   ? 'active'
-
                   : index < step
-
                     ? 'completed'
-
                     : ''
             }`}
-
             aria-current={
               !completedImport && index === step
-
                 ? 'step'
-
                 : undefined
             }
-
+            disabled={navigationDisabled}
+            onClick={() =>
+              navigateToStep(index as ImportStep)
+            }
           >
-
-            <div className="import-step-number">
-
+            <span className="import-step-number">
               {completedImport || index < step
-
                 ? <Check size={15} />
-
                 : index + 1}
-
-            </div>
-
-            <span>
-              {label}
             </span>
 
-          </div>
-
+            <span>{label}</span>
+          </button>
         ))}
-
       </nav>
-
 
       {/* ========================================
           Scrollable wizard body
@@ -791,179 +716,174 @@ export default function VocabImportDialog({
         ref={bodyRef}
         className="import-dialog-body"
       >
-
-
         {/* ========================================
-            Step 1 — Source
+            Step 1 — Vocabulary source
+
+            Keep this component mounted throughout
+            the active import session to preserve
+            Excel workbook and worksheet state.
             ======================================== */}
 
-        {!completedImport && step === 0 && (
-
-          <ImportSourceStep
-
-            text={text}
-
-            onTextChange={updateText}
-
-            options={options}
-
-            onOptionsChange={updateOptions}
-
-          />
-
+        {!completedImport && (
+          <div
+            className="import-source-panel"
+            hidden={step !== 0}
+          >
+            <ImportSourceStep
+              text={text}
+              onTextChange={updateText}
+              options={options}
+              onOptionsChange={updateOptions}
+              onLoadingChange={setSourceLoading}
+            />
+          </div>
         )}
-
 
         {/* ========================================
             Step 2 — Column mapping
             ======================================== */}
 
-        {!completedImport && step === 1 && document && (
-
-          <ImportMappingStep
-
-            document={document}
-
-            mapping={mapping}
-
-            onChange={value => {
-
-              setMapping(value)
-
-              setError('')
-
-            }}
-
-          />
-
-        )}
-
+        {!completedImport &&
+          step === 1 &&
+          document && (
+            <ImportMappingStep
+              document={document}
+              mapping={mapping}
+              onChange={value => {
+                setMapping(value)
+                setError('')
+              }}
+            />
+          )}
 
         {/* ========================================
-            Step 3 — Validation preview
+            Step 3 — Import preview
             ======================================== */}
 
-        {!completedImport && step === 2 && validationResult && (
-
-          <ImportPreviewStep
-
-            result={validationResult}
-
-          />
-
-        )}
-
+        {!completedImport &&
+          step === 2 &&
+          validationResult && (
+            <ImportPreviewStep
+              result={validationResult}
+            />
+          )}
 
         {/* ========================================
             Step 4 — Folder assignments
             ======================================== */}
 
         {!completedImport && step === 3 && (
-
           <section className="import-step-content">
-
             <div className="import-step-heading">
-
-              <h3>
-                Choose folder assignments
-              </h3>
+              <h3>Choose folder assignments</h3>
 
               <p>
-                All imported vocabulary will receive the same
-                folder assignments.
+                All imported vocabulary will receive
+                the same folder assignments.
               </p>
-
             </div>
 
-
-            {/* Shared folder picker */}
-
             <VocabularyFolderPicker
-
               nodes={nodes}
-
               value={assignment}
-
               onChange={value => {
-
-                if (importBlocked) {
-                  return
-                }
-
                 setAssignment(value)
 
-                setError('')
-
+                if (!importBlocked) {
+                  setError('')
+                }
               }}
-
             />
 
+            <div className="import-folder-summary">
 
-            {/* Import information */}
+              {/* Valid vocabulary */}
 
-            <div className="import-information">
+              <div className="import-folder-summary-card ready">
+                <CheckCircle2
+                  size={20}
+                  aria-hidden="true"
+                />
 
-              <strong>
+                <strong>
+                  {importableWords.length.toLocaleString()}
+                </strong>
 
-                {importableWords.length.toLocaleString()} {
-                  importableWords.length === 1
-                    ? 'word'
-                    : 'words'
-                } ready to import
+                <span>
+                  {importableWords.length === 1
+                    ? 'Word ready to import'
+                    : 'Words ready to import'}
+                </span>
+              </div>
 
-              </strong>
+              {/* Generated flashcards */}
 
-              <p>
+              <div className="import-folder-summary-card">
+                <Layers
+                  size={20}
+                  aria-hidden="true"
+                />
 
-                {(importableWords.length * 2).toLocaleString()}{' '}
+                <strong>
+                  {(importableWords.length * 2).toLocaleString()}
+                </strong>
 
-                flashcards will be generated automatically.
+                <span>
+                  Flashcards will be generated automatically.
+                </span>
+              </div>
 
-              </p>
+              {/* Skipped vocabulary */}
 
               {validationResult && (
+                <div className="import-folder-summary-card skipped">
+                  <ListFilter
+                    size={20}
+                    aria-hidden="true"
+                  />
 
-                <p>
+                  <strong>
+                    {(
+                      validationResult.summary.duplicate +
+                      validationResult.summary.invalid
+                    ).toLocaleString()}
+                  </strong>
 
-                  {validationResult.summary.duplicate.toLocaleString()}{' '}
-
-                  duplicate entries and{' '}
-
-                  {validationResult.summary.invalid.toLocaleString()}{' '}
-
-                  invalid entries will be skipped.
-
-                </p>
-
+                  <span>
+                    {validationResult.summary.duplicate.toLocaleString()}
+                    {' '}
+                    {validationResult.summary.duplicate === 1
+                      ? 'duplicate entry'
+                      : 'duplicate entries'}
+                    {' and '}
+                    {validationResult.summary.invalid.toLocaleString()}
+                    {' '}
+                    {validationResult.summary.invalid === 1
+                      ? 'invalid entry'
+                      : 'invalid entries'}
+                    {' will be skipped.'}
+                  </span>
+                </div>
               )}
 
             </div>
-
           </section>
-
         )}
-
 
         {/* ========================================
             Import completion screen
             ======================================== */}
 
         {completedImport && (
-
           <section
             className="import-completion"
             aria-live="polite"
           >
-
-
             {/* Completion heading */}
 
             <div className="import-completion-heading">
-
               <div className="import-completion-icon">
-
                 <CheckCircle2 size={34} />
-
               </div>
 
               <h3>
@@ -971,332 +891,205 @@ export default function VocabImportDialog({
               </h3>
 
               <p>
-                Your new words and flashcards are ready to study.
+                Your new vocabulary and flashcards
+                have been added to your library.
               </p>
-
             </div>
-
 
             {/* Completion statistics */}
 
             <div className="import-completion-grid">
-
-
-              {/* Imported vocabulary */}
-
               <div className="import-completion-card">
-
                 <strong>
-
                   {completedImport.imported.toLocaleString()}
-
                 </strong>
 
-                <span>
-                  Vocabulary imported
-                </span>
-
+                <span>Vocabulary imported</span>
               </div>
-
-
-              {/* Generated flashcards */}
 
               <div className="import-completion-card">
-
                 <strong>
-
                   {completedImport.flashcardsCreated.toLocaleString()}
-
                 </strong>
 
-                <span>
-                  Flashcards created
-                </span>
-
+                <span>Flashcards created</span>
               </div>
 
-
-              {/* Skipped duplicate entries */}
-
               <div className="import-completion-card skipped">
-
                 <strong>
-
                   {completedImport.duplicatesSkipped.toLocaleString()}
-
                 </strong>
 
-                <span>
-                  Duplicates skipped
-                </span>
-
+                <span>Duplicates skipped</span>
               </div>
-
-
-              {/* Skipped invalid entries */}
 
               <div className="import-completion-card skipped">
-
                 <strong>
-
                   {completedImport.invalidSkipped.toLocaleString()}
-
                 </strong>
 
-                <span>
-                  Invalid rows skipped
-                </span>
-
+                <span>Invalid rows skipped</span>
               </div>
-
             </div>
 
+            {/* Destination folder summary */}
 
-            {/* Completion information */}
+            <div className="import-destinations">
+              <h4>Imported into</h4>
+
+              {completedImport.destinations.map(destination => (
+                <div
+                  key={destination.folderId}
+                  className="import-destination-row"
+                >
+                  <Folder
+                    size={19}
+                    className="import-destination-icon"
+                    aria-hidden="true"
+                  />
+
+                  <span>{destination.path}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* Existing data protection notice */}
 
             <div className="import-information">
-
               <strong>
                 Your existing progress is preserved.
               </strong>
 
               <p>
-
-                Imported vocabulary has been added to the selected
-                folders. Existing words, flashcards, and review
-                history have not been modified.
-
+                Imported vocabulary has been added
+                to the selected folders. Existing
+                words, flashcards, and review history
+                have not been modified.
               </p>
-
             </div>
-
           </section>
-
         )}
 
-
-        {/* ========================================
-            Parsing and storage errors
-            ======================================== */}
+        {/* Parsing, navigation, and storage errors */}
 
         {error && (
-
           <div
             className="vocab-error"
             role="alert"
           >
-
             {error}
-
           </div>
-
         )}
-
-
-        {/* ========================================
-            Import recovery notice
-            ======================================== */}
-
-        {importBlocked && (
-
-          <div
-            className="vocab-error"
-            role="alert"
-          >
-
-            Importing has been disabled for this session because
-            a storage operation could not be safely confirmed.
-            Close the dialog and inspect your vocabulary and
-            folder data before attempting another import.
-
-          </div>
-
-        )}
-
       </div>
-
 
       {/* ========================================
           Modal footer
           ======================================== */}
 
       <div className="import-dialog-footer">
-
-
-        {/* ========================================
-            Completed import footer
-            ======================================== */}
-
         {completedImport ? (
-
           <>
+            {/* Completed import footer */}
 
             <div className="import-footer-left">
-
               <small>
-
-                {completedImport.imported.toLocaleString()} {
-
-                  completedImport.imported === 1
-
-                    ? 'word'
-
-                    : 'words'
-
-                } imported
-
+                {completedImport.imported.toLocaleString()} words imported
               </small>
-
             </div>
 
             <div className="import-footer-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={handleImportAnother}
+              >
+                <Plus size={16} />
+                Import another list
+              </button>
 
               <button
                 type="button"
                 className="primary-button"
                 onClick={onClose}
               >
-
                 <Check size={16} />
-
                 Done
-
               </button>
-
             </div>
-
           </>
-
         ) : (
-
-
-          /* ========================================
-             Active wizard footer
-             ======================================== */
-
           <>
+            {/* Active wizard footer */}
 
             <div className="import-footer-left">
-
               <button
                 type="button"
                 className="secondary-button"
-                onClick={onClose}
+                disabled={sourceLoading}
+                onClick={handleRequestClose}
               >
-
-                {importBlocked
-
-                  ? 'Close'
-
-                  : 'Cancel'}
-
+                Cancel
               </button>
 
               <small>
-
                 Step {step + 1} of {STEPS.length}
-
               </small>
-
             </div>
 
-
             <div className="import-footer-actions">
-
-
-              {/* Back button */}
-
               {step > 0 && (
-
                 <button
                   type="button"
                   className="secondary-button"
-                  disabled={importBlocked}
+                  disabled={
+                    importBlocked ||
+                    sourceLoading
+                  }
                   onClick={handleBack}
                 >
-
                   <ArrowLeft size={15} />
-
                   Back
-
                 </button>
-
               )}
 
-
-              {/* Continue button */}
-
               {step < 3 ? (
-
                 <button
-
                   type="button"
-
                   className="primary-button"
-
                   disabled={
                     !canContinue ||
-                    importBlocked
+                    importBlocked ||
+                    sourceLoading
                   }
-
                   onClick={handleNext}
-
                 >
-
                   Continue
-
                   <ArrowRight size={15} />
-
                 </button>
-
               ) : (
-
-
-                /* ========================================
-                   Final import button
-                   ======================================== */
-
                 <button
-
                   type="button"
-
                   className="primary-button"
-
                   disabled={
                     importableWords.length === 0 ||
-                    importBlocked
+                    importBlocked ||
+                    sourceLoading
                   }
-
                   onClick={handleImport}
-
                 >
-
                   <Download size={16} />
 
                   Import {importableWords.length.toLocaleString()} {
-
                     importableWords.length === 1
-
                       ? 'word'
-
                       : 'words'
-
                   }
-
                 </button>
-
               )}
-
             </div>
-
           </>
-
         )}
-
       </div>
-
     </dialog>
-
   )
-
 }

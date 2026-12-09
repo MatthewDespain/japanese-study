@@ -9,12 +9,23 @@ import {
   MAX_IMPORT_CHARACTERS
 } from '../../../utils/vocabImport'
 
+
+// ========================================
+// Component properties
+// ========================================
+
 interface ImportSourceStepProps {
   text: string
   onTextChange: (text: string) => void
   options: ImportParseOptions
   onOptionsChange: (options: ImportParseOptions) => void
+  onLoadingChange: (loading: boolean) => void
 }
+
+
+// ========================================
+// Sample vocabulary
+// ========================================
 
 const SAMPLE_TEXT = [
   'Japanese\tFurigana\tMeaning\tPart of Speech',
@@ -25,52 +36,154 @@ const SAMPLE_TEXT = [
   '勉強\t[べんきょう]\tStudy; to study\tNoun, Verb'
 ].join('\n')
 
+const MAX_FILE_SIZE = 8_000_000
+
+
+// ========================================
+// Import source component
+// ========================================
+
 export default function ImportSourceStep({
   text,
   onTextChange,
   options,
-  onOptionsChange
+  onOptionsChange,
+  onLoadingChange
 }: ImportSourceStepProps) {
 
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const loadingRef = useRef(false)
+
   const [fileName, setFileName] = useState('')
   const [fileError, setFileError] = useState('')
   const [loading, setLoading] = useState(false)
+
 
   // ========================================
   // Read uploaded vocabulary file
   // ========================================
 
   async function handleFile(file: File) {
+
+    if (loadingRef.current) {
+      return
+    }
+
     setFileError('')
 
-    if (!/\.(csv|tsv|txt)$/i.test(file.name)) {
-      setFileError('Please select a CSV, TSV, or TXT file.')
+    // Validate the file extension.
+
+    if (!/\.(csv|tsv|txt|xlsx|xls)$/i.test(file.name)) {
+      setFileError(
+        'Please select a CSV, TSV, TXT, or Excel file.'
+      )
       return
     }
 
-    if (file.size > 8_000_000) {
-      setFileError('The selected file is too large.')
+    // Validate file size before reading.
+
+    if (file.size > MAX_FILE_SIZE) {
+      setFileError(
+        'The selected file is too large. ' +
+        'The maximum file size is 8 MB.'
+      )
       return
     }
 
+    // Lock source controls and wizard navigation.
+
+    loadingRef.current = true
     setLoading(true)
+    onLoadingChange(true)
 
     try {
-      const content = await file.text()
 
-      if (content.length > MAX_IMPORT_CHARACTERS) {
-        throw new Error('The selected file contains too much text.')
+      const buffer = await file.arrayBuffer()
+
+      const isExcel =
+        /\.(xlsx|xls)$/i.test(file.name)
+
+
+      // ========================================
+      // Excel workbook
+      // ========================================
+
+      if (isExcel) {
+        const { importExcelFile } = await import(
+          '../../../utils/excelImport'
+        )
+
+        const content = importExcelFile(buffer)
+
+        onTextChange(content)
+        setFileName(file.name)
+
+        onOptionsChange({
+          delimiter: '\t',
+          hasHeader: 'auto'
+        })
+
+        return
       }
 
-      if (content.includes('\u0000')) {
+
+      // ========================================
+      // Standard text file
+      // ========================================
+
+      let content: string
+
+      // Strict UTF-8 decoding prevents malformed
+      // Japanese characters from being imported.
+
+      try {
+        content = new TextDecoder('utf-8', {
+          fatal: true
+        }).decode(buffer)
+
+      } catch {
+
         throw new Error(
-          'Unsupported file encoding. Save the file as UTF-8 and try again.'
+          'The file could not be decoded as UTF-8. ' +
+          'Save it using UTF-8 encoding and try again.'
         )
       }
 
+      // Validate the decoded character count.
+
+      if (content.length > MAX_IMPORT_CHARACTERS) {
+        throw new Error(
+          'The selected file contains too much text.'
+        )
+      }
+
+      // Reject unsupported encodings and binary data.
+
+      if (content.includes('\u0000')) {
+        throw new Error(
+          'Unsupported file encoding. ' +
+          'Save the file as UTF-8 and try again.'
+        )
+      }
+
+      // Reject empty files.
+
+      if (!content.trim()) {
+        throw new Error(
+          'The selected file contains no vocabulary data.'
+        )
+      }
+
+      // Replace existing source text only
+      // after validation succeeds.
+
       onTextChange(content)
       setFileName(file.name)
+
+      onOptionsChange({
+        delimiter: 'auto',
+        hasHeader: 'auto'
+      })
 
     } catch (error) {
 
@@ -82,29 +195,89 @@ export default function ImportSourceStep({
 
     } finally {
 
-      setLoading(false)
+      // Always release the loading lock.
 
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
+      loadingRef.current = false
+      setLoading(false)
+      onLoadingChange(false)
     }
   }
 
+
   // ========================================
-  // Render source controls
+  // Load sample vocabulary
+  // ========================================
+
+  function handleLoadExample() {
+
+    onTextChange(SAMPLE_TEXT)
+
+    setFileName('')
+    setFileError('')
+
+    onOptionsChange({
+      delimiter: 'auto',
+      hasHeader: 'auto'
+    })
+  }
+
+
+  // ========================================
+  // Clear vocabulary source
+  // ========================================
+
+  function handleClear() {
+
+    onTextChange('')
+
+    setFileName('')
+    setFileError('')
+  }
+
+
+  // ========================================
+  // Handle manual source editing
+  // ========================================
+
+  function handleTextChange(value: string) {
+
+    onTextChange(value)
+
+    setFileName('')
+    setFileError('')
+  }
+
+
+  // ========================================
+  // Render source step
   // ========================================
 
   return (
-    <section className="import-step-content">
+
+    <section
+      className="import-step-content"
+      aria-busy={loading}
+    >
+
+      {/* Step heading */}
 
       <div className="import-step-heading">
+
         <h3>Vocabulary source</h3>
+
         <p>
-          Paste vocabulary from a spreadsheet or upload a text file.
+          Paste vocabulary directly or 
+          upload a supported file.
         </p>
+
       </div>
 
+
+      {/* Source actions */}
+
       <div className="import-source-actions">
+
+        {/* Upload file */}
 
         <button
           type="button"
@@ -118,35 +291,46 @@ export default function ImportSourceStep({
             {loading ? 'Reading file...' : 'Upload file'}
           </strong>
 
-          <small>CSV, TSV, or TXT</small>
+          <small>
+            CSV, TSV, TXT, or Excel
+          </small>
+
         </button>
+
+
+        {/* Load example */}
 
         <button
           type="button"
           className="import-source-button"
           disabled={loading}
-          onClick={() => {
-            onTextChange(SAMPLE_TEXT)
-            setFileName('')
-            setFileError('')
-            onOptionsChange({
-              delimiter: 'auto',
-              hasHeader: 'auto'
-            })
-          }}
+          onClick={handleLoadExample}
         >
           <ClipboardPaste size={22} />
+
           <strong>Load example</strong>
+
           <small>Try a sample vocabulary list</small>
+
         </button>
+
+
+        {/* Hidden file input */}
 
         <input
           ref={fileInputRef}
           type="file"
-          accept=".csv,.tsv,.txt"
+          accept=".xlsx,.xls,.csv,.tsv,.txt"
+          disabled={loading}
           hidden
           onChange={event => {
+
             const file = event.target.files?.[0]
+
+            // Reset immediately so the same file
+            // can be selected again.
+
+            event.target.value = ''
 
             if (file) {
               void handleFile(file)
@@ -156,21 +340,42 @@ export default function ImportSourceStep({
 
       </div>
 
+
+      {/* Uploaded file indicator */}
+
       {fileName && (
+
         <div className="import-file-indicator">
+
           <FileText size={16} />
+
           <span>{fileName}</span>
+
           <small>Loaded</small>
+
         </div>
+
       )}
+
+
+      {/* File validation errors */}
 
       {fileError && (
-        <div className="vocab-error" role="alert">
+
+        <div
+          className="vocab-error"
+          role="alert"
+        >
           {fileError}
         </div>
+
       )}
 
+
+      {/* Source text header */}
+
       <div className="import-text-header">
+
         <label htmlFor="import-source-text">
           Vocabulary data
         </label>
@@ -179,32 +384,36 @@ export default function ImportSourceStep({
           type="button"
           className="import-text-button"
           disabled={!text || loading}
-          onClick={() => {
-            onTextChange('')
-            setFileName('')
-            setFileError('')
-          }}
+          onClick={handleClear}
         >
           Clear
         </button>
+
       </div>
+
+
+      {/* Editable vocabulary source */}
 
       <textarea
         id="import-source-text"
         className="import-source-textarea"
-        placeholder={'Japanese\tMeaning\n地理\tGeography\n島\tIsland'}
+        placeholder={
+          'Japanese\tMeaning\n地理\tGeography\n島\tIsland'
+        }
         value={text}
         rows={9}
         disabled={loading}
         spellCheck={false}
-        onChange={event => {
-          onTextChange(event.target.value)
-          setFileName('')
-          setFileError('')
-        }}
+        onChange={event =>
+          handleTextChange(event.target.value)
+        }
       />
 
+
+      {/* Source information */}
+
       <div className="import-source-hint">
+
         <span>
           Japanese and English meaning are required.
         </span>
@@ -212,16 +421,25 @@ export default function ImportSourceStep({
         <span>
           {text.length.toLocaleString()} characters
         </span>
+
       </div>
+
+
+      {/* Parsing options */}
 
       <div className="import-options-grid">
 
+        {/* Delimiter selection */}
+
         <label className="form-field">
+
           <span>Delimiter</span>
 
           <select
             value={options.delimiter ?? 'auto'}
+            disabled={loading}
             onChange={event => {
+
               const delimiter =
                 event.target.value === '\t'
                   ? '\t'
@@ -235,13 +453,27 @@ export default function ImportSourceStep({
               })
             }}
           >
-            <option value="auto">Auto-detect</option>
-            <option value={'\t'}>Tab (TSV)</option>
-            <option value=",">Comma (CSV)</option>
+            <option value="auto">
+              Auto-detect
+            </option>
+
+            <option value={'\t'}>
+              Tab (TSV)
+            </option>
+
+            <option value=",">
+              Comma (CSV)
+            </option>
+
           </select>
+
         </label>
 
+
+        {/* Header selection */}
+
         <label className="form-field">
+
           <span>Header row</span>
 
           <select
@@ -252,7 +484,9 @@ export default function ImportSourceStep({
                   ? 'no'
                   : 'auto'
             }
+            disabled={loading}
             onChange={event => {
+
               onOptionsChange({
                 ...options,
 
@@ -265,14 +499,25 @@ export default function ImportSourceStep({
               })
             }}
           >
-            <option value="auto">Auto-detect</option>
-            <option value="yes">First row is header</option>
-            <option value="no">No header</option>
+            <option value="auto">
+              Auto-detect
+            </option>
+
+            <option value="yes">
+              First row is header
+            </option>
+
+            <option value="no">
+              No header
+            </option>
+
           </select>
+
         </label>
 
       </div>
 
     </section>
+
   )
 }

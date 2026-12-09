@@ -93,6 +93,8 @@ interface VocabLibraryProps {
   onDelete: (
     wordId: string
   ) => boolean
+
+  canRepairMemberships: boolean
 }
 
 

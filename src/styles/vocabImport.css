@@ -1090,3 +1090,383 @@
     font-size: 17px;
   }
 }
+/* Import destination summary */
+
+.import-destinations {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.import-destinations h4 {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.import-destination-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.import-destination-row span {
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.import-destination-icon {
+  flex-shrink: 0;
+  color: #AB9470;
+  fill: #E4D8C1;
+  stroke-width: 1.5;
+}
+
+.import-footer-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+/* ========================================
+   Responsive import dialog dimensions
+   ======================================== */
+
+.vocab-import-dialog {
+  position: fixed;
+  inset: 0;
+
+  box-sizing: border-box;
+
+  width: min(960px, calc(100vw - 32px));
+  height: min(780px, calc(100dvh - 32px));
+
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+
+  margin: auto;
+  padding: 0;
+
+  overflow: hidden;
+}
+
+.vocab-import-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.import-dialog-header,
+.import-stepper,
+.import-dialog-footer {
+  flex-shrink: 0;
+}
+
+.import-dialog-body {
+  flex: 1 1 0;
+
+  min-height: 0;
+  min-width: 0;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+}
+
+.import-step-content {
+  min-width: 0;
+}
+
+.import-source-panel[hidden] {
+  display: none;
+}
+
+.import-table-container {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  overflow-x: auto;
+}
+
+
+/* ========================================
+   Clickable wizard navigation
+   ======================================== */
+
+.import-stepper-item {
+  background: transparent;
+  border: none;
+  padding: 0;
+
+  font-family: inherit;
+
+  cursor: pointer;
+}
+
+.import-step-number {
+  transition:
+    background 150ms ease,
+    color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.import-stepper-item:hover:not(:disabled)
+.import-step-number {
+  box-shadow: 0 0 0 4px var(--color-primary-light);
+}
+
+.import-stepper-item:hover:not(:disabled) {
+  color: var(--color-primary);
+}
+
+.import-stepper-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 5px;
+  border-radius: 5px;
+}
+
+.vocab-import-dialog
+.import-stepper-item:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+
+/* ========================================
+   Tablet and mobile layouts
+   ======================================== */
+
+@media (max-width: 650px) {
+  .vocab-import-dialog {
+    width: calc(100vw - 20px);
+    height: calc(100dvh - 20px);
+
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+
+  .import-dialog-header {
+    padding: 16px;
+  }
+
+  .import-dialog-body {
+    padding: 16px;
+  }
+
+  .import-dialog-footer {
+    padding: 12px 16px;
+  }
+
+  .import-stepper {
+    padding: 6px 16px 14px;
+  }
+
+  .import-stepper-item {
+    min-width: 0;
+    font-size: 11px;
+  }
+
+  .import-footer-actions {
+    flex-wrap: wrap;
+  }
+}
+
+
+/* ========================================
+   Short screens and landscape displays
+   ======================================== */
+
+@media (max-height: 650px) {
+  .vocab-import-dialog {
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+
+  .import-dialog-header {
+    padding-top: 12px;
+    padding-bottom: 10px;
+  }
+
+  .import-dialog-header h2 {
+    font-size: 18px;
+  }
+
+  .import-dialog-header p {
+    font-size: 12px;
+  }
+
+  .import-stepper {
+    padding-top: 4px;
+    padding-bottom: 10px;
+  }
+
+  .import-step-number {
+    width: 25px;
+    height: 25px;
+  }
+
+  .import-stepper-item:not(:last-child)::after {
+    top: 12px;
+  }
+
+  .import-dialog-footer {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .import-dialog-body {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+
+/* ========================================
+   Extremely short browser windows
+   ======================================== */
+
+@media (max-height: 420px) {
+  .vocab-import-dialog[open] {
+    overflow-y: auto;
+  }
+
+  .import-dialog-body {
+    flex: 1 0 auto;
+    overflow-y: visible;
+  }
+}
+
+/* ========================================
+   Folder assignment summary cards
+   ======================================== */
+
+.import-folder-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.import-folder-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+  min-width: 0;
+  padding: 16px 12px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+
+  text-align: center;
+}
+
+.import-folder-summary-card > svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.import-folder-summary-card strong {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.import-folder-summary-card span {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+
+/* Valid vocabulary card */
+
+.import-folder-summary-card.ready {
+  background: #F1F6F3;
+  border-color: var(--color-primary-light);
+}
+
+.import-folder-summary-card.ready span {
+  color: var(--color-primary);
+}
+
+
+/* Skipped vocabulary card */
+
+.import-folder-summary-card.skipped > svg,
+.import-folder-summary-card.skipped strong {
+  color: var(--color-text-secondary);
+}
+
+
+/* Responsive layout */
+
+@media (max-width: 550px) {
+  .import-folder-summary {
+    gap: 8px;
+  }
+
+  .import-folder-summary-card {
+    padding: 12px 8px;
+    gap: 6px;
+  }
+
+  .import-folder-summary-card strong {
+    font-size: 22px;
+  }
+
+  .import-folder-summary-card span {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .import-folder-summary {
+    grid-template-columns: 1fr;
+  }
+}
+/* Preview table: retain full row height and scroll horizontally. */
+.import-table-container {
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.import-preview-table .import-row-issues {
+  min-width: 140px;
+}
+
+.import-preview-table .import-row-status {
+  white-space: nowrap;
+}
+
+.import-preview-table .import-invalid-reading small {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.import-pagination-info {
+  font-size: 11px;
+}
+
+.import-pagination {
+  flex-wrap: wrap;
+}
+
+.import-preview-table .import-empty-preview {
+  padding: 28px;
+}
