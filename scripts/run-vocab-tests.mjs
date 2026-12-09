@@ -8,6 +8,7 @@ const suites = [
   ['Bulk assignment storage', 'bulkAssignmentStorageTests', 'runBulkAssignmentStorageTests', 40],
   ['Bulk vocabulary deletion', 'bulkVocabularyDeletionTests', 'runBulkVocabularyDeletionTests', 33],
   ['Storage integrity diagnostics', 'vocabularyDiagnosticsTests', 'runVocabularyDiagnosticsTests', 28],
+  ['Vocabulary folder display', 'vocabularyFolderDisplayTests', 'runVocabularyFolderDisplayTests', 18],
 ]
 
 let server

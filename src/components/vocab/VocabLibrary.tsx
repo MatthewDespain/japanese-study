@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
 
 import {
   Search,
@@ -39,7 +40,8 @@ import {
   normalizePartsOfSpeech
 } from '../../data/partsOfSpeech'
 
-import { COURSES } from '../../data/courses'
+import { buildVocabularyFolderDisplay, compareVocabularyFolders } from '../../utils/vocabularyFolderDisplay'
+import VocabularyFolderTags from './VocabularyFolderTags'
 
 import {
   getPlainReading,
@@ -70,7 +72,7 @@ import { executeBulkDeletion } from '../../utils/executeBulkDeletion'
 
 import { useFolders } from '../../hooks/useFolders'
 import { useFolderSelection } from '../../hooks/useFolderSelection'
-import { useVocabularySelection } from '../../hooks/useVocabularySelection'
+import { useVocabularyRowSelection } from '../../hooks/useVocabularyRowSelection'
 
 import VocabForm from './VocabForm'
 import FuriganaText from './FuriganaText'
@@ -81,10 +83,11 @@ import VocabBulkAssignmentDialog from './VocabBulkAssignmentDialog'
 import VocabBulkDeleteDialog from './VocabBulkDeleteDialog'
 import FolderExplorer from './folders/FolderExplorer'
 import VocabImportDialog from './import/VocabImportDialog'
-import VocabularySelectionCheckbox from './VocabularySelectionCheckbox'
 import VocabularySelectionToolbar from './VocabularySelectionToolbar'
 
 import '../../styles/vocabSelection.css'
+import '../../styles/vocabularyLibraryLayout.css'
+import '../../styles/vocabularyRowSelection.css'
 
 
 // ========================================
@@ -135,8 +138,7 @@ type SortField =
   | 'japanese'
   | 'meaning'
   | 'partOfSpeech'
-  | 'course'
-  | 'lesson'
+  | 'folders'
   | 'createdAt'
 
 type SortDirection = 'asc' | 'desc'
@@ -180,6 +182,19 @@ export default function VocabLibrary({
   // ========================================
   // Search and filter state
   // ========================================
+
+  const [rowHeight, setRowHeight] = useState(72)
+  const [folderWidth, setFolderWidth] = useState(280)
+
+  function resizeFolders(width: number) {
+    setFolderWidth(Math.min(520, Math.max(180, Math.round(width))))
+  }
+
+  const layoutStyle = {
+    '--vocab-folder-width': `${folderWidth}px`,
+    '--vocab-row-height': `${rowHeight}px`,
+    '--vocab-row-padding': `${Math.round(4 + (rowHeight - 40) / 3)}px`
+  } as CSSProperties
 
   const [search, setSearch] =
     useState('')
@@ -337,6 +352,8 @@ export default function VocabLibrary({
   // Sort filtered vocabulary
   // ========================================
 
+  const folderDisplay = buildVocabularyFolderDisplay(words, folderManager.nodes, folderManager.memberships)
+
   const sortedWords = [...filteredWords].sort(
     (a, b) => {
 
@@ -410,57 +427,12 @@ export default function VocabLibrary({
 
           break
 
-        // Sort academic courses.
-
-        case 'course': {
-          const courseIndexA = COURSES.findIndex(
-            course => course.id === a.course
+        // Sort by direct folder assignments.
+        case 'folders':
+          comparison = compareVocabularyFolders(
+            folderDisplay.get(a.id) ?? [],
+            folderDisplay.get(b.id) ?? []
           )
-
-          const courseIndexB = COURSES.findIndex(
-            course => course.id === b.course
-          )
-
-          const orderA =
-            courseIndexA === -1
-              ? COURSES.length
-              : courseIndexA
-
-          const orderB =
-            courseIndexB === -1
-              ? COURSES.length
-              : courseIndexB
-
-          comparison = orderA - orderB
-
-          // Sort by lesson when courses match.
-
-          if (comparison === 0) {
-            comparison = a.lesson.localeCompare(
-              b.lesson,
-              'en',
-              {
-                numeric: true,
-                sensitivity: 'base'
-              }
-            )
-          }
-
-          break
-        }
-
-        // Sort lessons numerically.
-
-        case 'lesson':
-          comparison = a.lesson.localeCompare(
-            b.lesson,
-            'en',
-            {
-              numeric: true,
-              sensitivity: 'base'
-            }
-          )
-
           break
 
         // Sort creation date.
@@ -483,10 +455,41 @@ export default function VocabLibrary({
   // Vocabulary row selection
   // ========================================
 
-  const selection = useVocabularySelection({
+  const selection = useVocabularyRowSelection({
     allWordIds: words.map(word => word.id),
     visibleWordIds: sortedWords.map(word => word.id)
   })
+
+  function handleRowClick(event: MouseEvent<HTMLTableRowElement>, id: string) {
+    if (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea, [role="button"]')) return
+    event.currentTarget.focus({ preventScroll: true })
+    selection.selectWord(id, event.ctrlKey || event.metaKey, event.shiftKey)
+  }
+
+  function handleTableKeyDown(event: KeyboardEvent<HTMLTableElement>) {
+    if (!(event.target instanceof HTMLElement)) return
+    if (event.target !== event.currentTarget && !event.target.matches('tbody tr[data-word-id]')) return
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+      event.preventDefault()
+      selection.selectAllVisible()
+    } else if (event.key === 'Escape') {
+      event.preventDefault()
+      selection.clearSelection()
+    } else if (event.target.dataset.wordId && (event.key === ' ' || event.key === 'Enter')) {
+      event.preventDefault()
+      selection.selectWord(event.target.dataset.wordId, event.ctrlKey || event.metaKey, event.shiftKey)
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      const rows = Array.from(event.currentTarget.querySelectorAll<HTMLTableRowElement>('tbody tr[data-word-id]'))
+      const index = rows.findIndex(row => row === event.target)
+      const next = rows[index < 0 ? 0 : index + (event.key === 'ArrowDown' ? 1 : -1)]
+      if (!next) return
+      event.preventDefault()
+      next.focus()
+      if (event.shiftKey && next.dataset.wordId) {
+        selection.selectWord(next.dataset.wordId, event.ctrlKey || event.metaKey, true)
+      }
+    }
+  }
 
   const canMutateSelected =
     selection.selectedCount > 0 &&
@@ -840,7 +843,7 @@ export default function VocabLibrary({
 
     if (deleted) {
       if (selection.isSelected(word.id)) {
-        selection.toggleWord(word.id)
+        selection.deselectWord(word.id)
       }
 
       folderManager.removeWordMemberships(
@@ -910,7 +913,22 @@ export default function VocabLibrary({
           </p>
         </div>
 
-        <div className="vocab-library-actions">
+        <div className="vocab-library-actions vocab-library-header-actions">
+
+          <div className="vocab-row-height-control">
+            <label htmlFor="vocab-row-height">Row height</label>
+            <input
+              id="vocab-row-height"
+              type="range"
+              min={40}
+              max={100}
+              step={2}
+              value={rowHeight}
+              onChange={event => setRowHeight(Number(event.target.value))}
+              aria-valuetext={`${rowHeight} pixels target height`}
+            />
+            <output htmlFor="vocab-row-height">{rowHeight}px</output>
+          </div>
 
           <button
             type="button"
@@ -985,10 +1003,11 @@ export default function VocabLibrary({
           Library layout
           ======================================== */}
 
-      <div className="vocab-library-layout">
+      <div className="vocab-library-layout vocab-adjustable-layout" style={layoutStyle}>
 
         {/* Unified folder explorer */}
 
+        <div className="vocab-resizable-folder-pane" id="vocab-folder-pane">
         <FolderExplorer
           nodes={folderManager.nodes}
 
@@ -1024,6 +1043,56 @@ export default function VocabLibrary({
             folderManager.deleteFolder
           }
         />
+          <div
+            className="vocab-folder-resize-handle"
+            role="separator"
+            aria-label="Resize folders pane"
+            aria-orientation="vertical"
+            aria-controls="vocab-folder-pane"
+            aria-valuemin={180}
+            aria-valuemax={520}
+            aria-valuenow={folderWidth}
+            aria-valuetext={`${folderWidth} pixels preferred width`}
+            tabIndex={0}
+            title="Drag to resize folders; double-click to reset"
+            onPointerDown={event => {
+              if (!event.isPrimary || event.button !== 0) return
+              event.preventDefault()
+              event.currentTarget.focus()
+              event.currentTarget.setPointerCapture(event.pointerId)
+            }}
+            onPointerMove={event => {
+              if (!event.currentTarget.hasPointerCapture(event.pointerId)) return
+              const pane = event.currentTarget.parentElement
+              if (!pane) return
+              const left = pane.getBoundingClientRect().left
+              const layoutWidth = pane.parentElement?.clientWidth ?? 1200
+              resizeFolders(Math.min(event.clientX - left, layoutWidth * 0.45))
+            }}
+            onPointerUp={event => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId)
+              }
+            }}
+            onPointerCancel={event => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId)
+              }
+            }}
+            onDoubleClick={() => resizeFolders(280)}
+            onKeyDown={event => {
+              const step = event.shiftKey ? 50 : 10
+              switch (event.key) {
+                case 'ArrowLeft': resizeFolders(folderWidth - step); break
+                case 'ArrowRight': resizeFolders(folderWidth + step); break
+                case 'Home': resizeFolders(180); break
+                case 'End': resizeFolders(520); break
+                default: return
+              }
+              event.preventDefault()
+            }}
+          />
+        </div>
 
 
         {/* ========================================
@@ -1084,6 +1153,8 @@ export default function VocabLibrary({
           </div>
 
 
+
+
           <VocabularySelectionToolbar
             selectedCount={selection.selectedCount}
             visibleSelectedCount={selection.visibleSelectedCount}
@@ -1097,29 +1168,28 @@ export default function VocabLibrary({
               Vocabulary table
               ======================================== */}
 
-          <div className="vocab-table-container">
+          <div className="vocab-table-container" onClick={event => {
+            if (event.target === event.currentTarget) selection.clearSelection()
+          }}>
 
             {sortedWords.length > 0 ? (
 
-              <div className="vocab-table-scroll">
+              <div className="vocab-table-scroll" onClick={event => {
+                if (event.target === event.currentTarget) selection.clearSelection()
+              }}>
 
-                <table className="vocab-table">
+                <table
+                  className="vocab-table vocab-row-selection-table"
+                  tabIndex={0}
+                  aria-label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range."
+                  onKeyDown={handleTableKeyDown}
+                >
 
                   {/* Table header */}
 
                   <thead>
 
                     <tr>
-
-                      <th scope="col" className="vocab-selection-cell">
-                        <VocabularySelectionCheckbox
-                          checked={selection.isAllVisibleSelected}
-                          indeterminate={selection.isSomeVisibleSelected}
-                          disabled={sortedWords.length === 0}
-                          label="Select all displayed vocabulary"
-                          onToggle={() => selection.toggleAllVisible()}
-                        />
-                      </th>
 
                       {/* Japanese */}
 
@@ -1184,47 +1254,13 @@ export default function VocabLibrary({
                       </th>
 
 
-                      {/* Course */}
-
-                      <th
-                        scope="col"
-                        aria-sort={getAriaSort('course')}
-                      >
-
-                        <button
-                          type="button"
-                          className="table-sort-button"
-                          onClick={() =>
-                            handleSort('course')
-                          }
-                        >
-                          Course
-                          {renderSortIcon('course')}
+                      {/* Unified folder assignments */}
+                      <th scope="col" aria-sort={getAriaSort('folders')}>
+                        <button type="button" className="table-sort-button" onClick={() => handleSort('folders')}>
+                          Folders
+                          {renderSortIcon('folders')}
                         </button>
-
                       </th>
-
-
-                      {/* Lesson */}
-
-                      <th
-                        scope="col"
-                        aria-sort={getAriaSort('lesson')}
-                      >
-
-                        <button
-                          type="button"
-                          className="table-sort-button"
-                          onClick={() =>
-                            handleSort('lesson')
-                          }
-                        >
-                          Lesson
-                          {renderSortIcon('lesson')}
-                        </button>
-
-                      </th>
-
 
                       {/* Actions */}
 
@@ -1247,32 +1283,24 @@ export default function VocabLibrary({
 
                       <tr
                         key={word.id}
+                        data-word-id={word.id}
+                        tabIndex={0}
+                        aria-label={`${word.japanese}, ${word.meaning}${selection.isSelected(word.id) ? ', selected' : ''}`}
+                        onClick={event => handleRowClick(event, word.id)}
                         className={selection.isSelected(word.id)
                           ? 'vocab-row-selected'
                           : undefined}
                       >
-                        <td className="vocab-selection-cell">
-                          <VocabularySelectionCheckbox
-                            checked={selection.isSelected(word.id)}
-                            label={`Select ${word.japanese} (${word.meaning})`}
-                            onToggle={shiftKey => {
-                              if (shiftKey) {
-                                selection.selectRange(word.id)
-                              } else {
-                                selection.toggleWord(word.id)
-                              }
-                            }}
-                          />
-                        </td>
-
                         {/* Japanese and Furigana */}
 
                         <td className="vocab-japanese">
 
-                          <FuriganaText
-                            japanese={word.japanese}
-                            furigana={word.furigana}
-                          />
+                          <div className="vocab-japanese-centered">
+                            <FuriganaText
+                              japanese={word.japanese}
+                              furigana={word.furigana}
+                            />
+                          </div>
 
                         </td>
 
@@ -1295,19 +1323,10 @@ export default function VocabLibrary({
                         </td>
 
 
-                        {/* Course */}
-
-                        <td>
-                          {word.course || '—'}
+                        {/* Direct folder assignments */}
+                        <td className="vocab-folders-cell">
+                          <VocabularyFolderTags tags={folderDisplay.get(word.id) ?? []} />
                         </td>
-
-
-                        {/* Lesson */}
-
-                        <td>
-                          {word.lesson || '—'}
-                        </td>
-
 
                         {/* Row actions */}
 
@@ -1388,7 +1407,9 @@ export default function VocabLibrary({
                  Empty vocabulary state
                  ======================================== */
 
-              <div className="vocab-empty-state">
+              <div className="vocab-empty-state" onClick={event => {
+                if (!(event.target instanceof Element) || !event.target.closest('button')) selection.clearSelection()
+              }}>
 
                 <Languages size={40} />
 
@@ -1466,7 +1487,7 @@ export default function VocabLibrary({
 
             {/* Table footer */}
 
-            <div className="vocab-table-footer">
+            <div className="vocab-table-footer" onClick={() => selection.clearSelection()}>
 
               Showing {sortedWords.length} of {words.length}
 

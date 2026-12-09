@@ -1,0 +1,138 @@
+/* Adjustable vocabulary library layout. */
+.vocab-library .vocab-adjustable-layout {
+  display: grid;
+  grid-template-columns: min(var(--vocab-folder-width, 280px), 45%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.vocab-adjustable-layout .vocab-resizable-folder-pane {
+  position: relative;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.vocab-resizable-folder-pane > .folder-explorer {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.vocab-adjustable-layout .vocab-library-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.vocab-folder-resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -14px;
+  width: 12px;
+  z-index: 2;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  border-radius: 5px;
+}
+
+.vocab-folder-resize-handle::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+  border-radius: 2px;
+}
+
+.vocab-folder-resize-handle:hover::after,
+.vocab-folder-resize-handle:active::after,
+.vocab-folder-resize-handle:focus-visible::after {
+  background: var(--color-primary);
+}
+
+.vocab-folder-resize-handle:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.vocab-row-height-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+.vocab-row-height-control input[type="range"] {
+  width: 90px;
+  max-width: 100%;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.vocab-row-height-control output {
+  min-width: 34px;
+  font-variant-numeric: tabular-nums;
+}
+
+
+
+.vocab-adjustable-layout .vocab-table tbody tr {
+  height: var(--vocab-row-height, 72px);
+}
+
+.vocab-adjustable-layout .vocab-table tbody td {
+  padding-top: var(--vocab-row-padding, 15px);
+  padding-bottom: var(--vocab-row-padding, 15px);
+}
+
+@media (max-width: 900px) {
+  .vocab-library .vocab-adjustable-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vocab-folder-resize-handle {
+    display: none;
+  }
+}
+
+/* Keep the row density control beside the library actions. */
+.vocab-library .vocab-library-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.vocab-library-header-actions .vocab-row-height-control {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+.vocab-row-height-control input[type="range"] { margin: 0; }
+
+/* Form a separate compact line box that includes the ruby annotation.
+   The table cell centers this entire box, rather than the base text alone. */
+.vocab-adjustable-layout .vocab-table td.vocab-japanese {
+  vertical-align: middle;
+  line-height: normal;
+}
+.vocab-japanese-centered {
+  display: flow-root;
+  width: max-content;
+  line-height: 1.2;
+}
+.vocab-japanese-centered .furigana-text {
+  display: inline-block;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.vocab-japanese-centered rt { line-height: 1.1; }
+
+@media (max-width: 650px) {
+  .vocab-library .vocab-library-header-actions { justify-content: flex-start; }
+  .vocab-library-header-actions .vocab-row-height-control { flex: 1 0 100%; }
+}

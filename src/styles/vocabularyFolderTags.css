@@ -1,0 +1,20 @@
+.vocab-table .vocab-folders-cell { min-width: 180px; max-width: 320px; }
+.vocab-folder-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.vocab-folder-tag { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; min-width: 0; padding: 3px 6px; border-radius: 5px; background: #F4F1ED; color: #686868; font-size: 10px; line-height: 1.4; font-weight: 500; }
+.vocab-folder-tag svg { flex-shrink: 0; }
+.vocab-folder-tag-name { min-width: 0; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vocab-folder-tag-academic { background: var(--color-primary-light); color: var(--color-primary); }
+.vocab-folder-overflow-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--color-sidebar);
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 10px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.vocab-folder-overflow-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
