@@ -60,15 +60,15 @@ const tabs = [
 
 // Keep the recovery lock for the lifetime of this loaded application,
 // even if the Vocabulary page is unmounted during navigation.
-let bulkAssignmentRecoveryRequired = false
+let bulkManagementRecoveryRequired = false
 
 export default function Vocab() {
-  const [bulkAssignmentBlocked, setBulkAssignmentBlocked] =
-    useState(() => bulkAssignmentRecoveryRequired)
+  const [bulkManagementBlocked, setBulkManagementBlocked] =
+    useState(() => bulkManagementRecoveryRequired)
 
-  function blockBulkAssignment() {
-    bulkAssignmentRecoveryRequired = true
-    setBulkAssignmentBlocked(true)
+  function blockBulkManagement() {
+    bulkManagementRecoveryRequired = true
+    setBulkManagementBlocked(true)
   }
 
 
@@ -106,7 +106,9 @@ export default function Vocab() {
 
     updateAcademicAssignments,
 
-    getCurrentWords
+    getCurrentWords,
+    getCurrentVocabularySnapshot,
+    deleteWords
 
   } = useVocabulary()
 
@@ -150,11 +152,11 @@ export default function Vocab() {
 
       )}
 
-      {bulkAssignmentBlocked && (
+      {bulkManagementBlocked && (
         <div className="vocab-error" role="alert">
-          Bulk organization is blocked because a previous save could not
-          be verified. Reload the website and inspect the saved assignments
-          before retrying.
+          Bulk organization and deletion are blocked because a previous save
+          could not be verified. Reload the website and inspect vocabulary,
+          flashcards, and folder assignments before retrying.
         </div>
       )}
 
@@ -302,6 +304,9 @@ export default function Vocab() {
         <VocabLibrary
 
           words={words}
+          cards={cards}
+          getCurrentVocabularySnapshot={getCurrentVocabularySnapshot}
+          onDeleteWords={deleteWords}
 
           onAdd={addWord}
 
@@ -314,8 +319,8 @@ export default function Vocab() {
           canRepairMemberships={!storageError}
           getCurrentWords={getCurrentWords}
           onUpdateAcademicAssignments={updateAcademicAssignments}
-          bulkAssignmentBlocked={bulkAssignmentBlocked}
-          onBulkAssignmentBlocked={blockBulkAssignment}
+          bulkManagementBlocked={bulkManagementBlocked}
+          onBulkManagementBlocked={blockBulkManagement}
 
         />
 

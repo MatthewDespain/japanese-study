@@ -16,6 +16,7 @@ import {
 
 import type {
   VocabularyWord,
+  VocabularyCard,
   VocabularyInput
 } from '../../types/vocab'
 
@@ -63,6 +64,8 @@ import type {
   BulkAssignmentResult
 } from '../../types/bulkFolderAssignment'
 import { executeBulkAssignment } from '../../utils/executeBulkAssignment'
+import type { BulkDeletionPlan, BulkDeletionResult, BulkDeletionOperations } from '../../types/bulkVocabularyDeletion'
+import { executeBulkDeletion } from '../../utils/executeBulkDeletion'
 
 import { useFolders } from '../../hooks/useFolders'
 import { useFolderSelection } from '../../hooks/useFolderSelection'
@@ -74,6 +77,7 @@ import PartOfSpeechPicker from './PartOfSpeechPicker'
 import PartOfSpeechTags from './PartOfSpeechTags'
 import VocabAssignmentDialog from './VocabAssignmentDialog'
 import VocabBulkAssignmentDialog from './VocabBulkAssignmentDialog'
+import VocabBulkDeleteDialog from './VocabBulkDeleteDialog'
 import FolderExplorer from './folders/FolderExplorer'
 import VocabImportDialog from './import/VocabImportDialog'
 import VocabularySelectionCheckbox from './VocabularySelectionCheckbox'
@@ -88,6 +92,12 @@ import '../../styles/vocabSelection.css'
 
 interface VocabLibraryProps {
   words: VocabularyWord[]
+  cards: VocabularyCard[]
+  getCurrentVocabularySnapshot: () => {
+    words: readonly VocabularyWord[]
+    cards: readonly VocabularyCard[]
+  }
+  onDeleteWords: BulkDeletionOperations['deleteWords']
 
   onAdd: (
     input: VocabularyInput,
@@ -111,8 +121,8 @@ interface VocabLibraryProps {
   canRepairMemberships: boolean
   getCurrentWords: () => readonly VocabularyWord[]
   onUpdateAcademicAssignments: BulkAssignmentOperations['updateAcademicAssignments']
-  bulkAssignmentBlocked: boolean
-  onBulkAssignmentBlocked: () => void
+  bulkManagementBlocked: boolean
+  onBulkManagementBlocked: () => void
 }
 
 
@@ -152,6 +162,9 @@ type FormState =
 
 export default function VocabLibrary({
   words,
+  cards,
+  getCurrentVocabularySnapshot,
+  onDeleteWords,
   onAdd,
   onAddWords,
   onUpdate,
@@ -159,8 +172,8 @@ export default function VocabLibrary({
   canRepairMemberships,
   getCurrentWords,
   onUpdateAcademicAssignments,
-  bulkAssignmentBlocked,
-  onBulkAssignmentBlocked
+  bulkManagementBlocked,
+  onBulkManagementBlocked
 }: VocabLibraryProps) {
 
   // ========================================
@@ -199,6 +212,9 @@ export default function VocabLibrary({
     useState(false)
 
   const [bulkAssignmentSelection, setBulkAssignmentSelection] =
+    useState<{ ids: string[]; hiddenCount: number } | null>(null)
+
+  const [bulkDeletionSelection, setBulkDeletionSelection] =
     useState<{ ids: string[]; hiddenCount: number } | null>(null)
 
 
@@ -442,14 +458,14 @@ export default function VocabLibrary({
     visibleWordIds: sortedWords.map(word => word.id)
   })
 
-  const canOrganizeSelected =
+  const canMutateSelected =
     selection.selectedCount > 0 &&
     canRepairMemberships &&
     !folderManager.error &&
-    !bulkAssignmentBlocked
+    !bulkManagementBlocked
 
   function openBulkAssignment() {
-    if (!canOrganizeSelected) return
+    if (!canMutateSelected) return
 
     setBulkAssignmentSelection({
       ids: [...selection.selectedIds],
@@ -461,7 +477,7 @@ export default function VocabLibrary({
     request: BulkAssignmentRequest,
     reviewedPlan: BulkAssignmentPlan
   ): BulkAssignmentResult {
-    if (bulkAssignmentBlocked || !bulkAssignmentSelection) {
+    if (bulkManagementBlocked || !bulkAssignmentSelection) {
       return {
         success: false,
         error: 'Bulk organization is unavailable. Reload and inspect your saved assignments before retrying.'
@@ -483,7 +499,46 @@ export default function VocabLibrary({
     if (result.success) {
       selection.clearSelection()
     } else if (result.rollbackFailed) {
-      onBulkAssignmentBlocked()
+      onBulkManagementBlocked()
+    }
+
+    return result
+  }
+
+  function openBulkDeletion() {
+    if (!canMutateSelected) return
+
+    setBulkDeletionSelection({
+      ids: [...selection.selectedIds],
+      hiddenCount: selection.hiddenSelectedCount
+    })
+  }
+
+  function handleBulkDeletion(
+    reviewedPlan: BulkDeletionPlan
+  ): BulkDeletionResult {
+    if (bulkManagementBlocked || !bulkDeletionSelection) {
+      return {
+        success: false,
+        error: 'Bulk deletion is unavailable. Reload and inspect saved data before retrying.'
+      }
+    }
+
+    const result = executeBulkDeletion({
+      selectedIds: bulkDeletionSelection.ids,
+      reviewedPlan,
+      getCurrentVocabularySnapshot,
+      getCurrentFolderSnapshot: folderManager.getCurrentFolderSnapshot,
+      operations: {
+        deleteWords: onDeleteWords,
+        updateCustomMemberships: folderManager.updateCustomMemberships
+      }
+    })
+
+    if (result.success) {
+      selection.clearSelection()
+    } else if (result.rollbackFailed) {
+      onBulkManagementBlocked()
     }
 
     return result
@@ -978,7 +1033,8 @@ export default function VocabLibrary({
             visibleSelectedCount={selection.visibleSelectedCount}
             hiddenSelectedCount={selection.hiddenSelectedCount}
             onClear={selection.clearSelection}
-            onOrganize={canOrganizeSelected ? openBulkAssignment : undefined}
+            onOrganize={canMutateSelected ? openBulkAssignment : undefined}
+            onDelete={canMutateSelected ? openBulkDeletion : undefined}
           />
 
           {/* ========================================
@@ -1463,6 +1519,21 @@ export default function VocabLibrary({
       )}
 
 
+      {/* Bulk deletion modal */}
+      {bulkDeletionSelection && (
+        <VocabBulkDeleteDialog
+          selectedIds={bulkDeletionSelection.ids}
+          hiddenSelectedCount={bulkDeletionSelection.hiddenCount}
+          words={words}
+          cards={cards}
+          nodes={folderManager.nodes}
+          memberships={folderManager.memberships}
+          onDelete={handleBulkDeletion}
+          onBlocked={onBulkManagementBlocked}
+          onClose={() => setBulkDeletionSelection(null)}
+        />
+      )}
+
       {/* Bulk organization modal */}
       {bulkAssignmentSelection && (
         <VocabBulkAssignmentDialog
@@ -1472,7 +1543,7 @@ export default function VocabLibrary({
           nodes={folderManager.nodes}
           memberships={folderManager.memberships}
           onApply={handleBulkAssignment}
-          onBlocked={onBulkAssignmentBlocked}
+          onBlocked={onBulkManagementBlocked}
           onClose={() => setBulkAssignmentSelection(null)}
         />
       )}

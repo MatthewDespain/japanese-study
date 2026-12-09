@@ -1,5 +1,7 @@
 
 import { useRef, useState } from 'react'
+import type { BulkDeletionPlan } from '../types/bulkVocabularyDeletion'
+import { applyVocabularyDeletion } from '../utils/bulkVocabularyDeletion'
 import type { AcademicAssignmentUpdate } from '../types/bulkFolderAssignment'
 import { applyAcademicAssignmentBatch } from '../utils/bulkAssignmentStorage'
 
@@ -209,6 +211,24 @@ export function useVocabulary() {
     })
   }
 
+  // Delete a reviewed batch of words and all associated study data.
+  function deleteWords(plan: BulkDeletionPlan): boolean {
+    if (initial.error) return false
+    try {
+      const current = dataRef.current
+      const next = applyVocabularyDeletion(current, plan)
+      return next === current || commitData(next)
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Invalid deletion batch.')
+      return false
+    }
+  }
+
+  function getCurrentVocabularySnapshot() {
+    const { words, cards } = dataRef.current
+    return { words, cards }
+  }
+
   // Record a flashcard review.
   function reviewCard(
     cardId: string,
@@ -266,6 +286,8 @@ export function useVocabulary() {
     updateAcademicAssignments,
     getCurrentWords: () => dataRef.current.words,
     deleteWord,
+    deleteWords,
+    getCurrentVocabularySnapshot,
 
     // Flashcard management
     reviewCard
