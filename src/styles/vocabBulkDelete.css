@@ -32,15 +32,15 @@
 }
 .bulk-delete-stats strong { font-size: 24px; font-variant-numeric: tabular-nums; color: var(--color-secondary); overflow-wrap: anywhere; }
 .bulk-delete-stats span { font-size: 12px; color: var(--color-text-secondary); }
-.bulk-delete-scope { padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; }
 .bulk-delete-body h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
-.bulk-delete-scope p, .bulk-delete-list-section > p { font-size: 13px; line-height: 1.5; margin: 0; }
-.bulk-delete-scope .bulk-delete-hidden { color: #9D3538; margin-top: 6px; }
+.bulk-delete-list-section > p { font-size: 13px; line-height: 1.5; margin: 0; }
+.bulk-delete-list-section > .bulk-delete-hidden { color: #9D3538; margin: 0 0 8px; }
 .bulk-delete-list { list-style: none; padding: 0; margin: 0; border: 1px solid var(--color-border); border-radius: 8px; overflow: hidden; }
 .bulk-delete-list li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; padding: 10px 12px; font-size: 13px; overflow-wrap: anywhere; }
 .bulk-delete-list li + li { border-top: 1px solid var(--color-border); }
 .bulk-delete-list li > span:last-child { color: var(--color-text-secondary); }
-.bulk-delete-japanese { font-family: var(--font-japanese); font-weight: 500; }
+.bulk-delete-japanese { font-family: var(--font-japanese); font-weight: 500; font-size: 21px; line-height: 1.65; min-width: 0; }
+.bulk-delete-japanese .furigana-text { white-space: normal; overflow-wrap: anywhere; }
 .bulk-delete-pagination { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 12px; color: var(--color-text-secondary); }
 .bulk-delete-pagination > div { display: flex; gap: 6px; }
 .vocab-bulk-delete-dialog .vocab-modal-footer { flex: 0 0 auto; margin: 0; padding: 14px 24px; border-top: 1px solid var(--color-border); }

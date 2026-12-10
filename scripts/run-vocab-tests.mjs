@@ -9,6 +9,10 @@ const suites = [
   ['Bulk vocabulary deletion', 'bulkVocabularyDeletionTests', 'runBulkVocabularyDeletionTests', 33],
   ['Storage integrity diagnostics', 'vocabularyDiagnosticsTests', 'runVocabularyDiagnosticsTests', 28],
   ['Vocabulary folder display', 'vocabularyFolderDisplayTests', 'runVocabularyFolderDisplayTests', 18],
+  ['Vocabulary drag requests', 'vocabularyDropTests', 'runVocabularyDropTests', 12],
+  ['Individual folder drop validation', 'folderDropTests', 'runFolderDropTests', 12],
+  ['Bulk folder movement', 'bulkFolderMoveTests', 'runBulkFolderMoveTests', 18],
+  ['Folder drag assistance', 'folderDragAssistTests', 'runFolderDragAssistTests', 15],
 ]
 
 let server

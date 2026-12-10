@@ -15,6 +15,7 @@ import VocabularyFolderPicker from './folders/VocabularyFolderPicker'
 import '../../styles/vocabBulkAssignment.css'
 
 interface VocabBulkAssignmentDialogProps {
+  initialMode?: BulkAssignmentMode
   selectedIds: readonly string[]
   hiddenSelectedCount: number
   words: VocabularyWord[]
@@ -34,11 +35,11 @@ const MODES = [
 
 export default function VocabBulkAssignmentDialog({
   selectedIds, hiddenSelectedCount, words, nodes, memberships,
-  onApply, onBlocked, onClose
+  onApply, onBlocked, onClose, initialMode = 'add'
 }: VocabBulkAssignmentDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const submittingRef = useRef(false)
-  const [mode, setMode] = useState<BulkAssignmentMode>('add')
+  const [mode, setMode] = useState<BulkAssignmentMode>(initialMode)
   const [conflictPolicy, setConflictPolicy] = useState<AcademicConflictPolicy>('keep')
   const [destinations, setDestinations] = useState<VocabularyFolderAssignment>({
     academicFolderId: null, customFolderIds: []

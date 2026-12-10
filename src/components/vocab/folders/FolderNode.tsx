@@ -1,3 +1,7 @@
+import { canHoverExpand } from '../../../utils/folderDragAssist'
+import type { DragEvent } from 'react'
+import { FOLDER_DRAG_TYPE } from '../../../utils/folderDrop'
+import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../../utils/vocabularyDrop'
 
 import {
   ChevronRight,
@@ -21,6 +25,20 @@ import FolderContextMenu from './FolderContextMenu'
 
 interface FolderNodeProps {
 
+  folderDragEnabled?: boolean
+  folderSourceIds?: readonly string[]
+  moveSelectedIds?: readonly string[]
+  onFolderSelect?: (id: string, additive: boolean) => void
+  folderTargetId?: string | null
+  getFolderDropStatus?: (id: string) => 'move' | 'unchanged' | 'invalid'
+  onFolderDragStart?: (event: DragEvent<HTMLButtonElement>, id: string) => void
+  onFolderDragEnd?: () => void
+  onFolderTargetChange?: (id: string | null) => void
+  onFolderDrop?: (id: string) => void
+  vocabularyDragActive?: boolean
+  vocabularyDropTargetId?: string | null
+  onVocabularyDropTargetChange?: (id: string | null) => void
+  onVocabularyDrop?: (folderId: string, replace: boolean) => void
   node: FolderNodeData
   depth: number
 
@@ -94,6 +112,12 @@ export default function FolderNode(
   // Folder state
   // ========================================
 
+  const hovered = props.vocabularyDropTargetId === node.id
+  const dragActive = Boolean(props.vocabularyDragActive && props.onVocabularyDrop)
+  const validDrop = vocabularyDropRequest(node, false) !== null
+  const folderActive = Boolean(props.folderSourceIds?.length && props.folderDragEnabled && !dragActive)
+  const folderHovered = props.folderTargetId === node.id
+  const folderValid = props.getFolderDropStatus?.(node.id) !== 'invalid' && Boolean(props.getFolderDropStatus)
   const children = getChildren(node.id)
 
   const hasChildren = children.length > 0
@@ -118,8 +142,13 @@ export default function FolderNode(
     <div className="explorer-node">
 
       <div
+        data-folder-hover-expand={canHoverExpand(hasChildren, expanded, dragActive, folderActive, folderValid) ? node.id : undefined}
         className={[
           'explorer-row',
+          props.moveSelectedIds?.includes(node.id) ? 'folder-move-selected' : '',
+          folderActive && folderHovered ? (folderValid ? 'vocab-drop-valid' : 'vocab-drop-invalid') : '',
+          folderActive && props.folderSourceIds?.includes(node.id) ? 'folder-drag-source' : '',
+          dragActive && hovered ? (validDrop ? 'vocab-drop-valid' : 'vocab-drop-invalid') : '',
 
           selectionState === 'checked'
             ? 'selected'
@@ -130,6 +159,44 @@ export default function FolderNode(
             : ''
         ].join(' ')}
 
+        onDragOver={event => {
+          if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
+            event.stopPropagation()
+            props.onFolderTargetChange?.(node.id)
+            if (folderValid) {
+              event.preventDefault()
+              event.dataTransfer.dropEffect = 'move'
+            } else event.dataTransfer.dropEffect = 'none'
+            return
+          }
+          if (!dragActive || !event.dataTransfer.types.includes(VOCABULARY_DRAG_TYPE)) return
+          event.stopPropagation()
+          props.onVocabularyDropTargetChange?.(node.id)
+          if (validDrop) {
+            event.preventDefault()
+            event.dataTransfer.dropEffect = event.altKey || node.type === 'root' ? 'move' : 'copy'
+          } else {
+            event.dataTransfer.dropEffect = 'none'
+          }
+        }}
+        onDragLeave={event => {
+          if (folderHovered && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) props.onFolderTargetChange?.(null)
+          if (hovered && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) props.onVocabularyDropTargetChange?.(null)
+        }}
+        onDrop={event => {
+          if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
+            event.preventDefault()
+            event.stopPropagation()
+            props.onFolderTargetChange?.(null)
+            if (folderValid) props.onFolderDrop?.(node.id)
+            return
+          }
+          if (!dragActive || !event.dataTransfer.types.includes(VOCABULARY_DRAG_TYPE)) return
+          event.preventDefault()
+          event.stopPropagation()
+          props.onVocabularyDropTargetChange?.(null)
+          if (validDrop) props.onVocabularyDrop?.(node.id, event.altKey)
+        }}
         style={{
           paddingLeft: `${8 + depth * 16}px`
         }}
@@ -183,11 +250,16 @@ export default function FolderNode(
         <button
           type="button"
           className="explorer-folder-button"
+          draggable={Boolean(props.folderDragEnabled && node.type === 'custom')}
+          onDragStart={event => props.onFolderDragStart?.(event, node.id)}
+          onDragEnd={() => props.onFolderDragEnd?.()}
           title={node.name}
 
-          onClick={() =>
-            onNavigate(node.id)
-          }
+          aria-pressed={node.type === 'custom' && props.onFolderSelect ? Boolean(props.moveSelectedIds?.includes(node.id)) : undefined}
+          onClick={event => {
+            if (props.onFolderSelect) props.onFolderSelect(node.id, event.ctrlKey || event.metaKey)
+            else onNavigate(node.id)
+          }}
         >
 
           <FolderIcon size={17} />

@@ -1,3 +1,4 @@
+import { applyBulkFolderMove } from '../utils/bulkFolderMove'
 import { useRef, useState } from 'react'
 import type { CustomMembershipUpdate } from '../types/bulkFolderAssignment'
 import { applyCustomMembershipBatch } from '../utils/bulkAssignmentStorage'
@@ -309,6 +310,18 @@ export function useFolders() {
   // ========================================
   // Move a custom folder
   // ========================================
+
+  function moveFolders(ids: readonly string[], targetId: string): boolean {
+    if (initialState.error || error) return false
+    try {
+      const current = dataRef.current
+      const next = applyBulkFolderMove(current, ids, targetId, Date.now())
+      return next === current || commitData(next)
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Invalid folder movement.')
+      return false
+    }
+  }
 
   function moveFolder(
     folderId: string,
@@ -908,6 +921,7 @@ export function useFolders() {
     renameFolder,
 
     moveFolder,
+    moveFolders,
 
     deleteFolder,
 

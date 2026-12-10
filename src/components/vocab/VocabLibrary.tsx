@@ -1,18 +1,15 @@
 
-import { useState } from 'react'
-import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, DragEvent, KeyboardEvent, MouseEvent } from 'react'
 
 import {
   Search,
   Plus,
-  Pencil,
-  Trash2,
   Upload,
   ArrowUp,
   ArrowDown,
   ArrowUpDown,
   Languages,
-  FolderPlus,
   AlertTriangle
 } from 'lucide-react'
 
@@ -61,11 +58,14 @@ import {
 } from '../../utils/vocabImportBatch'
 
 import type {
+  BulkAssignmentMode,
   BulkAssignmentOperations,
   BulkAssignmentRequest,
   BulkAssignmentPlan,
   BulkAssignmentResult
 } from '../../types/bulkFolderAssignment'
+import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../utils/vocabularyDrop'
+import { planBulkAssignment } from '../../utils/bulkFolderAssignment'
 import { executeBulkAssignment } from '../../utils/executeBulkAssignment'
 import type { BulkDeletionPlan, BulkDeletionResult, BulkDeletionOperations } from '../../types/bulkVocabularyDeletion'
 import { executeBulkDeletion } from '../../utils/executeBulkDeletion'
@@ -83,11 +83,12 @@ import VocabBulkAssignmentDialog from './VocabBulkAssignmentDialog'
 import VocabBulkDeleteDialog from './VocabBulkDeleteDialog'
 import FolderExplorer from './folders/FolderExplorer'
 import VocabImportDialog from './import/VocabImportDialog'
-import VocabularySelectionToolbar from './VocabularySelectionToolbar'
+import VocabularyContextMenu from './VocabularyContextMenu'
 
 import '../../styles/vocabSelection.css'
 import '../../styles/vocabularyLibraryLayout.css'
 import '../../styles/vocabularyRowSelection.css'
+import '../../styles/vocabularyDragDrop.css'
 
 
 // ========================================
@@ -171,7 +172,6 @@ export default function VocabLibrary({
   onAdd,
   onAddWords,
   onUpdate,
-  onDelete,
   canRepairMemberships,
   getCurrentWords,
   onUpdateAcademicAssignments,
@@ -228,7 +228,7 @@ export default function VocabLibrary({
     useState(false)
 
   const [bulkAssignmentSelection, setBulkAssignmentSelection] =
-    useState<{ ids: string[]; hiddenCount: number } | null>(null)
+    useState<{ ids: string[]; hiddenCount: number; initialMode?: BulkAssignmentMode } | null>(null)
 
   const [bulkDeletionSelection, setBulkDeletionSelection] =
     useState<{ ids: string[]; hiddenCount: number } | null>(null)
@@ -460,6 +460,46 @@ export default function VocabLibrary({
     visibleWordIds: sortedWords.map(word => word.id)
   })
 
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number; ids: string[]; wordId: string } | null>(null)
+  const contextOrigin = useRef<HTMLTableRowElement | null>(null)
+
+  function closeContextMenu(restoreFocus: boolean) {
+    setContextMenu(null)
+    if (restoreFocus && contextOrigin.current?.isConnected) contextOrigin.current.focus({ preventScroll: true })
+    contextOrigin.current = null
+  }
+
+  function openContextMenu(row: HTMLTableRowElement, id: string, x: number, y: number) {
+    if (dragCount > 0 || form || organizingWord || bulkAssignmentSelection || bulkDeletionSelection || importOpen) return
+    const ids = selection.isSelected(id) ? [...selection.selectedIds] : [id]
+    if (!selection.isSelected(id)) selection.selectWord(id)
+    contextOrigin.current = row
+    setContextMenu({ x, y, ids, wordId: id })
+  }
+
+  function contextSelection(ids: string[]) {
+    const currentIds = new Set(getCurrentWords().map(word => word.id))
+    if (!ids.length || ids.some(id => !currentIds.has(id))) return null
+    const visible = new Set(sortedWords.map(word => word.id))
+    return { ids: [...ids], hiddenCount: ids.filter(id => !visible.has(id)).length }
+  }
+
+  function organizeContext(ids: string[], mode: BulkAssignmentMode = 'add') {
+    if (!canDragVocabulary) return
+    const snapshot = contextSelection(ids)
+    if (!snapshot) return
+    if (mode === 'add' && ids.length === 1) {
+      const word = words.find(item => item.id === ids[0])
+      if (word) setOrganizingWord(word)
+    } else setBulkAssignmentSelection({ ...snapshot, initialMode: mode })
+  }
+
+  function deleteContext(ids: string[]) {
+    if (!canDragVocabulary) return
+    const snapshot = contextSelection(ids)
+    if (snapshot) setBulkDeletionSelection(snapshot)
+  }
+
   function handleRowClick(event: MouseEvent<HTMLTableRowElement>, id: string) {
     if (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea, [role="button"]')) return
     event.currentTarget.focus({ preventScroll: true })
@@ -469,7 +509,16 @@ export default function VocabLibrary({
   function handleTableKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     if (!(event.target instanceof HTMLElement)) return
     if (event.target !== event.currentTarget && !event.target.matches('tbody tr[data-word-id]')) return
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+      const row = event.target.closest<HTMLTableRowElement>('tbody tr[data-word-id]')
+      if (!row?.dataset.wordId) return
+      event.preventDefault()
+      const rect = row.getBoundingClientRect()
+      openContextMenu(row, row.dataset.wordId, rect.left + 16, rect.top + 16)
+    } else if (event.key === 'Delete' && !event.repeat && canMutateSelected && dragCount === 0 && !bulkDeletionSelection && !bulkAssignmentSelection && !form && !organizingWord && !importOpen) {
+      event.preventDefault()
+      openBulkDeletion()
+    } else if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
       event.preventDefault()
       selection.selectAllVisible()
     } else if (event.key === 'Escape') {
@@ -497,13 +546,85 @@ export default function VocabLibrary({
     !folderManager.error &&
     !bulkManagementBlocked
 
-  function openBulkAssignment() {
-    if (!canMutateSelected) return
+  const dragIds = useRef<readonly string[]>([])
+  const [dragCount, setDragCount] = useState(0)
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null)
+  const [dropMessage, setDropMessage] = useState<{ text: string; error: boolean } | null>(null)
+  useEffect(() => {
+    if (!dropMessage || dropMessage.error) return
+    const timer = window.setTimeout(() => setDropMessage(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [dropMessage])
 
-    setBulkAssignmentSelection({
-      ids: [...selection.selectedIds],
-      hiddenCount: selection.hiddenSelectedCount
-    })
+  const canDragVocabulary = canRepairMemberships && !folderManager.error && !bulkManagementBlocked
+
+  function finishVocabularyDrag() {
+    dragIds.current = []
+    setDragCount(0)
+    setDropTargetId(null)
+  }
+
+  function startVocabularyDrag(event: DragEvent<HTMLTableRowElement>, id: string) {
+    if (!canDragVocabulary || (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea'))) {
+      event.preventDefault()
+      return
+    }
+    closeContextMenu(false)
+    const ids = selection.isSelected(id) ? [...selection.selectedIds] : [id]
+    if (!selection.isSelected(id)) selection.selectWord(id)
+    dragIds.current = ids
+    setDragCount(ids.length)
+    setDropTargetId(null)
+    setDropMessage(null)
+    event.dataTransfer.effectAllowed = 'copyMove'
+    event.dataTransfer.setData(VOCABULARY_DRAG_TYPE, 'vocabulary')
+    // The native drag image is captured synchronously.
+    const preview = document.createElement('div')
+    preview.className = 'vocab-drag-preview'
+    preview.textContent = `${ids.length} vocabulary ${ids.length === 1 ? 'word' : 'words'}`
+    document.body.append(preview)
+    event.dataTransfer.setDragImage(preview, 12, 12)
+    window.setTimeout(() => preview.remove(), 0)
+  }
+
+  function handleVocabularyDrop(folderId: string, replace: boolean) {
+    const ids = [...dragIds.current]
+    finishVocabularyDrag()
+    if (!ids.length || !canDragVocabulary) return
+    try {
+      const { nodes, memberships } = folderManager.getCurrentFolderSnapshot()
+      const node = nodes.find(item => item.id === folderId)
+      const request = vocabularyDropRequest(node, replace)
+      if (!request || !node) throw new Error('This destination cannot receive vocabulary.')
+      const reviewedPlan = planBulkAssignment({ selectedIds: ids, request, words: getCurrentWords(), nodes, memberships })
+      if (!reviewedPlan.changes.length) {
+        setDropMessage({ text: 'No folder assignments changed.', error: false })
+        selection.clearSelection()
+        return
+      }
+      const root = node.type === 'root'
+      if (root || replace) {
+        const action = root ? 'Clear all explicit folder assignments' : `Replace all folder assignments with ${node.name}`
+        if (!window.confirm(`${action} for ${ids.length} vocabulary word(s)?\n\nVocabulary and flashcards will be preserved.`)) return
+      }
+      const result = executeBulkAssignment({
+        selectedIds: ids, request, reviewedPlan, getCurrentWords,
+        getCurrentFolderSnapshot: folderManager.getCurrentFolderSnapshot,
+        operations: {
+          updateAcademicAssignments: onUpdateAcademicAssignments,
+          updateCustomMemberships: folderManager.updateCustomMemberships
+        }
+      })
+      if (!result.success) {
+        if (result.rollbackFailed) onBulkManagementBlocked()
+        setDropMessage({ text: result.error, error: true })
+        return
+      }
+      selection.clearSelection()
+      setDropMessage({ text: `Updated folder assignments for ${result.summary.changed} word(s).`, error: false })
+    } catch (error) {
+      setDropMessage({ text: error instanceof Error ? error.message : 'Unable to organize vocabulary.', error: true })
+    }
   }
 
   function handleBulkAssignment(
@@ -824,40 +945,6 @@ export default function VocabLibrary({
 
 
   // ========================================
-  // Handle vocabulary deletion
-  // ========================================
-
-  function handleDelete(word: VocabularyWord) {
-
-    const confirmed = window.confirm(
-      `Delete "${word.japanese}"?\n\n` +
-      'This will permanently remove the vocabulary ' +
-      'entry, both flashcards, and their review history.'
-    )
-
-    if (!confirmed) {
-      return
-    }
-
-    const deleted = onDelete(word.id)
-
-    if (deleted) {
-      if (selection.isSelected(word.id)) {
-        selection.deselectWord(word.id)
-      }
-
-      folderManager.removeWordMemberships(
-        word.id
-      )
-
-      if (organizingWord?.id === word.id) {
-        setOrganizingWord(null)
-      }
-    }
-  }
-
-
-  // ========================================
   // Render sort indicator
   // ========================================
 
@@ -1003,6 +1090,8 @@ export default function VocabLibrary({
           Library layout
           ======================================== */}
 
+      {dropMessage && <div className={dropMessage.error ? 'vocab-error' : 'vocab-drop-status'} role={dropMessage.error ? 'alert' : 'status'}>{dropMessage.text}</div>}
+      {dragCount > 0 && <div className="vocab-drag-announcement" role="status">Dragging {dragCount} word(s). Drop on a folder to assign; Alt to replace all assignments.</div>}
       <div className="vocab-library-layout vocab-adjustable-layout" style={layoutStyle}>
 
         {/* Unified folder explorer */}
@@ -1010,6 +1099,13 @@ export default function VocabLibrary({
         <div className="vocab-resizable-folder-pane" id="vocab-folder-pane">
         <FolderExplorer
           nodes={folderManager.nodes}
+          onMoveFolders={folderManager.moveFolders}
+          onFolderMessage={setDropMessage}
+          folderDragEnabled={canDragVocabulary && dragCount === 0}
+          vocabularyDragActive={dragCount > 0 && canDragVocabulary}
+          onVocabularyDrop={handleVocabularyDrop}
+          vocabularyDropTargetId={dropTargetId}
+          onVocabularyDropTargetChange={setDropTargetId}
 
           words={words}
 
@@ -1155,14 +1251,6 @@ export default function VocabLibrary({
 
 
 
-          <VocabularySelectionToolbar
-            selectedCount={selection.selectedCount}
-            visibleSelectedCount={selection.visibleSelectedCount}
-            hiddenSelectedCount={selection.hiddenSelectedCount}
-            onClear={selection.clearSelection}
-            onOrganize={canMutateSelected ? openBulkAssignment : undefined}
-            onDelete={canMutateSelected ? openBulkDeletion : undefined}
-          />
 
           {/* ========================================
               Vocabulary table
@@ -1181,7 +1269,7 @@ export default function VocabLibrary({
                 <table
                   className="vocab-table vocab-row-selection-table"
                   tabIndex={0}
-                  aria-label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range."
+                  aria-label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range; Shift F10 for actions; Delete to review deletion."
                   onKeyDown={handleTableKeyDown}
                 >
 
@@ -1262,12 +1350,6 @@ export default function VocabLibrary({
                         </button>
                       </th>
 
-                      {/* Actions */}
-
-                      <th scope="col">
-                        Actions
-                      </th>
-
                     </tr>
 
                   </thead>
@@ -1284,9 +1366,16 @@ export default function VocabLibrary({
                       <tr
                         key={word.id}
                         data-word-id={word.id}
+                        draggable={canDragVocabulary}
+                        onDragStart={event => startVocabularyDrag(event, word.id)}
+                        onDragEnd={finishVocabularyDrag}
                         tabIndex={0}
                         aria-label={`${word.japanese}, ${word.meaning}${selection.isSelected(word.id) ? ', selected' : ''}`}
                         onClick={event => handleRowClick(event, word.id)}
+                        onContextMenu={event => {
+                          event.preventDefault()
+                          openContextMenu(event.currentTarget, word.id, event.clientX, event.clientY)
+                        }}
                         className={selection.isSelected(word.id)
                           ? 'vocab-row-selected'
                           : undefined}
@@ -1326,69 +1415,6 @@ export default function VocabLibrary({
                         {/* Direct folder assignments */}
                         <td className="vocab-folders-cell">
                           <VocabularyFolderTags tags={folderDisplay.get(word.id) ?? []} />
-                        </td>
-
-                        {/* Row actions */}
-
-                        <td>
-
-                          <div className="vocab-row-actions">
-
-                            {/* Organize vocabulary */}
-
-                            <button
-                              type="button"
-                              className="icon-button"
-                              title="Organize vocabulary"
-                              aria-label={
-                                `Organize ${word.japanese}`
-                              }
-                              onClick={() =>
-                                setOrganizingWord(word)
-                              }
-                            >
-                              <FolderPlus size={16} />
-                            </button>
-
-
-                            {/* Edit vocabulary */}
-
-                            <button
-                              type="button"
-                              className="icon-button"
-                              title="Edit vocabulary"
-                              aria-label={
-                                `Edit ${word.japanese}`
-                              }
-                              onClick={() =>
-                                setForm({
-                                  mode: 'edit',
-                                  word
-                                })
-                              }
-                            >
-                              <Pencil size={16} />
-                            </button>
-
-
-                            {/* Delete vocabulary */}
-
-                            <button
-                              type="button"
-                              className="icon-button danger-button"
-                              title="Delete vocabulary"
-                              aria-label={
-                                `Delete ${word.japanese}`
-                              }
-                              onClick={() =>
-                                handleDelete(word)
-                              }
-                            >
-                              <Trash2 size={16} />
-                            </button>
-
-                          </div>
-
                         </td>
 
                       </tr>
@@ -1497,10 +1523,6 @@ export default function VocabLibrary({
                 ? 'word'
                 : 'words'}
 
-              {selection.selectedCount > 0 && (
-                <> · {selection.selectedCount.toLocaleString()} selected</>
-              )}
-
             </div>
 
           </div>
@@ -1596,6 +1618,24 @@ export default function VocabLibrary({
       )}
 
 
+      {contextMenu && (
+        <VocabularyContextMenu
+          key={contextMenu.wordId}
+          x={contextMenu.x} y={contextMenu.y} count={contextMenu.ids.length}
+          canManage={canDragVocabulary && !form && !organizingWord && !bulkAssignmentSelection && !bulkDeletionSelection && !importOpen}
+          onClose={closeContextMenu}
+          onEdit={() => {
+            const word = words.find(item => item.id === contextMenu.wordId)
+            if (word && contextMenu.ids.length === 1) setForm({ mode: 'edit', word })
+          }}
+          onOrganize={() => organizeContext(contextMenu.ids)}
+          onRemove={() => organizeContext(contextMenu.ids, 'remove')}
+          onSelectAll={selection.selectAllVisible}
+          onClear={selection.clearSelection}
+          onDelete={() => deleteContext(contextMenu.ids)}
+        />
+      )}
+
       {/* Bulk deletion modal */}
       {bulkDeletionSelection && (
         <VocabBulkDeleteDialog
@@ -1614,6 +1654,7 @@ export default function VocabLibrary({
       {/* Bulk organization modal */}
       {bulkAssignmentSelection && (
         <VocabBulkAssignmentDialog
+          initialMode={bulkAssignmentSelection.initialMode}
           selectedIds={bulkAssignmentSelection.ids}
           hiddenSelectedCount={bulkAssignmentSelection.hiddenCount}
           words={words}

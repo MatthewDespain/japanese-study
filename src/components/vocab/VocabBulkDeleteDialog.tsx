@@ -106,13 +106,9 @@ export default function VocabBulkDeleteDialog({
             ['Folder memberships', summary.memberships], ['Review records', summary.reviewRecords]
           ] as const).map(([label, value]) => <div key={label}><strong>{value.toLocaleString()}</strong><span>{label}</span></div>)}
         </section>}
-        <section className="bulk-delete-scope">
-          <h3>Selection scope</h3>
-          <p>{count.toLocaleString()} selected · {(count - hidden).toLocaleString()} visible · {hidden.toLocaleString()} outside current view</p>
-          {hidden > 0 && <p className="bulk-delete-hidden">All selected words will be deleted, including those outside the current view.</p>}
-        </section>
         {preview.plan && <section className="bulk-delete-list-section">
           <h3>Selected vocabulary</h3>
+          {hidden > 0 && <p className="bulk-delete-hidden">Includes selected vocabulary outside the current view.</p>}
           {listedWords.length === 0 ? <p>No vocabulary selected.</p> : <>
             <ul className="bulk-delete-list">
               {listedWords.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map(word => <li key={word.id}>

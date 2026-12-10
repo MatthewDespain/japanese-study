@@ -1,5 +1,11 @@
+import { useFolderDragAssist } from '../../../hooks/useFolderDragAssist'
+import { planBulkFolderMove } from '../../../utils/bulkFolderMove'
+import { useFolderMoveSelection } from '../../../hooks/useFolderMoveSelection'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { DragEvent } from 'react'
+import { FOLDER_DRAG_TYPE } from '../../../utils/folderDrop'
+import '../../../styles/vocabularyDragDrop.css'
 
 import {
   FolderPlus,
@@ -44,6 +50,14 @@ import '../../../styles/folderExplorer.css'
 // ========================================
 
 interface FolderExplorerProps {
+
+  onMoveFolders?: (ids: readonly string[], targetId: string) => boolean
+  onFolderMessage?: (message: { text: string; error: boolean } | null) => void
+  folderDragEnabled?: boolean
+  vocabularyDragActive?: boolean
+  vocabularyDropTargetId?: string | null
+  onVocabularyDropTargetChange?: (id: string | null) => void
+  onVocabularyDrop?: (folderId: string, replace: boolean) => void
 
   nodes: FolderNodeData[]
 
@@ -114,6 +128,13 @@ type FolderDialogState =
 
 export default function FolderExplorer({
   nodes,
+  onMoveFolders,
+  onFolderMessage,
+  folderDragEnabled = false,
+  vocabularyDragActive = false,
+  vocabularyDropTargetId,
+  onVocabularyDropTargetChange,
+  onVocabularyDrop,
   words,
   memberships,
   getSelectionState,
@@ -133,8 +154,81 @@ export default function FolderExplorer({
   const [dialog, setDialog] =
     useState<FolderDialogState>(null)
 
+  const moveSelection = useFolderMoveSelection(nodes)
+  const sourceRef = useRef<readonly string[]>([])
+  const [folderSourceIds, setFolderSourceIds] = useState<readonly string[]>([])
+  const [folderTargetId, setFolderTargetId] = useState<string | null>(null)
+  const [folderMessage, setLocalFolderMessage] = useState<{ text: string; error: boolean } | null>(null)
+
+  // Use the library's shared notification area when available.
+  function setFolderMessage(message: { text: string; error: boolean } | null) {
+    if (onFolderMessage) onFolderMessage(message)
+    else setLocalFolderMessage(message)
+  }
+
+  useEffect(() => {
+    if (!folderMessage || folderMessage.error) return
+    const timer = window.setTimeout(() => setLocalFolderMessage(null), 5000)
+    return () => window.clearTimeout(timer)
+  }, [folderMessage])
+
+  function finishFolderDrag() {
+    sourceRef.current = []
+    setFolderSourceIds([])
+    setFolderTargetId(null)
+  }
+
+  function startFolderDrag(event: DragEvent<HTMLButtonElement>, id: string) {
+    if (!folderDragEnabled || vocabularyDragActive || nodes.find(node => node.id === id)?.type !== 'custom') {
+      event.preventDefault()
+      return
+    }
+    event.stopPropagation()
+    event.dataTransfer.effectAllowed = 'move'
+    event.dataTransfer.setData(FOLDER_DRAG_TYPE, 'folder')
+    const ids = moveSelection.selectedIds.includes(id) ? [...moveSelection.selectedIds] : [id]
+    if (!moveSelection.selectedIds.includes(id)) moveSelection.select(id, false)
+    sourceRef.current = ids
+    setFolderSourceIds(ids)
+    const preview = document.createElement('div')
+    preview.className = 'vocab-drag-preview'
+    preview.textContent = `${ids.length} selected folder(s)`
+    document.body.append(preview)
+    event.dataTransfer.setDragImage(preview, 12, 12)
+    window.setTimeout(() => preview.remove(), 0)
+    setFolderTargetId(null)
+    setFolderMessage(null)
+  }
+
+  function getDropStatus(targetId: string): 'move' | 'unchanged' | 'invalid' {
+    if (!folderDragEnabled || !onMoveFolders || !folderSourceIds.length) return 'invalid'
+    try {
+      return planBulkFolderMove(nodes, folderSourceIds, targetId).length ? 'move' : 'unchanged'
+    } catch { return 'invalid' }
+  }
+
+  function handleFolderDrop(targetId: string) {
+    const ids = [...sourceRef.current]
+    finishFolderDrag()
+    if (!ids.length || !folderDragEnabled || vocabularyDragActive || !onMoveFolders) return
+    try {
+      const changes = planBulkFolderMove(nodes, ids, targetId)
+      if (!onMoveFolders(ids, targetId)) {
+        setFolderMessage({ text: 'Unable to move folders. Check the folder storage error.', error: true })
+        return
+      }
+      moveSelection.clear()
+      if (changes.length) revealFolder(targetId)
+      setFolderMessage({ text: changes.length ? `Moved ${changes.length} ${changes.length === 1 ? 'folder' : 'folders'}.` : 'Folders already in this location.', error: false })
+    } catch (cause) {
+      setFolderMessage({ text: cause instanceof Error ? cause.message : 'Invalid folder movement.', error: true })
+    }
+  }
+
   const expansion =
     useFolderExpansion()
+  const treeRef = useRef<HTMLDivElement>(null)
+  useFolderDragAssist(treeRef, vocabularyDragActive || (folderDragEnabled && folderSourceIds.length > 0), expansion.expandFolder)
 
 
   // ========================================
@@ -269,6 +363,11 @@ export default function FolderExplorer({
     <aside
       className="folder-explorer"
       aria-label="Vocabulary folders"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('dialog, input, textarea'))) {
+          moveSelection.clear()
+        }
+      }}
     >
 
 
@@ -334,7 +433,8 @@ export default function FolderExplorer({
           Dual-root folder tree
           ======================================== */}
 
-      <div className="explorer-tree">
+      {folderMessage && <div className={folderMessage.error ? 'vocab-error' : 'vocab-drop-status'} role={folderMessage.error ? 'alert' : 'status'}>{folderMessage.text}</div>}
+      <div className="explorer-tree" ref={treeRef}>
 
         {roots.map(root => (
 
@@ -345,6 +445,23 @@ export default function FolderExplorer({
 
             <FolderNode
               node={root}
+              folderDragEnabled={folderDragEnabled && !vocabularyDragActive && Boolean(onMoveFolders)}
+              folderSourceIds={folderSourceIds}
+              moveSelectedIds={moveSelection.selectedIds}
+              onFolderSelect={(id, additive) => {
+                moveSelection.select(id, additive)
+                if (!additive) onNavigate(id)
+              }}
+              folderTargetId={folderTargetId}
+              getFolderDropStatus={getDropStatus}
+              onFolderDragStart={startFolderDrag}
+              onFolderDragEnd={finishFolderDrag}
+              onFolderTargetChange={setFolderTargetId}
+              onFolderDrop={handleFolderDrop}
+              vocabularyDragActive={vocabularyDragActive}
+              vocabularyDropTargetId={vocabularyDropTargetId}
+              onVocabularyDropTargetChange={onVocabularyDropTargetChange}
+              onVocabularyDrop={onVocabularyDrop}
               depth={0}
 
               getChildren={folderId =>
