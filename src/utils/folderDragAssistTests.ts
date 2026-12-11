@@ -1,4 +1,4 @@
-import { canHoverExpand, dragEdgeSpeed, MAX_DRAG_SCROLL_SPEED, FOLDER_HOVER_DELAY_MS } from './folderDragAssist'
+import { retainHoverBranches, canHoverExpand, dragEdgeSpeed, MAX_DRAG_SCROLL_SPEED, FOLDER_HOVER_DELAY_MS } from './folderDragAssist'
 
 export function runFolderDragAssistTests() {
   let passed = 0
@@ -22,5 +22,10 @@ export function runFolderDragAssistTests() {
   check('Already expanded', !canHoverExpand(true, true, true, false, false))
   check('No drag', !canHoverExpand(true, false, false, false, true))
   check('Hover delay', FOLDER_HOVER_DELAY_MS === 600)
+  check('Hovering opened row retains it', retainHoverBranches(['a'], ['a']).join() === 'a')
+  check('Hovering descendant retains ancestor', retainHoverBranches(['a'], ['a', 'b']).join() === 'a')
+  check('Leaving nested branch retains outer branch', retainHoverBranches(['a', 'b'], ['a', 'c']).join() === 'a')
+  check('Leaving entire branch collapses it', retainHoverBranches(['a', 'b'], ['c']).length === 0)
+  check('Leaving explorer collapses temporary branches', retainHoverBranches(['a'], []).length === 0)
   return { passed, failed }
 }

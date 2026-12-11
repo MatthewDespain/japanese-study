@@ -15,3 +15,10 @@ export function canHoverExpand(hasChildren: boolean, expanded: boolean, vocabula
   // Academic containers may be invalid vocabulary destinations but must remain navigable.
   return hasChildren && !expanded && (vocabularyActive || (folderActive && folderValid))
 }
+
+// The hit branch includes the hovered node and all of its ancestors.
+// A temporary expansion is retained only while the pointer remains in that branch.
+export function retainHoverBranches(opened: readonly string[], hitBranchIds: readonly string[]): string[] {
+  const path = new Set(hitBranchIds)
+  return opened.filter(id => path.has(id))
+}

@@ -383,3 +383,57 @@
 
   color: var(--color-secondary);
 }
+/* Folder explorer: compact two-row header and name search. */
+.folder-explorer .explorer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.folder-explorer .explorer-header h3 { flex: 0 0 100%; }
+.explorer-folder-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 85px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  color: var(--color-text-secondary);
+}
+.explorer-folder-search svg { flex-shrink: 0; }
+.explorer-folder-search input {
+  width: 100%; min-width: 0; padding: 0;
+  border: 0; background: transparent; font-size: 12px;
+  color: var(--color-text); font-family: inherit;
+}
+.explorer-folder-search:focus-within { border-color: var(--color-primary); }
+.explorer-folder-search input:focus { outline: none; }
+.explorer-search-results {
+  padding: 6px; max-height: 240px; overflow-y: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+.explorer-search-results p { font-size: 11px; color: var(--color-text-secondary); padding: 4px 6px; }
+.explorer-search-results button {
+  display: flex; flex-direction: column; gap: 2px; width: 100%;
+  padding: 6px; border: 0; border-radius: 5px; text-align: left;
+  background: transparent; color: var(--color-text); cursor: pointer;
+  font-family: inherit; font-size: 12px;
+}
+.explorer-search-results button:hover { background: var(--color-primary-light); }
+.explorer-search-results button span { color: var(--color-text-secondary); font-size: 10px; overflow-wrap: anywhere; }
+
+
+/* F.7.11: distinguish folder icons and partial selections from checked boxes. */
+.folder-explorer {
+  --color-folder-muted-green: #547e72;
+}
+
+.folder-explorer .folder-checkbox:indeterminate {
+  accent-color: var(--color-folder-muted-green);
+}
+
+.folder-explorer .explorer-folder-button svg {
+  color: var(--color-folder-muted-green);
+}

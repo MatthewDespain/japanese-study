@@ -537,16 +537,6 @@ export default function VocabForm({
 
           </h2>
 
-          <p>
-
-            {isEditing
-
-              ? 'Update this vocabulary entry.'
-
-              : 'Add a new word to your study library.'}
-
-          </p>
-
         </div>
 
 
@@ -578,227 +568,242 @@ export default function VocabForm({
         <div className="vocab-form-grid">
 
 
-          {/* ========================================
-              Japanese word — Required
-              ======================================== */}
+          <section className="vocab-entry-details" aria-labelledby="vocab-entry-details-title">
+            <div className="vocab-entry-heading">
+              <div className="vocabulary-assignment-header">
+                <span id="vocab-entry-details-title" className="vocabulary-assignment-title" role="heading" aria-level={3}>
+                  Vocabulary details
+                </span>
+              </div>
 
-          <label className="form-field">
+              <small className="folder-dialog-hint">
+                Enter the Japanese word, its reading, English meaning, and part(s) of speech.
+              </small>
+              
+            </div>
+            <div className="vocab-entry-fields">
+              {/* ========================================
+                  Japanese word — Required
+                  ======================================== */}
 
-            <span>
+              <label className="form-field">
 
-              Japanese *
+                <span>
 
-            </span>
+                  Japanese *
 
-            <input
+                </span>
 
-              type="text"
+                <input
 
-              lang="ja"
+                  type="text"
 
-              className="japanese"
+                  lang="ja"
 
-              placeholder="楽しむ"
+                  className="japanese"
 
-              value={input.japanese}
+                  placeholder="楽しむ"
 
-              autoFocus
+                  value={input.japanese}
 
-              required
+                  autoFocus
 
-              onChange={event =>
+                  required
 
-                updateField(
+                  onChange={event =>
 
-                  'japanese',
+                    updateField(
 
-                  event.target.value
+                      'japanese',
 
-                )
+                      event.target.value
 
-              }
+                    )
 
-            />
-
-          </label>
-
-
-          {/* ========================================
-              Furigana — Optional
-              ======================================== */}
-
-          <label className="form-field">
-
-            <span>
-
-              Furigana
-
-            </span>
-
-            <input
-
-              type="text"
-
-              lang="ja"
-
-              className="japanese"
-
-              placeholder="[たの]しむ"
-
-              value={input.furigana}
-
-              onChange={event =>
-
-                updateField(
-
-                  'furigana',
-
-                  event.target.value
-
-                )
-
-              }
-
-            />
-
-          </label>
-
-
-          {/* ========================================
-              Live Furigana preview
-              ======================================== */}
-
-          <div className="furigana-preview">
-
-            <small className="form-hint">
-
-              Furigana preview
-
-            </small>
-
-
-            {!input.japanese.trim() ? (
-
-              <span className="form-hint">
-
-                Enter a Japanese word to preview.
-
-              </span>
-
-            ) : !input.furigana.trim() ||
-                validFurigana ? (
-
-              <div className="furigana-preview-word">
-
-                <FuriganaText
-
-                  japanese={
-                    input.japanese.trim()
-                  }
-
-                  furigana={
-                    input.furigana.trim()
                   }
 
                 />
 
+              </label>
+
+
+              {/* ========================================
+                  Furigana — Optional
+                  ======================================== */}
+
+              <label className="form-field">
+
+                <span>
+
+                  Furigana
+
+                </span>
+
+                <input
+
+                  type="text"
+
+                  lang="ja"
+
+                  className="japanese"
+
+                  placeholder="[たの]しむ"
+
+                  value={input.furigana}
+
+                  onChange={event =>
+
+                    updateField(
+
+                      'furigana',
+
+                      event.target.value
+
+                    )
+
+                  }
+
+                />
+
+              </label>
+
+
+              {/* ========================================
+                  Live Furigana preview
+                  ======================================== */}
+
+              <div className="furigana-preview">
+
+                <small className="form-hint">
+
+                  Furigana preview
+
+                </small>
+
+
+                {!input.japanese.trim() ? (
+
+                  <span className="form-hint">
+
+                    Enter a Japanese word to preview.
+
+                  </span>
+
+                ) : !input.furigana.trim() ||
+                    validFurigana ? (
+
+                  <div className="furigana-preview-word">
+
+                    <FuriganaText
+
+                      japanese={
+                        input.japanese.trim()
+                      }
+
+                      furigana={
+                        input.furigana.trim()
+                      }
+
+                    />
+
+                  </div>
+
+                ) : (
+
+                  <span className="form-hint">
+
+                    Check your furigana formatting.
+
+                  </span>
+
+                )}
+
               </div>
 
-            ) : (
 
-              <span className="form-hint">
+              {/* ========================================
+                  English meaning — Required
+                  ======================================== */}
 
-                Check your furigana formatting.
+              <label className="form-field full-width">
 
-              </span>
+                <span>
 
-            )}
+                  English meaning *
 
-          </div>
+                </span>
 
+                <input
 
-          {/* ========================================
-              English meaning — Required
-              ======================================== */}
+                  type="text"
 
-          <label className="form-field full-width">
+                  placeholder="To enjoy"
 
-            <span>
+                  value={input.meaning}
 
-              English meaning *
+                  required
 
-            </span>
+                  onChange={event =>
 
-            <input
+                    updateField(
 
-              type="text"
+                      'meaning',
 
-              placeholder="To enjoy"
+                      event.target.value
 
-              value={input.meaning}
+                    )
 
-              required
+                  }
 
-              onChange={event =>
+                />
 
-                updateField(
-
-                  'meaning',
-
-                  event.target.value
-
-                )
-
-              }
-
-            />
-
-          </label>
+              </label>
 
 
-          {/* ========================================
-              Part of speech — Optional
-              Multiple selections supported
-              ======================================== */}
+              {/* ========================================
+                  Part of speech — Optional
+                  Multiple selections supported
+                  ======================================== */}
 
-          <div className="form-field full-width">
+              <div className="form-field full-width">
 
-            <span>
+                <span>
 
-              Part of speech
+                  Part of speech
 
-            </span>
+                </span>
 
-            <PartOfSpeechPicker
+                <PartOfSpeechPicker
 
-              value={
+                  value={
 
-                parsePartsOfSpeech(
-                  input.partOfSpeech
-                )
+                    parsePartsOfSpeech(
+                      input.partOfSpeech
+                    )
 
-              }
+                  }
 
-              onChange={parts =>
+                  onChange={parts =>
 
-                updateField(
+                    updateField(
 
-                  'partOfSpeech',
+                      'partOfSpeech',
 
-                  formatPartsOfSpeech(parts)
+                      formatPartsOfSpeech(parts)
 
-                )
+                    )
 
-              }
+                  }
 
-              placeholder="Select parts of speech"
+                  placeholder="Select parts of speech"
 
-              label="Part of speech"
+                  label="Part of speech"
 
-            />
+                />
 
-          </div>
-
+              </div>
+            </div>
+          </section>
 
           {/* ========================================
               Unified folder assignments

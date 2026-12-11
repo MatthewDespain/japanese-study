@@ -1,16 +1,18 @@
+import { useFolderNotice } from '../../../hooks/useFolderNotice'
 import { useFolderDragAssist } from '../../../hooks/useFolderDragAssist'
 import { planBulkFolderMove } from '../../../utils/bulkFolderMove'
 import { useFolderMoveSelection } from '../../../hooks/useFolderMoveSelection'
 
-import { useEffect, useRef, useState } from 'react'
-import type { DragEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { DragEvent, MouseEvent, KeyboardEvent } from 'react'
 import { FOLDER_DRAG_TYPE } from '../../../utils/folderDrop'
 import '../../../styles/vocabularyDragDrop.css'
 
 import {
   FolderPlus,
   ChevronsDown,
-  ChevronsUp
+  ChevronsUp,
+  Search
 } from 'lucide-react'
 
 import {
@@ -24,13 +26,12 @@ import type {
   FolderSelectionState
 } from '../../../types/folder'
 
-import type {
-  VocabularyWord
-} from '../../../types/vocab'
 
 import {
   getChildFolders,
-  getAncestorIds
+  getDescendantIds,
+  getAncestorIds,
+  getFolderPath
 } from '../../../utils/folderUtils'
 
 import {
@@ -38,9 +39,9 @@ import {
 } from '../../../hooks/useFolderExpansion'
 
 import FolderNode from './FolderNode'
+import FolderActionsMenu from './FolderActionsMenu'
 import FolderForm from './FolderForm'
-import FolderMoveDialog from './FolderMoveDialog'
-import FolderDeleteDialog from './FolderDeleteDialog'
+import FolderManagementDialog from './FolderManagementDialog'
 
 import '../../../styles/folderExplorer.css'
 
@@ -51,17 +52,16 @@ import '../../../styles/folderExplorer.css'
 
 interface FolderExplorerProps {
 
+  onDeleteFolders: (ids: readonly string[]) => boolean
   onMoveFolders?: (ids: readonly string[], targetId: string) => boolean
   onFolderMessage?: (message: { text: string; error: boolean } | null) => void
   folderDragEnabled?: boolean
   vocabularyDragActive?: boolean
   vocabularyDropTargetId?: string | null
   onVocabularyDropTargetChange?: (id: string | null) => void
-  onVocabularyDrop?: (folderId: string, replace: boolean) => void
+  onVocabularyDrop?: (folderId: string) => void
 
   nodes: FolderNodeData[]
-
-  words: VocabularyWord[]
 
   memberships: FolderMembership[]
 
@@ -72,6 +72,8 @@ interface FolderExplorerProps {
   onToggleSelection: (
     folderId: string
   ) => void
+
+  onSelectSearchResult: (folderId: string) => void
 
   onNavigate: (
     folderId: string
@@ -87,14 +89,6 @@ interface FolderExplorerProps {
     name: string
   ) => boolean
 
-  onMove: (
-    folderId: string,
-    parentId: string
-  ) => boolean
-
-  onDelete: (
-    folderId: string
-  ) => boolean
 }
 
 
@@ -112,12 +106,8 @@ type FolderDialogState =
       folderId: string
     }
   | {
-      type: 'move'
-      folderId: string
-    }
-  | {
       type: 'delete'
-      folderId: string
+      ids: string[]
     }
   | null
 
@@ -129,21 +119,20 @@ type FolderDialogState =
 export default function FolderExplorer({
   nodes,
   onMoveFolders,
+  onDeleteFolders,
   onFolderMessage,
   folderDragEnabled = false,
   vocabularyDragActive = false,
   vocabularyDropTargetId,
   onVocabularyDropTargetChange,
   onVocabularyDrop,
-  words,
   memberships,
   getSelectionState,
   onToggleSelection,
   onNavigate,
+  onSelectSearchResult,
   onCreate,
-  onRename,
-  onMove,
-  onDelete
+  onRename
 }: FolderExplorerProps) {
 
 
@@ -154,23 +143,64 @@ export default function FolderExplorer({
   const [dialog, setDialog] =
     useState<FolderDialogState>(null)
 
+  const [folderSearch, setFolderSearch] = useState('')
+  const searchQuery = folderSearch.normalize('NFKC').trim().toLowerCase()
+  const searchMatches = searchQuery ? nodes.map(node => ({
+    node,
+    path: getFolderPath(nodes, node.id)
+  })).filter(({ node }) => node.name.normalize('NFKC').toLowerCase().includes(searchQuery)) : []
+
   const moveSelection = useFolderMoveSelection(nodes)
+  const [menu, setMenu] = useState<{ id: string; ids: string[]; x: number; y: number } | null>(null)
+  const menuOrigin = useRef<HTMLButtonElement | null>(null)
+  const explorerRef = useRef<HTMLElement>(null)
+
+  function closeMenu(restoreFocus: boolean) {
+    setMenu(null)
+    if (restoreFocus && menuOrigin.current?.isConnected) menuOrigin.current.focus({ preventScroll: true })
+    menuOrigin.current = null
+  }
+
+  function openMenu(id: string, origin: HTMLButtonElement, x: number, y: number) {
+    if (dialog || vocabularyDragActive || folderSourceIds.length) return
+    const node = nodes.find(item => item.id === id)
+    if (!node) return
+    const ids = node.type === 'custom' && moveSelection.selectedIds.includes(id) ? [...moveSelection.selectedIds] : [id]
+    if (!moveSelection.selectedIds.includes(id)) moveSelection.select(id, false)
+    menuOrigin.current = origin
+    setMenu({ id, ids, x, y })
+  }
+
+  function handleFolderContext(event: MouseEvent<HTMLDivElement>, id: string) {
+    event.preventDefault()
+    event.stopPropagation()
+    const origin = event.currentTarget.querySelector<HTMLButtonElement>('.explorer-folder-button')
+    if (origin) openMenu(id, origin, event.clientX, event.clientY)
+  }
+
+  function handleFolderMenuKey(event: KeyboardEvent<HTMLButtonElement>, id: string) {
+    if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10')) return
+    event.preventDefault()
+    event.stopPropagation()
+    const rect = event.currentTarget.getBoundingClientRect()
+    openMenu(id, event.currentTarget, rect.left + 12, rect.bottom)
+  }
+
+  function requestFolderDeletion(ids: readonly string[]) {
+    if (!ids.length || ids.some(id => nodes.find(node => node.id === id)?.type !== 'custom')) return
+    setDialog({ type: 'delete', ids: [...ids] })
+  }
+
   const sourceRef = useRef<readonly string[]>([])
   const [folderSourceIds, setFolderSourceIds] = useState<readonly string[]>([])
   const [folderTargetId, setFolderTargetId] = useState<string | null>(null)
-  const [folderMessage, setLocalFolderMessage] = useState<{ text: string; error: boolean } | null>(null)
+  const [folderMessage, setLocalFolderMessage] = useFolderNotice()
 
   // Use the library's shared notification area when available.
   function setFolderMessage(message: { text: string; error: boolean } | null) {
     if (onFolderMessage) onFolderMessage(message)
     else setLocalFolderMessage(message)
   }
-
-  useEffect(() => {
-    if (!folderMessage || folderMessage.error) return
-    const timer = window.setTimeout(() => setLocalFolderMessage(null), 5000)
-    return () => window.clearTimeout(timer)
-  }, [folderMessage])
 
   function finishFolderDrag() {
     sourceRef.current = []
@@ -183,6 +213,7 @@ export default function FolderExplorer({
       event.preventDefault()
       return
     }
+    closeMenu(false)
     event.stopPropagation()
     event.dataTransfer.effectAllowed = 'move'
     event.dataTransfer.setData(FOLDER_DRAG_TYPE, 'folder')
@@ -219,7 +250,7 @@ export default function FolderExplorer({
       }
       moveSelection.clear()
       if (changes.length) revealFolder(targetId)
-      setFolderMessage({ text: changes.length ? `Moved ${changes.length} ${changes.length === 1 ? 'folder' : 'folders'}.` : 'Folders already in this location.', error: false })
+      setFolderMessage({ text: changes.length ? `Moved ${changes.length} folder(s).` : 'Folders already in this location.', error: false })
     } catch (cause) {
       setFolderMessage({ text: cause instanceof Error ? cause.message : 'Invalid folder movement.', error: true })
     }
@@ -228,7 +259,7 @@ export default function FolderExplorer({
   const expansion =
     useFolderExpansion()
   const treeRef = useRef<HTMLDivElement>(null)
-  useFolderDragAssist(treeRef, vocabularyDragActive || (folderDragEnabled && folderSourceIds.length > 0), expansion.expandFolder)
+  const temporaryExpandedIds = useFolderDragAssist(treeRef, vocabularyDragActive || (folderDragEnabled && folderSourceIds.length > 0))
 
 
   // ========================================
@@ -252,7 +283,7 @@ export default function FolderExplorer({
   // ========================================
 
   const activeFolder =
-    dialog && dialog.type !== 'create'
+    dialog?.type === 'rename'
 
       ? nodes.find(
           node => node.id === dialog.folderId
@@ -277,22 +308,6 @@ export default function FolderExplorer({
 
     setDialog({
       type: 'rename',
-      folderId
-    })
-  }
-
-  function handleMove(folderId: string) {
-
-    setDialog({
-      type: 'move',
-      folderId
-    })
-  }
-
-  function handleDelete(folderId: string) {
-
-    setDialog({
-      type: 'delete',
       folderId
     })
   }
@@ -335,24 +350,13 @@ export default function FolderExplorer({
   }
 
 
-  // ========================================
-  // Save moved folder
-  // ========================================
-
-  function saveMovedFolder(
-    folderId: string,
-    parentId: string
-  ): boolean {
-
-    const saved = onMove(folderId, parentId)
-
-    if (saved) {
-      revealFolder(parentId)
-    }
-
-    return saved
+  function saveDeletedFolders(ids: readonly string[]): boolean {
+    const count = new Set(ids.flatMap(id => getDescendantIds(nodes, id))).size
+    if (!onDeleteFolders(ids)) return false
+    moveSelection.clear()
+    setFolderMessage({ text: `Deleted ${count} folder(s).`, error: false })
+    return true
   }
-
 
   // ========================================
   // Render explorer
@@ -363,9 +367,28 @@ export default function FolderExplorer({
     <aside
       className="folder-explorer"
       aria-label="Vocabulary folders"
+      tabIndex={-1}
+      ref={explorerRef}
       onKeyDown={event => {
-        if (event.key === 'Escape' && !(event.target instanceof Element && event.target.closest('dialog, input, textarea'))) {
+        if (!(event.target instanceof HTMLElement) || event.target.closest('dialog, input, textarea, select, [role="menu"]')) return
+        if (dialog || menu || vocabularyDragActive || folderSourceIds.length) return
+        if (event.key === 'Escape') {
           moveSelection.clear()
+          if (event.target.closest('.explorer-folder-button')) event.currentTarget.focus({ preventScroll: true })
+          return
+        }
+        const folderId = event.target.closest<HTMLElement>('.explorer-folder-button')?.dataset.folderId
+        const ids = moveSelection.selectedIds
+        if (event.repeat) return
+        if (event.key === 'Delete' && ids.length) {
+          event.preventDefault()
+          requestFolderDeletion(ids)
+        } else if (event.key === 'F2' && ids.length === 1) {
+          event.preventDefault()
+          handleRename(ids[0])
+        } else if (event.key === 'Insert' && folderId && ids.length <= 1) {
+          event.preventDefault()
+          handleCreate(folderId)
         }
       }}
     >
@@ -425,15 +448,45 @@ export default function FolderExplorer({
           </button>
 
         </div>
-
+        <div className="explorer-folder-search">
+          <Search size={14} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label="Search folders"
+            placeholder="Search folders..."
+            value={folderSearch}
+            onChange={event => setFolderSearch(event.target.value)}
+            onKeyDown={event => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                event.stopPropagation()
+                setFolderSearch('')
+              }
+            }}
+          />
+        </div>
       </div>
-
+      {searchQuery && (
+        <div className="explorer-search-results" aria-label="Folder search results">
+          <p role="status">{searchMatches.length} matching folder(s)</p>
+          {searchMatches.map(({ node, path }) => (
+            <button key={node.id} type="button" title={path} onClick={() => {
+              revealFolder(node.id)
+              onSelectSearchResult(node.id)
+              setFolderSearch('')
+            }}>
+              <strong>{node.name}</strong>
+              <span>{path}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* ========================================
           Dual-root folder tree
           ======================================== */}
 
-      {folderMessage && <div className={folderMessage.error ? 'vocab-error' : 'vocab-drop-status'} role={folderMessage.error ? 'alert' : 'status'}>{folderMessage.text}</div>}
+      {folderMessage && <div key={folderMessage.sequence} className={folderMessage.error ? 'vocab-error' : 'vocab-drop-status'} role={folderMessage.error ? 'alert' : 'status'}>{folderMessage.text}</div>}
       <div className="explorer-tree" ref={treeRef}>
 
         {roots.map(root => (
@@ -445,6 +498,8 @@ export default function FolderExplorer({
 
             <FolderNode
               node={root}
+              onFolderContextMenu={handleFolderContext}
+              onFolderMenuKey={handleFolderMenuKey}
               folderDragEnabled={folderDragEnabled && !vocabularyDragActive && Boolean(onMoveFolders)}
               folderSourceIds={folderSourceIds}
               moveSelectedIds={moveSelection.selectedIds}
@@ -473,7 +528,7 @@ export default function FolderExplorer({
               }
 
               isExpanded={
-                expansion.isExpanded
+                id => expansion.isExpanded(id) || temporaryExpandedIds.includes(id)
               }
 
               onToggleExpanded={
@@ -488,8 +543,7 @@ export default function FolderExplorer({
 
               onCreate={handleCreate}
               onRename={handleRename}
-              onMove={handleMove}
-              onDelete={handleDelete}
+              onDelete={id => requestFolderDeletion([id])}
             />
 
           </div>
@@ -498,6 +552,18 @@ export default function FolderExplorer({
 
       </div>
 
+
+      {menu && (
+        <FolderActionsMenu
+          key={menu.id}
+          x={menu.x} y={menu.y} count={menu.ids.length}
+          custom={menu.ids.every(id => nodes.find(node => node.id === id)?.type === 'custom')}
+          onClose={closeMenu}
+          onCreate={() => handleCreate(menu.id)}
+          onRename={() => handleRename(menu.id)}
+          onDelete={() => requestFolderDeletion(menu.ids)}
+        />
+      )}
 
       {/* ========================================
           Create folder dialog
@@ -555,41 +621,15 @@ export default function FolderExplorer({
       )}
 
 
-      {/* ========================================
-          Move folder dialog
-          ======================================== */}
-
-      {dialog?.type === 'move' &&
-       activeFolder?.type === 'custom' && (
-
-        <FolderMoveDialog
-          key={`move:${activeFolder.id}`}
+      {dialog?.type === 'delete' && (
+        <FolderManagementDialog
+          key={`${dialog.type}:${dialog.ids.join(',')}`}
+          selectedIds={dialog.ids}
           nodes={nodes}
-          folder={activeFolder}
-          onMove={saveMovedFolder}
-          onClose={closeDialog}
-        />
-
-      )}
-
-
-      {/* ========================================
-          Delete folder dialog
-          ======================================== */}
-
-      {dialog?.type === 'delete' &&
-       activeFolder?.type === 'custom' && (
-
-        <FolderDeleteDialog
-          key={`delete:${activeFolder.id}`}
-          nodes={nodes}
-          folder={activeFolder}
-          words={words}
           memberships={memberships}
-          onDelete={onDelete}
+          onDelete={saveDeletedFolders}
           onClose={closeDialog}
         />
-
       )}
 
     </aside>

@@ -1,5 +1,5 @@
 import { canHoverExpand } from '../../../utils/folderDragAssist'
-import type { DragEvent } from 'react'
+import type { DragEvent, MouseEvent, KeyboardEvent } from 'react'
 import { FOLDER_DRAG_TYPE } from '../../../utils/folderDrop'
 import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../../utils/vocabularyDrop'
 
@@ -16,7 +16,6 @@ import type {
 } from '../../../types/folder'
 
 import FolderCheckbox from './FolderCheckbox'
-import FolderContextMenu from './FolderContextMenu'
 
 
 // ========================================
@@ -25,6 +24,8 @@ import FolderContextMenu from './FolderContextMenu'
 
 interface FolderNodeProps {
 
+  onFolderContextMenu?: (event: MouseEvent<HTMLDivElement>, id: string) => void
+  onFolderMenuKey?: (event: KeyboardEvent<HTMLButtonElement>, id: string) => void
   folderDragEnabled?: boolean
   folderSourceIds?: readonly string[]
   moveSelectedIds?: readonly string[]
@@ -38,7 +39,7 @@ interface FolderNodeProps {
   vocabularyDragActive?: boolean
   vocabularyDropTargetId?: string | null
   onVocabularyDropTargetChange?: (id: string | null) => void
-  onVocabularyDrop?: (folderId: string, replace: boolean) => void
+  onVocabularyDrop?: (folderId: string) => void
   node: FolderNodeData
   depth: number
 
@@ -74,10 +75,6 @@ interface FolderNodeProps {
     folderId: string
   ) => void
 
-  onMove: (
-    folderId: string
-  ) => void
-
   onDelete: (
     folderId: string
   ) => void
@@ -100,11 +97,7 @@ export default function FolderNode(
     isExpanded,
     onToggleExpanded,
     onToggleSelection,
-    onNavigate,
-    onCreate,
-    onRename,
-    onMove,
-    onDelete
+    onNavigate
   } = props
 
 
@@ -114,7 +107,7 @@ export default function FolderNode(
 
   const hovered = props.vocabularyDropTargetId === node.id
   const dragActive = Boolean(props.vocabularyDragActive && props.onVocabularyDrop)
-  const validDrop = vocabularyDropRequest(node, false) !== null
+  const validDrop = vocabularyDropRequest(node) !== null
   const folderActive = Boolean(props.folderSourceIds?.length && props.folderDragEnabled && !dragActive)
   const folderHovered = props.folderTargetId === node.id
   const folderValid = props.getFolderDropStatus?.(node.id) !== 'invalid' && Boolean(props.getFolderDropStatus)
@@ -139,7 +132,7 @@ export default function FolderNode(
 
   return (
 
-    <div className="explorer-node">
+    <div className="explorer-node" data-folder-branch-id={node.id}>
 
       <div
         data-folder-hover-expand={canHoverExpand(hasChildren, expanded, dragActive, folderActive, folderValid) ? node.id : undefined}
@@ -159,6 +152,7 @@ export default function FolderNode(
             : ''
         ].join(' ')}
 
+        onContextMenu={event => props.onFolderContextMenu?.(event, node.id)}
         onDragOver={event => {
           if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
             event.stopPropagation()
@@ -174,7 +168,7 @@ export default function FolderNode(
           props.onVocabularyDropTargetChange?.(node.id)
           if (validDrop) {
             event.preventDefault()
-            event.dataTransfer.dropEffect = event.altKey || node.type === 'root' ? 'move' : 'copy'
+            event.dataTransfer.dropEffect = node.type === 'root' ? 'move' : 'copy'
           } else {
             event.dataTransfer.dropEffect = 'none'
           }
@@ -195,7 +189,7 @@ export default function FolderNode(
           event.preventDefault()
           event.stopPropagation()
           props.onVocabularyDropTargetChange?.(null)
-          if (validDrop) props.onVocabularyDrop?.(node.id, event.altKey)
+          if (validDrop) props.onVocabularyDrop?.(node.id)
         }}
         style={{
           paddingLeft: `${8 + depth * 16}px`
@@ -254,6 +248,9 @@ export default function FolderNode(
           onDragStart={event => props.onFolderDragStart?.(event, node.id)}
           onDragEnd={() => props.onFolderDragEnd?.()}
           title={node.name}
+          data-folder-id={node.id}
+          aria-haspopup="menu"
+          onKeyDown={event => props.onFolderMenuKey?.(event, node.id)}
 
           aria-pressed={node.type === 'custom' && props.onFolderSelect ? Boolean(props.moveSelectedIds?.includes(node.id)) : undefined}
           onClick={event => {
@@ -270,16 +267,6 @@ export default function FolderNode(
 
         </button>
 
-
-        {/* Reusable context menu */}
-
-        <FolderContextMenu
-          node={node}
-          onCreate={onCreate}
-          onRename={onRename}
-          onMove={onMove}
-          onDelete={onDelete}
-        />
 
       </div>
 

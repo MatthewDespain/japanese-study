@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent } from 'react'
-import { Pencil, FolderPlus, FolderMinus, CheckSquare, X, Trash2 } from 'lucide-react'
+import { Pencil, CheckSquare, X, Trash2 } from 'lucide-react'
 import '../../styles/vocabularyContextMenu.css'
 
 interface Props {
@@ -10,8 +10,6 @@ interface Props {
   count: number
   canManage: boolean
   onEdit: () => void
-  onOrganize: () => void
-  onRemove: () => void
   onSelectAll: () => void
   onClear: () => void
   onDelete: () => void
@@ -83,8 +81,6 @@ export default function VocabularyContextMenu(props: Props) {
 
   const items = [
     { label: 'Edit vocabulary', Icon: Pencil, disabled: props.count !== 1 || !props.canManage, action: props.onEdit },
-    { label: 'Organize vocabulary', Icon: FolderPlus, disabled: !props.canManage, action: props.onOrganize },
-    { label: 'Remove from folder', Icon: FolderMinus, disabled: !props.canManage, action: props.onRemove },
     { label: 'Select all displayed', Icon: CheckSquare, action: props.onSelectAll, shortcut: 'Ctrl+A' },
     { label: 'Clear selection', Icon: X, action: props.onClear, shortcut: 'Esc' },
     { label: 'Delete selected', Icon: Trash2, disabled: !props.canManage, action: props.onDelete, shortcut: 'Del', danger: true }
@@ -96,7 +92,7 @@ export default function VocabularyContextMenu(props: Props) {
       <div className="vocab-context-heading" role="presentation">{props.count} selected</div>
       {items.map(({ label, Icon, disabled, action, shortcut, danger }, index) => (
         <button key={label} type="button" role="menuitem" tabIndex={-1} disabled={disabled}
-          className={`${danger ? 'vocab-context-danger' : ''}${index === 3 || danger ? ' vocab-context-divider' : ''}`}
+          className={`${danger ? 'vocab-context-danger' : ''}${index === 1 || danger ? ' vocab-context-divider' : ''}`}
           onClick={() => act(action)}>
           <Icon size={15} aria-hidden="true" /><span>{label}</span>
           {shortcut && <small>{shortcut}</small>}

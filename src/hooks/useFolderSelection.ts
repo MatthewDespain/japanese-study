@@ -121,6 +121,21 @@ export function useFolderSelection(
   }
 
 
+  // Add a search result and its descendants without replacing the filter.
+  function addFolderSelection(folderId: string) {
+    if (!validIds.has(folderId)) return
+
+    // A multi-folder filter is not direct navigation to a single folder.
+    setNavigatedFolder(null)
+    setSelection(previous => {
+      if (previous === null) return null
+      const updated = new Set(previous.filter(id => validIds.has(id)))
+      for (const id of getDescendantIds(nodes, folderId)) updated.add(id)
+      return updated.size === nodes.length ? null : [...updated]
+    })
+  }
+
+
   // ========================================
   // Select entire library
   // ========================================
@@ -156,6 +171,8 @@ export function useFolderSelection(
     toggleFolder,
 
     selectOnlyFolder,
+
+    addFolderSelection,
 
     selectAll,
 

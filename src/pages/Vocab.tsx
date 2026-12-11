@@ -16,6 +16,7 @@ import PageHeader from '../components/PageHeader'
 import VocabLibrary from '../components/vocab/VocabLibrary'
 
 import '../styles/vocab.css'
+import '../styles/vocabHeaderRefinements.css'
 
 // ========================================
 // Vocabulary tab types
@@ -126,14 +127,89 @@ export default function Vocab() {
           Compact page header
           ======================================== */}
 
-      <PageHeader
+      <div className="vocab-page-heading">
+        <div className="vocab-page-title">
+          <PageHeader title="Vocabulary" japanese="単語" />
+        </div>
+        <div className="stats-grid compact-stats-grid">
 
-        title="Vocabulary"
 
-        japanese="単語"
+          {/* Total vocabulary words */}
 
-      />
+          <div className="card stat-card compact-stat-card">
 
+            <div className="stat-icon-container">
+
+              <Languages size={20} />
+
+            </div>
+
+            <div className="stat-card-content">
+
+              <h2>
+                {words.length}
+              </h2>
+
+              <p>
+                Vocabulary words
+              </p>
+
+            </div>
+
+          </div>
+
+
+          {/* Total flashcards */}
+
+          <div className="card stat-card compact-stat-card">
+
+            <div className="stat-icon-container">
+
+              <Layers size={20} />
+
+            </div>
+
+            <div className="stat-card-content">
+
+              <h2>
+                {cards.length}
+              </h2>
+
+              <p>
+                Total flashcards
+              </p>
+
+            </div>
+
+          </div>
+
+
+          {/* Flashcards due for review */}
+
+          <div className="card stat-card compact-stat-card">
+
+            <div className="stat-icon-container">
+
+              <Clock size={20} />
+
+            </div>
+
+            <div className="stat-card-content">
+
+              <h2>
+                {dueCards.length}
+              </h2>
+
+              <p>
+                Due for review
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
 
       {/* ========================================
           Storage errors
@@ -159,90 +235,6 @@ export default function Vocab() {
           flashcards, and folder assignments before retrying.
         </div>
       )}
-
-      {/* ========================================
-          Compact vocabulary statistics
-          ======================================== */}
-
-      <div className="stats-grid compact-stats-grid">
-
-
-        {/* Total vocabulary words */}
-
-        <div className="card stat-card compact-stat-card">
-
-          <div className="stat-icon-container">
-
-            <Languages size={20} />
-
-          </div>
-
-          <div className="stat-card-content">
-
-            <h2>
-              {words.length}
-            </h2>
-
-            <p>
-              Vocabulary words
-            </p>
-
-          </div>
-
-        </div>
-
-
-        {/* Total flashcards */}
-
-        <div className="card stat-card compact-stat-card">
-
-          <div className="stat-icon-container">
-
-            <Layers size={20} />
-
-          </div>
-
-          <div className="stat-card-content">
-
-            <h2>
-              {cards.length}
-            </h2>
-
-            <p>
-              Total flashcards
-            </p>
-
-          </div>
-
-        </div>
-
-
-        {/* Flashcards due for review */}
-
-        <div className="card stat-card compact-stat-card">
-
-          <div className="stat-icon-container">
-
-            <Clock size={20} />
-
-          </div>
-
-          <div className="stat-card-content">
-
-            <h2>
-              {dueCards.length}
-            </h2>
-
-            <p>
-              Due for review
-            </p>
-
-          </div>
-
-        </div>
-
-      </div>
-
 
       {/* ========================================
           Vocabulary navigation tabs

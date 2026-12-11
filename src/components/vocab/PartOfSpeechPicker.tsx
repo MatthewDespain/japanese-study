@@ -137,7 +137,33 @@ export default function PartOfSpeechPicker({
           triggerRef.current?.focus()
         }
       }}
+
+      onBlur={event => {
+
+        if (
+          !event.currentTarget.contains(
+            event.relatedTarget
+          )
+        ) {
+          setOpen(false)
+        }
+      }}
     >
+
+      <div className="pos-picker-inline" role="group" aria-label={label}>
+        {PARTS_OF_SPEECH.map(part => (
+          <label key={part} className="pos-picker-option">
+            <input
+              type="checkbox"
+              checked={value.includes(part)}
+              onChange={() => togglePart(part)}
+            />
+            <span className={`vocab-pos-tag ${PART_OF_SPEECH_CLASSES[part]}`}>
+              {part}
+            </span>
+          </label>
+        ))}
+      </div>
 
       <button
         ref={triggerRef}
@@ -200,19 +226,25 @@ export default function PartOfSpeechPicker({
 
             <label
               key={part}
-              className={`pos-picker-option ${
-                value.includes(part) ? 'selected' : ''
-              }`}
+              className="pos-picker-option"
             >
 
               <input
                 type="checkbox"
-                checked={value.includes(part)}
-                onChange={() => togglePart(part)}
+
+                checked={
+                  value.includes(part)
+                }
+
+                onChange={() =>
+                  togglePart(part)
+                }
               />
 
               <span
-                className={`vocab-pos-tag ${PART_OF_SPEECH_CLASSES[part]}`}
+                className={
+                  `vocab-pos-tag ${PART_OF_SPEECH_CLASSES[part]}`
+                }
               >
                 {part}
               </span>

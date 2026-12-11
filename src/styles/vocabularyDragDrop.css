@@ -17,3 +17,10 @@
   outline: 1px solid var(--color-primary);
   outline-offset: -1px;
 }
+
+/* Each notice gets a fresh keyed DOM node, restarting the fade for repeat messages. */
+.vocab-drop-status { animation: folder-notice-fade 500ms ease 3500ms forwards; }
+@keyframes folder-notice-fade { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .vocab-drop-status { animation: none; } }
+/* Escape moves focus off the folder title without changing the filter checkboxes. */
+.folder-explorer[tabindex="-1"]:focus { outline: none; }

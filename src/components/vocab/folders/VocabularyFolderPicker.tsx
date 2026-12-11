@@ -17,10 +17,6 @@ import type {
 } from '../../../types/folderAssignment'
 
 import {
-  createEmptyAssignment
-} from '../../../types/folderAssignment'
-
-import {
   getFolderPath
 } from '../../../utils/folderUtils'
 
@@ -207,17 +203,6 @@ export default function VocabularyFolderPicker({
   }
 
 
-  // ========================================
-  // Clear all assignments
-  // ========================================
-
-  function clearAssignments() {
-
-    onChange(
-      createEmptyAssignment()
-    )
-  }
-
 
   // ========================================
   // Render component
@@ -237,15 +222,6 @@ export default function VocabularyFolderPicker({
         <span className="vocabulary-assignment-title">
           Folder assignments
         </span>
-
-        <button
-          type="button"
-          className="assignment-clear-button"
-          disabled={usingDefaultLocation}
-          onClick={clearAssignments}
-        >
-          Clear all
-        </button>
 
       </div>
 
@@ -351,18 +327,6 @@ export default function VocabularyFolderPicker({
           </div>
 
         ))}
-
-
-        {usingDefaultLocation && (
-
-          <small className="vocabulary-assignment-note">
-
-            Words without folder assignment are
-            placed directly in Custom Content.
-
-          </small>
-
-        )}
 
       </div>
 

@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useState } from 'react'
 import type { RefObject } from 'react'
-import { dragEdgeSpeed, FOLDER_HOVER_DELAY_MS } from '../utils/folderDragAssist'
+import { dragEdgeSpeed, FOLDER_HOVER_DELAY_MS, retainHoverBranches } from '../utils/folderDragAssist'
 import { FOLDER_DRAG_TYPE } from '../utils/folderDrop'
 import { VOCABULARY_DRAG_TYPE } from '../utils/vocabularyDrop'
 
@@ -16,9 +16,8 @@ function scrollContainers(tree: HTMLElement): HTMLElement[] {
   return result
 }
 
-export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, active: boolean, expandFolder: (id: string) => void) {
-  const expandRef = useRef(expandFolder)
-  useEffect(() => { expandRef.current = expandFolder }, [expandFolder])
+export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, active: boolean): readonly string[] {
+  const [temporaryIds, setTemporaryIds] = useState<string[]>([])
 
   useEffect(() => {
     const tree = treeRef.current
@@ -28,7 +27,7 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
     let lastFrame = 0
     let hoveredId: string | null = null
     let hoveredSince = 0
-    let expandedId: string | null = null
+    let opened: string[] = []
     let remainder = 0
     let lastScroller: HTMLElement | null = null
 
@@ -38,7 +37,10 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
       pointer = null
       lastFrame = 0
       hoveredId = null
-      expandedId = null
+      if (opened.length) {
+        opened = []
+        setTemporaryIds([])
+      }
       remainder = 0
       lastScroller = null
     }
@@ -49,16 +51,30 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
       const { x, y } = pointer
       const hit = document.elementFromPoint(x, y)
       if (!hit || !tree.contains(hit)) { stop(); return }
+      // Keep an automatically opened branch while hovering its row or any descendant.
+      const branchIds: string[] = []
+      for (let element: Element | null = hit; element && element !== tree; element = element.parentElement) {
+        if (element instanceof HTMLElement && element.dataset.folderBranchId) branchIds.push(element.dataset.folderBranchId)
+      }
+      const retained = retainHoverBranches(opened, branchIds)
+      if (retained.length !== opened.length) {
+        opened = retained
+        setTemporaryIds(opened)
+        // Recompute the hit after collapsing a branch, which can shift other rows.
+        hoveredId = null
+        hoveredSince = now
+        frame = requestAnimationFrame(tick)
+        return
+      }
       const row = hit.closest<HTMLElement>('[data-folder-hover-expand]')
       const id = row?.dataset.folderHoverExpand ?? null
       if (id !== hoveredId) {
         hoveredId = id
         hoveredSince = now
-        expandedId = null
       }
-      if (id && expandedId !== id && now - hoveredSince >= FOLDER_HOVER_DELAY_MS) {
-        expandedId = id
-        expandRef.current(id)
+      if (id && !opened.includes(id) && now - hoveredSince >= FOLDER_HOVER_DELAY_MS) {
+        opened = [...opened, id]
+        setTemporaryIds(opened)
       }
 
       const dt = lastFrame ? Math.min(now - lastFrame, 50) / 1000 : 0
@@ -118,4 +134,5 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
       document.removeEventListener('dragend', stop, true)
     }
   }, [treeRef, active])
+  return active ? temporaryIds : []
 }

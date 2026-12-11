@@ -405,49 +405,26 @@ export function useFolders() {
   // Delete a custom folder and descendants
   // ========================================
 
-  function deleteFolder(
-    folderId: string
-  ): boolean {
-
+  function deleteFolders(folderIds: readonly string[]): boolean {
+    if (initialState.error || error) return false
     const currentData = dataRef.current
-
-    const currentNodes = buildFolderNodes(
-      currentData.folders
-    )
-
-    const folder = currentData.folders.find(
-      item => item.id === folderId
-    )
-
-    if (!folder) {
-      setError(
-        'Only custom folders can be deleted.'
-      )
-
+    const currentNodes = buildFolderNodes(currentData.folders)
+    const ids = [...new Set(folderIds)]
+    if (!ids.length) return true
+    if (ids.some(id => !currentData.folders.some(folder => folder.id === id))) {
+      setError('Only existing custom folders can be deleted.')
       return false
     }
-
-    const deletedFolderIds = new Set(
-      getDescendantIds(
-        currentNodes,
-        folderId
-      )
-    )
-
+    const deletedFolderIds = new Set(ids.flatMap(id => getDescendantIds(currentNodes, id)))
     return commitData({
       ...currentData,
-
-      folders: currentData.folders.filter(
-        item => !deletedFolderIds.has(item.id)
-      ),
-
-      memberships: currentData.memberships.filter(
-        membership =>
-          !deletedFolderIds.has(
-            membership.folderId
-          )
-      )
+      folders: currentData.folders.filter(item => !deletedFolderIds.has(item.id)),
+      memberships: currentData.memberships.filter(item => !deletedFolderIds.has(item.folderId))
     })
+  }
+
+  function deleteFolder(folderId: string): boolean {
+    return deleteFolders([folderId])
   }
 
 
@@ -924,6 +901,7 @@ export function useFolders() {
     moveFolders,
 
     deleteFolder,
+    deleteFolders,
 
 
     // ========================================
