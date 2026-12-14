@@ -1,0 +1,256 @@
+/* ========================================
+   Folder explorer
+   ======================================== */
+
+.folder-explorer {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+}
+
+.explorer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.explorer-header h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.explorer-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.explorer-header-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.explorer-header-button:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+
+/* ========================================
+   Folder hierarchy
+   ======================================== */
+
+.explorer-tree {
+  padding: 8px 5px;
+  min-height: 100px;
+}
+
+.explorer-node {
+  min-width: 0;
+}
+
+.explorer-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 35px;
+  padding: 4px 5px;
+  border-radius: 6px;
+  transition: background 120ms ease;
+}
+
+.explorer-row:hover {
+  background: var(--color-sidebar);
+}
+
+.explorer-row.selected {
+  background: var(--color-primary-light);
+}
+
+.explorer-row.root-folder {
+  margin-bottom: 4px;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button {
+  font-weight: 600;
+}
+
+.explorer-children {
+  min-width: 0;
+}
+
+
+/* ========================================
+   Expand / collapse button
+   ======================================== */
+
+.explorer-expand-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.explorer-expand-button:disabled {
+  cursor: default;
+}
+
+
+/* ========================================
+   Folder checkbox
+   ======================================== */
+
+.folder-checkbox {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin: 0 2px 0 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+
+/* ========================================
+   Folder name
+   ======================================== */
+
+.explorer-folder-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1;
+  min-width: 0;
+  padding: 5px 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.explorer-folder-button svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.explorer-folder-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.explorer-row.selected
+.explorer-folder-button {
+  color: var(--color-primary);
+}
+
+/* ========================================
+   Dual-root folder hierarchy
+   ======================================== */
+
+.explorer-root-branch {
+  min-width: 0;
+}
+
+.explorer-root-branch +
+.explorer-root-branch {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}
+
+.explorer-row.root-folder {
+  min-height: 40px;
+  margin-bottom: 4px;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.explorer-row.root-folder
+.explorer-folder-button svg {
+  width: 18px;
+  height: 18px;
+}
+/* Folder explorer: compact two-row header and name search. */
+.folder-explorer .explorer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+.folder-explorer .explorer-header h3 { flex: 0 0 100%; }
+.explorer-folder-search {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1 1 85px;
+  min-width: 0;
+  padding: 4px 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  color: var(--color-text-secondary);
+}
+.explorer-folder-search svg { flex-shrink: 0; }
+.explorer-folder-search input {
+  width: 100%; min-width: 0; padding: 0;
+  border: 0; background: transparent; font-size: 12px;
+  color: var(--color-text); font-family: inherit;
+}
+.explorer-folder-search:focus-within { border-color: var(--color-primary); }
+.explorer-folder-search input:focus { outline: none; }
+.explorer-search-results {
+  padding: 6px; max-height: 240px; overflow-y: auto;
+  border-bottom: 1px solid var(--color-border);
+}
+.explorer-search-results p { font-size: 11px; color: var(--color-text-secondary); padding: 4px 6px; }
+.explorer-search-results button {
+  display: flex; flex-direction: column; gap: 2px; width: 100%;
+  padding: 6px; border: 0; border-radius: 5px; text-align: left;
+  background: transparent; color: var(--color-text); cursor: pointer;
+  font-family: inherit; font-size: 12px;
+}
+.explorer-search-results button:hover { background: var(--color-primary-light); }
+.explorer-search-results button span { color: var(--color-text-secondary); font-size: 10px; overflow-wrap: anywhere; }
+
+
+/* F.7.11: distinguish folder icons and partial selections from checked boxes. */
+.folder-explorer {
+  --color-folder-muted-green: #547e72;
+}
+
+.folder-explorer .folder-checkbox:indeterminate {
+  accent-color: var(--color-folder-muted-green);
+}
+
+.folder-explorer .explorer-folder-button svg {
+  color: var(--color-folder-muted-green);
+}

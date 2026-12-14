@@ -1,0 +1,76 @@
+import { loadVocabulary, saveVocabulary } from '../vocabStorage'
+import type { VocabularyCard, VocabularyWord } from '../../types/vocab'
+
+const storedWord: VocabularyWord = {
+  id: 'existing-word', japanese: '地理', furigana: '[ちり]', meaning: 'Geography',
+  partOfSpeech: 'Noun', course: 'Japanese II', lesson: 'Lesson 6',
+  createdAt: 1700000000000, updatedAt: 1700086400000,
+}
+
+const reviewedCard: VocabularyCard = {
+  id: 'existing-english-card', wordId: storedWord.id, direction: 'english-recall',
+  dueAt: 1700345600000, interval: 3, repetitions: 1, easeFactor: 2.5,
+  totalReviews: 1, correctReviews: 1, incorrectReviews: 0, consecutiveCorrect: 1,
+  lastReviewedAt: 1700086400000, lastRating: 'good',
+  history: [{ id: 'existing-review', timestamp: 1700086400000, rating: 'good',
+    mode: 'scheduled', intervalBefore: 1, intervalAfter: 3 }],
+}
+
+const storedCards: VocabularyCard[] = [reviewedCard, {
+  ...reviewedCard, id: 'existing-japanese-card', direction: 'japanese-recall',
+  dueAt: storedWord.createdAt, interval: 0, repetitions: 0,
+  totalReviews: 0, correctReviews: 0, consecutiveCorrect: 0,
+  lastReviewedAt: null, lastRating: null, history: [],
+}]
+
+export function runVocabularyStorageTests() {
+  let passed = 0
+  let failed = 0
+  function check(label: string, condition: boolean) {
+    if (condition) passed++
+    else {
+      failed++
+      console.error(label)
+    }
+  }
+
+  const key = 'japanese-study-vocab-v1'
+  const folderKey = 'japanese-study-folders-v1'
+  const folderState = '{"version":3,"folders":[],"memberships":[]}'
+  const values = new Map([[folderKey, folderState]])
+  const storage = {
+    getItem: (name: string) => values.get(name) ?? null,
+    setItem: (name: string, value: string) => { values.set(name, value) },
+  }
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: storage })
+
+  try {
+    for (const version of [1, 2, 3]) {
+      const raw = JSON.stringify({
+        version,
+        words: [{ ...storedWord, furigana: version === 1 ? 'ちり' : storedWord.furigana }],
+        cards: storedCards,
+      })
+      values.set(key, raw)
+      const loaded = loadVocabulary()
+      check(`Version ${version} loads the existing word and normalizes the legacy reading`,
+        loaded.version === 3 && JSON.stringify(loaded.words) === JSON.stringify([storedWord]))
+      check(`Version ${version} retains card IDs, directions, schedule, and review history`,
+        JSON.stringify(loaded.cards) === JSON.stringify(storedCards))
+      check(`Version ${version} load leaves the original bytes untouched`, values.get(key) === raw)
+    }
+    const loaded = loadVocabulary()
+    const edited = { ...loaded, words: [{ ...loaded.words[0], meaning: 'Physical geography' }] }
+    saveVocabulary(edited)
+    check('Editing a word stores the same IDs and review history under the original key',
+      values.get(key) === JSON.stringify(edited) && JSON.stringify(loadVocabulary()) === JSON.stringify(edited))
+    check('Editing vocabulary does not change folder storage or create another key',
+      values.size === 2 && values.get(folderKey) === folderState)
+  } finally {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage)
+    else Reflect.deleteProperty(globalThis, 'localStorage')
+  }
+
+  return { passed, failed }
+}

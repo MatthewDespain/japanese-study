@@ -1,0 +1,78 @@
+/* Shared form fields and guidance. */
+
+
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.form-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-field span {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-width: 0;
+
+  padding: 11px 12px;
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.form-field input[lang="ja"] {
+  font-family: var(--font-japanese);
+  font-size: 17px;
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.65;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-primary-light);
+}
+
+.form-hint {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.study-dialog .form-field > .secondary-button {
+  align-self: flex-start;
+}
+
+.study-dialog .form-field input[type="text"],
+.study-dialog .form-field select {
+  width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+}

@@ -1,75 +1,39 @@
-# React + TypeScript + Vite
+﻿# Japanese Study
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A local Japanese study website for USF Modern Japanese coursework and personal study, built with React, TypeScript, and Vite. The Vocabulary Library supports nested folders, manual entry and editing, Japanese and romaji search, sorting, pagination, bulk assignment and deletion, and imports from pasted text, CSV, TSV, TXT, and Excel. Your Vocabulary entries, flashcards, and folder data live in browser localStorage.
 
-Currently, two official plugins are available:
+Vocabulary is the working implementation of the shared library. Grammar and Kanji have placeholder pages. The Vocabulary Flashcards and Review tabs show study counts and are placeholders for study sessions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Local development
 
-## React Compiler
+Use Node.js 24 or later with npm.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Open the URL printed by Vite and select **Vocab**. If you already have Vocabulary data, keep the same browser profile, hostname, and port. Follow the [Vocabulary data migration guide](docs/vocabulary-migration.md) for an in-place upgrade, a backup, or a move to a different browser or URL.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Verification
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```powershell
+npm test
+npm run lint
+npm run build
 ```
+
+`npm test` runs the folder, library, import, bulk operation, and storage regression suites. `npm run build` type-checks the app and writes the production build to `dist/`. Run `npm run preview` to inspect that build locally.
+
+In development, run `runVocabularyDiagnostics()` in the browser console for a read-only check of the raw and normalized Vocabulary and folder data.
+
+## Project structure
+
+| Path | Responsibility |
+| --- | --- |
+| [`src/app`](src/app) and [`src/layouts`](src/layouts) | Routes, shell, navigation, and global stylesheet imports |
+| [`src/features`](src/features) | Route pages, entry models, storage adapters, and feature-specific workflows |
+| [`src/shared`](src/shared) | Reusable folder, library, and import infrastructure, Japanese text rendering, and base styles |
+| [`scripts/run-vocab-tests.mjs`](scripts/run-vocab-tests.mjs) | Regression runner for the shared foundations and Vocabulary |
+
+See the [architecture and reusable components guide](docs/architecture.md) for integration contracts and the Vocabulary reference implementation.

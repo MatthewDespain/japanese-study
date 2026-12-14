@@ -2,17 +2,24 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Vocabulary import foundation', 'vocabImportTests', 'runVocabImportTests', 58],
-  ['Vocabulary import batch operations', 'vocabImportBatchTests', 'runVocabImportBatchTests', 41],
-  ['Bulk assignment calculations', 'bulkFolderAssignmentTests', 'runBulkFolderAssignmentTests', 39],
-  ['Bulk assignment storage', 'bulkAssignmentStorageTests', 'runBulkAssignmentStorageTests', 40],
-  ['Bulk vocabulary deletion', 'bulkVocabularyDeletionTests', 'runBulkVocabularyDeletionTests', 33],
-  ['Storage integrity diagnostics', 'vocabularyDiagnosticsTests', 'runVocabularyDiagnosticsTests', 28],
-  ['Vocabulary folder display', 'vocabularyFolderDisplayTests', 'runVocabularyFolderDisplayTests', 18],
-  ['Vocabulary drag requests', 'vocabularyDropTests', 'runVocabularyDropTests', 10],
-  ['Individual folder drop validation', 'folderDropTests', 'runFolderDropTests', 12],
-  ['Bulk folder movement', 'bulkFolderMoveTests', 'runBulkFolderMoveTests', 18],
-  ['Folder drag assistance', 'folderDragAssistTests', 'runFolderDragAssistTests', 20],
+  ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],
+  ['Shared folder storage and Vocabulary compatibility', '/src/features/vocabulary/folders/tests/sharedFolderStorageTests.ts', 'runSharedFolderStorageTests', 19],
+  ['Vocabulary storage and flashcard preservation', '/src/features/vocabulary/storage/tests/vocabularyStorageTests.ts', 'runVocabularyStorageTests', 11],
+  ['Shared folder UI', '/src/shared/folders/tests/folderUiTests.tsx', 'runFolderUiTests', 7],
+  ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 24],
+  ['Vocabulary library search and entry writes', '/src/features/vocabulary/library/tests/vocabularyLibraryTests.ts', 'runVocabularyLibraryTests', 12],
+  ['Shared import foundation', '/src/shared/import/tests/importFoundationTests.tsx', 'runImportFoundationTests', 19],
+  ['Vocabulary import foundation', '/src/features/vocabulary/import/tests/vocabImportTests.ts', 'runVocabImportTests', 58],
+  ['Vocabulary import batch operations', '/src/features/vocabulary/import/tests/vocabImportBatchTests.ts', 'runVocabImportBatchTests', 41],
+  ['Bulk assignment calculations', '/src/features/vocabulary/folders/tests/bulkFolderAssignmentTests.ts', 'runBulkFolderAssignmentTests', 39],
+  ['Bulk assignment storage', '/src/features/vocabulary/folders/tests/bulkAssignmentStorageTests.ts', 'runBulkAssignmentStorageTests', 40],
+  ['Bulk vocabulary deletion', '/src/features/vocabulary/library/tests/bulkVocabularyDeletionTests.ts', 'runBulkVocabularyDeletionTests', 33],
+  ['Storage integrity diagnostics', '/src/features/vocabulary/diagnostics/tests/vocabularyDiagnosticsTests.ts', 'runVocabularyDiagnosticsTests', 28],
+  ['Vocabulary folder display', '/src/features/vocabulary/folders/tests/vocabularyFolderDisplayTests.ts', 'runVocabularyFolderDisplayTests', 18],
+  ['Vocabulary drag requests', '/src/features/vocabulary/folders/tests/vocabularyDropTests.ts', 'runVocabularyDropTests', 10],
+  ['Individual folder drop validation', '/src/features/vocabulary/folders/tests/folderDropTests.ts', 'runFolderDropTests', 12],
+  ['Bulk folder movement', '/src/features/vocabulary/folders/tests/bulkFolderMoveTests.ts', 'runBulkFolderMoveTests', 18],
+  ['Folder drag assistance', '/src/features/vocabulary/folders/tests/folderDragAssistTests.ts', 'runFolderDragAssistTests', 20],
 ]
 
 let server
@@ -31,7 +38,7 @@ try {
   for (const [name, file, exportName, expected] of suites) {
     console.log(`\n=== ${name} ===`)
     try {
-      const module = await server.ssrLoadModule(`/src/utils/${file}.ts`)
+      const module = await server.ssrLoadModule(file)
       const run = module[exportName]
       if (typeof run !== 'function') throw new Error(`Missing export: ${exportName}`)
       const result = await run()

@@ -1,0 +1,306 @@
+/* Only the add/edit form, not import or deletion dialogs. */
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) {
+  width: min(1040px, calc(100% - 32px));
+  box-sizing: border-box;
+}
+@media (min-width: 800px) {
+  .study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-auto-flow: row;
+    grid-auto-rows: min-content;
+    align-items: start;
+    column-gap: 28px;
+    row-gap: 16px;
+  }
+  .study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) > :not(.vocab-folder-assignment-field) {
+    grid-column: 1;
+  }
+  .study-dialog .vocab-form-grid > .vocab-folder-assignment-field {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    box-sizing: border-box;
+    padding-inline-start: 24px;
+    border-inline-start: 1px solid var(--color-border);
+  }
+  .study-dialog .vocab-folder-assignment-field .vocabulary-folder-assignment {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .study-dialog .vocab-folder-assignment-field .folder-picker.assignment-mode {
+    max-height: min(420px, 48dvh);
+    overflow-y: auto;
+  }
+  .study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-footer {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 799px) {
+  .study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Inline choices are only visible in Add/Edit; library filters keep the dropdown. */
+.pos-picker-inline { display: none; }
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option {
+  border: 1px solid var(--color-border);
+  min-height: 42px;
+  box-sizing: border-box;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option:has(input:checked) {
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-trigger,
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-dropdown { display: none; }
+/* Keep the default destination heading; hide its secondary explanatory line. */
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .vocab-default-location small {
+  display: none;
+}
+
+/* Keep the header and actions outside the scrollable form body. */
+.study-dialog[open]:has(.vocab-form-grid > .vocab-folder-assignment-field) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 48px);
+  overflow: hidden;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-header,
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-footer {
+  flex: 0 0 auto;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .vocab-form-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  align-content: start;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-footer {
+  background: var(--color-surface);
+  margin-top: 12px;
+  padding-top: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 420px) {
+  .vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Compact spacing in the add/edit dialog only. */
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) {
+  padding: clamp(12px, 2vw, 20px);
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-header {
+  margin-bottom: 12px;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-header h2 {
+  margin-bottom: 4px;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) {
+  row-gap: 10px;
+  column-gap: 20px;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .form-field {
+  gap: 5px;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .form-field input[type="text"],
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .form-field select {
+  height: 36px;
+  padding: 6px 9px;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .form-field textarea {
+  min-height: 56px;
+  padding: 7px 9px;
+  box-sizing: border-box;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline {
+  gap: 8px;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option {
+  min-height: 32px;
+  gap: 8px;
+  padding: 5px 8px;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .pos-picker-inline input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  padding: 0;
+}
+.vocab-form-grid:has(> .vocab-folder-assignment-field) .vocab-default-location {
+  padding: 7px 9px;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-footer {
+  margin-top: 8px;
+  padding-top: 9px;
+  gap: 8px;
+}
+.study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-actions button {
+  min-height: 34px;
+  padding: 7px 12px;
+}
+@media (max-height: 600px) {
+  .study-dialog[open]:has(.vocab-form-grid > .vocab-folder-assignment-field) {
+    max-height: calc(100dvh - 16px);
+  }
+}
+
+/* F.7.9: compact entry fields in both Add and Edit. */
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) {
+  row-gap: 28px;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .vocab-entry-fields > .form-field {
+  gap: 3px;
+  margin-block: 0;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .furigana-preview {
+  min-height: 0;
+  padding: 6px 10px;
+  gap: 3px;
+  margin-block: 0;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .furigana-preview-word {
+  line-height: 1.5;
+}
+.study-dialog .vocab-form-grid:has(> .vocab-folder-assignment-field) .vocab-entry-fields > .form-field textarea {
+  min-height: 48px;
+  padding-block: 5px;
+}
+/* F.7.10: independent entry column and matching section heading. */
+.study-dialog .vocab-entry-details {
+  min-width: 0;
+  align-self: start;
+}
+.study-dialog .vocab-entry-heading {
+  margin-bottom: 14px;
+}
+/* Reuse the folder picker's title and hint typography. */
+.study-dialog .vocab-entry-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.study-dialog .vocab-entry-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+}
+.study-dialog .vocab-form-grid > .error-notice {
+  grid-column: 1 / -1;
+}
+.study-dialog .vocabulary-folder-assignment .folder-dialog-hint {
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 0.1;
+  color: var(--color-text-secondary);
+  display: block;
+  margin-top: 4px;
+  margin-bottom: 12px;
+}
+/* Vocabulary form fields and folder assignments. */
+
+
+.vocab-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 650px) {
+
+  .vocab-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.furigana-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+
+  grid-column: 1 / -1;
+
+  min-height: 100px;
+  padding: 16px;
+
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.furigana-preview-word {
+  font-family: var(--font-japanese);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.study-dialog .vocabulary-folder-assignment {
+  padding-top: 18px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.study-dialog .vocabulary-assignment-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.study-dialog .folder-picker.assignment-mode {
+  max-height: 280px;
+}
+
+@media (max-width: 650px) {
+
+  .study-dialog .folder-picker.assignment-mode {
+    max-height: 240px;
+  }
+}
+
+.vocab-folder-assignment-field {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
+.vocab-folder-assignment-field
+.vocabulary-folder-assignment {
+  width: 100%;
+}
+
+.vocab-footer-note {
+  flex: 1;
+  min-width: 0;
+
+  color: var(--color-text-secondary);
+
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+@media (max-width: 650px) {
+
+  .vocab-footer-note {
+    flex-basis: 100%;
+  }
+}

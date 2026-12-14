@@ -1,0 +1,103 @@
+/* Study dialog frame, header, footer and responsive actions. */
+
+
+
+.study-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100dvh - 48px);
+
+  margin: auto;
+  padding: 28px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+
+  color: var(--color-text);
+
+  box-shadow: 0 16px 60px rgba(0, 0, 0, 0.12);
+
+  overflow-y: auto;
+}
+
+.study-dialog::backdrop {
+  background: rgba(41, 41, 41, 0.35);
+  backdrop-filter: blur(2px);
+}
+
+.study-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 24px;
+}
+
+.study-dialog-header h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.study-dialog-header p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.study-dialog-footer p {
+  flex: 1 1 160px;
+
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.study-dialog .error-notice {
+  margin-top: 16px;
+}
+
+@media (max-width: 650px) {
+
+  .study-dialog {
+    padding: 20px;
+  }
+
+  .study-dialog-actions {
+    width: 100%;
+  }
+
+  .study-dialog-actions button {
+    flex: 1;
+  }
+}
+
+.study-dialog-footer {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid var(--color-border);
+}
+
+.study-dialog-actions {
+  display: flex;
+
+  gap: 8px;
+  margin-left: auto;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+
+  .study-dialog-footer {
+    flex-wrap: wrap;
+  }
+}

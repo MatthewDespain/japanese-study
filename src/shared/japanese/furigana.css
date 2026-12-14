@@ -1,0 +1,20 @@
+/* Ruby annotations used by study entries. */
+
+
+
+.furigana-text {
+  font-family: var(--font-japanese);
+  white-space: nowrap;
+}
+
+.furigana-text ruby {
+  ruby-align: center;
+  ruby-position: over;
+}
+
+.furigana-text rt {
+  font-family: var(--font-japanese);
+  font-size: 0.52em;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}

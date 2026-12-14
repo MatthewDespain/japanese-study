@@ -1,0 +1,147 @@
+/* Vocabulary library header, columns and storage notices. */
+/* Keep the row density control beside the library actions. */
+.vocab-library .vocab-library-header-actions {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.vocab-library-header-actions .library-row-height {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  flex: 0 0 auto;
+  margin-right: 4px;
+}
+
+/* Form a separate compact line box that includes the ruby annotation.
+   The table cell centers this entire box, rather than the base text alone. */
+.vocab-library .library-layout .library-table td.vocab-japanese {
+  vertical-align: middle;
+  line-height: normal;
+}
+.vocab-japanese-centered {
+  display: flow-root;
+  width: max-content;
+  line-height: 1.2;
+}
+.vocab-japanese-centered .furigana-text {
+  display: inline-block;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+.vocab-japanese-centered rt { line-height: 1.1; }
+
+@media (max-width: 650px) {
+  .vocab-library .vocab-library-header-actions { justify-content: flex-start; }
+  .vocab-library-header-actions .library-row-height { flex: 1 0 100%; }
+}
+
+.library-table tbody tr[draggable="true"] { cursor: grab; user-select: none; }
+.library-table tbody tr[draggable="true"]:active { cursor: grabbing; }
+
+.vocab-drag-announcement { position: fixed; bottom: 16px; right: 16px; z-index: 100; pointer-events: none; background: var(--color-primary-light); color: var(--color-primary); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
+
+
+
+.vocab-library {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.vocab-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.vocab-section-header h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.vocab-section-header p {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.vocab-library-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vocab-meaning {
+  min-width: 150px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+
+  .vocab-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .vocab-library-actions {
+    width: 100%;
+  }
+
+  .vocab-library-actions button {
+    flex: 1;
+  }
+}
+
+.library-table .vocab-japanese {
+  font-family: var(--font-japanese);
+  font-size: 21px;
+  font-weight: 500;
+  white-space: nowrap;
+  line-height: 1.8;
+}
+
+.vocab-storage-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #FAF6EA;
+  color: #927325;
+  border: 1px solid #E8DDBD;
+  border-radius: 8px;
+}
+
+.vocab-storage-warning > svg {
+  flex-shrink: 0;
+}
+
+.vocab-storage-warning-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.vocab-storage-warning-text strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.vocab-storage-warning-text p {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.vocab-storage-warning button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 650px) {
+  .vocab-storage-warning {
+    flex-wrap: wrap;
+  }
+
+  .vocab-storage-warning button {
+    margin-left: auto;
+  }
+}

@@ -1,0 +1,3 @@
+export const MAX_IMPORT_ROWS = 10_000
+export const MAX_IMPORT_CHARACTERS = 2_000_000
+export const MAX_IMPORT_FILE_BYTES = 8_000_000

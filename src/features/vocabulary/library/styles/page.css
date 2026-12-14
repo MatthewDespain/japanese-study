@@ -1,0 +1,133 @@
+/* Vocabulary tabs and study placeholders. */
+
+
+.vocab-stat-icon {
+  color: var(--color-primary);
+}
+
+.vocab-tabs {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.vocab-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 12px 4px 15px;
+
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: color 150ms ease,
+              border-color 150ms ease;
+}
+
+.vocab-tab:hover {
+  color: var(--color-primary);
+}
+
+.vocab-tab.active {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+  font-weight: 600;
+}
+
+.vocab-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+
+  min-height: 340px;
+
+  text-align: center;
+}
+
+.vocab-placeholder > svg {
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.vocab-placeholder h2 {
+  font-size: 20px;
+}
+
+.vocab-placeholder p {
+  max-width: 420px;
+  line-height: 1.7;
+}
+
+.vocab-placeholder-count {
+  padding: 8px 14px;
+
+  background: var(--color-primary-light);
+  border-radius: 6px;
+
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.vocab-coming-soon {
+  margin-top: 8px;
+
+  color: var(--color-text-secondary);
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .vocab-tabs {
+    gap: 16px;
+  }
+
+  .vocab-tab {
+    gap: 6px;
+    font-size: 12px;
+  }
+}
+/* Vocabulary-only heading; do not alter shared PageHeader or dashboard cards. */
+.vocab-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.vocab-page-title { flex: 0 1 auto; min-width: 0; }
+/* Adjust the two heading sizes here. Scoped to the Vocabulary page. */
+.vocab-page .vocab-page-title .page-header.compact-page-header .page-title-group > h1 {
+  font-size: 32px;
+}
+.vocab-page .vocab-page-title .page-header.compact-page-header .page-title-group > .page-japanese-title {
+  font-size: 24px;
+}
+.vocab-page-heading .compact-stats-grid {
+  flex: 1 1 520px;
+  max-width: 780px;
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.vocab-page-heading .compact-stat-card { min-width: 0; }
+.vocab-page-heading .stat-card-content { min-width: 0; }
+.vocab-page-heading .stat-card-content p { overflow-wrap: anywhere; }
+@media (max-width: 700px) {
+  .vocab-page-heading .compact-stats-grid { flex-basis: 100%; }
+}
+@media (max-width: 460px) {
+  .vocab-page-heading .compact-stats-grid { grid-template-columns: minmax(0, 1fr); }
+}

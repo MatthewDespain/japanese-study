@@ -1,0 +1,22 @@
+/* Site palette, typography and layout tokens. */
+
+:root {
+  /* Color palette */
+  --color-background: #FFFCFA;
+  --color-sidebar: #F4F1ED;
+  --color-surface: #FFFFFF;
+  --color-primary: #52796F;
+  --color-primary-light: #DFE8E2;
+  --color-secondary: #BC4749;
+  --color-text: #292929;
+  --color-text-secondary: #787878;
+  --color-border: #E5E0DB;
+
+  /* Typography */
+  --font-main: 'Inter', 'Noto Sans JP', sans-serif;
+  --font-japanese: 'Noto Sans JP', sans-serif;
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --border-radius: 10px;
+}

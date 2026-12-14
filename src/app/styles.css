@@ -1,0 +1,24 @@
+/* Shared component styles precede feature overrides. Keep this order when adding styles. */
+@import "../shared/styles/fonts.css";
+@import "../shared/styles/tokens.css";
+@import "../shared/styles/base.css";
+@import "../shared/library/styles/library.css";
+@import "../features/vocabulary/library/styles/vocabularyFolderTags.css";
+@import "../shared/folders/styles/folderDialogs.css";
+@import "../features/vocabulary/folders/styles/vocabularyFolderAssignment.css";
+@import "../shared/styles/bulkDeleteDialog.css";
+@import "../features/vocabulary/library/styles/vocabBulkDelete.css";
+@import "../shared/folders/styles/folderDrag.css";
+@import "../shared/styles/contextMenu.css";
+@import "../shared/folders/styles/folderManagementDialog.css";
+@import "../shared/folders/styles/folderExplorer.css";
+@import "../shared/import/styles/import.css";
+@import "../shared/styles/controls.css";
+@import "../shared/styles/forms.css";
+@import "../shared/styles/studyDialog.css";
+@import "../shared/japanese/furigana.css";
+@import "../features/vocabulary/library/styles/library.css";
+@import "../features/vocabulary/library/styles/entryForm.css";
+@import "../features/vocabulary/library/styles/partsOfSpeech.css";
+@import "../features/vocabulary/library/styles/page.css";
+@import "./App.css";
