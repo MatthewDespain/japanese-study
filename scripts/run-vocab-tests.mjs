@@ -2,6 +2,7 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Study preferences and ordering', '/src/features/vocabulary/study/tests/studyPreferencesTests.ts', 'runStudyPreferencesTests', 36],
   ['Vocabulary Practice integration', '/src/features/vocabulary/study/tests/vocabularyPracticeTests.ts', 'runVocabularyPracticeTests', 11],
   ['Shared study foundation', '/src/shared/study/tests/studyFoundationTests.ts', 'runStudyFoundationTests', 27],
   ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],
@@ -17,7 +18,7 @@ const suites = [
   ['Bulk assignment storage', '/src/features/vocabulary/folders/tests/bulkAssignmentStorageTests.ts', 'runBulkAssignmentStorageTests', 40],
   ['Bulk vocabulary deletion', '/src/features/vocabulary/library/tests/bulkVocabularyDeletionTests.ts', 'runBulkVocabularyDeletionTests', 33],
   ['Storage integrity diagnostics', '/src/features/vocabulary/diagnostics/tests/vocabularyDiagnosticsTests.ts', 'runVocabularyDiagnosticsTests', 28],
-  ['Vocabulary folder display', '/src/features/vocabulary/folders/tests/vocabularyFolderDisplayTests.ts', 'runVocabularyFolderDisplayTests', 18],
+  ['Vocabulary folder display', '/src/features/vocabulary/folders/tests/vocabularyFolderDisplayTests.ts', 'runVocabularyFolderDisplayTests', 24],
   ['Vocabulary drag requests', '/src/features/vocabulary/folders/tests/vocabularyDropTests.ts', 'runVocabularyDropTests', 10],
   ['Individual folder drop validation', '/src/features/vocabulary/folders/tests/folderDropTests.ts', 'runFolderDropTests', 12],
   ['Bulk folder movement', '/src/features/vocabulary/folders/tests/bulkFolderMoveTests.ts', 'runBulkFolderMoveTests', 18],

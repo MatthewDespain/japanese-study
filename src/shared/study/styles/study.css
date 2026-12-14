@@ -3,13 +3,61 @@
 .study-progress-header h3 { font-size: 15px; font-weight: 600; }
 .study-progress-header span, .study-card-label { font-size: 13px; color: var(--color-text-secondary); }
 .study-progress { width: 100%; height: 6px; accent-color: var(--color-primary); }
-.study-flashcard, .study-empty { width: 100%; min-height: 340px; padding: 28px 20px; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px; text-align: center; font: inherit; }
+.study-flashcard, .study-empty { width: 100%; min-height: 340px; padding: 28px 20px; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; font: inherit; }
 .study-flashcard { cursor: pointer; }
 .study-flashcard:hover { border-color: var(--color-primary); }
 .study-flashcard:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .study-card-content { display: flex; flex-direction: column; align-items: center; gap: 20px; max-width: 100%; overflow-wrap: anywhere; }
-.study-japanese { font-size: clamp(28px, 4vw, 48px); font-family: var(--font-japanese); }
-.study-answer-main { font-size: clamp(22px, 3vw, 34px); font-weight: 600; }
-.study-answer-japanese { font-size: 24px; }
+.study-japanese { font-size: clamp(34px, 5vw, 60px); font-family: var(--font-japanese); }
+.study-answer-main { font-size: clamp(28px, 4vw, 44px); font-weight: 600; }
+.study-answer-japanese, .study-answer-secondary { font-size: clamp(24px, 3vw, 34px); }
 .study-empty { justify-content: center; color: var(--color-text-secondary); }
 .study-navigation button:disabled { opacity: .45; cursor: not-allowed; }
+.study-settings { border-top: 1px solid var(--color-border); padding-top: 16px; display: grid; gap: 12px; }
+.study-settings h3 { font-size: 15px; }
+.study-settings-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 12px; align-items: end; }
+.study-settings-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.study-settings-grid select { min-width: 0; width: 100%; padding: 8px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font: inherit; }
+.study-settings-grid .study-setting-check { flex-direction: row; align-items: center; min-height: 36px; }
+.study-settings small { color: var(--color-text-secondary); }
+.study-expand-button { flex-shrink: 0; }
+/* Focus mode remains within the main application column; sidebar stays visible. */
+.vocab-page:has(.study-expanded) > .vocab-page-heading,
+.vocab-page:has(.study-expanded) > .vocab-tabs { display: none; }
+.study-expanded .library-layout { grid-template-columns: minmax(0, 1fr); }
+.study-expanded .library-folder-pane { display: none; }
+.study-expanded .study-flashcard, .study-expanded .study-empty { min-height: max(340px, 55vh); }
+
+.study-card-content .furigana-text { white-space: normal; }
+
+/* Equal flexible tracks keep the primary prompt and answer centered. */
+.study-flashcard:has(.study-card-location) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; align-items: stretch; }
+.study-card-content:has(.study-card-location) { display: grid; grid-template-rows: minmax(min-content, 1fr) auto minmax(min-content, 1fr); justify-items: center; align-items: center; gap: 8px; width: 100%; }
+.study-card-location { align-self: start; color: var(--color-text-secondary); font-size: 13px; overflow-wrap: anywhere; max-width: 100%; }
+.study-card-details { align-self: start; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: 100%; }
+.study-card-details .study-answer-japanese { font-family: var(--font-japanese); }
+.study-keycap { font: inherit; font-size: 10px; font-weight: 600; padding: 2px 5px; border: 1px solid var(--color-border); border-bottom-width: 2px; border-radius: 4px; color: var(--color-text-secondary); white-space: nowrap; }
+
+/* F.3.3: adjust this value to move answer text without moving its location. */
+.study-flashcard { --study-answer-offset: -12px; perspective: 1400px; padding: 0; border: 0; background: transparent; }
+.study-card-stage { overflow: visible; padding: 4px; margin: -4px; }
+.study-card-rotor { display: grid; width: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform 320ms ease; }
+.study-flashcard-revealed .study-card-rotor { transform: rotateX(180deg); }
+.study-card-face { grid-area: 1 / 1; display: grid; align-items: stretch; min-height: inherit; padding: 28px 20px; border: 1px solid var(--color-border); border-radius: var(--border-radius); backface-visibility: hidden; background: var(--color-sidebar); box-sizing: border-box; min-width: 0; }
+.study-card-front { border-top: 4px solid var(--color-primary); }
+.study-card-back { transform: rotateX(180deg); border-top: 4px solid var(--color-primary); }
+.study-card-back .study-card-content > :not(.study-card-location) { position: relative; top: var(--study-answer-offset); }
+.study-flashcard:hover .study-card-face { border-color: var(--color-primary); }
+.study-shuffle-button { background: var(--color-primary-light); color: var(--color-primary); }
+.study-enter-next { animation: study-enter-next 240ms ease-out; }
+.study-enter-previous { animation: study-enter-previous 240ms ease-out; }
+@keyframes study-enter-next { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes study-enter-previous { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .study-card-rotor { transition: none; } .study-enter-next, .study-enter-previous { animation: none; } }
+
+.study-navigation .study-step-button { gap: 8px; cursor: pointer; width: 120px; height: 42px; padding: 0 10px; box-sizing: border-box; }
+.study-navigation .study-step-button:disabled { cursor: not-allowed; }
+.study-card-entry, .study-window, .study-fullscreen-target { overflow: visible; }
+.study-card-stage { position: relative; }
+.study-card-stage:has(.study-flashcard:hover), .study-card-stage:focus-within { z-index: 1; }
+.study-card-details .vocab-pos-tags { justify-content: center; }

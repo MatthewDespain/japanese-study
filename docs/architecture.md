@@ -81,3 +81,22 @@ rating persistence. No React study UI, MCQ engine, or persistence changes yet.
 ## F.2 — Practice interface
 
 `VocabularyPractice` composes the existing `LibraryLayout`, the shared `StudyFolderExplorer`, and `StudyWindow`. The explorer uses the existing folder selection hook and a read-only `FolderExplorer` mode; folder management remains in the Library. Practice folder expansion has a separate preference key. All folders are selected initially, and folder labels and checkboxes toggle selection. `useStudySession` reconciles eligible card IDs synchronously using the F.1 session engine, preserving the active card and reveal state if it remains eligible. Card navigation is bounded, and Restart returns to the first card. `StudyCard` receives feature-supplied React content. F.2 uses English recall in stored order; direction controls, shuffle, keyboard shortcuts, and fullscreen follow in F.3. Ratings and schedule writes are not performed in F.2. Review remains a placeholder until F.6.
+
+### F.3 — Study settings and controls
+
+The shared study engine now provides generic preference normalization and storage, seeded shuffle ordering, keyboard and fullscreen hooks, and a settings panel with feature-supplied controls. Vocabulary owns its direction choices and sort comparators. Practice preferences use `japanese-study-vocabulary-practice-settings-v1`; Review should use a separate key and apply the existing mandatory flashcards/shuffle policy. Changing folders preserves retained shuffled order; changing the shuffle seed or sorting policy explicitly reorders the queue. Practice still makes no scheduling writes. MCQ and rating controls remain future milestones.
+
+### F.3.1 Practice refinements
+Practice defaults to stored entry order and ignores legacy shuffle/sort preferences. The shared session hook tracks visited card IDs (including the active card); Shuffle permutes only unvisited slots. Restart clears visited history while keeping the current queue order. Folder changes preserve a shuffled queue and append new eligible cards; without shuffle they follow stored entry order. Focus mode is an in-page CSS layout that keeps the application sidebar, settings and session mounted. Shift or Ctrl temporarily reveals hints.
+
+### F.3.2 Flashcard presentation
+The modifier hook exposes Shift and Control independently. Control reveals readings; Shift reveals readings and the preferred folder path. The Vocabulary adapter reuses existing folder display tags, prioritizing academic locations, then folder depth, then alphabetical path and deterministic ID ties. The location is hidden by default on both sides. The primary card content is centered between flexible location and detail rows; Japanese recall prompts never reveal the Japanese answer through hints.
+
+### F.3.3 study refinements
+Practice Shuffle includes the active card and unseen cards, keeps other visited slots fixed, replaces the active card at its existing index, and hides the answer. Card flips and directional entry transitions are presentation-only; reduced motion disables animations. The answer offset is controlled by `--study-answer-offset` in shared study CSS.
+
+### F.3.4 study presentation
+
+Study cards flip vertically (rotateX), use the existing warm beige sidebar token on both faces, retain green top borders and neutral answer text. Previous and Next use primary buttons; settings retain their existing unfilled layout. Vocabulary reuses the Library PartOfSpeechTags component (phrasing-content wrapper for use inside the card button). Shuffle has a static icon; queue behavior and card-entry animations are unchanged.
+
+The card stage permits overflow during vertical rotation. Both navigation step buttons have equal 120px widths and 42px heights.

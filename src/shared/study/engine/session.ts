@@ -1,5 +1,5 @@
 import type { StudySession } from '../types/study'
-import { reconcileStudyQueue } from './queue'
+import { reconcileStudyQueue, shuffleUnseenCards } from './queue'
 
 export function createStudySession(ids: readonly string[]): StudySession {
   const queue = [...new Set(ids)]
@@ -25,4 +25,22 @@ export function navigateStudySession(session: StudySession, delta: -1 | 1): Stud
 
 export function toggleStudyAnswer(session: StudySession): StudySession {
   return session.currentId === null ? session : { ...session, revealed: !session.revealed }
+}
+
+// Keep earlier visited cards fixed, but include the active slot in the shuffle.
+export function shuffleActiveStudySession(session: StudySession, seen: ReadonlySet<string>, random: () => number = Math.random): StudySession {
+  if (session.currentId === null) return session
+  const fixed = new Set(seen)
+  fixed.delete(session.currentId)
+  const index = session.queue.indexOf(session.currentId)
+  if (index < 0 || session.queue.filter(id => !fixed.has(id)).length < 2) return session
+  let queue = shuffleUnseenCards(session.queue, fixed, random)
+  // Guarantee a different active card even if the random permutation leaves it in place.
+  if (queue[index] === session.currentId) {
+    const alternatives = queue.map((id, i) => !fixed.has(id) && i !== index ? i : -1).filter(i => i >= 0)
+    const other = alternatives[Math.floor(random() * alternatives.length)]
+    queue = [...queue]
+    ;[queue[index], queue[other]] = [queue[other], queue[index]]
+  }
+  return { queue, currentId: queue[index], revealed: false }
 }

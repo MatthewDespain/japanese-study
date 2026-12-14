@@ -1,0 +1,22 @@
+import { useEffect, useState } from 'react'
+
+export function useStudyKeyboard(actions: { toggle: () => void; previous: () => void; next: () => void; shuffle: () => void; fullscreen: () => void; exitFullscreen?: () => void }) {
+  const [modifiers, setModifiers] = useState({ shift: false, control: false })
+  useEffect(() => {
+    const clear = () => setModifiers({ shift: false, control: false })
+    function down(event: KeyboardEvent) {
+      if (event.key === 'Shift' || event.key === 'Control') { setModifiers({ shift: event.shiftKey, control: event.ctrlKey }); return }
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
+      const target = event.target
+      if (target instanceof Element && target.closest('input,textarea,select,a,[contenteditable],[role="separator"],[role="checkbox"],[role="menuitem"]')) return
+      if (event.key === ' ' && target instanceof Element && target.closest('button')) return
+      if (event.shiftKey || event.repeat) return
+      const action = ({ ' ': actions.toggle, ArrowLeft: actions.previous, ArrowRight: actions.next, s: actions.shuffle, f: actions.fullscreen, Escape: actions.exitFullscreen } as Record<string, (() => void) | undefined>)[event.key]
+      if (action) { event.preventDefault(); action() }
+    }
+    function up(event: KeyboardEvent) { if (event.key === 'Shift' || event.key === 'Control') setModifiers({ shift: event.shiftKey, control: event.ctrlKey }) }
+    window.addEventListener('keydown', down); window.addEventListener('keyup', up); window.addEventListener('blur', clear)
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', clear) }
+  }, [actions])
+  return modifiers
+}

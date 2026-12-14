@@ -26,7 +26,7 @@ export default function PartOfSpeechTags({
 
   return (
 
-    <div className="vocab-pos-tags">
+    <span className="vocab-pos-tags">
 
       {parts.map(part => (
 
@@ -41,7 +41,7 @@ export default function PartOfSpeechTags({
 
       ))}
 
-    </div>
+    </span>
 
   )
 }

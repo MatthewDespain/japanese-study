@@ -1,3 +1,4 @@
+import { getVocabularyStudyLocation } from '../../study/adapters/vocabularyStudyLocation'
 import { buildVocabularyFolderDisplay, compareVocabularyFolders } from '../utils/vocabularyFolderDisplay'
 import { buildVocabularyFolderNodes as buildFolderNodes } from '../utils/vocabularyFolderMembership'
 import { getLessonFolderId } from '../../../../shared/folders/tree'
@@ -37,5 +38,11 @@ export function runVocabularyFolderDisplayTests() {
   check('Reverse ordering', cmp('e','d') > 0)
   check('Equal folders compare equal', cmp('e','g') === 0)
   check('No input mutation', JSON.stringify([words,nodes,memberships]) === before)
+  check('Study location prefers academic over custom', getVocabularyStudyLocation(tags('a')) === 'USF Modern Japanese / Japanese II / Lesson 10')
+  check('Study location prefers deepest custom path', getVocabularyStudyLocation(tags('a').slice(1)) === 'Custom Content / Alpha / Review')
+  check('Study location includes custom root', getVocabularyStudyLocation(tags('e')) === 'Custom Content')
+  check('Study location handles empty tags', getVocabularyStudyLocation([]) === '')
+  check('Study location does not mutate tags', tags('a').slice(1).map(t=>t.id).join(',') === 'x,y,z')
+  check('Equal depth prefers alphabetically earlier path, not longer path', getVocabularyStudyLocation([{...tags('d')[0], path:'Custom Content / Zzzzzzz'}, {...tags('d')[0], path:'Custom Content / A'}]) === 'Custom Content / A')
   return {passed,failed}
 }

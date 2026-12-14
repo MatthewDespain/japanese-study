@@ -27,3 +27,10 @@ export function reconcileStudyQueue(previous: readonly string[], eligible: reado
   const retainedIds = new Set(retained)
   return [...retained, ...unique.filter(id => !retainedIds.has(id))]
 }
+
+// Visited cards retain their exact slots; only unvisited cards are permuted.
+export function shuffleUnseenCards(queue: readonly string[], seen: ReadonlySet<string>, random: () => number = Math.random): string[] {
+  const unseen = shuffleStudyItems(queue.filter(id => !seen.has(id)), random)
+  let index = 0
+  return queue.map(id => seen.has(id) ? id : unseen[index++])
+}
