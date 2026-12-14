@@ -14,6 +14,7 @@ import { useVocabulary } from './hooks/useVocabulary'
 import PageHeader from '../../shared/components/PageHeader'
 
 import VocabLibrary from './library/components/VocabLibrary'
+import VocabularyPractice from './study/components/VocabularyPractice'
 
 
 // ========================================
@@ -317,38 +318,7 @@ export default function Vocab() {
 
       {activeTab === 'practice' && (
 
-        <section className="card vocab-placeholder">
-
-          <Layers
-            size={40}
-            className="vocab-stat-icon"
-          />
-
-          <h2>
-            Practice
-          </h2>
-
-          <p>
-            Practice any vocabulary cards, regardless of their review schedule.
-          </p>
-
-          <div className="vocab-placeholder-count">
-
-            {cards.length}
-
-          </div>
-
-          <p>
-            Flashcards available for practice
-          </p>
-
-          <span className="vocab-coming-soon">
-
-            Study interface coming in F.2
-
-          </span>
-
-        </section>
+        <VocabularyPractice words={words} cards={cards} />
 
       )}
 

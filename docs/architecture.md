@@ -77,3 +77,7 @@ Navigation is bounded; restarting is an explicit operation. The future UI must
 apply effective settings before ordering, periodically refresh due eligibility,
 reset presentation state on format changes, and only advance after verified
 rating persistence. No React study UI, MCQ engine, or persistence changes yet.
+
+## F.2 — Practice interface
+
+`VocabularyPractice` composes the existing `LibraryLayout`, the shared `StudyFolderExplorer`, and `StudyWindow`. The explorer uses the existing folder selection hook and a read-only `FolderExplorer` mode; folder management remains in the Library. Practice folder expansion has a separate preference key. All folders are selected initially, and folder labels and checkboxes toggle selection. `useStudySession` reconciles eligible card IDs synchronously using the F.1 session engine, preserving the active card and reveal state if it remains eligible. Card navigation is bounded, and Restart returns to the first card. `StudyCard` receives feature-supplied React content. F.2 uses English recall in stored order; direction controls, shuffle, keyboard shortcuts, and fullscreen follow in F.3. Ratings and schedule writes are not performed in F.2. Review remains a placeholder until F.6.

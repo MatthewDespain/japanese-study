@@ -233,7 +233,7 @@ export default function FolderNode(
           onDragEnd={() => props.onFolderDragEnd?.()}
           title={node.name}
           data-folder-id={node.id}
-          aria-haspopup="menu"
+          aria-haspopup={props.onFolderContextMenu ? "menu" : undefined}
           onKeyDown={event => props.onFolderMenuKey?.(event, node.id)}
 
           aria-pressed={node.type === 'custom' && props.onFolderSelect ? Boolean(props.moveSelectedIds?.includes(node.id)) : undefined}

@@ -17,6 +17,7 @@
 @import "../shared/styles/forms.css";
 @import "../shared/styles/studyDialog.css";
 @import "../shared/japanese/furigana.css";
+@import "../shared/study/styles/study.css";
 @import "../features/vocabulary/library/styles/library.css";
 @import "../features/vocabulary/library/styles/entryForm.css";
 @import "../features/vocabulary/library/styles/partsOfSpeech.css";

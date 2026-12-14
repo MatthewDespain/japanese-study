@@ -39,6 +39,7 @@ import FolderManagementDialog from './FolderManagementDialog'
 
 interface FolderExplorerProps {
 
+  readOnly?: boolean
   onDeleteFolders: (ids: readonly string[]) => boolean
   onMoveFolders?: (ids: readonly string[], targetId: string) => boolean
   onFolderMessage?: (message: FolderNotice | null) => void
@@ -106,6 +107,7 @@ type FolderDialogState =
 
 export default function FolderExplorer({
   nodes,
+  readOnly = false,
   onMoveFolders,
   onDeleteFolders,
   onFolderMessage,
@@ -152,7 +154,7 @@ export default function FolderExplorer({
   }
 
   function openMenu(id: string, origin: HTMLButtonElement, x: number, y: number) {
-    if (dialog || entryDragActive || folderSourceIds.length) return
+    if (readOnly || dialog || entryDragActive || folderSourceIds.length) return
     const node = nodes.find(item => item.id === id)
     if (!node) return
     const ids = node.type === 'custom' && moveSelection.selectedIds.includes(id) ? [...moveSelection.selectedIds] : [id]
@@ -199,7 +201,7 @@ export default function FolderExplorer({
   }
 
   function startFolderDrag(event: DragEvent<HTMLButtonElement>, id: string) {
-    if (!folderDragEnabled || entryDragActive || nodes.find(node => node.id === id)?.type !== 'custom') {
+    if (readOnly || !folderDragEnabled || entryDragActive || nodes.find(node => node.id === id)?.type !== 'custom') {
       event.preventDefault()
       return
     }
@@ -364,6 +366,7 @@ export default function FolderExplorer({
       tabIndex={-1}
       ref={explorerRef}
       onKeyDown={event => {
+        if (readOnly) return
         if (!(event.target instanceof HTMLElement) || event.target.closest('dialog, input, textarea, select, [role="menu"]')) return
         if (dialog || menu || entryDragActive || folderSourceIds.length) return
         if (event.key === 'Escape') {
@@ -398,7 +401,7 @@ export default function FolderExplorer({
 
         <div className="explorer-header-actions">
 
-          <button
+          {!readOnly && <button
             type="button"
             className="explorer-header-button"
             title="New folder"
@@ -411,7 +414,7 @@ export default function FolderExplorer({
             }
           >
             <FolderPlus size={17} />
-          </button>
+          </button>}
 
           <button
             type="button"
@@ -492,12 +495,12 @@ export default function FolderExplorer({
 
             <FolderNode
               node={root}
-              onFolderContextMenu={handleFolderContext}
-              onFolderMenuKey={handleFolderMenuKey}
-              folderDragEnabled={folderDragEnabled && !entryDragActive && Boolean(onMoveFolders)}
+              onFolderContextMenu={readOnly ? undefined : handleFolderContext}
+              onFolderMenuKey={readOnly ? undefined : handleFolderMenuKey}
+              folderDragEnabled={!readOnly && folderDragEnabled && !entryDragActive && Boolean(onMoveFolders)}
               folderSourceIds={folderSourceIds}
               moveSelectedIds={moveSelection.selectedIds}
-              onFolderSelect={(id, additive) => {
+              onFolderSelect={readOnly ? undefined : (id, additive) => {
                 moveSelection.select(id, additive)
                 if (!additive) onNavigate(id)
               }}
@@ -507,7 +510,7 @@ export default function FolderExplorer({
               onFolderDragEnd={finishFolderDrag}
               onFolderTargetChange={setFolderTargetId}
               onFolderDrop={handleFolderDrop}
-              entryDrop={entryDrop}
+              entryDrop={readOnly ? undefined : entryDrop}
               depth={0}
 
               getChildren={folderId =>
@@ -541,7 +544,7 @@ export default function FolderExplorer({
       </div>
 
 
-      {menu && (
+      {!readOnly && menu && (
         <FolderActionsMenu
           key={menu.id}
           x={menu.x} y={menu.y} count={menu.ids.length}
@@ -557,7 +560,7 @@ export default function FolderExplorer({
           Create folder dialog
           ======================================== */}
 
-      {dialog?.type === 'create' && (
+      {!readOnly && dialog?.type === 'create' && (
 
         <FolderForm
           key={`create:${dialog.parentId}`}
@@ -583,7 +586,7 @@ export default function FolderExplorer({
           Rename folder dialog
           ======================================== */}
 
-      {dialog?.type === 'rename' &&
+      {!readOnly && dialog?.type === 'rename' &&
        activeFolder?.type === 'custom' && (
 
         <FolderForm
@@ -610,7 +613,7 @@ export default function FolderExplorer({
       )}
 
 
-      {dialog?.type === 'delete' && (
+      {!readOnly && dialog?.type === 'delete' && (
         <FolderManagementDialog
           key={`${dialog.type}:${dialog.ids.join(',')}`}
           selectedIds={dialog.ids}

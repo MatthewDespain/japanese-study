@@ -2,6 +2,7 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Vocabulary Practice integration', '/src/features/vocabulary/study/tests/vocabularyPracticeTests.ts', 'runVocabularyPracticeTests', 11],
   ['Shared study foundation', '/src/shared/study/tests/studyFoundationTests.ts', 'runStudyFoundationTests', 27],
   ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],
   ['Shared folder storage and Vocabulary compatibility', '/src/features/vocabulary/folders/tests/sharedFolderStorageTests.ts', 'runSharedFolderStorageTests', 19],
