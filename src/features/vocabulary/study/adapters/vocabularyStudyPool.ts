@@ -1,0 +1,24 @@
+import { getEligibleCards, effectiveStudySettings } from '../../../../shared/study/engine/eligibility'
+import type { StudyMode, StudySettings } from '../../../../shared/study/types/study'
+import type { FolderNode } from '../../../../shared/folders/types'
+import type { FolderMembership } from '../../folders/types/folder'
+import type { VocabularyWord, VocabularyCard, CardDirection } from '../../types/vocab'
+import { getSelectedFolderWords } from '../../folders/utils/vocabularyFolderMembership'
+import { vocabularyStudyAdapter } from './vocabularyStudyAdapter'
+
+export function getVocabularyStudyPool(options: {
+  words: VocabularyWord[]
+  cards: VocabularyCard[]
+  nodes: FolderNode[]
+  memberships: FolderMembership[]
+  selectedFolderIds: string[]
+  mode: StudyMode
+  settings: StudySettings<CardDirection>
+  now: number
+}) {
+  const { words, cards, nodes, memberships, selectedFolderIds, mode, settings, now } = options
+  const effective = effectiveStudySettings(mode, settings)
+  const selectedEntryIds = new Set(getSelectedFolderWords(selectedFolderIds, nodes, words, memberships).map(word => word.id))
+  return { settings: effective, cards: getEligibleCards({ entries: words, cards, selectedEntryIds,
+    directions: effective.directions, mode, now, adapter: vocabularyStudyAdapter }) }
+}

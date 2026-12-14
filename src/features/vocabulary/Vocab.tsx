@@ -22,7 +22,7 @@ import VocabLibrary from './library/components/VocabLibrary'
 
 type VocabTab =
   | 'library'
-  | 'flashcards'
+  | 'practice'
   | 'review'
 
 
@@ -39,8 +39,8 @@ const tabs = [
   },
 
   {
-    id: 'flashcards' as const,
-    label: 'Flashcards',
+    id: 'practice' as const,
+    label: 'Practice',
     icon: Layers
   },
 
@@ -90,8 +90,6 @@ export default function Vocab() {
     cards,
 
     dueCards,
-
-    difficultCards,
 
     storageError,
 
@@ -314,10 +312,10 @@ export default function Vocab() {
 
 
       {/* ========================================
-          Flashcards
+          Practice
           ======================================== */}
 
-      {activeTab === 'flashcards' && (
+      {activeTab === 'practice' && (
 
         <section className="card vocab-placeholder">
 
@@ -327,26 +325,26 @@ export default function Vocab() {
           />
 
           <h2>
-            Flashcards
+            Practice
           </h2>
 
           <p>
-            Practice vocabulary using spaced repetition.
+            Practice any vocabulary cards, regardless of their review schedule.
           </p>
 
           <div className="vocab-placeholder-count">
 
-            {dueCards.length}
+            {cards.length}
 
           </div>
 
           <p>
-            Flashcards due for review
+            Flashcards available for practice
           </p>
 
           <span className="vocab-coming-soon">
 
-            Coming in Milestone 3D
+            Study interface coming in F.2
 
           </span>
 
@@ -356,7 +354,7 @@ export default function Vocab() {
 
 
       {/* ========================================
-          Difficult vocabulary review
+          Scheduled vocabulary review
           ======================================== */}
 
       {activeTab === 'review' && (
@@ -373,22 +371,22 @@ export default function Vocab() {
           </h2>
 
           <p>
-            Focus on difficult vocabulary and previous mistakes.
+            Study only flashcards that are due for spaced repetition.
           </p>
 
           <div className="vocab-placeholder-count">
 
-            {difficultCards.length}
+            {dueCards.length}
 
           </div>
 
           <p>
-            Difficult flashcards
+            Flashcards due for review
           </p>
 
           <span className="vocab-coming-soon">
 
-            Coming in Milestone 3E
+            Review interface coming in F.6
 
           </span>
 

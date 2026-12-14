@@ -58,3 +58,22 @@ The feature maps rows into entries, validates fields, identifies duplicates, sup
 [`src/app/styles.css`](../src/app/styles.css) is the stylesheet entry point. Keep selectors near their owner and preserve the listed cascade when adding overrides. Shared tokens, controls, dialogs, and menus live under [`src/shared/styles`](../src/shared/styles). Feature-specific layout and presentation live with Vocabulary.
 
 Run `npm test`, `npm run lint`, and `npm run build` after changes. The [regression runner](../scripts/run-vocab-tests.mjs) lists the suites and expected assertion counts. For changes to library UI or persistence, also check keyboard interaction, a two-pane desktop layout, a stacked mobile layout, modal fit, and a reload with existing data. The [migration guide](vocabulary-migration.md) covers read-only storage diagnostics.
+
+## F.1 — Shared study foundation
+
+Vocabulary tabs are Library, Practice, and Review. Practice permits all selected
+cards; Review permits only due cards, forces flashcard format, and automatically
+shuffles. Ratings remain `again`, `hard`, `good`, `easy` (Again, Hard, Good, Easy).
+No saved card data or scheduling algorithm changes in this milestone.
+
+`shared/study/types/study.ts` defines the generic adapter, settings and session.
+`engine/eligibility.ts` filters by selected entry IDs, directions and due time;
+`engine/queue.ts` supplies stable sorting, injected-randomness shuffling and
+reconciliation; `engine/session.ts` maintains current card and reveal state.
+The feature adapter resolves its own folder membership using the existing folder
+system. Callers supply a current timestamp and ordered candidate IDs; shuffled
+queues retain surviving IDs and append newly eligible IDs in supplied order.
+Navigation is bounded; restarting is an explicit operation. The future UI must
+apply effective settings before ordering, periodically refresh due eligibility,
+reset presentation state on format changes, and only advance after verified
+rating persistence. No React study UI, MCQ engine, or persistence changes yet.
