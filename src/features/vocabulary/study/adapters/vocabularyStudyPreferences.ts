@@ -4,9 +4,9 @@ import type { StudyPreferences } from '../../../../shared/study/engine/preferenc
 export const directions: readonly CardDirection[] = ['english-recall', 'japanese-recall']
 export const sorts = ['default', 'reading', 'meaning', 'created', 'difficulty', 'due'] as const
 export type VocabularySort = typeof sorts[number]
-export const defaults: StudyPreferences<CardDirection,VocabularySort> = { format:'flashcards', directions:['english-recall'], shuffle:false, sort:'default', alwaysShowReading:false }
+export const defaults: StudyPreferences<CardDirection,VocabularySort> = { format:'flashcards', directions:['japanese-recall'], shuffle:false, sort:'default', alwaysShowReading:false }
 export function normalizeVocabularyPreferences(raw: unknown): StudyPreferences<CardDirection,VocabularySort> {
-  return { ...normalizeStudyPreferences(raw, defaults, directions, sorts), format: 'flashcards' as const, sort: 'default', shuffle: false }
+  return { ...normalizeStudyPreferences(raw, defaults, directions, sorts), sort: 'default', shuffle: false }
 }
 export function sortVocabularyCards(cards: readonly VocabularyCard[], words: ReadonlyMap<string,VocabularyWord>, sort: VocabularySort): VocabularyCard[] {
   return [...cards].sort((a,b) => {

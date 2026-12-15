@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
 
 import {
   Languages,
@@ -77,7 +78,7 @@ export default function Vocab() {
   // ========================================
 
   const [activeTab, setActiveTab] =
-    useState<VocabTab>('library')
+    usePersistentTab<VocabTab>('japanese-study-vocabulary-active-tab-v1', tabs.map(tab => tab.id), 'library')
 
 
   // ========================================

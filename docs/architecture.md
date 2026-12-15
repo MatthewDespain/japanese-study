@@ -100,3 +100,37 @@ Practice Shuffle includes the active card and unseen cards, keeps other visited 
 Study cards flip vertically (rotateX), use the existing warm beige sidebar token on both faces, retain green top borders and neutral answer text. Previous and Next use primary buttons; settings retain their existing unfilled layout. Vocabulary reuses the Library PartOfSpeechTags component (phrasing-content wrapper for use inside the card button). Shuffle has a static icon; queue behavior and card-entry animations are unchanged.
 
 The card stage permits overflow during vertical rotation. Both navigation step buttons have equal 120px widths and 42px heights.
+
+### F.4 — Practice multiple choice
+
+`shared/study/engine/multipleChoice.ts` owns generic ranked distractor selection,
+answer-key collision detection, seeded option shuffling and answer validation.
+`useMultipleChoice` owns the active presentation, locks the first submitted answer,
+and tracks session-only correct/attempted counts. A feature supplies its question
+builder and the existing prompt/answer React content to `MultipleChoiceCard`.
+`StudyWindow` accepts an optional alternative presentation while preserving the
+existing flashcard component, navigation, folder reconciliation and animations.
+
+Vocabulary builds options from saved entries, preferring matching part of speech,
+selected folders and the same course. It rejects duplicate IDs and overlapping
+normalized spellings/readings or delimiter-separated meanings, including entries
+that share a prompt. This is lexical ambiguity filtering, not semantic synonym
+analysis. When fewer than four unique options exist, use two or three; with no
+valid distractor, fall back to the original flashcard. Existing cards and their
+schedules are never rewritten. MCQ preferences persist only for Practice; the
+shared effective Review settings continue to enforce flashcards and shuffle.
+Question options and feedback remain stable while the current card survives folder
+changes. Navigation, shuffle, restart and format changes create new presentations.
+Number keys 1–4 choose an option, and duplicate submissions are ignored. Results
+are temporary; F.5 will integrate durable performance recording and rating policy.
+
+### F.4.1 — MCQ presentation and persistent tabs
+
+MCQ feedback stays in the answer choices. Correct and selected incorrect options remain fully opaque, while other locked options use 80% opacity. A screen-reader-only status announces the result. The generic MCQ renderer accepts an optional choice renderer; Vocabulary uses existing FuriganaText for Japanese choices when reading hints are active. The shared navigation hook stores a validated active tab per page, independently of temporary study sessions. Vocabulary uses `japanese-study-vocabulary-active-tab-v1`.
+
+### F.4.2 — Practice completion and recall direction changes
+
+New preference defaults use Japanese recall; valid existing preferences remain intact. The shared completion engine remaps card IDs by stable entry identity when directions change, retaining the current term and prior entry ordering (including shuffle). Mixed mode retains the exact current card when eligible; numeric position can change as directions expand or collapse. The session marks the last-card Next action as finished, and the shared completion component offers restart in the same or alternate format. Flashcard totals count distinct visited entries in the current selection, including prior direction visits; MCQ totals use existing session attempt counts, not skipped cards. Restart resets visit and quiz counts while retaining queue order, selected folders and other preferences. Completion state is temporary. Unselected submitted MCQ choices retain opacity .7.
+
+### F.4.3 — Session history
+MCQ presentations and first submissions are cached by card ID and format until restart. Completion can be dismissed without resetting the session. Flashcard completion reports distinct visited card IDs alongside terms.

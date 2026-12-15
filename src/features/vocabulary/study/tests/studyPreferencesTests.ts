@@ -26,7 +26,7 @@ export function runStudyPreferencesTests() {
   check('Duplicate suppression',seededStudyOrder([...ids,'a'],42).length===5)
   check('Source unchanged',ids.join()==='a,b,c,d,e')
   check('Stable reconciliation',reconcileStudySession(createStudySession(shuffled),[...shuffled,'f'],true).queue.join()===[...shuffled,'f'].join())
-  check('F3 flashcards only',normalizeVocabularyPreferences({format:'mcq'}).format==='flashcards')
+  check('Practice MCQ preference preserved',normalizeVocabularyPreferences({format:'mcq'}).format==='mcq')
   check('Mixed directions',normalizeVocabularyPreferences({directions:['english-recall','japanese-recall']}).directions.length===2)
   const words = new Map<string,VocabularyWord>([['a',{id:'a',japanese:'島',furigana:'[しま]',meaning:'Island',createdAt:1} as VocabularyWord],['b',{id:'b',japanese:'地理',furigana:'[ちり]',meaning:'Geography',createdAt:2} as VocabularyWord]])
   const cards=[{id:'a',wordId:'a',dueAt:1,totalReviews:2,incorrectReviews:1},{id:'b',wordId:'b',dueAt:0,totalReviews:2,incorrectReviews:2}] as VocabularyCard[]
@@ -53,5 +53,7 @@ export function runStudyPreferencesTests() {
   check('Active shuffle guarantees change even with identity permutation', shuffleActiveStudySession(active, seen, () => .999).currentId !== 'c')
   check('Active shuffle with no unseen cards is unchanged', shuffleActiveStudySession(active,new Set(source),()=>0) === active)
   check('Active shuffle with one unseen card swaps it', shuffleActiveStudySession(active,new Set(['a','b','c','d']),()=>0).currentId === 'e')
+  check('Japanese default', normalizeVocabularyPreferences(null).directions.join() === 'japanese-recall')
+  check('Existing explicit English preference preserved', normalizeVocabularyPreferences({directions:['english-recall']}).directions.join() === 'english-recall')
   return {passed,failed}
 }

@@ -2,7 +2,11 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Study preferences and ordering', '/src/features/vocabulary/study/tests/studyPreferencesTests.ts', 'runStudyPreferencesTests', 36],
+  ['Quiz history', '/src/shared/study/tests/quizHistoryTests.ts', 'runQuizHistoryTests', 11],
+  ['Study direction and completion', '/src/shared/study/tests/studyCompletionTests.ts', 'runStudyCompletionTests', 17],
+  ['Persistent page tabs', '/src/shared/navigation/tests/tabStorageTests.ts', 'runTabStorageTests', 8],
+  ['Vocabulary multiple choice', '/src/features/vocabulary/study/tests/vocabularyMultipleChoiceTests.ts', 'runVocabularyMultipleChoiceTests', 27],
+  ['Study preferences and ordering', '/src/features/vocabulary/study/tests/studyPreferencesTests.ts', 'runStudyPreferencesTests', 38],
   ['Vocabulary Practice integration', '/src/features/vocabulary/study/tests/vocabularyPracticeTests.ts', 'runVocabularyPracticeTests', 11],
   ['Shared study foundation', '/src/shared/study/tests/studyFoundationTests.ts', 'runStudyFoundationTests', 27],
   ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],

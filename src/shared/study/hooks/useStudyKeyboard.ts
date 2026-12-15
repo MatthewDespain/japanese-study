@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-export function useStudyKeyboard(actions: { toggle: () => void; previous: () => void; next: () => void; shuffle: () => void; fullscreen: () => void; exitFullscreen?: () => void }) {
+export function useStudyKeyboard(actions: { toggle: () => void; previous: () => void; next: () => void; shuffle: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number) => void }) {
   const [modifiers, setModifiers] = useState({ shift: false, control: false })
   useEffect(() => {
     const clear = () => setModifiers({ shift: false, control: false })
@@ -11,6 +11,7 @@ export function useStudyKeyboard(actions: { toggle: () => void; previous: () => 
       if (target instanceof Element && target.closest('input,textarea,select,a,[contenteditable],[role="separator"],[role="checkbox"],[role="menuitem"]')) return
       if (event.key === ' ' && target instanceof Element && target.closest('button')) return
       if (event.shiftKey || event.repeat) return
+      if (actions.choose && /^[1-4]$/.test(event.key)) { event.preventDefault(); actions.choose(Number(event.key)-1); return }
       const action = ({ ' ': actions.toggle, ArrowLeft: actions.previous, ArrowRight: actions.next, s: actions.shuffle, f: actions.fullscreen, Escape: actions.exitFullscreen } as Record<string, (() => void) | undefined>)[event.key]
       if (action) { event.preventDefault(); action() }
     }
