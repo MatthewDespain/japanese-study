@@ -122,7 +122,7 @@ shared effective Review settings continue to enforce flashcards and shuffle.
 Question options and feedback remain stable while the current card survives folder
 changes. Navigation, shuffle, restart and format changes create new presentations.
 Number keys 1–4 choose an option, and duplicate submissions are ignored. Results
-are temporary; F.5 will integrate durable performance recording and rating policy.
+are temporary; durable performance recording and rating policy are Review-only.
 
 ### F.4.1 — MCQ presentation and persistent tabs
 
@@ -134,3 +134,50 @@ New preference defaults use Japanese recall; valid existing preferences remain i
 
 ### F.4.3 — Session history
 MCQ presentations and first submissions are cached by card ID and format until restart. Completion can be dismissed without resetting the session. Flashcard completion reports distinct visited card IDs alongside terms.
+
+
+### F.5B — Replaceable SM-2 scheduling engine
+
+`src/shared/study/scheduling` is a pure TypeScript module, independent of React,
+Vocabulary and persistent storage. `StudyScheduler` defines initialization,
+preview and rating; the typed registry currently contains only `sm2` version 1.
+The caller supplies an exact timestamp and stable card-specific seed. Previews
+and rating results match for identical state, context and configuration; F.5C/F.6
+must retain the presentation context, validate current card revision and eligibility,
+and commit the selected interval relative to actual submission time.
+
+The approved default configuration uses new intervals 1m/10m/1d/3d with no
+first-rating graduation; subsequent learning uses 1m/10m steps (Hard repeats
+step zero at 6m), graduation at 1d/3d, and no learning ease penalties. Review
+uses Hard 0.8, Good (I+D/2)*E, Easy (I+D)*E*1.3 with whole overdue days,
+whole-day rounding, 1–730d bounds and ease 1.3–3.5. Hard is constrained to
+at least one day shorter where possible, Good grows by at least one day and
+Easy exceeds Good except at the ceiling. Anki-inspired cumulative fuzz bands
+apply to established successful Review intervals only; explicit learning and
+recovery delays remain exact. Again schedules 10m and stores 50% of the prior
+interval, rounded to whole days. Relearning Again/Hard wait 10m/15m;
+Good restores the saved interval, Easy adds one day. Only entry into relearning
+penalizes ease and adds a lapse; six lapses flag a leech without suspension.
+
+Daily limit types/defaults are provided (null = unlimited); counting, storage,
+migration, atomic due-only submissions, undo and daily limit enforcement are
+F.5C. The existing Vocabulary scheduler and all Practice UI remain unchanged
+until integration. No durable history is written by this engine. Tests cover
+68 assertions including 3,000 interval scenarios and 12,000 preview/rate pairs.
+
+### F.5C — Vocabulary scheduling persistence and review safety
+
+- `shared/study/scheduling/eligibility/dailyLimits.ts` supplies local-calendar-day keys, separate new/review quotas and stage-based exemptions. Limits are independent, nullable (unlimited), and reject negative/fractional values.
+- `features/vocabulary/study/review/vocabularyReview.ts` adapts existing flat due dates, intervals and ease into the shared scheduler. New cards initialize through SM-2; legacy cards are migrated lazily, persisting scheduler identity/version and learning/relearning metadata on the first successful scheduled rating. Existing due timestamps and history are not rewritten at load. Legacy review stages/lapses are inferred from scheduled history; legacy extra records are retained but excluded from scheduling counts. Legacy long-term intervals exceeding the new cap are preserved until rated.
+- Review previews bind to an exact card snapshot. Submission rechecks existence, due status, limits, revision, and the selected preview interval using the actual submission timestamp. If an overdue boundary changes the interval, the caller must refresh the preview. Every successful review returns new data and an undo token; only the hook's latest committed token is retained. Undo restores the entire previous card and decrements the original day's applicable quota, including across midnight.
+- Daily limits and per-day usage live in the same vocabulary storage document as cards; newly recorded daily usage survives deletion of rated cards. Learning and relearning are exempt. Legacy usage is inferred when no day ledger exists. The storage key and schema version are retained because new properties are optional. A storage revision check detects already-completed external writes before saving; localStorage does not provide an atomic multi-tab compare-and-swap, so simultaneous writers remain unsupported.
+- `useVocabulary` exposes previewReview, reviewCard, undoReview, getEligibleReviews and setDailyReviewLimits. It updates React state and its undo token only after a successful save. The old extra-rating mutation API is removed; the historical record type remains compatible. Practice receives only content/card arrays as before. F.6 must bind these operations to Review exclusively, reset the undo token when starting a fresh session, refresh due cards, and manage queue selection and error states. Settings UI is deferred.
+- The raw due count remains distinct from quota-eligible cards. Eligibility returns candidates while a bucket has capacity, and the submission path rechecks quotas before each rating. F.6 must not treat the candidate count as a reserved quota.
+
+### F.5D — Review lifecycle and persistence regression
+
+The lifecycle suite exercises the production review adapter and vocabulary storage serialization with a temporary in-memory localStorage substitute. It checks exact due boundaries, midnight limits, failed writes and reads, stale revisions, undo and retry, full Learning/Review/Relearning transitions across reloads, independent recall directions, lazy legacy migration, and Practice pool/flashcard/MCQ operations without vocabulary writes. It restores the original storage descriptor in a finally block.
+
+`commitVocabularyRevision` extracts the existing optimistic revision check and write from the Vocabulary hook, returning a revision only after a successful write. It does not provide cross-tab atomic compare-and-swap. Bulk deletion previews now detach scheduling metadata as well as review history. No scheduler parameters or Practice UI have changed. React interaction and real-browser storage behavior remain subjects for local verification and F.6.
+
+Regression baseline: 28 suites, 796 assertions (38 new).

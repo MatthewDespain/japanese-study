@@ -32,7 +32,7 @@ export function planBulkDeletion(options: PreviewOptions): BulkDeletionPlan {
   }
   return {
     words: words.map(word => ({ ...word })).sort((a, b) => a.id.localeCompare(b.id)),
-    cards: cards.map(card => ({ ...card, history: card.history.map(record => ({ ...record })) })).sort((a, b) => a.id.localeCompare(b.id)),
+    cards: cards.map(card => ({ ...card, ...(card.scheduling ? { scheduling: { ...card.scheduling } } : {}), history: card.history.map(record => ({ ...record })) })).sort((a, b) => a.id.localeCompare(b.id)),
     memberships: [...byWord].sort(([a], [b]) => a.localeCompare(b)).map(([wordId, folders]) => ({ wordId, beforeFolderIds: folders.sort(), folderIds: [] })),
     summary: {
       words: words.length,

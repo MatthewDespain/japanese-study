@@ -1,3 +1,5 @@
+import type { ReviewStage, Sm2State, DailyStudyLimits } from '../../../shared/study/scheduling'
+import type { DailyUsage } from '../../../shared/study/scheduling/eligibility/dailyLimits'
 
 export interface VocabularyWord {
   id: string
@@ -39,6 +41,10 @@ export interface ReviewRecord {
   mode: ReviewMode
   intervalBefore: number
   intervalAfter: number
+  stageBefore?: ReviewStage
+  stageAfter?: ReviewStage
+  schedulerId?: string
+  schedulerVersion?: number
 }
 
 export interface VocabularyCard {
@@ -51,6 +57,18 @@ export interface VocabularyCard {
   interval: number
   repetitions: number
   easeFactor: number
+
+  // Optional for legacy cards; materialized on first scheduled rating.
+  scheduling?: {
+    schedulerId: "sm2"
+    schedulerVersion: 1
+    stage: ReviewStage
+    learningStep: Sm2State["learningStep"]
+    recoveryDays: number | null
+    reviewCount: number
+    lapses: number
+    isLeech: boolean
+  }
 
   // Performance tracking
   totalReviews: number
@@ -68,4 +86,6 @@ export interface VocabularyData {
   version: number
   words: VocabularyWord[]
   cards: VocabularyCard[]
+  dailyLimits?: DailyStudyLimits
+  reviewDays?: Record<string, DailyUsage>
 }

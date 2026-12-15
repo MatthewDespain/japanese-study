@@ -1,5 +1,9 @@
 
 import { useRef, useState } from 'react'
+import { applyVocabularyReview, previewVocabularyReview, undoVocabularyReview, eligibleVocabularyReviews } from '../study/review/vocabularyReview'
+import type { VocabularyReviewPreview, ReviewUndo } from '../study/review/vocabularyReview'
+import { validateDailyLimits } from '../../../shared/study/scheduling/eligibility/dailyLimits'
+import type { DailyStudyLimits } from '../../../shared/study/scheduling'
 import type { BulkDeletionPlan } from '../types/bulkVocabularyDeletion'
 import { applyVocabularyDeletion } from '../library/utils/bulkVocabularyDeletion'
 import type { AcademicAssignmentUpdate } from '../folders/types/bulkFolderAssignment'
@@ -9,19 +13,18 @@ import type {
   VocabularyData,
   VocabularyInput,
   VocabularyWord,
-  CardRating,
-  ReviewMode
+  CardRating
 } from '../types/vocab'
 
 import {
   loadVocabulary,
-  saveVocabulary,
-  createEmptyVocabulary
+  commitVocabularyRevision,
+  createEmptyVocabulary,
+  vocabularyStorageRevision
 } from '../storage/vocabStorage'
 
 import {
   createCard,
-  rateCard,
   getDueCards,
   getDifficultCards
 } from '../flashcards/spacedRepetition'
@@ -30,11 +33,13 @@ export function useVocabulary() {
   const [initial] = useState(() => {
     try {
       return {
+        revision: vocabularyStorageRevision(),
         data: loadVocabulary(),
         error: null
       }
     } catch {
       return {
+        revision: null,
         data: createEmptyVocabulary(),
         error: 'Unable to load saved vocabulary.'
       }
@@ -48,6 +53,8 @@ export function useVocabulary() {
     useState<string | null>(initial.error)
 
   const dataRef = useRef(data)
+  const storageRevision = useRef(initial.revision)
+  const undoRef = useRef<ReviewUndo | null>(null)
 
   // Save and update vocabulary data.
   function commitData(nextData: VocabularyData): boolean {
@@ -57,16 +64,15 @@ export function useVocabulary() {
     }
 
     try {
-      saveVocabulary(nextData)
+      storageRevision.current = commitVocabularyRevision(nextData, storageRevision.current)
       dataRef.current = nextData
       setData(nextData)
       setStorageError(null)
 
       return true
-    } catch {
-      setStorageError(
-        'Unable to save vocabulary to browser storage.'
-      )
+    } catch (error) {
+      setStorageError(error instanceof Error && error.message === 'Saved vocabulary changed. Reload before saving.'
+        ? error.message : 'Unable to save vocabulary to browser storage.')
 
       return false
     }
@@ -229,21 +235,52 @@ export function useVocabulary() {
     return { words, cards }
   }
 
-  // Record a flashcard review.
-  function reviewCard(
-    cardId: string,
-    rating: CardRating,
-    mode: ReviewMode = 'scheduled'
-  ): boolean {
-    return commitData({
-      ...dataRef.current,
-
-      cards: dataRef.current.cards.map(card =>
-        card.id === cardId
-          ? rateCard(card, rating, mode)
-          : card
-      )
-    })
+  // Review-only API. A preview binds the submission to the card revision.
+  function assertReviewStorageCurrent() {
+    if (initial.error || vocabularyStorageRevision() !== storageRevision.current) {
+      throw new Error('Saved vocabulary changed. Reload before reviewing.')
+    }
+  }
+  function previewReview(cardId: string, now = Date.now()) {
+    assertReviewStorageCurrent()
+    return previewVocabularyReview(dataRef.current, cardId, now)
+  }
+  function reviewCard(preview: VocabularyReviewPreview, rating: CardRating): boolean {
+    try {
+      assertReviewStorageCurrent()
+      const result = applyVocabularyReview(dataRef.current, preview, rating, Date.now(), crypto.randomUUID())
+      if (!commitData(result.data)) return false
+      undoRef.current = result.undo
+      return true
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Unable to save review.')
+      return false
+    }
+  }
+  function undoReview(): boolean {
+    if (!undoRef.current) return false
+    try {
+      assertReviewStorageCurrent()
+      if (!commitData(undoVocabularyReview(dataRef.current, undoRef.current))) return false
+      undoRef.current = null
+      return true
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Unable to undo review.')
+      return false
+    }
+  }
+  function setDailyReviewLimits(limits: DailyStudyLimits): boolean {
+    try {
+      validateDailyLimits(limits)
+      assertReviewStorageCurrent()
+      return commitData({ ...dataRef.current, dailyLimits: { ...limits } })
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Invalid daily review limits.')
+      return false
+    }
+  }
+  function getEligibleReviews(now = Date.now()) {
+    return eligibleVocabularyReviews(dataRef.current, now)
   }
 
   // Batch academic updates also touch the update timestamp of custom-only changes.
@@ -290,6 +327,11 @@ export function useVocabulary() {
     getCurrentVocabularySnapshot,
 
     // Flashcard management
-    reviewCard
+    previewReview,
+    reviewCard,
+    undoReview,
+    clearReviewUndo: () => { undoRef.current = null },
+    setDailyReviewLimits,
+    getEligibleReviews
   }
 }

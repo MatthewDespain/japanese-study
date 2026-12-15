@@ -1,27 +1,28 @@
+import { getScheduler, DEFAULT_SM2_CONFIG } from '../../../shared/study/scheduling'
+import { schedulingMetadata } from '../study/review/vocabularyReview'
 
 import type {
   VocabularyCard,
-  CardDirection,
-  CardRating,
-  ReviewMode
+  CardDirection
 } from '../types/vocab'
 
-const MINUTE = 60 * 1000
 const DAY = 1440
 
 export function createCard(
   wordId: string,
   direction: CardDirection
 ): VocabularyCard {
+  const state = getScheduler('sm2').initialize(Date.now(), DEFAULT_SM2_CONFIG)
   return {
     id: `${wordId}-${direction}`,
     wordId,
     direction,
 
-    dueAt: Date.now(),
-    interval: 0,
+    dueAt: state.dueAt,
+    interval: state.intervalMinutes,
     repetitions: 0,
-    easeFactor: 2.5,
+    easeFactor: state.easeFactor,
+    scheduling: schedulingMetadata(state),
 
     totalReviews: 0,
     correctReviews: 0,
@@ -33,118 +34,6 @@ export function createCard(
 
     history: []
   }
-}
-
-export function calculateInterval(
-  card: VocabularyCard,
-  rating: CardRating
-): number {
-  const currentInterval = card.interval
-
-  switch (rating) {
-    case 'again':
-      return 1
-
-    case 'hard':
-      return currentInterval < DAY
-        ? 10
-        : Math.ceil(currentInterval * 1.2)
-
-    case 'good':
-      if (currentInterval < DAY) {
-        return DAY
-      }
-
-      return Math.ceil(
-        currentInterval * card.easeFactor
-      )
-
-    case 'easy':
-      if (currentInterval < DAY) {
-        return 4 * DAY
-      }
-
-      return Math.ceil(
-        currentInterval * card.easeFactor * 1.3
-      )
-  }
-}
-
-export function rateCard(
-  card: VocabularyCard,
-  rating: CardRating,
-  mode: ReviewMode = 'scheduled'
-): VocabularyCard {
-  const now = Date.now()
-  const correct = rating !== 'again'
-
-  const updated: VocabularyCard = {
-    ...card,
-
-    totalReviews: card.totalReviews + 1,
-
-    correctReviews:
-      card.correctReviews + (correct ? 1 : 0),
-
-    incorrectReviews:
-      card.incorrectReviews + (correct ? 0 : 1),
-
-    consecutiveCorrect: correct
-      ? card.consecutiveCorrect + 1
-      : 0,
-
-    lastReviewedAt: now,
-    lastRating: rating
-  }
-
-  // Only scheduled reviews change the schedule.
-  if (mode === 'scheduled') {
-    const interval = calculateInterval(card, rating)
-
-    updated.interval = interval
-    updated.dueAt = now + interval * MINUTE
-
-    updated.repetitions = correct
-      ? card.repetitions + 1
-      : 0
-
-    switch (rating) {
-      case 'again':
-        updated.easeFactor = Math.max(
-          1.3,
-          card.easeFactor - 0.2
-        )
-        break
-
-      case 'hard':
-        updated.easeFactor = Math.max(
-          1.3,
-          card.easeFactor - 0.15
-        )
-        break
-
-      case 'easy':
-        updated.easeFactor = Math.min(
-          3.5,
-          card.easeFactor + 0.15
-        )
-        break
-    }
-  }
-
-  updated.history = [
-    ...card.history,
-    {
-      id: crypto.randomUUID(),
-      timestamp: now,
-      rating,
-      mode,
-      intervalBefore: card.interval,
-      intervalAfter: updated.interval
-    }
-  ]
-
-  return updated
 }
 
 export function getDueCards(

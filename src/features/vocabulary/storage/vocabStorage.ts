@@ -20,6 +20,10 @@ import {
 
 const STORAGE_KEY = 'japanese-study-vocab-v1'
 
+export function vocabularyStorageRevision(): string | null {
+  return localStorage.getItem(STORAGE_KEY)
+}
+
 
 // ========================================
 // Legacy vocabulary types
@@ -36,6 +40,8 @@ interface LegacyVocabularyData {
   version: number
   words: LegacyVocabularyWord[]
   cards: VocabularyData['cards']
+  dailyLimits?: VocabularyData['dailyLimits']
+  reviewDays?: VocabularyData['reviewDays']
 }
 
 
@@ -190,7 +196,9 @@ export function loadVocabulary(): VocabularyData {
   return {
     version: 3,
     words,
-    cards: data.cards
+    cards: data.cards,
+    ...(data.dailyLimits !== undefined ? { dailyLimits: data.dailyLimits } : {}),
+    ...(data.reviewDays !== undefined ? { reviewDays: data.reviewDays } : {})
   }
 }
 
@@ -207,4 +215,15 @@ export function saveVocabulary(
     STORAGE_KEY,
     JSON.stringify(data)
   )
+}
+/** Commit only against the revision originally loaded by the caller.
+ * Returns the new revision only after the storage write succeeds.
+ */
+export function commitVocabularyRevision(data: VocabularyData, expected: string | null): string {
+  if (vocabularyStorageRevision() !== expected) {
+    throw new Error('Saved vocabulary changed. Reload before saving.')
+  }
+  const revision = JSON.stringify(data)
+  localStorage.setItem(STORAGE_KEY, revision)
+  return revision
 }

@@ -2,6 +2,9 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Review lifecycle and persistence safety', '/src/features/vocabulary/study/tests/reviewLifecycleTests.ts', 'runReviewLifecycleTests', 38],
+  ['Vocabulary scheduled review integration', '/src/features/vocabulary/study/tests/vocabularyReviewTests.ts', 'runVocabularyReviewTests', 42],
+  ['Shared SM-2 scheduling', '/src/shared/study/scheduling/tests/sm2SchedulerTests.ts', 'runSm2SchedulerTests', 68],
   ['Quiz history', '/src/shared/study/tests/quizHistoryTests.ts', 'runQuizHistoryTests', 11],
   ['Study direction and completion', '/src/shared/study/tests/studyCompletionTests.ts', 'runStudyCompletionTests', 17],
   ['Persistent page tabs', '/src/shared/navigation/tests/tabStorageTests.ts', 'runTabStorageTests', 8],
@@ -11,7 +14,7 @@ const suites = [
   ['Shared study foundation', '/src/shared/study/tests/studyFoundationTests.ts', 'runStudyFoundationTests', 27],
   ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],
   ['Shared folder storage and Vocabulary compatibility', '/src/features/vocabulary/folders/tests/sharedFolderStorageTests.ts', 'runSharedFolderStorageTests', 19],
-  ['Vocabulary storage and flashcard preservation', '/src/features/vocabulary/storage/tests/vocabularyStorageTests.ts', 'runVocabularyStorageTests', 11],
+  ['Vocabulary storage and flashcard preservation', '/src/features/vocabulary/storage/tests/vocabularyStorageTests.ts', 'runVocabularyStorageTests', 13],
   ['Shared folder UI', '/src/shared/folders/tests/folderUiTests.tsx', 'runFolderUiTests', 7],
   ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 24],
   ['Vocabulary library search and entry writes', '/src/features/vocabulary/library/tests/vocabularyLibraryTests.ts', 'runVocabularyLibraryTests', 12],

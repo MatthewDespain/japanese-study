@@ -67,6 +67,12 @@ export function runVocabularyStorageTests() {
       values.get(key) === JSON.stringify(edited) && JSON.stringify(loadVocabulary()) === JSON.stringify(edited))
     check('Editing vocabulary does not change folder storage or create another key',
       values.size === 2 && values.get(folderKey) === folderState)
+    const scheduled = { ...edited, dailyLimits: { newCards: 20, reviewCards: 100 }, reviewDays: { '2026-12-14': { newCards: 2, reviewCards: 3 } } }
+    saveVocabulary(scheduled)
+    check('Daily limits and usage survive actual storage reload', JSON.stringify(loadVocabulary()) === JSON.stringify(scheduled))
+    const updated = { ...scheduled, cards: scheduled.cards.map(card => ({ ...card, scheduling: { schedulerId: 'sm2' as const, schedulerVersion: 1 as const, stage: 'learning' as const, learningStep: 1 as const, recoveryDays: null, reviewCount: 1, lapses: 0, isLeech: false } })) }
+    saveVocabulary(updated)
+    check('Scheduler metadata survives actual storage reload', JSON.stringify(loadVocabulary()) === JSON.stringify(updated))
   } finally {
     if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage)
     else Reflect.deleteProperty(globalThis, 'localStorage')
