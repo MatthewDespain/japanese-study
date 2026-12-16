@@ -1,5 +1,5 @@
 .study-folders, .study-window { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.study-folder-actions, .study-navigation, .study-progress-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.study-navigation, .study-progress-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .study-progress-header h3 { font-size: 15px; font-weight: 600; }
 .study-progress-header span, .study-card-label { font-size: 13px; color: var(--color-text-secondary); }
 .study-progress { width: 100%; height: 6px; accent-color: var(--color-primary); }
@@ -118,7 +118,6 @@
 .study-review-rating-easy { background: #35688f; }
 .study-review-rating:hover { filter: brightness(.93); }
 .study-review-rating:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.study-review-reveal { width: 100%; justify-content: center; }
 .study-review-foundation > span { color: var(--color-text-secondary); font-size: 13px; }
 @media (max-width: 550px) { .study-review-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
@@ -138,3 +137,24 @@
 .study-review-forecast { display: grid; gap: 8px; border-top: 1px solid var(--color-border); padding-top: 16px; width: min(100%, 460px); }
 .study-review-forecast span, .study-review-forecast p { color: var(--color-text-secondary); font-size: 14px; }
 .study-review-countdown { font-size: 32px; color: var(--color-primary); font-variant-numeric: tabular-nums; }
+
+.study-header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.study-show-answer { display: inline-flex; align-items: center; gap: 8px; }
+
+/* F.6.4 — centered navigation status and review help. */
+.study-navigation { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.study-navigation-center { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-width: 0; }
+.study-help-button { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: var(--color-primary); font: inherit; vertical-align: middle; }
+.study-help-button:hover { text-decoration: underline; }
+.study-help-ratings { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; margin: 0; }
+.study-help-ratings dt { font-weight: 600; }
+.study-help-ratings dd { margin: 0; }
+@media (max-width: 520px) {
+  .study-navigation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .study-navigation-center { grid-column: 1 / -1; grid-row: 1; }
+  .study-navigation .study-step-button { width: 100%; justify-content: center; }
+}
+
+/* F.6.5 — match Practice reveal sizing and align Review furigana. */
+.study-review-answer { display: flex; justify-content: center; }
+.study-review-furigana { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-left: auto; }

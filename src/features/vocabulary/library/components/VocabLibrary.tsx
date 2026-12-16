@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Plus, Upload } from 'lucide-react'
 import { useFolderNotice } from '../../../../shared/folders/useFolderNotice'
+import FolderDialog from '../../../../shared/folders/components/FolderDialog'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import VocabularyLibraryResults from './VocabularyLibraryResults'
 import LibraryRowHeight from '../../../../shared/library/components/LibraryRowHeight'
@@ -64,7 +65,7 @@ export default function VocabLibrary({
     updateAcademicAssignments: onUpdateAcademicAssignments,
     onDragStart: () => context.close(false), onNotice: publishNotice, onBlocked: onBulkManagementBlocked
   })
-  const dialogOpen = Boolean(entryDialogs.form || entryDialogs.importDialog || deletion.review)
+  const dialogOpen = Boolean(entryDialogs.form || entryDialogs.importDialog || deletion.review || drag.confirmation)
   const { menu } = context
 
   function editFromTableCell(word: VocabularyWord, event: MouseEvent<HTMLTableRowElement>) {
@@ -117,7 +118,7 @@ export default function VocabLibrary({
             folders={folders}
             selection={view.folderSelection}
             entryDrop={drag.entryDrop}
-            folderDragEnabled={canManage && drag.count === 0}
+            folderDragEnabled={canManage && drag.count === 0 && !dialogOpen}
             onNotice={publishNotice}
             onFilterChange={view.resetPage}
           />
@@ -177,6 +178,18 @@ export default function VocabLibrary({
           onBlocked={onBulkManagementBlocked}
           onClose={deletion.close}
         />
+      )}
+      {drag.confirmation && (
+        <FolderDialog title="Move to Custom Content" description="Clear explicit folder assignments for the selected vocabulary." onClose={drag.cancelConfirmation}>
+          <div className="folder-dialog-content">
+            <p>This will clear academic and custom folder assignments for {drag.confirmation.ids.length} selected word(s).</p>
+            <p>Vocabulary entries, flashcards, and review history will be preserved.</p>
+          </div>
+          <footer className="folder-dialog-footer">
+            <button type="button" className="secondary-button" autoFocus onClick={drag.cancelConfirmation}>Cancel</button>
+            <button type="button" className="primary-button" disabled={!canManage} onClick={drag.confirmAssignment}>Move to Custom Content</button>
+          </footer>
+        </FolderDialog>
       )}
       {entryDialogs.importDialog && <VocabImportDialog {...entryDialogs.importDialog} />}
     </section>

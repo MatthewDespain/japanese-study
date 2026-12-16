@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Maximize, Minimize, Shuffle } from 'lucide-react'
+import { Maximize, Minimize, Shuffle, RotateCcw } from 'lucide-react'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import StudyFolderExplorer from '../../../../shared/study/components/StudyFolderExplorer'
 import MultipleChoiceCard from '../../../../shared/study/components/MultipleChoiceCard'
@@ -7,7 +7,7 @@ import { useMultipleChoice } from '../../../../shared/study/hooks/useMultipleCho
 import { buildVocabularyQuestion } from '../adapters/vocabularyMultipleChoice'
 import StudyCard from '../../../../shared/study/components/StudyCard'
 import StudyCompletion from '../../../../shared/study/components/StudyCompletion'
-import { countStudiedTerms, countStudiedCards } from '../../../../shared/study/engine/completion'
+import { getStudyCompletionCounts } from '../../../../shared/study/engine/completion'
 import StudyWindow from '../../../../shared/study/components/StudyWindow'
 import StudySettingsPanel from '../../../../shared/study/components/StudySettingsPanel'
 import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
@@ -46,7 +46,13 @@ export default function VocabularyPractice({ words, cards }: { words: Vocabulary
   const quizKey = `${card?.id ?? ''}:${preferences.format}`
   const quiz = useMultipleChoice(quizKey, controller.restartCount, random => preferences.format === 'mcq' && word && card
     ? buildVocabularyQuestion(word, card.direction, words, new Set(pool.map(item => item.wordId)), random) : null)
-  const { question, selected, choose } = quiz
+  const { question, selected } = quiz
+  function choose(id: string) {
+    if (question && selected === null && question.choices.some(option => option.id === id)) {
+      quiz.choose(id)
+      controller.markStudied()
+    }
+  }
   const modifiers = useStudyKeyboard({ toggle:question || controller.finished ? () => {} : controller.toggleAnswer, choose:question && !controller.finished ? index => { const option = question.choices[index]; if (option) choose(option.id) } : undefined, previous:controller.previous, next:controller.next, shuffle:() => { if (controller.canShuffle) controller.shuffle() }, fullscreen:fullscreen.toggle, exitFullscreen:fullscreen.active ? fullscreen.exit : undefined })
   const english = card?.direction === 'english-recall'
   const folderDisplay = useMemo(() => buildVocabularyFolderDisplay(words, folders.nodes, folders.memberships), [words, folders.nodes, folders.memberships])
@@ -68,13 +74,14 @@ export default function VocabularyPractice({ words, cards }: { words: Vocabulary
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={e => update({...preferences,alwaysShowReading:e.target.checked})} /> Show furigana <kbd className="study-keycap" title="Hold Ctrl to temporarily show furigana">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>
   </StudySettingsPanel>
-  const completion = <StudyCompletion format={preferences.format} terms={countStudiedTerms(controller.seen, controller.session.queue, entryId)} cardsStudied={countStudiedCards(controller.seen)} onBack={controller.goBack} correct={quiz.correct} incorrect={quiz.attempted - quiz.correct} onRestart={controller.restart} onSwitch={() => { update({...preferences, format: preferences.format === 'mcq' ? 'flashcards' : 'mcq'}); controller.restart() }} />
+  const counts = getStudyCompletionCounts(controller.studied, controller.session.queue, controller.completed)
+  const completion = <StudyCompletion format={preferences.format} terms={counts.terms} cardsStudied={counts.cards} onBack={controller.goBack} correct={quiz.correct} incorrect={quiz.attempted - quiz.correct} onRestart={controller.restart} onSwitch={() => { update({...preferences, format: preferences.format === 'mcq' ? 'flashcards' : 'mcq'}); controller.restart() }} />
   return <section className={`vocab-library study-practice${fullscreen.active ? ' study-expanded' : ''}`}>
-    <div className="vocab-section-header"><div><h2>Vocabulary practice</h2><p>Study selected vocabulary regardless of its review schedule.</p></div><button type="button" className="secondary-button study-expand-button" aria-pressed={fullscreen.active} onClick={fullscreen.toggle}>{fullscreen.active ? <Minimize size={17} /> : <Maximize size={17} />}{fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}</button></div>
+    <div className="vocab-section-header"><div><h2>Vocabulary practice</h2><p>Study selected vocabulary regardless of its review schedule.</p></div><div className="study-header-actions"><button type="button" className="secondary-button" disabled={!controller.session.queue.length} onClick={controller.restart}><RotateCcw size={15} /> Restart</button><button type="button" className="secondary-button study-expand-button" aria-pressed={fullscreen.active} onClick={fullscreen.toggle}>{fullscreen.active ? <Minimize size={17} /> : <Maximize size={17} />}{fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}</button></div></div>
     {folders.error && <div className="error-notice" role="alert">{folders.error}</div>}
     <LibraryLayout folderPaneId="vocab-practice-folder-pane" folderPane={<StudyFolderExplorer nodes={folders.nodes} selection={selection} expansionStorage={expansionStorage} />}>
       <div className="study-fullscreen-target">
-        <StudyWindow controller={controller} content={content} presentation={presentation} completion={completion} controls={<>{!controller.finished && preferences.format === 'mcq' && quiz.attempted > 0 && <p className="study-mcq-score" role="status">{quiz.correct} correct / {quiz.attempted} answered</p>}{settings}</>} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : 'No vocabulary cards match the selected folders.'} />
+        <StudyWindow canReveal={!question} controller={controller} content={content} presentation={presentation} completion={completion} navigationStatus={preferences.format === 'mcq' && <span className="study-mcq-score" role="status">{quiz.correct} correct / {quiz.attempted} answered</span>} controls={settings} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : 'No vocabulary cards match the selected folders.'} />
       </div>
     </LibraryLayout>
   </section>

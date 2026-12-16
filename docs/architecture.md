@@ -195,3 +195,20 @@ Review now exposes the four scheduler previews after answer reveal, saves rating
 ### F.6C — Review completion and waiting states
 
 The shared ReviewCompletion component displays distinct empty selection, no matching flashcards, waiting, limit reached, completed and caught-up states. Session totals distinguish terms, independent cards and rating encounters; undo removes the latest encounter from all totals. The feature forecast includes future cards using the same folder and direction filters, with read-only scheduling metadata and daily usage. It estimates next eligibility assuming unchanged limits and no additional study; zero quotas do not promise a midnight return. The existing live clock provides a ten-minute countdown and automatically resumes eligible reviews. No scheduler or storage changes. Preserve the F.6B state declaration order lint fix. Regression baseline: 31 suites, 848 assertions (22 new).
+
+
+### F.6.1 — Pre-audit Vocabulary refinements
+
+Review enforces both independent recall directions, Flashcards, mandatory queue shuffle, and no always-on prompt furigana regardless of legacy preferences. Its settings panel and preference-storage dependency are removed; CTRL/SHIFT hints, answer-side furigana, folder selection, ratings, undo and the live clock remain. Practice settings are untouched. Review eligibility and forecasts use both directions, with no scheduling changes.
+
+Part-of-speech options use unique explicit checkbox associations and dropdown row activation without duplicate checkbox toggles. Shared folder drag scrolling uses a 12px edge zone only where the viewport clips the tree; fully visible tree ends do not trigger scrolling. The Custom Content root drop uses the shared FolderDialog and holds the reviewed assignment plan until confirmation; Cancel makes no assignment writes and execution revalidates the plan against current data. Other destinations keep their existing assignment behavior.
+
+Regression baseline: 31 suites, 853 assertions (five new drag-edge assertions; Review policy tests updated). Browser interaction checks remain required.
+
+### F.6.2 — Vocabulary usability refinements
+
+Add/Edit validation is visible above the scrollable form; shared folder selection actions are used by Library, Practice and Review. Practice tracks explicit study actions separately from displayed cards and counts only distinct studied card IDs in the current selection. Returning from completion uses the Previous animation. Desktop sidebar width is 210px (180px at the intermediate breakpoint); typography is configured in `src/app/App.css`. Review scheduling is unchanged.
+
+### F.6.3 — Final pre-audit refinements
+
+Review progress counts saved encounters against encounters plus currently eligible cards. Practice separates traversed card IDs from explicitly revealed card IDs, scoped to the active selection. Restart clears both. MCQ retains correct/incorrect results. Shared furigana accepts either one annotation for an entire contiguous kanji run or one per kanji; ambiguous partial grouping is rejected. Existing group readings remain valid. Import and form validation use the same parser.

@@ -37,7 +37,7 @@ function FuriganaText({
   // Fallback for legacy vocabulary entries.
   if (!segments) {
     return (
-      <ruby lang="ja">
+      <ruby lang="ja" className="furigana-text">
         {japanese}
         <rt>{getPlainReading(furigana)}</rt>
       </ruby>

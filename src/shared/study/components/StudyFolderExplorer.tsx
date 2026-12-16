@@ -1,3 +1,4 @@
+import FolderSelectionActions from '../../folders/components/FolderSelectionActions'
 import FolderExplorer from '../../folders/components/FolderExplorer'
 import type { FolderNode } from '../../folders/types'
 import type { FolderExpansionStorage } from '../../folders/useFolderExpansion'
@@ -17,10 +18,7 @@ export default function StudyFolderExplorer({ nodes, selection, expansionStorage
         onToggleSelection={selection.toggleFolder} onNavigate={selection.toggleFolder}
         onSelectSearchResult={selection.addFolderSelection}
         onCreate={() => false} onRename={() => false} onDeleteFolders={() => false} />
-      <div className="study-folder-actions">
-        <button type="button" className="secondary-button" onClick={selection.selectAll}>Select all</button>
-        <button type="button" className="secondary-button" onClick={selection.clearSelection}>Clear</button>
-      </div>
+      <FolderSelectionActions onSelectAll={selection.selectAll} onClear={selection.clearSelection} />
     </div>
   )
 }

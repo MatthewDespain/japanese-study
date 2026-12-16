@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import {
   ChevronDown
@@ -39,6 +39,7 @@ export default function PartOfSpeechPicker({
 
 }: PartOfSpeechPickerProps) {
 
+  const id = useId()
   const [open, setOpen] = useState(false)
 
   const pickerRef =
@@ -152,9 +153,10 @@ export default function PartOfSpeechPicker({
 
       <div className="pos-picker-inline" role="group" aria-label={label}>
         {PARTS_OF_SPEECH.map(part => (
-          <label key={part} className="pos-picker-option">
+          <label key={part} className="pos-picker-option" htmlFor={`${id}-inline-${part}`}>
             <input
               type="checkbox"
+              id={`${id}-inline-${part}`}
               checked={value.includes(part)}
               onChange={() => togglePart(part)}
             />
@@ -227,10 +229,21 @@ export default function PartOfSpeechPicker({
             <label
               key={part}
               className="pos-picker-option"
+              htmlFor={`${id}-dropdown-${part}`}
+              onMouseDown={event => {
+                // Keep focus inside the picker until the option click is handled.
+                if (!(event.target instanceof HTMLInputElement)) event.preventDefault()
+              }}
+              onClick={event => {
+                if (event.target instanceof HTMLInputElement) return
+                event.preventDefault()
+                togglePart(part)
+              }}
             >
 
               <input
                 type="checkbox"
+                id={`${id}-dropdown-${part}`}
 
                 checked={
                   value.includes(part)

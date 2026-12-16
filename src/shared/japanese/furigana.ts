@@ -14,7 +14,7 @@ const KANA =
 export function getPlainReading(
   furigana: string
 ): string {
-  return furigana.replace(/[\]]/g, '')
+  return furigana.replace(/[[\]]/g, '')
 }
 
 export function getRomaji(
@@ -43,44 +43,31 @@ export function parseFurigana(
 
     // Bracketed furigana.
     if (character === '[') {
-      const closingIndex = reading.indexOf(
-        ']',
-        readingIndex + 1
-      )
+      const annotations: string[] = []
+      while (reading[readingIndex] === '[') {
+        const closingIndex = reading.indexOf(']', readingIndex + 1)
+        if (closingIndex === -1) return null
+        const annotation = reading.slice(readingIndex + 1, closingIndex)
+        if (!KANA.test(annotation)) return null
+        annotations.push(annotation)
+        readingIndex = closingIndex + 1
+      }
 
-      if (closingIndex === -1) {
+      const kanji: string[] = []
+      while (japaneseIndex < characters.length && KANJI.test(characters[japaneseIndex])) {
+        kanji.push(characters[japaneseIndex++])
+      }
+      if (!kanji.length) return null
+      // One annotation covers the entire contiguous kanji group; otherwise
+      // require one annotation per character instead of guessing alignment.
+      if (annotations.length === 1) {
+        segments.push({ text: kanji.join(''), reading: annotations[0] })
+      } else if (annotations.length === kanji.length) {
+        kanji.forEach((text, index) => segments.push({ text, reading: annotations[index] }))
+      } else {
         return null
       }
 
-      const annotation = reading.slice(
-        readingIndex + 1,
-        closingIndex
-      )
-
-      if (!annotation || !KANA.test(annotation)) {
-        return null
-      }
-
-      let kanjiGroup = ''
-
-      while (
-        japaneseIndex < characters.length &&
-        KANJI.test(characters[japaneseIndex])
-      ) {
-        kanjiGroup += characters[japaneseIndex]
-        japaneseIndex++
-      }
-
-      if (!kanjiGroup) {
-        return null
-      }
-
-      segments.push({
-        text: kanjiGroup,
-        reading: annotation
-      })
-
-      readingIndex = closingIndex + 1
       continue
     }
 

@@ -35,6 +35,7 @@ import type {
 import type { ImportParseOptions, ParsedImportDocument } from '../../../../shared/import/types'
 import { resolveImportNavigation } from '../../../../shared/import/navigation'
 import type { ImportStep } from '../../../../shared/import/navigation'
+import ModalDialog from '../../../../shared/components/ModalDialog'
 import ImportStepper from '../../../../shared/import/components/ImportStepper'
 import ImportMappingStep from '../../../../shared/import/components/ImportMappingStep'
 import {
@@ -94,6 +95,7 @@ export default function VocabImportDialog({
   // Wizard state
   // ========================================
 
+  const [discardOpen, setDiscardOpen] = useState(false)
   const [step, setStep] = useState<ImportStep>(0)
   const [error, setError] = useState('')
 
@@ -462,16 +464,15 @@ export default function VocabImportDialog({
   function handleRequestClose() {
     // Prevent closure during file reading.
 
-    if (sourceLoading) {
+    if (sourceLoading || discardOpen) {
       return
     }
 
-    // Completed, empty, and blocked import
+    // Completed and empty import
     // sessions can close directly.
 
     if (
       completedImport ||
-      importBlocked ||
       !text.trim()
     ) {
       onClose()
@@ -480,15 +481,7 @@ export default function VocabImportDialog({
 
     // Protect unfinished import sessions.
 
-    const confirmed = window.confirm(
-      'Discard this import?\n\n' +
-      'Your source text, column mappings, and folder selections will be lost. ' +
-      'No vocabulary from this unfinished import will be saved.'
-    )
-
-    if (confirmed) {
-      onClose()
-    }
+    setDiscardOpen(true)
   }
 
   // ========================================
@@ -517,12 +510,27 @@ export default function VocabImportDialog({
   // ========================================
 
   return (
+    <>
     <dialog
       ref={dialogRef}
       className="import-dialog"
       aria-labelledby="vocab-import-title"
+      onKeyDownCapture={event => {
+        if (event.key !== 'Escape') return
+        event.preventDefault()
+        event.stopPropagation()
+        if (!event.repeat) handleRequestClose()
+      }}
       onCancel={event => {
         event.preventDefault()
+        event.stopPropagation()
+        handleRequestClose()
+      }}
+      onClose={() => {
+        // Recover if the browser closes the native dialog without a cancel event.
+        const dialog = dialogRef.current
+        if (!dialog?.isConnected || dialog.open) return
+        dialog.showModal()
         handleRequestClose()
       }}
     >
@@ -959,5 +967,18 @@ export default function VocabImportDialog({
         )}
       </div>
     </dialog>
+    {discardOpen && <ModalDialog
+      role="alertdialog"
+      dismissOnEscape={false}
+      title="Discard this import?"
+      onClose={() => setDiscardOpen(false)}
+      actions={<>
+        <button type="button" className="secondary-button" onClick={() => setDiscardOpen(false)}>Keep editing</button>
+        <button type="button" className="primary-button app-modal-discard" onClick={onClose}>Discard import</button>
+      </>}
+    >
+      <p>Your source text, column mappings, and folder selections will be lost. No vocabulary from this unfinished import will be saved.</p>
+    </ModalDialog>}
+    </>
   )
 }

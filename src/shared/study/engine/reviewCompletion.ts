@@ -44,6 +44,13 @@ export function reviewEmptyState(forecast: ReviewForecast, encounters: number, h
   if (forecast.blocked) return 'limited'
   return encounters ? 'complete' : 'caught-up'
 }
+// Round the display only; the scheduler retains the exact due timestamp.
+export function formatNextReviewTime(timestamp: number, locale?: string): string {
+  const rounded = Math.ceil(timestamp / 60_000) * 60_000
+  return new Date(rounded).toLocaleString(locale, {
+    year: '2-digit', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit'
+  })
+}
 export function formatReviewCountdown(ms: number): string {
   const seconds = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`

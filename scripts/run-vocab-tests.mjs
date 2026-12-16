@@ -2,14 +2,16 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Review completion and forecast', '/src/shared/study/tests/reviewCompletionTests.ts', 'runReviewCompletionTests', 18],
-  ['Review session progress and undo', '/src/shared/study/tests/reviewProgressTests.ts', 'runReviewProgressTests', 12],
+  ['Shared study UI controls and dialogs', '/src/shared/study/tests/studyUiTests.tsx', 'runStudyUiTests', 7],
+  ['Shared furigana alignment', '/src/shared/japanese/tests/furiganaTests.ts', 'runFuriganaTests', 14],
+  ['Review completion and forecast', '/src/shared/study/tests/reviewCompletionTests.ts', 'runReviewCompletionTests', 22],
+  ['Review session progress and undo', '/src/shared/study/tests/reviewProgressTests.ts', 'runReviewProgressTests', 17],
   ['Vocabulary Review interface foundation', '/src/features/vocabulary/study/tests/vocabularyReviewFoundationTests.ts', 'runVocabularyReviewFoundationTests', 22],
   ['Review lifecycle and persistence safety', '/src/features/vocabulary/study/tests/reviewLifecycleTests.ts', 'runReviewLifecycleTests', 38],
   ['Vocabulary scheduled review integration', '/src/features/vocabulary/study/tests/vocabularyReviewTests.ts', 'runVocabularyReviewTests', 42],
   ['Shared SM-2 scheduling', '/src/shared/study/scheduling/tests/sm2SchedulerTests.ts', 'runSm2SchedulerTests', 68],
   ['Quiz history', '/src/shared/study/tests/quizHistoryTests.ts', 'runQuizHistoryTests', 11],
-  ['Study direction and completion', '/src/shared/study/tests/studyCompletionTests.ts', 'runStudyCompletionTests', 17],
+  ['Study direction and completion', '/src/shared/study/tests/studyCompletionTests.ts', 'runStudyCompletionTests', 31],
   ['Persistent page tabs', '/src/shared/navigation/tests/tabStorageTests.ts', 'runTabStorageTests', 8],
   ['Vocabulary multiple choice', '/src/features/vocabulary/study/tests/vocabularyMultipleChoiceTests.ts', 'runVocabularyMultipleChoiceTests', 27],
   ['Study preferences and ordering', '/src/features/vocabulary/study/tests/studyPreferencesTests.ts', 'runStudyPreferencesTests', 38],
@@ -22,7 +24,7 @@ const suites = [
   ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 24],
   ['Vocabulary library search and entry writes', '/src/features/vocabulary/library/tests/vocabularyLibraryTests.ts', 'runVocabularyLibraryTests', 12],
   ['Shared import foundation', '/src/shared/import/tests/importFoundationTests.tsx', 'runImportFoundationTests', 19],
-  ['Vocabulary import foundation', '/src/features/vocabulary/import/tests/vocabImportTests.ts', 'runVocabImportTests', 58],
+  ['Vocabulary import foundation', '/src/features/vocabulary/import/tests/vocabImportTests.ts', 'runVocabImportTests', 61],
   ['Vocabulary import batch operations', '/src/features/vocabulary/import/tests/vocabImportBatchTests.ts', 'runVocabImportBatchTests', 41],
   ['Bulk assignment calculations', '/src/features/vocabulary/folders/tests/bulkFolderAssignmentTests.ts', 'runBulkFolderAssignmentTests', 39],
   ['Bulk assignment storage', '/src/features/vocabulary/folders/tests/bulkAssignmentStorageTests.ts', 'runBulkAssignmentStorageTests', 40],
@@ -32,7 +34,7 @@ const suites = [
   ['Vocabulary drag requests', '/src/features/vocabulary/folders/tests/vocabularyDropTests.ts', 'runVocabularyDropTests', 10],
   ['Individual folder drop validation', '/src/features/vocabulary/folders/tests/folderDropTests.ts', 'runFolderDropTests', 12],
   ['Bulk folder movement', '/src/features/vocabulary/folders/tests/bulkFolderMoveTests.ts', 'runBulkFolderMoveTests', 18],
-  ['Folder drag assistance', '/src/features/vocabulary/folders/tests/folderDragAssistTests.ts', 'runFolderDragAssistTests', 20],
+  ['Folder drag assistance', '/src/features/vocabulary/folders/tests/folderDragAssistTests.ts', 'runFolderDragAssistTests', 25],
 ]
 
 let server

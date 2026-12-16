@@ -16,3 +16,8 @@ export function formatReviewInterval(minutes: number): string {
   if (minutes >= 60) return `${Number((minutes / 60).toFixed(2))}h`
   return `${minutes}m`
 }
+
+/** Encounter-based progress: returning due cards extend the current workload. */
+export function getReviewProgress(history: readonly ReviewEncounter[], queue: readonly string[]) {
+  return { reviewed: history.length, total: history.length + new Set(queue).size }
+}

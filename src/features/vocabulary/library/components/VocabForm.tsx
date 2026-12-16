@@ -339,7 +339,7 @@ export default function VocabForm({
 
         'The furigana does not match the Japanese word. ' +
 
-        'Use brackets around kanji readings, such as [たの]しむ.'
+        'Use one bracket per kanji ([よ][いん]) or one for a whole kanji group ([きょう]), such as [たの]しむ.'
 
       )
 
@@ -562,6 +562,8 @@ export default function VocabForm({
           ======================================== */}
 
       <form onSubmit={handleSubmit}>
+
+        {error && <div className="error-notice vocab-form-error" role="alert">{error}</div>}
 
         <div className="vocab-form-grid">
 
@@ -827,30 +829,6 @@ export default function VocabForm({
 
           </div>
 
-
-          {/* ========================================
-              Validation and storage errors
-              ======================================== */}
-
-          {error && (
-
-            <div
-
-              className="error-notice full-width"
-
-              role="alert"
-
-              style={{
-                gridColumn: '1 / -1'
-              }}
-
-            >
-
-              {error}
-
-            </div>
-
-          )}
 
         </div>
 

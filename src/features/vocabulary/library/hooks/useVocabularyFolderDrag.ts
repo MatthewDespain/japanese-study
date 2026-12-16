@@ -4,7 +4,7 @@ import type { FolderEntryDrop } from '../../../../shared/folders/folderDrop'
 import type { FolderNotice } from '../../../../shared/folders/useFolderNotice'
 import type { LibraryRowSelection } from '../../../../shared/library/useRowSelection'
 import type { useFolders } from '../../folders/hooks/useFolders'
-import type { BulkAssignmentOperations } from '../../folders/types/bulkFolderAssignment'
+import type { BulkAssignmentOperations, BulkAssignmentPlan, BulkAssignmentRequest } from '../../folders/types/bulkFolderAssignment'
 import { planBulkAssignment } from '../../folders/utils/bulkFolderAssignment'
 import { executeBulkAssignment } from '../../folders/utils/executeBulkAssignment'
 import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../folders/utils/vocabularyDrop'
@@ -30,6 +30,8 @@ export function useVocabularyFolderDrag({
   const [count, setCount] = useState(0)
   const [targetId, setTargetId] = useState<string | null>(null)
 
+  const [confirmation, setConfirmation] = useState<{ ids: readonly string[]; request: BulkAssignmentRequest; reviewedPlan: BulkAssignmentPlan } | null>(null)
+
   function finish() {
     dragIds.current = []
     setCount(0)
@@ -37,7 +39,7 @@ export function useVocabularyFolderDrag({
   }
 
   function start(event: DragEvent<HTMLTableRowElement>, id: string) {
-    if (!enabled || (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea'))) {
+    if (!enabled || confirmation || (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea'))) {
       event.preventDefault()
       return
     }
@@ -75,9 +77,18 @@ export function useVocabularyFolderDrag({
         return
       }
       if (node.type === 'root') {
-        const action = 'Clear all explicit folder assignments'
-        if (!window.confirm(`${action} for ${ids.length} vocabulary word(s)?\n\nVocabulary and flashcards will be preserved.`)) return
+        setConfirmation({ ids, request, reviewedPlan })
+        return
       }
+      applyAssignment(ids, request, reviewedPlan)
+    } catch (error) {
+      onNotice({ text: error instanceof Error ? error.message : 'Unable to organize vocabulary.', error: true })
+    }
+  }
+
+  function applyAssignment(ids: readonly string[], request: BulkAssignmentRequest, reviewedPlan: BulkAssignmentPlan) {
+    if (!enabled) { onBlocked(); return }
+    try {
       const result = executeBulkAssignment({
         selectedIds: ids, request, reviewedPlan, getCurrentWords,
         getCurrentFolderSnapshot: folders.getCurrentFolderSnapshot,
@@ -109,9 +120,16 @@ export function useVocabularyFolderDrag({
 
   return {
     count,
+    confirmation,
+    cancelConfirmation: () => setConfirmation(null),
+    confirmAssignment: () => {
+      if (!confirmation) return
+      setConfirmation(null)
+      applyAssignment(confirmation.ids, confirmation.request, confirmation.reviewedPlan)
+    },
     entryDrop,
     getRowDragProps: (word: VocabularyWord) => ({
-      draggable: enabled,
+      draggable: enabled && !confirmation,
       onDragStart: (event: DragEvent<HTMLTableRowElement>) => start(event, word.id),
       onDragEnd: finish
     })

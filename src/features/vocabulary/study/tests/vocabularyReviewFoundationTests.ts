@@ -3,7 +3,7 @@ import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
 import { getLessonFolderId } from '../../../../shared/folders/tree'
 import { createCard } from '../../flashcards/spacedRepetition'
 import type { VocabularyData, VocabularyWord } from '../../types/vocab'
-import { getVocabularyReviewForecast, getVocabularyReviewPool, normalizeVocabularyReviewPreferences, REVIEW_PREFERENCES_KEY } from '../adapters/vocabularyReviewPool'
+import { getVocabularyReviewForecast, getVocabularyReviewPool, normalizeVocabularyReviewPreferences } from '../adapters/vocabularyReviewPool'
 import { createStudySession, toggleStudyAnswer } from '../../../../shared/study/engine/session'
 import { reconcileReviewQueue } from '../../../../shared/study/engine/reviewQueue'
 
@@ -26,12 +26,12 @@ export function runVocabularyReviewFoundationTests() {
   const pool = (selectedFolderIds = all, input = data, settings = prefs, time = now) => getVocabularyReviewPool(input, { nodes, memberships, selectedFolderIds, settings, now: time })
   const ids = (result: ReturnType<typeof pool>) => result.cards.map(c => c.id)
   const a = 'a-japanese-recall', b = 'b-japanese-recall', c = 'c-japanese-recall'
-  check('Review defaults to Japanese flashcards with shuffle', prefs.directions.join() === 'japanese-recall' && prefs.format === 'flashcards' && prefs.shuffle)
+  check('Review always uses both directions with shuffle', prefs.directions.join() === 'english-recall,japanese-recall' && prefs.format === 'flashcards' && prefs.shuffle)
   check('Saved MCQ and shuffle false cannot override review restrictions', normalizeVocabularyReviewPreferences({ format: 'mcq', shuffle: false }).format === 'flashcards' && normalizeVocabularyReviewPreferences({ format: 'mcq', shuffle: false }).shuffle)
-  check('Review has separate preference key', REVIEW_PREFERENCES_KEY === 'japanese-study-vocabulary-review-settings-v1')
-  check('Review excludes future due cards, includes exact due boundary', ids(pool()).join() === [a,b].join())
-  check('Academic selection filters cards', ids(pool([lesson])).join() === a)
-  check('Overlapping folders do not duplicate cards', ids(pool([lesson,'custom'])).join() === [a,b].join())
+  check('Legacy Review preferences cannot restrict direction or reveal furigana', normalizeVocabularyReviewPreferences({ directions: ['japanese-recall'], alwaysShowReading: true }).directions.length === 2 && !normalizeVocabularyReviewPreferences({ alwaysShowReading: true }).alwaysShowReading)
+  check('Review excludes future due cards, includes exact due boundary', ids(pool()).join() === ['a-english-recall',a,'b-english-recall',b].join())
+  check('Academic selection filters cards', ids(pool([lesson])).join() === ['a-english-recall',a].join())
+  check('Overlapping folders do not duplicate cards', ids(pool([lesson,'custom'])).join() === ['a-english-recall',a,'b-english-recall',b].join())
   check('Cleared folders have no cards', ids(pool([])).length === 0)
   check('Future card enters on exact due timestamp', ids(pool(all,data,prefs,now+1)).includes(c))
   const mixed = normalizeVocabularyReviewPreferences({ directions: ['english-recall','japanese-recall'] })
@@ -54,9 +54,9 @@ export function runVocabularyReviewFoundationTests() {
   check('Empty review queue resets active card', empty.currentId === null && !empty.revealed && empty.queue.length === 0)
   check('Reselection automatically shuffles again', reconcileReviewQueue(empty,[a,b],()=>0).currentId === b)
   const forecast = (selectedFolderIds = all, input = data, settings = prefs) => getVocabularyReviewForecast(input, { nodes, memberships, selectedFolderIds, settings, now })
-  check('Forecast honors folder and direction filters', forecast([lesson]).total === 1 && forecast(all,data,mixed).total === 6)
-  check('Forecast includes selected future due cards', forecast().upcoming === 1 && forecast().nextAt === now+1)
-  check('Forecast respects zero new limit', forecast(all,{...data,dailyLimits:{newCards:0,reviewCards:null}}).blocked === 2 && forecast(all,{...data,dailyLimits:{newCards:0,reviewCards:null}}).nextAt === null)
+  check('Forecast honors folder filter with both directions', forecast([lesson]).total === 2 && forecast(all,data,mixed).total === 6)
+  check('Forecast includes selected future due cards', forecast().upcoming === 2 && forecast().nextAt === now+1)
+  check('Forecast respects zero new limit', forecast(all,{...data,dailyLimits:{newCards:0,reviewCards:null}}).blocked === 4 && forecast(all,{...data,dailyLimits:{newCards:0,reviewCards:null}}).nextAt === null)
   check('Forecast remains read only', JSON.stringify(data) === before)
   return { passed, failed }
 }

@@ -478,7 +478,10 @@ export function runVocabImportTests() {
 
     '美しい\t[うつく]い\tBeautiful',
 
-    'こんにちは\tこんにちは\tHello'
+    'こんにちは\tこんにちは\tHello',
+    '余韻\t[よ][いん]\tLingering impression',
+    '今日\t[きょう]\tToday',
+    '図書館\t[としょ][かん]\tLibrary'
 
   ].join('\n'))
 
@@ -539,6 +542,10 @@ export function runVocabImportTests() {
       'valid'
 
   )
+
+  assert('Import preserves per-kanji brackets', furiganaResult.rows[5].status === 'valid' && furiganaResult.rows[5].input.furigana === '[よ][いん]')
+  assert('Import preserves irregular group', furiganaResult.rows[6].status === 'valid' && furiganaResult.rows[6].input.furigana === '[きょう]')
+  assert('Import rejects ambiguous groups', furiganaResult.rows[7].status === 'invalid')
 
   console.groupEnd()
 

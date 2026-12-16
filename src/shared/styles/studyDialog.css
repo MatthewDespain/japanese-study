@@ -101,3 +101,8 @@
     flex-wrap: wrap;
   }
 }
+
+/* App-styled informational and confirmation modals. */
+.app-modal-body { display: grid; gap: 14px; font-size: 14px; line-height: 1.65; }
+.study-dialog .app-modal-discard { background: #a23537; color: #fff; }
+.study-dialog .app-modal-discard:hover { background: #89292b; }

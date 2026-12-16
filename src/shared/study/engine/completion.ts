@@ -27,12 +27,18 @@ export function isLastStudyCard(session: StudySession): boolean {
   return session.currentId !== null && session.queue.at(-1) === session.currentId
 }
 
-export function countStudiedTerms(seen: ReadonlySet<string>, queue: readonly string[], entryId: (id: string) => string): number {
-  const seenEntries = new Set([...seen].map(entryId))
-  return new Set(queue.map(entryId).filter(id => seenEntries.has(id))).size
+/** Displaying a card is not a completed study encounter. Record explicit study actions only. */
+export function recordStudiedCard(studied: ReadonlySet<string>, currentId: string | null): ReadonlySet<string> {
+  return currentId === null || studied.has(currentId) ? studied : new Set([...studied, currentId])
 }
 
-/** Distinct card IDs visited during this session, including both recall directions. */
-export function countStudiedCards(seen: ReadonlySet<string>): number {
-  return seen.size
+/** Count traversed cards and explicitly revealed cards within the current selection. */
+export function getStudyCompletionCounts(studied: ReadonlySet<string>, queue: readonly string[], completed: ReadonlySet<string>) {
+  const cards = new Set(queue.filter(id => studied.has(id)))
+  return { terms: [...cards].filter(id => completed.has(id)).length, cards: cards.size }
+}
+
+/** Returning from completion should enter from the previous-card side. */
+export function resumeStudyCompletion<T extends { finished: boolean; motion: number; direction: -1 | 1 }>(state: T): T {
+  return state.finished ? { ...state, finished: false, motion: state.motion + 1, direction: -1 } : state
 }

@@ -7,7 +7,8 @@
   white-space: nowrap;
 }
 
-.furigana-text ruby {
+.furigana-text ruby,
+ruby.furigana-text {
   ruby-align: center;
   ruby-position: over;
 }

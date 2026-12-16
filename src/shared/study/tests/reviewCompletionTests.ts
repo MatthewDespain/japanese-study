@@ -1,4 +1,4 @@
-import { forecastReviews, formatReviewCountdown, reviewEmptyState, summarizeReview } from '../engine/reviewCompletion'
+import { forecastReviews, formatNextReviewTime, formatReviewCountdown, reviewEmptyState, summarizeReview } from '../engine/reviewCompletion'
 import type { ForecastCard } from '../engine/reviewCompletion'
 import { undoReviewEncounter } from '../engine/reviewProgress'
 import type { ReviewEncounter } from '../engine/reviewProgress'
@@ -33,6 +33,11 @@ export function runReviewCompletionTests() {
   check('Learning exempt from limits', forecastReviews([future],now,usage,{newCards:0,reviewCards:0}).nextAt === future.dueAt)
   check('Future blocked today delayed to midnight', forecastReviews([{...future,stage:'review'}],now,usage,{newCards:null,reviewCards:1}).nextAt === limited.resetAt)
   check('Countdown rounds up and clamps', formatReviewCountdown(60_001) === '1:01' && formatReviewCountdown(-1) === '0:00')
+  const format = (date: Date) => date.toLocaleString('en-US', { year: '2-digit', month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+  check('Exact minute remains unchanged', formatNextReviewTime(now, 'en-US') === format(new Date(now)))
+  check('Partial minute rounds up', formatNextReviewTime(now + 1, 'en-US') === format(new Date(now + 60_000)))
+  check('Rounding carries into the next day and year', formatNextReviewTime(new Date(2026, 11, 31, 23, 59, 59).getTime(), 'en-US') === format(new Date(2027, 0, 1)))
+  check('Review date uses two-digit year and omits seconds', formatNextReviewTime(new Date(2026, 11, 14, 15, 27, 30).getTime(), 'en-US') === '12/14/26, 3:28 PM')
   check('Forecast read only', future.dueAt === now+60_000 && due.stage === 'new')
   return { passed, failed }
 }

@@ -1,18 +1,20 @@
 import { useEffect, useState } from 'react'
 
-export function useStudyKeyboard(actions: { toggle: () => void; previous?: () => void; next?: () => void; shuffle?: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number) => void; undo?: () => void }) {
+export function useStudyKeyboard(actions: { toggle: () => void; previous?: () => void; next?: () => void; shuffle?: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number, at: number) => void; undo?: () => void }) {
   const [modifiers, setModifiers] = useState({ shift: false, control: false })
   useEffect(() => {
     const clear = () => setModifiers({ shift: false, control: false })
     function down(event: KeyboardEvent) {
       if (event.key === 'Shift' || event.key === 'Control') { setModifiers({ shift: event.shiftKey, control: event.ctrlKey }); return }
+      // A modal owns its keyboard input; never rate/advance cards behind it.
+      if (event.target instanceof Element && event.target.closest('dialog[open]')) return
       if (!event.defaultPrevented && !event.repeat && !event.isComposing && event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'z' && actions.undo && !(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))) { event.preventDefault(); actions.undo(); return }
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
       const target = event.target
       if (target instanceof Element && target.closest('input,textarea,select,a,[contenteditable],[role="separator"],[role="checkbox"],[role="menuitem"]')) return
-      if (event.key === ' ' && target instanceof Element && target.closest('button')) return
+      if (event.key === ' ' && target instanceof Element && target.closest('button:not([data-study-navigation])')) return
       if (event.shiftKey || event.repeat) return
-      if (actions.choose && /^[1-4]$/.test(event.key)) { event.preventDefault(); actions.choose(Number(event.key)-1); return }
+      if (actions.choose && /^[1-4]$/.test(event.key)) { event.preventDefault(); actions.choose(Number(event.key)-1, Date.now()); return }
       const action = ({ ' ': actions.toggle, ArrowLeft: actions.previous, ArrowRight: actions.next, s: actions.shuffle, f: actions.fullscreen, Escape: actions.exitFullscreen } as Record<string, (() => void) | undefined>)[event.key]
       if (action) { event.preventDefault(); action() }
     }

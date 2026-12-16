@@ -1,4 +1,4 @@
-import { countStudiedCards, countStudiedTerms, isLastStudyCard, remapStudyDirections } from '../engine/completion'
+import { getStudyCompletionCounts, recordStudiedCard, resumeStudyCompletion, isLastStudyCard, remapStudyDirections } from '../engine/completion'
 import { createStudySession } from '../engine/session'
 
 export function runStudyCompletionTests() {
@@ -20,10 +20,37 @@ export function runStudyCompletionTests() {
   check('Earlier card not final', !isLastStudyCard(session))
   check('Empty queue cannot finish', !isLastStudyCard(createStudySession([])))
   check('Single card can finish', isLastStudyCard(createStudySession(['a:en'])))
-  check('Mixed directions count unique terms', countStudiedTerms(new Set(['a:en','a:ja','b:en']), mixed.queue, entry) === 2)
-  check('Prior direction visits still count', countStudiedTerms(new Set(['a:en','b:en']), opposite.queue, entry) === 2)
-  check('Removed folders excluded from count', countStudiedTerms(new Set(['a:en','b:en']), ['c:ja'], entry) === 0)
-  check('Distinct cards include both directions', countStudiedCards(new Set(['a:en','a:ja','b:en'])) === 3)
-  check('Empty card history counts zero', countStudiedCards(new Set()) === 0)
+  const studied = new Set(['a:en','a:ja','b:en'])
+  const counts = getStudyCompletionCounts(studied, mixed.queue, studied)
+  check('Mixed directions count each revealed card', counts.terms === 3)
+  check('Mixed directions count unique cards', counts.cards === 3)
+  const oppositeCounts = getStudyCompletionCounts(studied, opposite.queue, studied)
+  check('Opposite directions excluded from both counts', oppositeCounts.terms === 1 && oppositeCounts.cards === 1)
+  const removed = getStudyCompletionCounts(studied, ['c:ja'], studied)
+  check('Removed folders excluded from both counts', removed.terms === 0 && removed.cards === 0)
+  check('Empty card history counts zero', getStudyCompletionCounts(new Set(), mixed.queue, new Set()).cards === 0)
+  let actual: ReadonlySet<string> = new Set()
+  // Folder previews change the queue but do not record any study action.
+  check('Initial display does not count', getStudyCompletionCounts(actual, ['a:en'], actual).cards === 0)
+  check('Folder preview does not count', getStudyCompletionCounts(actual, ['b:en'], actual).terms === 0)
+  actual = recordStudiedCard(actual, 'b:en')
+  check('Explicit study action counts', getStudyCompletionCounts(actual, ['b:en'], actual).cards === 1)
+  check('Repeated study of same card is deduplicated', recordStudiedCard(actual, 'b:en') === actual)
+  check('Empty active card does not count', recordStudiedCard(actual, null) === actual)
+  actual = recordStudiedCard(actual, 'c:en')
+  check('Single direction totals match after changing folders', (() => { const c = getStudyCompletionCounts(actual, ['c:en','d:en'], actual); return c.terms === 1 && c.cards === 1 })())
+  check('Duplicate queue IDs cannot inflate counts', getStudyCompletionCounts(actual, ['c:en','c:en'], actual).cards === 1)
+  const finished = { finished: true, motion: 0, direction: 1 as -1 | 1, session, studied: actual }
+  const resumed = resumeStudyCompletion(finished)
+  check('Go back triggers Previous animation even for one card', !resumed.finished && resumed.direction === -1 && resumed.motion === 1)
+  check('Go back preserves card and study history', resumed.session === session && resumed.studied === actual)
+  check('Go back is inert outside completion', resumeStudyCompletion(resumed) === resumed)
+  const traversed = new Set(['a:en','b:en','c:en','d:en'])
+  const revealed = new Set(['a:en','c:en'])
+  const partial = getStudyCompletionCounts(traversed, [...traversed], revealed)
+  check('Skipping answers counts traversal but not completion', partial.cards === 4 && partial.terms === 2)
+  check('No answers revealed means zero completed', getStudyCompletionCounts(traversed, [...traversed], new Set()).terms === 0)
+  check('Removed revealed cards cannot inflate completion', getStudyCompletionCounts(traversed, ['b:en','d:en'], revealed).terms === 0)
+  check('Repeated reveals do not inflate completion', recordStudiedCard(revealed, 'a:en') === revealed)
   return { passed, failed }
 }

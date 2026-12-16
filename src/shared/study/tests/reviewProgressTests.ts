@@ -1,4 +1,4 @@
-import { formatReviewInterval, recordReviewEncounter, restoreReviewCard, undoReviewEncounter } from '../engine/reviewProgress'
+import { getReviewProgress, formatReviewInterval, recordReviewEncounter, restoreReviewCard, undoReviewEncounter } from '../engine/reviewProgress'
 import { reconcileReviewQueue } from '../engine/reviewQueue'
 import { createStudySession } from '../engine/session'
 
@@ -23,5 +23,10 @@ export function runReviewProgressTests() {
   check('Hour interval label', formatReviewInterval(90) === '1.5h')
   check('Day interval label', formatReviewInterval(1440) === '1d' && formatReviewInterval(730*1440) === '730d')
   check('Empty queue can receive new due card', reconcileReviewQueue(createStudySession([]), ['a'], () => 0).currentId === 'a')
+  check('Initial progress has zero completed', getReviewProgress([], initial.queue).reviewed === 0 && getReviewProgress([], initial.queue).total === 3)
+  check('Rating advances progress', getReviewProgress(first, next.queue).reviewed === 1 && getReviewProgress(first, next.queue).total === 3)
+  check('Returning card extends total', getReviewProgress(first, due.queue).total === 4)
+  check('Empty queue after rating is complete', getReviewProgress(repeated, []).total === 2)
+  check('Undo restores denominator', getReviewProgress([], restored.queue).total === 3)
   return { passed, failed }
 }

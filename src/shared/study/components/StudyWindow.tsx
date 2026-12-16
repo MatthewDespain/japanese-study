@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import { ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StudyCard from './StudyCard'
+import ShowAnswerButton from './ShowAnswerButton'
 import type { useStudySession } from '../hooks/useStudySession'
 
 interface Props {
@@ -11,10 +12,12 @@ interface Props {
   controls?: ReactNode
   presentation?: ReactNode
   completion?: ReactNode
+  canReveal?: boolean
+  navigationStatus?: ReactNode
 }
 
-export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, completion }: Props) {
-  const { session, index, previous, next, toggleAnswer, restart } = controller
+export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, completion, canReveal = true, navigationStatus }: Props) {
+  const { session, index, previous, next, toggleAnswer } = controller
   const total = session.queue.length
   if (controller.finished && completion) return <div className="study-window">{completion}{controls}</div>
   return (
@@ -28,9 +31,12 @@ export default function StudyWindow({ controller, content, emptyMessage, title =
         <div className="study-empty" role="status"><strong>No cards available</strong><span>{emptyMessage}</span></div>
       )}
       <div className="study-navigation">
-        <button type="button" className="primary-button study-step-button" disabled={index <= 0} onClick={previous}><ChevronLeft size={17} /> Previous</button>
-        <button type="button" className="secondary-button" disabled={!total} onClick={restart}><RotateCcw size={15} /> Restart</button>
-        <button type="button" className="primary-button study-step-button" disabled={index < 0 || (!completion && index >= total - 1)} onClick={next}>{index === total - 1 && completion ? 'Finish' : 'Next'} <ChevronRight size={17} /></button>
+        <button type="button" data-study-navigation="true" className="primary-button study-step-button" disabled={index <= 0} onClick={previous}><ChevronLeft size={17} /> Previous</button>
+        <div className="study-navigation-center">
+          {canReveal && <ShowAnswerButton disabled={!content} revealed={session.revealed} onToggle={toggleAnswer} />}
+          {navigationStatus}
+        </div>
+        <button type="button" data-study-navigation="true" className="primary-button study-step-button" disabled={index < 0 || (!completion && index >= total - 1)} onClick={next}>{index === total - 1 && completion ? 'Finish' : 'Next'} <ChevronRight size={17} /></button>
       </div>
       {controls}
     </div>

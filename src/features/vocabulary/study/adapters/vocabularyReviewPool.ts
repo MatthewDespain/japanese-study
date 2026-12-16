@@ -4,11 +4,11 @@ import { dailyReviewUsage, vocabularySchedulingState } from '../review/vocabular
 import type { VocabularyData } from '../../types/vocab'
 import { eligibleVocabularyReviews } from '../review/vocabularyReview'
 import { getVocabularyStudyPool } from './vocabularyStudyPool'
-import { normalizeVocabularyPreferences } from './vocabularyStudyPreferences'
+import { directions, normalizeVocabularyPreferences } from './vocabularyStudyPreferences'
 
 export const REVIEW_PREFERENCES_KEY = 'japanese-study-vocabulary-review-settings-v1'
 export function normalizeVocabularyReviewPreferences(raw: unknown) {
-  return { ...normalizeVocabularyPreferences(raw), format: 'flashcards' as const, shuffle: true }
+  return { ...normalizeVocabularyPreferences(raw), format: 'flashcards' as const, directions, shuffle: true, alwaysShowReading: false }
 }
 
 type Selection = Pick<Parameters<typeof getVocabularyStudyPool>[0], 'nodes' | 'memberships' | 'selectedFolderIds' | 'settings' | 'now'>

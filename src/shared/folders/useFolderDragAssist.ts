@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { RefObject } from 'react'
-import { dragEdgeSpeed, FOLDER_HOVER_DELAY_MS, retainHoverBranches } from './folderDragAssist'
+import { clippedDragEdgeSpeed, FOLDER_HOVER_DELAY_MS, retainHoverBranches } from './folderDragAssist'
 import { FOLDER_DRAG_TYPE } from './folderDrop'
 
 // Use the existing scrollable layout rather than introducing an overflow container
@@ -88,7 +88,7 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
         top = Math.max(top, rect.top + container.clientTop)
         bottom = Math.min(bottom, rect.top + container.clientTop + container.clientHeight)
       }
-      const speed = dragEdgeSpeed(y, top, bottom)
+      const speed = clippedDragEdgeSpeed(y, top, bottom, treeRect.top, treeRect.bottom)
       const scroller = speed === 0 ? null : containers.find(element => speed < 0
         ? element.scrollTop > 0
         : element.scrollTop < element.scrollHeight - element.clientHeight - 1) ?? null

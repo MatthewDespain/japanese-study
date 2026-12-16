@@ -304,3 +304,9 @@
     flex-basis: 100%;
   }
 }
+
+/* Keep validation visible above the scrollable fields. */
+.study-dialog .vocab-form-error {
+  flex: 0 0 auto;
+  margin: 0 0 12px;
+}
