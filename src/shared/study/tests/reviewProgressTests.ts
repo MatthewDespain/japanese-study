@@ -1,0 +1,27 @@
+import { formatReviewInterval, recordReviewEncounter, restoreReviewCard, undoReviewEncounter } from '../engine/reviewProgress'
+import { reconcileReviewQueue } from '../engine/reviewQueue'
+import { createStudySession } from '../engine/session'
+
+export function runReviewProgressTests() {
+  let passed = 0, failed = 0
+  function check(label: string, condition: boolean) { if (condition) passed++; else { failed++; console.error(label) } }
+  const initial = createStudySession(['a','b','c'])
+  const first = recordReviewEncounter([], { cardId: 'a', rating: 'again' })
+  const next = reconcileReviewQueue(initial, ['b','c'], () => 0)
+  check('Rated card leaves queue', next.queue.join() === 'b,c')
+  check('Next card advances hidden', next.currentId === 'b' && !next.revealed)
+  const due = reconcileReviewQueue(next, ['b','c','a'], () => 0)
+  check('Newly due card returns at end', due.queue.join() === 'b,c,a' && due.currentId === 'b')
+  const repeated = recordReviewEncounter(first, { cardId: 'a', rating: 'good' })
+  check('Repeated due encounters count separately', repeated.length === 2 && first.length === 1)
+  const restored = restoreReviewCard(next, 'a')
+  check('Undo restores active card revealed', restored.currentId === 'a' && restored.revealed)
+  check('Undo restores queue without duplicates', restored.queue.join() === 'a,b,c' && restoreReviewCard(due,'a').queue.join() === 'a,b,c')
+  check('Undo removes latest encounter only', undoReviewEncounter(repeated).length === 1 && undoReviewEncounter(repeated)[0].rating === 'again')
+  check('Undo empty history safe', undoReviewEncounter([]).length === 0)
+  check('Minute interval label', formatReviewInterval(1) === '1m' && formatReviewInterval(15) === '15m')
+  check('Hour interval label', formatReviewInterval(90) === '1.5h')
+  check('Day interval label', formatReviewInterval(1440) === '1d' && formatReviewInterval(730*1440) === '730d')
+  check('Empty queue can receive new due card', reconcileReviewQueue(createStudySession([]), ['a'], () => 0).currentId === 'a')
+  return { passed, failed }
+}

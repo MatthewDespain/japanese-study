@@ -308,6 +308,8 @@ export function useVocabulary() {
     // Vocabulary data
     words: data.words,
     cards: data.cards,
+    reviewData: data,
+    reviewStorageBlocked: !!initial.error,
 
     // Study queues
     dueCards,

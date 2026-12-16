@@ -2,6 +2,9 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Review completion and forecast', '/src/shared/study/tests/reviewCompletionTests.ts', 'runReviewCompletionTests', 18],
+  ['Review session progress and undo', '/src/shared/study/tests/reviewProgressTests.ts', 'runReviewProgressTests', 12],
+  ['Vocabulary Review interface foundation', '/src/features/vocabulary/study/tests/vocabularyReviewFoundationTests.ts', 'runVocabularyReviewFoundationTests', 22],
   ['Review lifecycle and persistence safety', '/src/features/vocabulary/study/tests/reviewLifecycleTests.ts', 'runReviewLifecycleTests', 38],
   ['Vocabulary scheduled review integration', '/src/features/vocabulary/study/tests/vocabularyReviewTests.ts', 'runVocabularyReviewTests', 42],
   ['Shared SM-2 scheduling', '/src/shared/study/scheduling/tests/sm2SchedulerTests.ts', 'runSm2SchedulerTests', 68],

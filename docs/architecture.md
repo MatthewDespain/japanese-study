@@ -181,3 +181,17 @@ The lifecycle suite exercises the production review adapter and vocabulary stora
 `commitVocabularyRevision` extracts the existing optimistic revision check and write from the Vocabulary hook, returning a revision only after a successful write. It does not provide cross-tab atomic compare-and-swap. Bulk deletion previews now detach scheduling metadata as well as review history. No scheduler parameters or Practice UI have changed. React interaction and real-browser storage behavior remain subjects for local verification and F.6.
 
 Regression baseline: 28 suites, 796 assertions (38 new).
+
+### F.6A — Review interface foundation
+
+The Review tab now mounts `VocabularyReview`, with its own saved preferences and folder expansion keys. The feature adapter `getVocabularyReviewPool` uses the existing scheduled-review eligibility engine against the reactive Vocabulary data snapshot, then applies folder and direction filtering. Its eligible count is a candidate count, not a reservation of daily allowances: the rating API must recheck allowance at each submission. Errors block the preview rather than showing potentially ineligible cards.
+
+`reconcileReviewQueue` and `useReviewQueue` preserve the active eligible card and remaining queue order while randomly ordering new candidates. Review is flashcard-only and always shuffled. `VocabularyStudyFace` extracts identical vocabulary-specific front/back rendering from Practice so both modes share furigana, location and part-of-speech presentation. F.6A is intentionally read-only, with a manual due-card refresh and a visible preview notice. No ratings, review history writes, or navigation past the active card occur until F.6B connects rating-driven advancement and a live clock. F.6C adds detailed completion and waiting states.
+
+### F.6B — Review rating integration
+
+Review now exposes the four scheduler previews after answer reveal, saves ratings through the existing revision-checked Vocabulary API, and advances only after successful commits. A one-second clock refreshes due eligibility and overdue previews; focus/visibility changes refresh immediately. Existing queue order is retained and newly due cards append. A stale preview is rejected and refreshed, and failed submissions leave session counts unchanged. Review-only undo restores the latest saved card and session count; the restored card is shown revealed when still eligible under the current selection. Undo is cleared on entering/leaving Review. Number keys select ratings and Ctrl+Z undoes the latest review. Completion/waiting details remain F.6C. Practice receives no scheduling operations. New shared progress tests cover queue advancement, re-entry, undo and interval labels.
+
+### F.6C — Review completion and waiting states
+
+The shared ReviewCompletion component displays distinct empty selection, no matching flashcards, waiting, limit reached, completed and caught-up states. Session totals distinguish terms, independent cards and rating encounters; undo removes the latest encounter from all totals. The feature forecast includes future cards using the same folder and direction filters, with read-only scheduling metadata and daily usage. It estimates next eligibility assuming unchanged limits and no additional study; zero quotas do not promise a midnight return. The existing live clock provides a ten-minute countdown and automatically resumes eligible reviews. No scheduler or storage changes. Preserve the F.6B state declaration order lint fix. Regression baseline: 31 suites, 848 assertions (22 new).

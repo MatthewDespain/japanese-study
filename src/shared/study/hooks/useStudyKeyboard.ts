@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 
-export function useStudyKeyboard(actions: { toggle: () => void; previous: () => void; next: () => void; shuffle: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number) => void }) {
+export function useStudyKeyboard(actions: { toggle: () => void; previous?: () => void; next?: () => void; shuffle?: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number) => void; undo?: () => void }) {
   const [modifiers, setModifiers] = useState({ shift: false, control: false })
   useEffect(() => {
     const clear = () => setModifiers({ shift: false, control: false })
     function down(event: KeyboardEvent) {
       if (event.key === 'Shift' || event.key === 'Control') { setModifiers({ shift: event.shiftKey, control: event.ctrlKey }); return }
+      if (!event.defaultPrevented && !event.repeat && !event.isComposing && event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'z' && actions.undo && !(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))) { event.preventDefault(); actions.undo(); return }
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return
       const target = event.target
       if (target instanceof Element && target.closest('input,textarea,select,a,[contenteditable],[role="separator"],[role="checkbox"],[role="menuitem"]')) return

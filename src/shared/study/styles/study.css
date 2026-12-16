@@ -101,4 +101,40 @@
 
 /* F.4.3 — Return to the final question without restarting. */
 .study-completion { position: relative; padding-bottom: 70px; }
-.study-completion-back { position: absolute; left: 20px; bottom: 16px; }
+.study-completion-back { position: absolute; right: 20px; bottom: 16px; }
+
+/* F.6A — Review foundation; rating controls are introduced in F.6B. */
+.study-review-foundation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.study-review-foundation p { flex: 1; min-width: 180px; color: var(--color-text-secondary); font-size: 13px; }
+.study-review-shuffle { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--color-primary); font-size: 13px; }
+
+/* F.6B — Scheduled rating controls. */
+.study-review-ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.study-review-rating { display: grid; gap: 4px; justify-items: center; padding: 12px 6px; min-height: 66px; border: 0; border-radius: var(--border-radius); color: #fff; font: inherit; cursor: pointer; }
+.study-review-rating span { font-size: 13px; }
+.study-review-rating-again { background: #a23537; }
+.study-review-rating-hard { background: #89651f; }
+.study-review-rating-good { background: #52796f; }
+.study-review-rating-easy { background: #35688f; }
+.study-review-rating:hover { filter: brightness(.93); }
+.study-review-rating:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.study-review-reveal { width: 100%; justify-content: center; }
+.study-review-foundation > span { color: var(--color-text-secondary); font-size: 13px; }
+@media (max-width: 550px) { .study-review-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* F.6C — Review completion and live waiting states. */
+.study-review-completion { background: var(--color-sidebar); border-top: 4px solid var(--color-primary); color: var(--color-text); gap: 18px; }
+.study-review-completion h3 { font-size: 24px; }
+.study-review-completion .study-completion-stats { gap: 18px; }
+.study-review-completion .study-completion-stats strong { font-size: 30px; }
+.study-review-distribution { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: min(100%, 400px); }
+.study-review-distribution > div { display: grid; gap: 4px; }
+.study-review-distribution strong { font-size: 22px; }
+.study-review-distribution span { text-transform: capitalize; color: var(--color-text-secondary); font-size: 13px; }
+.study-review-count-again { color: #a23537; }
+.study-review-count-hard { color: #89651f; }
+.study-review-count-good { color: #52796f; }
+.study-review-count-easy { color: #35688f; }
+.study-review-forecast { display: grid; gap: 8px; border-top: 1px solid var(--color-border); padding-top: 16px; width: min(100%, 460px); }
+.study-review-forecast span, .study-review-forecast p { color: var(--color-text-secondary); font-size: 14px; }
+.study-review-countdown { font-size: 32px; color: var(--color-primary); font-variant-numeric: tabular-nums; }

@@ -16,6 +16,7 @@ import PageHeader from '../../shared/components/PageHeader'
 
 import VocabLibrary from './library/components/VocabLibrary'
 import VocabularyPractice from './study/components/VocabularyPractice'
+import VocabularyReview from './study/components/VocabularyReview'
 
 
 // ========================================
@@ -92,6 +93,8 @@ export default function Vocab() {
     cards,
 
     dueCards,
+    reviewData,
+    previewReview, reviewCard, undoReview, clearReviewUndo, reviewStorageBlocked,
 
     storageError,
 
@@ -330,38 +333,7 @@ export default function Vocab() {
 
       {activeTab === 'review' && (
 
-        <section className="card vocab-placeholder">
-
-          <RotateCcw
-            size={40}
-            className="vocab-stat-icon"
-          />
-
-          <h2>
-            Review
-          </h2>
-
-          <p>
-            Study only flashcards that are due for spaced repetition.
-          </p>
-
-          <div className="vocab-placeholder-count">
-
-            {dueCards.length}
-
-          </div>
-
-          <p>
-            Flashcards due for review
-          </p>
-
-          <span className="vocab-coming-soon">
-
-            Review interface coming in F.6
-
-          </span>
-
-        </section>
+        <VocabularyReview data={reviewData} storageBlocked={reviewStorageBlocked} previewReview={previewReview} reviewCard={reviewCard} undoReview={undoReview} clearReviewUndo={clearReviewUndo} />
 
       )}
 

@@ -17,7 +17,7 @@ import { useStudyFullscreen } from '../../../../shared/study/hooks/useStudyFulls
 import { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import { createFolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
 import { ROOT_FOLDER_IDS } from '../../../../shared/folders/types'
-import PartOfSpeechTags from '../../library/components/PartOfSpeechTags'
+import VocabularyStudyFace from './VocabularyStudyFace'
 import FuriganaText from '../../../../shared/japanese/FuriganaText'
 import { buildVocabularyFolderDisplay } from '../../folders/utils/vocabularyFolderDisplay'
 import { getVocabularyStudyLocation } from '../adapters/vocabularyStudyLocation'
@@ -52,11 +52,11 @@ export default function VocabularyPractice({ words, cards }: { words: Vocabulary
   const folderDisplay = useMemo(() => buildVocabularyFolderDisplay(words, folders.nodes, folders.memberships), [words, folders.nodes, folders.memberships])
   const location = word ? getVocabularyStudyLocation(folderDisplay.get(word.id) ?? []) : ''
   const showReading = modifiers.shift || modifiers.control || preferences.alwaysShowReading
-  const locationContent = <span className="study-card-location">{modifiers.shift ? location : ''}</span>
-  const content = word && card ? {
+  const faceProps = word && card ? { word, direction: card.direction, showReading, location: modifiers.shift ? location : '' } : null
+  const content = faceProps ? {
     questionLabel: english ? 'What is the English meaning?' : 'What is the Japanese word?',
-    prompt: <>{locationContent}<span className={english ? 'study-japanese' : 'study-answer-main'}>{english ? <FuriganaText japanese={word.japanese} furigana={word.furigana} showFurigana={showReading} /> : word.meaning}</span><span className="study-card-details"><PartOfSpeechTags value={word.partOfSpeech} /></span></>,
-    answer: <>{locationContent}<span className={english ? 'study-answer-main' : 'study-japanese'}>{english ? word.meaning : <FuriganaText japanese={word.japanese} furigana={word.furigana} />}</span><span className="study-card-details"><span className={english ? 'study-answer-japanese' : 'study-answer-secondary'}>{english ? <FuriganaText japanese={word.japanese} furigana={word.furigana} /> : word.meaning}</span><PartOfSpeechTags value={word.partOfSpeech} /></span></>
+    prompt: <VocabularyStudyFace {...faceProps} />,
+    answer: <VocabularyStudyFace {...faceProps} answer />
   } : null
   const presentation = question && content ? <MultipleChoiceCard question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
     const entry = wordsById.get(choice.id)
