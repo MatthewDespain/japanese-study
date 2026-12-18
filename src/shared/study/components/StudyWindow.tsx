@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import StudyCard from './StudyCard'
+import type { StudyCardActionProps } from './StudyCardActions'
 import ShowAnswerButton from './ShowAnswerButton'
 import type { useStudySession } from '../hooks/useStudySession'
 
@@ -14,9 +15,10 @@ interface Props {
   completion?: ReactNode
   canReveal?: boolean
   navigationStatus?: ReactNode
+  cardActions?: StudyCardActionProps
 }
 
-export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, completion, canReveal = true, navigationStatus }: Props) {
+export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, completion, canReveal = true, navigationStatus, cardActions }: Props) {
   const { session, index, previous, next, toggleAnswer } = controller
   const total = session.queue.length
   if (controller.finished && completion) return <div className="study-window">{completion}{controls}</div>
@@ -27,7 +29,7 @@ export default function StudyWindow({ controller, content, emptyMessage, title =
         <span role="status">{index + 1} of {total} cards</span>
       </div>
       <progress className="study-progress" aria-label="Current card position" value={index + 1} max={Math.max(total, 1)} />
-      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.motion ? controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next' : ''}`}>{presentation ?? <StudyCard {...content} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
+      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.motion ? controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next' : ''}`}>{presentation ?? <StudyCard {...content} actions={cardActions} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
         <div className="study-empty" role="status"><strong>No cards available</strong><span>{emptyMessage}</span></div>
       )}
       <div className="study-navigation">

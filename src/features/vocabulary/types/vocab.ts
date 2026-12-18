@@ -1,3 +1,4 @@
+import type { CardMetadata } from '../../../shared/study/metadata/cardMetadata'
 import type { ReviewStage, Sm2State, DailyStudyLimits } from '../../../shared/study/scheduling'
 import type { DailyUsage } from '../../../shared/study/scheduling/eligibility/dailyLimits'
 
@@ -47,7 +48,7 @@ export interface ReviewRecord {
   schedulerVersion?: number
 }
 
-export interface VocabularyCard {
+export interface VocabularyCard extends CardMetadata {
   id: string
   wordId: string
   direction: CardDirection

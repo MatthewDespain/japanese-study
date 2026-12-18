@@ -1,3 +1,5 @@
+import { applyVocabularyCardAction } from '../study/review/vocabularyCardMetadata'
+import type { VocabularyCardAction } from '../study/review/vocabularyCardMetadata'
 
 import { useRef, useState } from 'react'
 import { applyVocabularyReview, previewVocabularyReview, undoVocabularyReview, eligibleVocabularyReviews } from '../study/review/vocabularyReview'
@@ -269,6 +271,31 @@ export function useVocabulary() {
       return false
     }
   }
+  // Manual card management is not a study encounter, including in Practice.
+  function updateCardMetadata(cardId: string, action: VocabularyCardAction): boolean {
+    try {
+      assertReviewStorageCurrent()
+      const current = dataRef.current
+      const next = applyVocabularyCardAction(current, cardId, action)
+      if (next === current) return true
+      if (!commitData(next)) return false
+      // An older undo snapshot must not overwrite a newer manual card change.
+      if (undoRef.current?.after.id === cardId) undoRef.current = null
+      return true
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : 'Unable to update flashcard.')
+      return false
+    }
+  }
+  function setCardFlag(cardId: string, flagged: boolean) {
+    return updateCardMetadata(cardId, { type: 'flag', value: flagged })
+  }
+  function setCardSuspended(cardId: string, suspended: boolean) {
+    return updateCardMetadata(cardId, { type: 'suspend', value: suspended })
+  }
+  function resetCardProgress(cardId: string) {
+    return updateCardMetadata(cardId, { type: 'reset', now: Date.now() })
+  }
   function setDailyReviewLimits(limits: DailyStudyLimits): boolean {
     try {
       validateDailyLimits(limits)
@@ -329,6 +356,9 @@ export function useVocabulary() {
     getCurrentVocabularySnapshot,
 
     // Flashcard management
+    setCardFlag,
+    setCardSuspended,
+    resetCardProgress,
     previewReview,
     reviewCard,
     undoReview,

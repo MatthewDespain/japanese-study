@@ -8,7 +8,7 @@ import type { VocabularyWord } from '../../types/vocab'
 import PartOfSpeechTags from './PartOfSpeechTags'
 import VocabularyFolderTags from './VocabularyFolderTags'
 
-export type VocabularySortField = 'japanese' | 'meaning' | 'partOfSpeech' | 'folders' | 'createdAt'
+export type VocabularySortField = 'japanese' | 'meaning' | 'partOfSpeech' | 'folders' | 'createdAt' | 'nextReview' | 'interval' | 'flagged'
 
 function compareJapanese(first: VocabularyWord, second: VocabularyWord) {
   const readingA = getPlainReading(first.furigana.trim() || first.japanese)

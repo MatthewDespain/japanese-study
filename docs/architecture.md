@@ -212,3 +212,21 @@ Add/Edit validation is visible above the scrollable form; shared folder selectio
 ### F.6.3 — Final pre-audit refinements
 
 Review progress counts saved encounters against encounters plus currently eligible cards. Practice separates traversed card IDs from explicitly revealed card IDs, scoped to the active selection. Restart clears both. MCQ retains correct/incorrect results. Shared furigana accepts either one annotation for an entire contiguous kanji run or one per kanji; ambiguous partial grouping is rejected. Existing group readings remain valid. Import and form validation use the same parser.
+
+## F.6E.1 — Extended card metadata
+
+`shared/study/metadata/cardMetadata.ts` supplies optional, algorithm-independent `flagged`, `suspended`, and `lastResetAt` fields, validation, immutable flag/suspension operations, and a single-card update helper. Missing fields mean false/false/never reset; existing storage versions and card IDs are retained. No write occurs on load. Invalid metadata fails closed on load.
+
+Vocabulary adapts the shared helpers in `study/review/vocabularyCardMetadata.ts`. `useVocabulary` exposes `setCardFlag(cardId, flagged)`, `setCardSuspended(cardId, suspended)`, and `resetCardProgress(cardId)` through the existing revision-checked storage commit. No-op flag/suspension updates do not write. Successful changes to the last reviewed card invalidate its pending undo so a previous snapshot cannot overwrite the new metadata; the UI should reflect this in F.6E.2. Failed writes leave data and undo unchanged.
+
+Suspension excludes cards from due counts, scheduled eligibility, rating previews/submissions, and forecasts. Practice remains unrestricted. Resume retains the original due timestamp; flagging does not affect scheduling. Reset uses the scheduler initializer, sets the due time to now, clears the active learning cycle and streaks, and records `lastResetAt`. It retains the card ID, direction, flags, suspension, historical ratings, lifetime counters, last review date/rating, and daily usage. A reset card consumes new-card allowance on its next rating; no allowance is refunded. Historical review count and scheduler cycle review count intentionally differ after a reset. Reset confirmation and UI controls belong to F.6E.2.
+
+### F.6E.2 — Study Progress and card actions
+
+The shared StudyProgressDialog accepts presentation-only card summaries and persistence callbacks. Vocabulary maps its two independent cards to those summaries, hiding scheduler internals. Reset confirmation uses a separate sibling modal and preserves historical records via the F.6E.1 backend. StudyCardActions renders sibling buttons outside the flip button and can be reused by Grammar and Kanji. Practice and Review reuse the existing VocabForm and folder assignment save operation; editing preserves scheduling and card IDs. Practice edits invalidate cached MCQ questions to prevent stale answer choices; the flashcard session position remains intact unless folder eligibility changes. Flagging is a manual persistent action, not a study encounter. Review invalidates its visible undo control when flagging the last reviewed card, matching backend metadata transaction rules.
+
+### F.6E.3 — Library sorting and Review folder counts
+
+`LibrarySortControls` provides a generic sorting toolbar and optional flagged-only filter. `summarizeCardSort` indexes independent recall metadata by entry; scheduling sorts use the earliest due timestamp or shortest interval among active cards, with missing values last in either direction. Flags include suspended cards. Existing Japanese, English, part-of-speech and folder comparators remain available in the toolbar.
+
+`countFolderItems` rolls distinct item IDs through valid ancestor paths. Vocabulary builds the input from `eligibleVocabularyReviews` and existing folder assignment rules. Review-only counts reflect current eligibility independent of folder selection and update on the existing live clock. Counts across sibling/root branches are not additive where memberships overlap; daily allowances are checked but not reserved per candidate. No storage or scheduling writes occur.

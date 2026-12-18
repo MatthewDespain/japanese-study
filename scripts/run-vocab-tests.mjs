@@ -2,7 +2,10 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Shared study UI controls and dialogs', '/src/shared/study/tests/studyUiTests.tsx', 'runStudyUiTests', 7],
+  ['Vocabulary sorting and Review folder counts', '/src/features/vocabulary/study/tests/vocabularySortingCountsTests.ts', 'runVocabularySortingCountsTests', 26],
+  ['Vocabulary study progress view', '/src/features/vocabulary/library/tests/vocabularyStudyProgressTests.ts', 'runVocabularyStudyProgressTests', 15],
+  ['Extended card metadata', '/src/features/vocabulary/study/tests/vocabularyCardMetadataTests.ts', 'runVocabularyCardMetadataTests', 43],
+  ['Shared study UI controls and dialogs', '/src/shared/study/tests/studyUiTests.tsx', 'runStudyUiTests', 11],
   ['Shared furigana alignment', '/src/shared/japanese/tests/furiganaTests.ts', 'runFuriganaTests', 14],
   ['Review completion and forecast', '/src/shared/study/tests/reviewCompletionTests.ts', 'runReviewCompletionTests', 22],
   ['Review session progress and undo', '/src/shared/study/tests/reviewProgressTests.ts', 'runReviewProgressTests', 17],

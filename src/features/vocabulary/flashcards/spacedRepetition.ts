@@ -1,3 +1,4 @@
+import { isCardSuspended } from '../../../shared/study/metadata/cardMetadata'
 import { getScheduler, DEFAULT_SM2_CONFIG } from '../../../shared/study/scheduling'
 import { schedulingMetadata } from '../study/review/vocabularyReview'
 
@@ -37,12 +38,11 @@ export function createCard(
 }
 
 export function getDueCards(
-  cards: VocabularyCard[]
+  cards: VocabularyCard[],
+  now = Date.now()
 ): VocabularyCard[] {
-  const now = Date.now()
-
   return cards
-    .filter(card => card.dueAt <= now)
+    .filter(card => !isCardSuspended(card) && card.dueAt <= now)
     .sort((a, b) => a.dueAt - b.dueAt)
 }
 

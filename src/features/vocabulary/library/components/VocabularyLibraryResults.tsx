@@ -31,7 +31,7 @@ export default function VocabularyLibraryResults({
       table={matchingCount > 0 ? (
         <LibraryTable
           entries={pageEntries}
-          columns={columns}
+          columns={columns.map(column => ({ ...column, compare: undefined }))}
           sort={sort}
           onSort={changeSort}
           minWidth={800}

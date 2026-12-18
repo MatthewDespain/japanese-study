@@ -1,3 +1,4 @@
+import { isCardSuspended, validateCardMetadata } from '../../../../shared/study/metadata/cardMetadata'
 import { DEFAULT_DAILY_LIMITS, DEFAULT_SM2_CONFIG, DAY_MINUTES, getScheduler, REVIEW_RATINGS } from '../../../../shared/study/scheduling'
 import type { ReviewRating, Sm2State, RatingPreviews, ReviewStage } from '../../../../shared/study/scheduling'
 import { canUseDailyLimit, dailyBucket, localReviewDay, validateDailyLimits } from '../../../../shared/study/scheduling/eligibility/dailyLimits'
@@ -61,7 +62,10 @@ export function eligibleVocabularyReviews(data: VocabularyData, now: number): Vo
   const limits = data.dailyLimits ?? DEFAULT_DAILY_LIMITS
   validateDailyLimits(limits)
   const words = new Set(data.words.map(word => word.id))
-  return data.cards.filter(card => words.has(card.wordId) && card.dueAt <= now && canUseDailyLimit(vocabularySchedulingState(card).stage, usage, limits))
+  return data.cards.filter(card => {
+    validateCardMetadata(card)
+    return words.has(card.wordId) && !isCardSuspended(card) && card.dueAt <= now && canUseDailyLimit(vocabularySchedulingState(card).stage, usage, limits)
+  })
 }
 
 export interface VocabularyReviewPreview {
@@ -72,7 +76,7 @@ export interface VocabularyReviewPreview {
 }
 export function previewVocabularyReview(data: VocabularyData, cardId: string, now: number): VocabularyReviewPreview {
   const card = eligibleVocabularyReviews(data, now).find(c => c.id === cardId)
-  if (!card || data.cards.filter(c => c.id === cardId).length !== 1) throw new Error('Card is missing, not due, or daily limit reached')
+  if (!card || data.cards.filter(c => c.id === cardId).length !== 1) throw new Error('Card is missing, suspended, not due, or daily limit reached')
   return { cardId, revision: snapshot(card), at: now, ratings: scheduler.preview(vocabularySchedulingState(card), { now, seed: card.id }, config) }
 }
 

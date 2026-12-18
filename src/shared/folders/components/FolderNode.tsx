@@ -34,6 +34,7 @@ interface FolderNodeProps {
   onFolderTargetChange?: (id: string | null) => void
   onFolderDrop?: (id: string) => void
   entryDrop?: FolderEntryDrop
+  itemCounts?: ReadonlyMap<string, number>
   node: FolderNodeData
   depth: number
 
@@ -250,7 +251,7 @@ export default function FolderNode(
           </span>
 
         </button>
-
+        {props.itemCounts && <span className="explorer-item-count" title={`${props.itemCounts.get(node.id) ?? 0} eligible cards`} aria-label={`${props.itemCounts.get(node.id) ?? 0} eligible cards`}>{props.itemCounts.get(node.id) ?? 0}</span>}
 
       </div>
 

@@ -1,4 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import StudyCard from '../components/StudyCard'
+import StudyProgressDialog from '../components/StudyProgressDialog'
 import ShowAnswerButton from '../components/ShowAnswerButton'
 import SpacedRepetitionInfoDialog from '../components/SpacedRepetitionInfoDialog'
 import StudyWindow from '../components/StudyWindow'
@@ -33,5 +35,11 @@ export function runStudyUiTests() {
   const confirmation = renderToStaticMarkup(<ModalDialog role="alertdialog" dismissOnEscape={false} title="Discard this import?" onClose={noop}
     actions={<button>Keep editing</button>}><p>Discard confirmation body.</p></ModalDialog>)
   check('Shared confirmation supports a named alert dialog and safe cancellation', confirmation.includes('role="alertdialog"') && confirmation.includes('aria-describedby') && confirmation.includes('Keep editing'))
+  const managed = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed={false} onToggle={noop} actions={{ flagged: true, onFlag: noop, onEdit: noop }} />)
+  check('Flashcard actions are siblings of flip button', managed.indexOf('</button>') < managed.indexOf('aria-label="Flashcard actions"'))
+  check('Flag and Edit appear in order with accessible state', managed.includes('aria-pressed="true"') && managed.indexOf('Remove flashcard flag') < managed.indexOf('Edit vocabulary'))
+  const progress = renderToStaticMarkup(<StudyProgressDialog entry="Example" dateAdded="12/16/26" cards={[{ id: 'a', label: 'Japanese recall', interval: '3 days', suspended: true, flagged: false }]} onClose={noop} onFlag={() => true} onSuspend={() => true} onReset={() => true} />)
+  check('Progress dialog shows interval and creation date', ['Study Progress', '3 days', '12/16/26'].every(value => progress.includes(value)))
+  check('Suspended card has Resume and reset controls', ['Suspended', 'Resume', 'Reset progress'].every(value => progress.includes(value)))
   return { passed, failed }
 }

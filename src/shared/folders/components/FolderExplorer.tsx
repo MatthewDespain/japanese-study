@@ -39,6 +39,7 @@ import FolderManagementDialog from './FolderManagementDialog'
 
 interface FolderExplorerProps {
 
+  itemCounts?: ReadonlyMap<string, number>
   readOnly?: boolean
   onDeleteFolders: (ids: readonly string[]) => boolean
   onMoveFolders?: (ids: readonly string[], targetId: string) => boolean
@@ -107,6 +108,7 @@ type FolderDialogState =
 
 export default function FolderExplorer({
   nodes,
+  itemCounts,
   readOnly = false,
   onMoveFolders,
   onDeleteFolders,
@@ -495,6 +497,7 @@ export default function FolderExplorer({
 
             <FolderNode
               node={root}
+              itemCounts={itemCounts}
               onFolderContextMenu={readOnly ? undefined : handleFolderContext}
               onFolderMenuKey={readOnly ? undefined : handleFolderMenuKey}
               folderDragEnabled={!readOnly && folderDragEnabled && !entryDragActive && Boolean(onMoveFolders)}

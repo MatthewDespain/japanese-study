@@ -8,6 +8,7 @@ export interface StudyAdapter<Entry, Card, Direction extends string> {
   getCardEntryId: (card: Card) => string
   getDirection: (card: Card) => Direction
   getDueAt: (card: Card) => number
+  isSuspended?: (card: Card) => boolean
 }
 export interface StudySettings<Direction extends string> {
   format: StudyFormat

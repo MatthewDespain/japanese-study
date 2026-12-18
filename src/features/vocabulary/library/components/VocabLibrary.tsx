@@ -6,9 +6,12 @@ import FolderDialog from '../../../../shared/folders/components/FolderDialog'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import VocabularyLibraryResults from './VocabularyLibraryResults'
 import LibraryRowHeight from '../../../../shared/library/components/LibraryRowHeight'
+import LibrarySortControls from '../../../../shared/library/components/LibrarySortControls'
 import LibraryToolbar from '../../../../shared/library/components/LibraryToolbar'
 import { useVocabularyLibraryView } from '../hooks/useVocabularyLibraryView'
 import VocabForm from './VocabForm'
+import VocabularyStudyProgress from './VocabularyStudyProgress'
+import type { CardManagementActions } from '../../../../shared/study/components/StudyProgressDialog'
 import PartOfSpeechPicker from './PartOfSpeechPicker'
 import VocabBulkDeleteDialog from './VocabBulkDeleteDialog'
 import VocabularyFolderPane from './VocabularyFolderPane'
@@ -26,7 +29,7 @@ import type { BulkImportOperations } from '../../import/utils/vocabImportBatch'
 import type { BulkDeletionOperations } from '../../types/bulkVocabularyDeletion'
 import type { VocabularyEntryWrites } from '../utils/saveVocabularyEntry'
 
-interface VocabLibraryProps {
+interface VocabLibraryProps extends CardManagementActions {
   words: VocabularyWord[]
   cards: VocabularyCard[]
   getCurrentVocabularySnapshot: () => { words: readonly VocabularyWord[]; cards: readonly VocabularyCard[] }
@@ -43,12 +46,14 @@ interface VocabLibraryProps {
 
 export default function VocabLibrary({
   words, cards, getCurrentVocabularySnapshot, getCurrentWords, onDeleteWords, onAdd, onAddWords, onUpdate,
-  onUpdateAcademicAssignments, canRepairMemberships, bulkManagementBlocked, onBulkManagementBlocked
+  onUpdateAcademicAssignments, canRepairMemberships, bulkManagementBlocked, onBulkManagementBlocked, onFlag, onSuspend, onReset
 }: VocabLibraryProps) {
+  const [progressId, setProgressId] = useState<string | null>(null)
+  const progressWord = words.find(word => word.id === progressId)
   const [rowHeight, setRowHeight] = useState(72)
   const [notice, publishNotice] = useFolderNotice()
   const folders = useFolders()
-  const view = useVocabularyLibraryView(words, folders)
+  const view = useVocabularyLibraryView(words, cards, folders)
   const canManage = canRepairMemberships && !folders.error && !bulkManagementBlocked
   const context = useVocabularyContextMenu(view.selection)
   const entryDialogs = useVocabularyEntryDialogs({
@@ -65,7 +70,7 @@ export default function VocabLibrary({
     updateAcademicAssignments: onUpdateAcademicAssignments,
     onDragStart: () => context.close(false), onNotice: publishNotice, onBlocked: onBulkManagementBlocked
   })
-  const dialogOpen = Boolean(entryDialogs.form || entryDialogs.importDialog || deletion.review || drag.confirmation)
+  const dialogOpen = Boolean(entryDialogs.form || entryDialogs.importDialog || deletion.review || drag.confirmation || progressWord)
   const { menu } = context
 
   function editFromTableCell(word: VocabularyWord, event: MouseEvent<HTMLTableRowElement>) {
@@ -134,6 +139,18 @@ export default function VocabLibrary({
             <PartOfSpeechPicker value={view.partFilter} onChange={view.changePartFilter}
               placeholder="All parts of speech" label="Filter by part of speech" />
           </div>
+          <LibrarySortControls sort={view.sort} onChange={view.changeSort} onReverse={view.reverseSort}
+            flaggedOnly={view.flaggedOnly} onFlaggedOnly={view.changeFlaggedOnly}
+            options={[
+              { value: 'japanese', label: 'Alphabetical (Japanese)' },
+              { value: 'meaning', label: 'Alphabetical (English)' },
+              { value: 'createdAt', label: 'Date added' },
+              { value: 'nextReview', label: 'Next review' },
+              { value: 'interval', label: 'Current interval' },
+              { value: 'flagged', label: 'Flagged cards' },
+              { value: 'partOfSpeech', label: 'Part of speech' },
+              { value: 'folders', label: 'Folders' }
+            ]} />
           {view.hasFilters && <button type="button" className="secondary-button" onClick={view.clearFilters}>Clear filters</button>}
         </LibraryToolbar>
         <VocabularyLibraryResults
@@ -161,11 +178,13 @@ export default function VocabLibrary({
             const word = words.find(item => item.id === menu.wordId)
             if (word && menu.ids.length === 1) entryDialogs.edit(word)
           }}
+          onProgress={() => { if (menu.ids.length === 1) setProgressId(menu.wordId) }}
           onSelectAll={view.selection.selectAllVisible}
           onClear={view.selection.clearSelection}
           onDelete={() => deletion.openContextSelection(menu.ids)}
         />
       )}
+      {progressWord && <VocabularyStudyProgress word={progressWord} cards={cards} onFlag={onFlag} onSuspend={onSuspend} onReset={onReset} onClose={() => setProgressId(null)} />}
       {deletion.review && (
         <VocabBulkDeleteDialog
           selectedIds={deletion.review.ids}

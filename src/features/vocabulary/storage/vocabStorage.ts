@@ -1,3 +1,4 @@
+import { validateCardMetadata } from '../../../shared/study/metadata/cardMetadata'
 import type {
   VocabularyData,
   VocabularyWord
@@ -101,6 +102,8 @@ export function loadVocabulary(): VocabularyData {
   // ========================================
   // Normalize vocabulary records
   // ========================================
+
+  data.cards.forEach(validateCardMetadata)
 
   const words: VocabularyWord[] =
     data.words.map(word => {

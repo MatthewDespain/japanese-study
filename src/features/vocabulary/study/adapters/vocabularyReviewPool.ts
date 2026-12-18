@@ -1,3 +1,4 @@
+import { isCardSuspended, validateCardMetadata } from '../../../../shared/study/metadata/cardMetadata'
 import { forecastReviews } from '../../../../shared/study/engine/reviewCompletion'
 import { DEFAULT_DAILY_LIMITS } from '../../../../shared/study/scheduling/configuration'
 import { dailyReviewUsage, vocabularySchedulingState } from '../review/vocabularyReview'
@@ -28,5 +29,5 @@ export function getVocabularyReviewPool(data: VocabularyData, selection: Selecti
 export function getVocabularyReviewForecast(data: VocabularyData, selection: Selection) {
   const settings = normalizeVocabularyReviewPreferences(selection.settings)
   const { cards } = getVocabularyStudyPool({ ...selection, words: data.words, cards: data.cards, settings, mode: 'practice' })
-  return forecastReviews(cards.map(card => ({ id: card.id, dueAt: card.dueAt, stage: vocabularySchedulingState(card).stage })), selection.now, dailyReviewUsage(data, selection.now), data.dailyLimits ?? DEFAULT_DAILY_LIMITS)
+  return forecastReviews(cards.filter(card => { validateCardMetadata(card); return !isCardSuspended(card) }).map(card => ({ id: card.id, dueAt: card.dueAt, stage: vocabularySchedulingState(card).stage })), selection.now, dailyReviewUsage(data, selection.now), data.dailyLimits ?? DEFAULT_DAILY_LIMITS)
 }

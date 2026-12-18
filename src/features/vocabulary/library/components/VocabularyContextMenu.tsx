@@ -1,4 +1,4 @@
-import { Pencil, CheckSquare, X, Trash2 } from 'lucide-react'
+import { Pencil, ChartNoAxesCombined, CheckSquare, X, Trash2 } from 'lucide-react'
 import LibraryContextMenu from '../../../../shared/library/components/LibraryContextMenu'
 
 interface Props {
@@ -7,13 +7,14 @@ interface Props {
   count: number
   canManage: boolean
   onEdit: () => void
+  onProgress: () => void
   onSelectAll: () => void
   onClear: () => void
   onDelete: () => void
   onClose: (restoreFocus: boolean) => void
 }
 
-export default function VocabularyContextMenu({ x, y, count, canManage, onEdit, onSelectAll, onClear, onDelete, onClose }: Props) {
+export default function VocabularyContextMenu({ x, y, count, canManage, onEdit, onProgress, onSelectAll, onClear, onDelete, onClose }: Props) {
   return (
     <LibraryContextMenu
       x={x}
@@ -23,6 +24,7 @@ export default function VocabularyContextMenu({ x, y, count, canManage, onEdit, 
       onClose={onClose}
       actions={[
         { label: 'Edit vocabulary', icon: Pencil, disabled: count !== 1 || !canManage, onSelect: onEdit },
+        { label: 'Study Progress', icon: ChartNoAxesCombined, disabled: count !== 1 || !canManage, onSelect: onProgress },
         {
           label: 'Select all displayed', icon: CheckSquare, onSelect: onSelectAll, shortcut: 'Ctrl+A', divider: true,
           matchesShortcut: event => (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a'

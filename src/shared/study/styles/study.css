@@ -158,3 +158,19 @@
 /* F.6.5 — match Practice reveal sizing and align Review furigana. */
 .study-review-answer { display: flex; justify-content: center; }
 .study-review-furigana { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-left: auto; }
+
+/* F.6E.2 — shared card management controls remain outside the flip rotor. */
+.study-flashcard-shell { position: relative; min-width: 0; }
+.study-card-actions { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; gap: 6px; }
+.study-card-action.secondary-button { width: 34px; height: 34px; padding: 0; justify-content: center; }
+.study-card-action.study-card-flagged { color: #a23537; border-color: #a23537; }
+.study-flashcard-with-actions .study-card-face { padding-top: 54px; padding-bottom: 54px; }
+.study-progress-entry { display: grid; justify-items: center; gap: 8px; margin-bottom: 16px; text-align: center; }
+.study-progress-entry > strong { font-family: var(--font-japanese); font-size: 32px; }
+.study-progress-entry small, .study-progress-detail small { color: var(--color-text-secondary); }
+.study-progress-cards { display: grid; gap: 12px; }
+.study-progress-detail { border: 1px solid var(--color-border); border-radius: var(--border-radius); padding: 14px; display: grid; gap: 8px; background: var(--color-sidebar); }
+.study-progress-detail-heading, .study-progress-detail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.study-progress-detail-heading h3 { flex: 1; font-size: 15px; }
+.study-progress-detail-heading > span { color: #89651f; font-size: 12px; }
+.study-progress-interval { color: var(--color-primary); font-size: 23px; }

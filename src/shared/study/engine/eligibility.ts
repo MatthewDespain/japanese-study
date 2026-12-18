@@ -24,7 +24,7 @@ export function getEligibleCards<E, C, D extends string>(options: {
     if (seen.has(id) || !entryIds.has(entryId) || !selectedEntryIds.has(entryId) ||
         !allowedDirections.has(adapter.getDirection(card))) return false
     const dueAt = adapter.getDueAt(card)
-    if (mode === 'review' && (!Number.isFinite(dueAt) || dueAt > now)) return false
+    if (mode === 'review' && (adapter.isSuspended?.(card) || !Number.isFinite(dueAt) || dueAt > now)) return false
     seen.add(id)
     return true
   })
