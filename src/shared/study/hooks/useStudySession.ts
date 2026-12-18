@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { retryStudyPool, startStudyRetry, restartStudyRound } from '../engine/retry'
 import { createStudySession, reconcileStudySession, navigateStudySession, toggleStudyAnswer, shuffleActiveStudySession } from '../engine/session'
 
 import { isLastStudyCard, remapStudyDirections, recordStudiedCard, resumeStudyCompletion } from '../engine/completion'
@@ -6,12 +7,15 @@ import { isLastStudyCard, remapStudyDirections, recordStudiedCard, resumeStudyCo
 export function useStudySession(ids: readonly string[], directionKey = '', entryId: (id: string) => string = id => id) {
   const [state, setState] = useState(() => {
     const session = createStudySession(ids)
-    return { session, studied: new Set<string>() as ReadonlySet<string>, completed: new Set<string>() as ReadonlySet<string>, seen: new Set(session.currentId ? [session.currentId] : []), shuffled: false, motion: 0, direction: 1 as -1 | 1, shuffleCount: 0, restartCount: 0, directionKey, finished: false }
+    return { session, studied: new Set<string>() as ReadonlySet<string>, completed: new Set<string>() as ReadonlySet<string>, seen: new Set(session.currentId ? [session.currentId] : []), shuffled: false, motion: 0, direction: 1 as -1 | 1, shuffleCount: 0, restartCount: 0, directionKey, finished: false, retryIds: null as readonly string[] | null, retryRound: 0 }
   })
   const directionChanged = state.directionKey !== directionKey
-  const next = directionChanged ? remapStudyDirections(state.session, ids, entryId) : reconcileStudySession(state.session, ids, state.shuffled)
+  const eligible = retryStudyPool(ids, directionChanged ? null : state.retryIds)
+  const next = directionChanged ? remapStudyDirections(state.session, eligible, entryId) : reconcileStudySession(state.session, eligible, state.shuffled)
   const changed = directionChanged || next.queue.length !== state.session.queue.length || next.queue.some((id, i) => id !== state.session.queue[i])
-  const current = changed ? { ...visit(state, next), directionKey, finished: false, motion: state.motion + (next.currentId !== state.session.currentId ? 1 : 0) } : state
+  const current = directionChanged && state.retryIds !== null
+    ? { ...restartStudyRound(state, ids), directionKey }
+    : changed ? { ...visit(state, next), directionKey, finished: false, motion: state.motion + (next.currentId !== state.session.currentId ? 1 : 0) } : state
   if (changed) setState(current)
   const { session } = current
   function navigate(delta: -1 | 1) {
@@ -36,14 +40,13 @@ export function useStudySession(ids: readonly string[], directionKey = '', entry
     next: () => navigate(1),
     toggleAnswer: () => setState(value => value.finished ? value : ({ ...value, session: toggleStudyAnswer(value.session), studied: recordStudiedCard(value.studied, value.session.currentId), completed: value.session.revealed ? value.completed : recordStudiedCard(value.completed, value.session.currentId) })),
     markStudied: () => setState(value => value.finished ? value : ({ ...value, studied: recordStudiedCard(value.studied, value.session.currentId) })),
-    restart: () => setState(value => {
-      const session = createStudySession(value.session.queue)
-      return { ...value, session, finished: false, studied: new Set<string>(), completed: new Set<string>(), restartCount: value.restartCount + 1, seen: new Set(session.currentId ? [session.currentId] : []) }
-    }),
+    restart: () => setState(value => restartStudyRound(value, ids)),
+    retry: (missedIds: readonly string[]) => setState(value => startStudyRetry(value, missedIds)),
     goBack: () => setState(resumeStudyCompletion),
+    animateEntry: () => setState(value => ({ ...value, motion: value.motion + 1, direction: 1 })),
     shuffle,
     motion: current.motion, direction: current.direction, shuffleCount: current.shuffleCount, restartCount: current.restartCount,
-    finished: current.finished, seen: current.seen, studied: current.studied, completed: current.completed,
+    retryRound: current.retryRound, finished: current.finished, seen: current.seen, studied: current.studied, completed: current.completed,
     canShuffle: !current.finished && session.currentId !== null && session.queue.some(id => !current.seen.has(id))
   }
 }

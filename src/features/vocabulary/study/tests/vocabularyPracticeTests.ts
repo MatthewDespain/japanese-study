@@ -36,5 +36,8 @@ export function runVocabularyPracticeTests() {
   const empty = reconcileStudySession(current, pool([]), false)
   check('Clearing selection clears card', empty.currentId === null && empty.queue.length === 0 && !empty.revealed)
   check('Reselecting a folder starts a hidden card', reconcileStudySession(empty, pool([lesson]), false).currentId === a && !reconcileStudySession(empty, pool([lesson]), false).revealed)
+  const typed = getVocabularyStudyPool({ words, cards, nodes, memberships, selectedFolderIds: [lesson,'custom'], mode: 'practice', settings: { format: 'typed', directions: ['english-recall','japanese-recall'], shuffle: false }, now: 0 })
+  check('Typed pool locks Japanese recall and deduplicates overlapping folders', typed.cards.map(card => card.id).join() === 'a-japanese-recall,b-japanese-recall')
+  check('Typed pool ignores future schedules', typed.cards.every(card => card.dueAt > 0))
   return { passed, failed }
 }

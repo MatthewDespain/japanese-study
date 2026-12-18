@@ -1,4 +1,4 @@
-import { rememberQuestion, answerRememberedQuestion, quizHistoryScore } from '../engine/quizHistory'
+import { rememberQuestion, answerRememberedQuestion, quizHistoryScore, unansweredStudyCount } from '../engine/quizHistory'
 import type { QuizHistory } from '../engine/quizHistory'
 const question = { correctId: 'a', choices: [{id:'a',label:'A',keys:['a']},{id:'b',label:'B',keys:['b']}] }
 export function runQuizHistoryTests() {
@@ -20,5 +20,11 @@ export function runQuizHistoryTests() {
   check('Unanswered excluded', quizHistoryScore(rememberQuestion(both,'3',()=>question)).attempted === 2)
   check('Fallback excluded', quizHistoryScore(rememberQuestion(both,'4',()=>null)).attempted === 2)
   check('Restart clears history', quizHistoryScore(empty).attempted === 0)
+  check('Score only selected cards', quizHistoryScore(both, ['2']).attempted === 1 && quizHistoryScore(both, ['2']).correct === 1)
+  check('Scope deduplicates IDs', quizHistoryScore(both, ['2','2']).attempted === 1)
+  check('Missing question excluded from score', quizHistoryScore(both, ['3']).attempted === 0)
+  check('Unanswered counts skipped and unseen cards', unansweredStudyCount(['1','2','3','4'], 2) === 2)
+  check('Unanswered deduplicates selected IDs', unansweredStudyCount(['1','1','2'], 1) === 1)
+  check('No negative unanswered count', unansweredStudyCount(['1'], 2) === 0)
   return { passed, failed }
 }

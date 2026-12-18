@@ -1,4 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import TypedAnswerCard from '../components/TypedAnswerCard'
+import MultipleChoiceCard from '../components/MultipleChoiceCard'
+import StudyCompletion from '../components/StudyCompletion'
 import StudyCard from '../components/StudyCard'
 import StudyProgressDialog from '../components/StudyProgressDialog'
 import ShowAnswerButton from '../components/ShowAnswerButton'
@@ -41,5 +44,28 @@ export function runStudyUiTests() {
   const progress = renderToStaticMarkup(<StudyProgressDialog entry="Example" dateAdded="12/16/26" cards={[{ id: 'a', label: 'Japanese recall', interval: '3 days', suspended: true, flagged: false }]} onClose={noop} onFlag={() => true} onSuspend={() => true} onReset={() => true} />)
   check('Progress dialog shows interval and creation date', ['Study Progress', '3 days', '12/16/26'].every(value => progress.includes(value)))
   check('Suspended card has Resume and reset controls', ['Suspended', 'Resume', 'Reset progress'].every(value => progress.includes(value)))
+  const typedProps = { prompt: 'Prompt', answer: 'Correct spelling', onChange: noop, onSubmit: noop, onNext: noop, actions: { flagged: false, onFlag: noop, onEdit: noop } }
+  const draft = renderToStaticMarkup(<TypedAnswerCard {...typedProps} response={{ text: 'draft', result: null }} />)
+  check('Typed prompt cannot be manually flipped', draft.includes('study-flashcard-passive') && !draft.includes('study-flashcard-revealed') && !draft.includes('aria-pressed="false" aria-label="Recall'))
+  check('Check Answer uses secondary button styling', draft.includes('secondary-button study-typed-check'))
+  const correct = renderToStaticMarkup(<TypedAnswerCard {...typedProps} response={{ text: 'correct', result: 'correct' }} />)
+  check('Correct submission reveals card and highlights input', correct.includes('study-flashcard-revealed') && correct.includes('study-typed-correct') && !correct.includes('study-typed-feedback'))
+  const wrong = renderToStaticMarkup(<TypedAnswerCard {...typedProps} response={{ text: 'wrong', result: 'incorrect' }} />)
+  check('Incorrect submission reveals card and highlights input', wrong.includes('study-flashcard-revealed') && wrong.includes('study-typed-incorrect') && wrong.toLowerCase().includes('readonly'))
+  const mcq = renderToStaticMarkup(<MultipleChoiceCard question={{ correctId: 'a', choices: [{ id: 'a', label: 'A', keys: ['a'] }, { id: 'b', label: 'B', keys: ['b'] }] }} prompt="Prompt" selected={null} onSelect={noop} actions={{ flagged: true, onFlag: noop, onEdit: noop }} />)
+  check('MCQ exposes independent flag and edit actions', mcq.includes('Remove flashcard flag') && mcq.includes('Edit vocabulary') && mcq.includes('study-mcq-prompt-with-actions'))
+  const results = renderToStaticMarkup(<StudyCompletion format="mcq" terms={0} cardsStudied={0} correct={2} incorrect={1} unanswered={3} onBack={noop} onRestart={noop} onSwitch={noop} />)
+  check('MCQ completion renders unanswered statistic', results.includes('>3</strong><span>Unanswered</span>'))
+  const retryProps = { terms: 0, cardsStudied: 0, correct: 2, incorrect: 1, unanswered: 0, onBack: noop, onRestart: noop, onSwitch: noop, onRetry: noop }
+  const retryMcq = renderToStaticMarkup(<StudyCompletion {...retryProps} format="mcq" />)
+  check('MCQ retry button names incorrect count', retryMcq.replace(/<!--.*?-->/g, '').includes('Retry 1 incorrect answer'))
+  const retryTyped = renderToStaticMarkup(<StudyCompletion {...retryProps} format="typed" incorrect={2} retryRound={2} />)
+  check('Typed retry completion labels round and full restart', ['Retry 2 complete!', 'Retry 2 incorrect answers', 'Restart full session'].every(text => retryTyped.includes(text) || retryTyped.replace(/<!--.*?-->/g, '').includes(text)))
+  const noMisses = renderToStaticMarkup(<StudyCompletion {...retryProps} format="typed" incorrect={0} unanswered={1} retryRound={1} />)
+  check('No retry for unanswered-only and no false success', !noMisses.includes('Retry 0 incorrect') && !noMisses.includes('answered correctly!'))
+  const allCorrect = renderToStaticMarkup(<StudyCompletion {...retryProps} format="mcq" incorrect={0} retryRound={1} />)
+  check('All correct retry message', allCorrect.includes('All cards in this retry round answered correctly!'))
+  const flash = renderToStaticMarkup(<StudyCompletion {...retryProps} format="flashcards" />)
+  check('Flashcards do not show quiz retry', !flash.replace(/<!--.*?-->/g, '').includes('Retry 1 incorrect answer'))
   return { passed, failed }
 }

@@ -1,5 +1,5 @@
 export type StudyMode = 'practice' | 'review'
-export type StudyFormat = 'flashcards' | 'mcq'
+export type StudyFormat = 'flashcards' | 'mcq' | 'typed'
 export type StudyRating = 'again' | 'hard' | 'good' | 'easy'
 export const STUDY_RATINGS = ['again', 'hard', 'good', 'easy'] as const
 export interface StudyAdapter<Entry, Card, Direction extends string> {

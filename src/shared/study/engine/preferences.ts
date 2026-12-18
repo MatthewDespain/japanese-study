@@ -7,7 +7,7 @@ export interface StudyPreferences<D extends string, S extends string> extends St
 export function normalizeStudyPreferences<D extends string, S extends string>(raw: unknown, defaults: StudyPreferences<D,S>, directions: readonly D[], sorts: readonly S[]): StudyPreferences<D,S> {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
   const selected = Array.isArray(value.directions) ? directions.filter(d => (value.directions as unknown[]).includes(d)) : []
-  return { format: value.format === 'mcq' || value.format === 'flashcards' ? value.format : defaults.format,
+  return { format: value.format === 'mcq' || value.format === 'flashcards' || value.format === 'typed' ? value.format : defaults.format,
     directions: selected.length ? selected : defaults.directions,
     shuffle: typeof value.shuffle === 'boolean' ? value.shuffle : defaults.shuffle,
     sort: sorts.find(s => s === value.sort) ?? defaults.sort,

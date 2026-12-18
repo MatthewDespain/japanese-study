@@ -4,6 +4,7 @@ import type { FolderNode } from '../../../../shared/folders/types'
 import type { FolderMembership } from '../../folders/types/folder'
 import type { VocabularyWord, VocabularyCard, CardDirection } from '../../types/vocab'
 import { getSelectedFolderWords } from '../../folders/utils/vocabularyFolderMembership'
+import { vocabularyPracticeDirections } from './vocabularyStudyPreferences'
 import { vocabularyStudyAdapter } from './vocabularyStudyAdapter'
 
 export function getVocabularyStudyPool(options: {
@@ -17,7 +18,7 @@ export function getVocabularyStudyPool(options: {
   now: number
 }) {
   const { words, cards, nodes, memberships, selectedFolderIds, mode, settings, now } = options
-  const effective = effectiveStudySettings(mode, settings)
+  const effective = effectiveStudySettings(mode, mode === 'practice' ? { ...settings, directions: vocabularyPracticeDirections(settings) } : settings)
   const selectedEntryIds = new Set(getSelectedFolderWords(selectedFolderIds, nodes, words, memberships).map(word => word.id))
   return { settings: effective, cards: getEligibleCards({ entries: words, cards, selectedEntryIds,
     directions: effective.directions, mode, now, adapter: vocabularyStudyAdapter }) }

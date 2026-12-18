@@ -1,3 +1,4 @@
+import { incorrectStudyIds } from './retry'
 import { submitStudyChoice, studyChoiceResult } from './multipleChoice'
 import type { MultipleChoiceQuestion } from './multipleChoice'
 
@@ -19,13 +20,26 @@ export function answerRememberedQuestion(history: QuizHistory, key: string, id: 
   return selected === null ? history : new Map(history).set(key, { ...item, selected })
 }
 
-export function quizHistoryScore(history: QuizHistory) {
+export function quizHistoryScore(history: QuizHistory, keys?: readonly string[]) {
   let attempted = 0, correct = 0
-  for (const item of history.values()) {
-    if (!item.question) continue
+  for (const key of keys ? new Set(keys) : history.keys()) {
+    const item = history.get(key)
+    if (!item?.question) continue
     const result = studyChoiceResult(item.question, item.selected)
     if (result !== null) attempted++
     if (result === 'correct') correct++
   }
   return { attempted, correct }
+}
+
+/** Unanswered includes every selected card with no submitted quiz response. */
+export function unansweredStudyCount(ids: readonly string[], attempted: number): number {
+  return Math.max(0, new Set(ids).size - attempted)
+}
+
+export function incorrectQuizIds(history: QuizHistory, ids: readonly string[], keyFor: (id: string) => string = id => id): string[] {
+  return incorrectStudyIds(ids, id => {
+    const item = history.get(keyFor(id))
+    return item?.question ? studyChoiceResult(item.question, item.selected) : null
+  })
 }

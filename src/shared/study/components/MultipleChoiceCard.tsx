@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react'
+import StudyCardActions from './StudyCardActions'
+import type { StudyCardActionProps } from './StudyCardActions'
 import type { MultipleChoiceQuestion, StudyChoice } from '../engine/multipleChoice'
 import { studyChoiceResult } from '../engine/multipleChoice'
 
-export default function MultipleChoiceCard({ question, prompt, selected, onSelect, answerLanguage, renderChoice }: { question: MultipleChoiceQuestion; prompt: ReactNode; selected: string | null; onSelect: (id: string) => void; answerLanguage?: string; renderChoice?: (choice: StudyChoice) => ReactNode }) {
+export default function MultipleChoiceCard({ question, prompt, selected, onSelect, answerLanguage, renderChoice, actions }: { question: MultipleChoiceQuestion; prompt: ReactNode; selected: string | null; onSelect: (id: string) => void; answerLanguage?: string; renderChoice?: (choice: StudyChoice) => ReactNode; actions?: StudyCardActionProps }) {
   const result = studyChoiceResult(question, selected)
   return <div className="study-mcq">
-    <div className="study-mcq-prompt study-card-content">{prompt}</div>
+    <div className="study-flashcard-shell study-mcq-managed-prompt">
+      <div className={`study-mcq-prompt study-card-content${actions ? ' study-mcq-prompt-with-actions' : ''}`}>{prompt}</div>
+      {actions && <StudyCardActions {...actions} />}
+    </div>
     <div className="study-mcq-options" role="group" aria-label="Answer choices">
       {question.choices.map((choice, index) => <button type="button" key={choice.id} disabled={result !== null} className={`study-mcq-option${result && choice.id === question.correctId ? ' study-mcq-correct' : result && choice.id === selected ? ' study-mcq-incorrect' : ''}`} onClick={() => onSelect(choice.id)}>
         <kbd>{index+1}</kbd><span lang={answerLanguage}>{renderChoice ? renderChoice(choice) : choice.label}</span>{result && choice.id === question.correctId && <span className="study-mcq-mark">✓</span>}{result === 'incorrect' && choice.id === selected && <span className="study-mcq-mark">✕</span>}

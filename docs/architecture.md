@@ -230,3 +230,21 @@ The shared StudyProgressDialog accepts presentation-only card summaries and pers
 `LibrarySortControls` provides a generic sorting toolbar and optional flagged-only filter. `summarizeCardSort` indexes independent recall metadata by entry; scheduling sorts use the earliest due timestamp or shortest interval among active cards, with missing values last in either direction. Flags include suspended cards. Existing Japanese, English, part-of-speech and folder comparators remain available in the toolbar.
 
 `countFolderItems` rolls distinct item IDs through valid ancestor paths. Vocabulary builds the input from `eligibleVocabularyReviews` and existing folder assignment rules. Review-only counts reflect current eligibility independent of folder selection and update on the existing live clock. Counts across sibling/root branches are not additive where memberships overlap; daily allowances are checked but not reserved per candidate. No storage or scheduling writes occur.
+
+### F.6E.4 — Typed Answer Practice
+
+The shared `typedAnswer` engine owns immutable draft/first-submission history, exact normalized matching, scoped scores and the Enter/IME guard. `useTypedAnswer` keeps this history in memory, keyed by card ID and reset epoch. `TypedAnswerCard` renders the prompt, controls, and feedback without exposing the answer before submission. Feature adapters provide accepted answers; Vocabulary accepts the stored spelling and the complete validated furigana reading (including okurigana), never guesses a reading or accepts romaji. Typed Answer uses only Japanese recall; the saved direction preference remains intact for other formats. Switching into or out of Typed Answer restarts Practice, and editing clears cached results to avoid scoring stale content. Previous/Go back retain responses; skipped questions are shown separately from incorrect answers. No study activity is saved to review history or scheduling state. Manual flag and edit actions use the existing persistent operations. Incorrect-answer retry remains F.6E.5.
+
+### F.6E.4.1 — Practice interaction refinements
+
+- All format changes trigger the shared entry motion, with reduced-motion CSS retained.
+- Enter advances Practice; a nonblank typed draft first submits, then Enter/Right Arrow advances from the read-only response. Blank Enter skips; IME and modified/repeated key events are guarded. Review has no next shortcut.
+- Typed answers use the shared non-interactive card rotor and input-level result colors; the answer cannot be manually revealed.
+- MCQ question cards use the shared Flag/Edit controls. MCQ scores use the active queue, and unanswered counts include unsubmitted cards (including fallback cards without a quiz response).
+- No changes to scheduler, review persistence or storage schemas.
+
+### F.6E.5 — Incorrect-answer retry rounds
+
+- Shared `study/engine/retry.ts` selects unique incorrect card IDs, intersects retry scopes with eligible Practice cards, and starts/restarts rounds with a new response-history epoch. MCQ and typed histories supply incorrect IDs without storing persistent results.
+- A completed MCQ or Typed Answer round can retry only its submitted incorrect answers. Unanswered cards (including MCQ fallback flashcards) are excluded. Each retry is independently scored; repeated retries narrow to the latest missed subset. Go back preserves the active round. Restart restores the full currently selected pool; format/direction changes exit retry mode. Folder changes intersect the retry scope with the current selection. MCQ distractors still use the full vocabulary pool.
+- Retry controls and round labels are shared. No scheduling, daily allowance, persistent history or metadata changes are made by retrying. Regression runner: 26 new pure assertions and five additional UI rendering assertions.
