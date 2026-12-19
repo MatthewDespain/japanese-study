@@ -1,4 +1,4 @@
-import { useId, useRef } from 'react'
+import { useId, useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import StudyCard from './StudyCard'
 import type { StudyCardActionProps } from './StudyCardActions'
@@ -20,6 +20,22 @@ export default function TypedAnswerCard({ prompt, answer, response, onChange, on
   const composing = useRef(false)
   const submitted = response.result !== null
   const canSubmit = !submitted && !!normalizeTypedAnswer(response.text)
+  // StudyWindow remounts this component on navigation. Restore the caret only
+  // for an unanswered card; submitted responses stay read-only and unfocused.
+  useLayoutEffect(() => {
+    const input = inputRef.current
+    if (!input) return
+    if (submitted) {
+      if (document.activeElement === input) input.blur()
+    } else if (!document.querySelector('dialog[open], [aria-modal="true"]')) {
+      input.focus({ preventScroll: true })
+    }
+  }, [submitted])
+  function submit() {
+    if (composing.current || !canSubmit) return
+    onSubmit()
+    inputRef.current?.blur()
+  }
   return <div className="study-typed-answer">
     <StudyCard prompt={prompt} answer={answer} questionLabel="Recall the Japanese word" revealed={submitted} actions={actions} />
     <div className="study-typed-input-row">
@@ -32,10 +48,10 @@ export default function TypedAnswerCard({ prompt, answer, response, onChange, on
         onKeyDown={event => {
           if (composing.current) return
           const action = typedInputAction(event.nativeEvent, response)
-          if (action === 'submit') { event.preventDefault(); onSubmit() }
+          if (action === 'submit') { event.preventDefault(); submit() }
           if (action === 'next') { event.preventDefault(); onNext() }
         }} />
-      <button type="button" className="secondary-button study-typed-check" disabled={!canSubmit} onClick={() => { if (!composing.current && canSubmit) { onSubmit(); inputRef.current?.focus() } }}>Check Answer <kbd className="study-keycap">Enter</kbd></button>
+      <button type="button" className="secondary-button study-typed-check" disabled={!canSubmit} onClick={event => { if (!composing.current && canSubmit) { submit(); event.currentTarget.blur() } }}>Check Answer <kbd className="study-keycap">Enter</kbd></button>
     </div>
     <span id={`${inputId}-result`} className="study-mcq-announcement" role="status">{submitted ? response.result === 'correct' ? 'Correct!' : 'Incorrect. Correct answer shown on card.' : ''}</span>
   </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { Plus, Upload } from 'lucide-react'
 import { useFolderNotice } from '../../../../shared/folders/useFolderNotice'
@@ -71,7 +71,27 @@ export default function VocabLibrary({
     onDragStart: () => context.close(false), onNotice: publishNotice, onBlocked: onBulkManagementBlocked
   })
   const dialogOpen = Boolean(entryDialogs.form || entryDialogs.importDialog || deletion.review || drag.confirmation || progressWord)
-  const { menu } = context
+  const { menu, close: closeMenu } = context
+  const { selectedCount, clearSelection } = view.selection
+
+  // Capture Escape even when a toolbar field or dropdown consumes the event.
+  // Modal dialogs and IME composition keep their own Escape behavior.
+  useEffect(() => {
+    function onEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 || dialogOpen ||
+          document.querySelector('dialog[open], [aria-modal="true"]')) return
+      if (!selectedCount && !menu) return
+      clearSelection()
+      if (menu) closeMenu(false)
+      const focused = document.activeElement
+      if (focused instanceof HTMLElement && focused.matches('.library-table, .library-table tbody tr[data-entry-id]')) {
+        event.preventDefault()
+        focused.blur()
+      }
+    }
+    window.addEventListener('keydown', onEscape, true)
+    return () => window.removeEventListener('keydown', onEscape, true)
+  }, [dialogOpen, selectedCount, clearSelection, menu, closeMenu])
 
   function editFromTableCell(word: VocabularyWord, event: MouseEvent<HTMLTableRowElement>) {
     if (!(event.target instanceof Element) || !event.target.closest('[data-vocab-edit-cell]')) return false
@@ -84,7 +104,7 @@ export default function VocabLibrary({
     <section className="vocab-library">
       <div className="vocab-section-header">
         <div>
-          <h2>Vocabulary library</h2>
+          <h2>Vocabulary Library</h2>
           <p>Manage your vocabulary and study materials.</p>
         </div>
         <div className="vocab-library-actions vocab-library-header-actions">
@@ -147,8 +167,6 @@ export default function VocabLibrary({
               { value: 'createdAt', label: 'Date added' },
               { value: 'nextReview', label: 'Next review' },
               { value: 'interval', label: 'Current interval' },
-              { value: 'flagged', label: 'Flagged cards' },
-              { value: 'partOfSpeech', label: 'Part of speech' },
               { value: 'folders', label: 'Folders' }
             ]} />
           {view.hasFilters && <button type="button" className="secondary-button" onClick={view.clearFilters}>Clear filters</button>}

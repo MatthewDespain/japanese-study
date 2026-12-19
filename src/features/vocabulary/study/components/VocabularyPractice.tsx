@@ -4,6 +4,8 @@ import { useTypedAnswer } from '../../../../shared/study/hooks/useTypedAnswer'
 import { vocabularyAcceptedAnswers } from '../adapters/vocabularyTypedAnswer'
 import type { StudyFormat } from '../../../../shared/study/types/study'
 import VocabularyStudyEdit from './VocabularyStudyEdit'
+import VocabularyStudyProgress from '../../library/components/VocabularyStudyProgress'
+import type { CardManagementActions } from '../../../../shared/study/components/StudyProgressDialog'
 import type { StudyEdit } from './VocabularyStudyEdit'
 import { isCardFlagged } from '../../../../shared/study/metadata/cardMetadata'
 import { Maximize, Minimize, Shuffle, RotateCcw } from 'lucide-react'
@@ -35,12 +37,14 @@ import { getVocabularyStudyPool } from '../adapters/vocabularyStudyPool'
 import { directions, normalizeVocabularyPreferences, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
 
 const expansionStorage = createFolderExpansionStorage({ key: 'japanese-study-vocabulary-practice-expansion-v1', defaultIds: ROOT_FOLDER_IDS })
-export default function VocabularyPractice({ words, cards, onFlag, onUpdate, storageBlocked }: { words: VocabularyWord[]; cards: VocabularyCard[]; onFlag: (id: string, flagged: boolean) => boolean; onUpdate: StudyEdit; storageBlocked: boolean }) {
+export default function VocabularyPractice({ words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
   const folders = useFolders()
   const [editId, setEditId] = useState<string | null>(null)
+  const [progressId, setProgressId] = useState<string | null>(null)
   const [editRevision, setEditRevision] = useState(0)
   const [actionError, setActionError] = useState('')
   const editingWord = words.find(word => word.id === editId)
+  const progressWord = words.find(word => word.id === progressId)
   const selection = useFolderSelection(folders.nodes)
   const { preferences, update, storageError } = useStudyPreferences('japanese-study-vocabulary-practice-settings-v1', normalizeVocabularyPreferences)
   const fullscreen = useStudyFullscreen()
@@ -81,7 +85,8 @@ export default function VocabularyPractice({ words, cards, onFlag, onUpdate, sto
   const cardActions = card && word ? {
     flagged: isCardFlagged(card), disabled: storageBlocked || !!folders.error,
     onFlag: () => setActionError(onFlag(card.id, !isCardFlagged(card)) ? '' : 'Unable to save flashcard flag.'),
-    onEdit: () => { setActionError(''); setEditId(word.id) }
+    onEdit: () => { setActionError(''); setEditId(word.id) },
+    onProgress: () => { setActionError(''); setProgressId(word.id) }
   } : undefined
   const presentation = typed && content ? <TypedAnswerCard prompt={content.prompt} answer={content.answer} response={typedQuiz.response} onChange={typedQuiz.change} onSubmit={() => { typedQuiz.submit(); controller.markStudied() }} onNext={controller.next} actions={cardActions} /> : question && content ? <MultipleChoiceCard actions={cardActions} question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
     const entry = wordsById.get(choice.id)
@@ -96,7 +101,7 @@ export default function VocabularyPractice({ words, cards, onFlag, onUpdate, sto
   }
   const settings = <StudySettingsPanel storageError={storageError}>
     <label>Answer in<select disabled={typed} value={typed ? 'japanese-recall' : preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={e => { const value = e.target.value; update({...preferences,directions:value === 'mixed' ? directions : directions.filter(d => d === value)}) }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
-    <label>Study format<select value={preferences.format} onChange={e => changeFormat(e.target.value === 'typed' ? 'typed' : e.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed Answer</option></select></label>
+    <label>Study format<select value={preferences.format} onChange={e => changeFormat(e.target.value === 'typed' ? 'typed' : e.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed answer</option></select></label>
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={e => update({...preferences,alwaysShowReading:e.target.checked})} /> Show furigana <kbd className="study-keycap" title="Hold Ctrl to temporarily show furigana">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>
   </StudySettingsPanel>
@@ -104,7 +109,7 @@ export default function VocabularyPractice({ words, cards, onFlag, onUpdate, sto
   const missedIds = typed ? typedQuiz.incorrectIds : quiz.incorrectIds(controller.session.queue, id => `${id}:mcq`)
   const completion = <StudyCompletion retryRound={controller.retryRound} onRetry={preferences.format !== 'flashcards' && missedIds.length ? () => controller.retry(missedIds) : undefined} format={preferences.format} terms={counts.terms} cardsStudied={counts.cards} onBack={controller.goBack} correct={typed ? typedQuiz.correct : quiz.correct} incorrect={typed ? typedQuiz.incorrect : quiz.attempted - quiz.correct} unanswered={preferences.format === 'flashcards' ? undefined : unansweredStudyCount(controller.session.queue, typed ? typedQuiz.attempted : quiz.attempted)} onRestart={controller.restart} onSwitch={() => changeFormat(preferences.format === 'flashcards' ? 'mcq' : 'flashcards')} />
   return <section className={`vocab-library study-practice${fullscreen.active ? ' study-expanded' : ''}`}>
-    <div className="vocab-section-header"><div><h2>Vocabulary practice</h2><p>Study selected vocabulary regardless of its review schedule.</p></div><div className="study-header-actions"><button type="button" className="secondary-button" disabled={!orderedIds.length} onClick={controller.restart}><RotateCcw size={15} /> {controller.retryRound ? 'Restart full session' : 'Restart'}</button><button type="button" className="secondary-button study-expand-button" aria-pressed={fullscreen.active} onClick={fullscreen.toggle}>{fullscreen.active ? <Minimize size={17} /> : <Maximize size={17} />}{fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}</button></div></div>
+    <div className="vocab-section-header"><div><h2>Vocabulary Practice</h2><p>Study selected vocabulary regardless of its review schedule.</p></div><div className="study-header-actions"><button type="button" className="secondary-button" disabled={!orderedIds.length} onClick={controller.restart}><RotateCcw size={15} /> {controller.retryRound ? 'Restart full session' : 'Restart'}</button><button type="button" className="secondary-button study-expand-button" aria-pressed={fullscreen.active} onClick={fullscreen.toggle}>{fullscreen.active ? <Minimize size={17} /> : <Maximize size={17} />}{fullscreen.active ? 'Exit fullscreen' : 'Fullscreen'}</button></div></div>
     {actionError && <div className="error-notice" role="alert">{actionError}</div>}
     {folders.error && <div className="error-notice" role="alert">{folders.error}</div>}
     <LibraryLayout folderPaneId="vocab-practice-folder-pane" folderPane={<StudyFolderExplorer nodes={folders.nodes} selection={selection} expansionStorage={expansionStorage} />}>
@@ -112,6 +117,7 @@ export default function VocabularyPractice({ words, cards, onFlag, onUpdate, sto
         <StudyWindow title={controller.retryRound ? `Retry ${controller.retryRound}` : undefined} cardActions={cardActions} canReveal={!typed && !question} controller={controller} content={content} presentation={presentation} completion={completion} navigationStatus={(typed || preferences.format === 'mcq') && <span className="study-mcq-score" role="status">{typed ? typedQuiz.correct : quiz.correct} correct / {typed ? typedQuiz.attempted : quiz.attempted} answered</span>} controls={settings} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No vocabulary cards match the selected folders.'} />
       </div>
     </LibraryLayout>
+    {progressWord && <VocabularyStudyProgress word={progressWord} cards={cards} onFlag={onFlag} onSuspend={onSuspend} onReset={onReset} onClose={() => setProgressId(null)} />}
     {editingWord && <VocabularyStudyEdit word={editingWord} words={words} folders={folders} onUpdate={onUpdate} onClose={() => setEditId(null)} onSaved={() => { setEditRevision(value => value + 1); if (controller.session.revealed) controller.toggleAnswer() }} />}
   </section>
 }

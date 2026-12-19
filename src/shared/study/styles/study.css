@@ -104,7 +104,9 @@
 .study-completion-back { position: absolute; right: 20px; bottom: 16px; }
 
 /* F.6A — Review foundation; rating controls are introduced in F.6B. */
-.study-review-foundation { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.study-review-controls { container-type: inline-size; }
+.study-review-foundation { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.study-review-undo { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .study-review-foundation p { flex: 1; min-width: 180px; color: var(--color-text-secondary); font-size: 13px; }
 .study-review-shuffle { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--color-primary); font-size: 13px; }
 
@@ -118,7 +120,7 @@
 .study-review-rating-easy { background: #35688f; }
 .study-review-rating:hover { filter: brightness(.93); }
 .study-review-rating:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.study-review-foundation > span { color: var(--color-text-secondary); font-size: 13px; }
+.study-review-undo > span { color: var(--color-text-secondary); font-size: 13px; }
 @media (max-width: 550px) { .study-review-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* F.6C — Review completion and live waiting states. */
@@ -157,11 +159,24 @@
 
 /* F.6.5 — match Practice reveal sizing and align Review furigana. */
 .study-review-answer { display: flex; justify-content: center; }
-.study-review-furigana { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; margin-left: auto; }
+.study-review-furigana { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; justify-self: end; min-width: 0; }
+@container (max-width: 480px) {
+  .study-review-foundation { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .study-review-answer { grid-column: 1 / -1; grid-row: 1; }
+  .study-review-answer:empty { display: none; }
+}
 
 /* F.6E.2 — shared card management controls remain outside the flip rotor. */
 .study-flashcard-shell { position: relative; min-width: 0; }
 .study-card-actions { position: absolute; top: 12px; right: 12px; z-index: 2; display: flex; gap: 6px; }
+/* Parallel rotor keeps controls on the rotating faces without nesting buttons. */
+.study-card-action-perspective { position: absolute; inset: 0; perspective: 1400px; pointer-events: none; z-index: 2; }
+.study-card-action-rotor { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 320ms ease; }
+.study-card-action-rotor-revealed { transform: rotateX(180deg); }
+.study-card-action-face { position: absolute; inset: 0; backface-visibility: hidden; pointer-events: none; }
+.study-card-action-back { transform: rotateX(180deg); }
+.study-card-action-face:not([inert]) .study-card-actions { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { .study-card-action-rotor { transition: none; } }
 .study-card-action.secondary-button { width: 34px; height: 34px; padding: 0; justify-content: center; }
 .study-card-action.study-card-flagged { color: #a23537; border-color: #a23537; }
 .study-flashcard-with-actions .study-card-face { padding-top: 54px; padding-bottom: 54px; }
@@ -188,3 +203,89 @@
 .study-typed-input-row input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
 .study-typed-input-row input.study-typed-correct { background: #e2eee5; color: #315c48; border-color: #52796f; }
 .study-typed-input-row input.study-typed-incorrect { background: #f8e7e6; color: #a23537; border-color: #a23537; }
+
+/* Pre-F.7.3 — normal-mode height shared by Practice and Review.
+   Edit this value to resize normal cards without changing fullscreen. */
+:root {
+  --study-normal-height: 440px;
+}
+.study-review:not(.study-expanded) .study-flashcard {
+  min-height: var(--study-normal-height);
+}
+
+/* One Practice height budget, shared by all formats.
+   MCQ and Typed answer spend part of the budget on their answer controls. */
+.study-practice-window {
+  --study-practice-height: var(--study-normal-height);
+  --study-practice-option-height: 68px;
+  --study-practice-option-gap: 10px;
+  --study-practice-answer-gap: 14px;
+  container-type: inline-size;
+}
+.study-expanded .study-practice-window {
+  --study-practice-height: max(340px, 55vh);
+}
+.study-practice-window .study-card-entry {
+  --study-practice-layout-height: var(--study-practice-height);
+  height: var(--study-practice-layout-height);
+}
+.study-practice-window .study-card-entry > .study-flashcard-shell,
+.study-practice-window .study-mcq,
+.study-practice-window .study-typed-answer,
+.study-practice-window .study-mcq-fallback {
+  height: 100%;
+  min-height: 0;
+}
+.study-practice-window .study-mcq,
+.study-practice-window .study-typed-answer {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--study-practice-answer-gap);
+}
+.study-practice-window .study-mcq-fallback { grid-template-rows: auto minmax(0, 1fr); }
+.study-practice-window .study-flashcard-shell { min-height: 0; }
+.study-practice-window .study-flashcard,
+.study-practice-window .study-mcq-prompt {
+  height: 100%;
+  min-height: 0;
+}
+.study-practice-window .study-card-rotor {
+  height: 100%;
+  min-height: 0;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.study-practice-window .study-card-face {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.study-practice-window .study-card-content {
+  min-height: 0;
+  overflow: auto;
+}
+/* Keep the smaller prompts readable without increasing the session height. */
+.study-practice-window .study-mcq-prompt { padding-bottom: 36px; }
+.study-practice-window .study-mcq-prompt.study-mcq-prompt-with-actions { padding-top: 48px; }
+.study-practice-window .study-mcq-prompt .study-japanese { font-size: clamp(28px, 4vw, 44px); }
+.study-practice-window .study-mcq-prompt .study-answer-main { font-size: clamp(24px, 3vw, 36px); }
+.study-practice-window .study-typed-answer .study-card-face { padding-bottom: 48px; }
+.study-practice-window .study-mcq-options { gap: var(--study-practice-option-gap); }
+.study-practice-window .study-mcq-option {
+  height: var(--study-practice-option-height);
+  min-height: 0;
+  overflow: auto;
+}
+.study-practice-window .study-navigation,
+.study-practice-window .study-navigation-center { min-height: 42px; }
+.study-practice-window .study-navigation { align-items: start; }
+/* Four single-column choices need more room on narrow screens. All formats
+   share the same responsive budget rather than squeezing the prompt to zero. */
+@media (max-width: 650px) {
+  .study-practice-window .study-card-entry { --study-practice-layout-height: max(var(--study-practice-height), 500px); }
+}
+@container (max-width: 420px) {
+  .study-practice-window .study-card-entry { --study-practice-layout-height: max(var(--study-practice-height), 500px); }
+  .study-practice-window .study-mcq-options { grid-template-columns: minmax(0, 1fr); }
+  .study-practice-window .study-navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-practice-window .study-navigation-center { grid-column: 1 / -1; grid-row: 1; }
+  .study-practice-window .study-navigation .study-step-button { width: 100%; }
+}

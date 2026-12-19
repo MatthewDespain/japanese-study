@@ -23,13 +23,13 @@ export default function StudyWindow({ controller, content, emptyMessage, title =
   const total = session.queue.length
   if (controller.finished && completion) return <div className="study-window">{completion}{controls}</div>
   return (
-    <div className="study-window">
+    <div className="study-window study-practice-window">
       <div className="study-progress-header">
         <h3>{title}</h3>
         <span role="status">{index + 1} of {total} cards</span>
       </div>
       <progress className="study-progress" aria-label="Current card position" value={index + 1} max={Math.max(total, 1)} />
-      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.motion ? controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next' : ''}`}>{presentation ?? <StudyCard {...content} actions={cardActions} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
+      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next'}`}>{presentation ?? <StudyCard {...content} actions={cardActions} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
         <div className="study-empty" role="status"><strong>No cards available</strong><span>{emptyMessage}</span></div>
       )}
       <div className="study-navigation">

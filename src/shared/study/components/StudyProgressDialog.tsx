@@ -25,7 +25,7 @@ export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, 
     setError(saved ? '' : 'Unable to save this change. Check storage and try again.')
     return saved
   }
-  return <><ModalDialog title="Study Progress" onClose={onClose} actions={<button type="button" className="primary-button" onClick={onClose}>Close</button>}>
+  return <><ModalDialog title="Study progress" onClose={onClose} actions={<button type="button" className="primary-button" onClick={onClose}>Close</button>}>
     <div className="study-progress-entry">{entry}<small>Date added: {dateAdded}</small></div>
     {error && <p className="error-notice" role="alert">{error}</p>}
     {cards.length === 0 && <p>No flashcards available for this entry.</p>}
@@ -35,6 +35,6 @@ export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, 
       <div className="study-progress-detail-actions"><button type="button" className="secondary-button" onClick={() => apply(() => onSuspend(card.id, !card.suspended))}>{card.suspended ? <Play size={15} /> : <Pause size={15} />}{card.suspended ? 'Resume' : 'Suspend'}</button><button type="button" className="secondary-button" onClick={() => { setError(''); setResetId(card.id) }}><RotateCcw size={15} /> Reset progress</button></div>
     </section>)}</div>
   </ModalDialog>
-    {resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" onClick={() => { if (apply(() => onReset(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset {resetting.label.toLowerCase()} to a new flashcard. Historical reviews, flags and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
+    {resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" onClick={() => { if (apply(() => onReset(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset learning progress for this card, and the scheduling algorithm will start from the beginning. Historical reviews, flags, and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
   </>
 }

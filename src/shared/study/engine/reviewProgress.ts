@@ -8,6 +8,19 @@ export function recordReviewEncounter(history: readonly ReviewEncounter[], encou
 export function undoReviewEncounter(history: readonly ReviewEncounter[]): ReviewEncounter[] {
   return history.slice(0, -1)
 }
+/** The last displayed rating describes the latest submission, even after Undo.
+ * Keep it separate from committed encounters used for progress and statistics.
+ */
+export interface ReviewSessionActivity {
+  history: ReviewEncounter[]
+  lastRating: ReviewRating | null
+}
+export function recordReviewActivity(activity: ReviewSessionActivity, encounter: ReviewEncounter): ReviewSessionActivity {
+  return { history: recordReviewEncounter(activity.history, encounter), lastRating: encounter.rating }
+}
+export function undoReviewActivity(activity: ReviewSessionActivity): ReviewSessionActivity {
+  return { ...activity, history: undoReviewEncounter(activity.history) }
+}
 export function restoreReviewCard(session: StudySession, id: string): StudySession {
   return { queue: [id, ...session.queue.filter(item => item !== id)], currentId: id, revealed: true }
 }

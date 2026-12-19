@@ -324,7 +324,7 @@ export default function Vocab() {
 
       {activeTab === 'practice' && (
 
-        <VocabularyPractice words={words} cards={cards} onFlag={setCardFlag} onUpdate={updateWord} storageBlocked={reviewStorageBlocked || bulkManagementBlocked} />
+        <VocabularyPractice words={words} cards={cards} onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} storageBlocked={reviewStorageBlocked || bulkManagementBlocked} />
 
       )}
 
@@ -335,7 +335,7 @@ export default function Vocab() {
 
       {activeTab === 'review' && (
 
-        <VocabularyReview onFlag={setCardFlag} onUpdate={updateWord} managementBlocked={bulkManagementBlocked} data={reviewData} storageBlocked={reviewStorageBlocked} previewReview={previewReview} reviewCard={reviewCard} undoReview={undoReview} clearReviewUndo={clearReviewUndo} />
+        <VocabularyReview onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} managementBlocked={bulkManagementBlocked} data={reviewData} storageBlocked={reviewStorageBlocked} previewReview={previewReview} reviewCard={reviewCard} undoReview={undoReview} clearReviewUndo={clearReviewUndo} />
 
       )}
 

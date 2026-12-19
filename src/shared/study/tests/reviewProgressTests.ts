@@ -1,4 +1,4 @@
-import { getReviewProgress, formatReviewInterval, recordReviewEncounter, restoreReviewCard, undoReviewEncounter } from '../engine/reviewProgress'
+import { getReviewProgress, recordReviewActivity, undoReviewActivity, formatReviewInterval, recordReviewEncounter, restoreReviewCard, undoReviewEncounter } from '../engine/reviewProgress'
 import { reconcileReviewQueue } from '../engine/reviewQueue'
 import { createStudySession } from '../engine/session'
 
@@ -28,5 +28,17 @@ export function runReviewProgressTests() {
   check('Returning card extends total', getReviewProgress(first, due.queue).total === 4)
   check('Empty queue after rating is complete', getReviewProgress(repeated, []).total === 2)
   check('Undo restores denominator', getReviewProgress([], restored.queue).total === 3)
+  const activity = { history: [], lastRating: null }
+  const ratedA = recordReviewActivity(activity, { cardId: 'a', rating: 'again' })
+  const ratedB = recordReviewActivity(ratedA, { cardId: 'b', rating: 'easy' })
+  const undoneB = undoReviewActivity(ratedB)
+  check('Last displayed rating follows successful submissions', ratedA.lastRating === 'again' && ratedB.lastRating === 'easy')
+  check('Undo preserves latest rating rather than showing previous card', undoneB.lastRating === 'easy' && undoneB.history.length === 1 && undoneB.history[0].cardId === 'a')
+  const undoneFirst = undoReviewActivity(ratedA)
+  check('Undo first encounter preserves rating with empty history', undoneFirst.lastRating === 'again' && undoneFirst.history.length === 0)
+  const rerated = recordReviewActivity(undoneB, { cardId: 'b', rating: 'hard' })
+  check('Rerating restored card replaces display and records new encounter', rerated.lastRating === 'hard' && rerated.history.length === 2 && rerated.history[1].rating === 'hard')
+  check('Display does not inflate completed review count', getReviewProgress(undoneB.history, ['b','c']).reviewed === 1 && getReviewProgress(undoneFirst.history, ['a','b','c']).reviewed === 0)
+  check('Activity operations leave earlier snapshots intact', ratedB.history.length === 2 && ratedB.lastRating === 'easy' && activity.history.length === 0 && activity.lastRating === null)
   return { passed, failed }
 }

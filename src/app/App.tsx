@@ -1,4 +1,6 @@
 
+import { useEffect } from 'react'
+import { installEscapeFocusCleanup } from '../shared/navigation/escapeFocus'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Sidebar from '../layouts/Sidebar'
@@ -12,6 +14,7 @@ import Settings from '../features/settings/Settings'
 
 
 function App() {
+  useEffect(installEscapeFocusCleanup, [])
   return (
     <BrowserRouter>
       <div className="app-layout">

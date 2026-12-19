@@ -36,6 +36,7 @@ export default function LibraryTable<Entry, Field extends string>({
   getRowDragProps, onEntryActivate, onEntryMenu, onDeleteSelection
 }: LibraryTableProps<Entry, Field>) {
   function handleKeyDown(event: KeyboardEvent<HTMLTableElement>) {
+    if (event.defaultPrevented) return
     const target = event.target
     if (!(target instanceof HTMLElement)) return
     if (target !== event.currentTarget && !target.matches(ROW_SELECTOR)) return
@@ -56,6 +57,7 @@ export default function LibraryTable<Entry, Field extends string>({
     } else if (event.key === 'Escape') {
       event.preventDefault()
       selection.clearSelection()
+      target.blur()
     } else if (id && (event.key === ' ' || event.key === 'Enter')) {
       event.preventDefault()
       selection.selectRow(id, additive, event.shiftKey)

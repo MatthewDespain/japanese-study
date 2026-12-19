@@ -26,7 +26,8 @@
 .context-menu button small { color: var(--color-text-secondary); font-size: 10px; }
 .context-menu button:not(:disabled):hover, .context-menu button:focus-visible { background: var(--color-primary-light); outline: none; }
 .context-menu button:disabled { opacity: .4; cursor: default; }
-.context-menu button.context-menu-divider { border-top: 1px solid var(--color-border); border-radius: 0 0 4px 4px; }
+.context-menu button.context-menu-divider { position: relative; margin-top: 11px; }
+.context-menu button.context-menu-divider::before { content: ''; position: absolute; top: -7px; left: 5px; right: 5px; height: 1px; background: var(--color-border); pointer-events: none; }
 .context-menu button.context-menu-danger { color: var(--color-secondary); }
 .context-menu button.context-menu-danger:not(:disabled):hover,
 .context-menu button.context-menu-danger:focus-visible { background: #f9e8e8; }

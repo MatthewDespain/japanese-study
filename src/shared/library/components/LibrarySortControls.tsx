@@ -20,6 +20,6 @@ export default function LibrarySortControls<Field extends string>({ sort, option
       {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
     </select>
     <button type="button" className="secondary-button" aria-label={`Sort ${sort.direction === 'asc' ? 'descending' : 'ascending'}`} title={`Current order: ${sort.direction === 'asc' ? 'ascending' : 'descending'}`} onClick={onReverse}><Icon size={16} /></button>
-    {onFlaggedOnly && <label className="library-flagged-filter"><input type="checkbox" checked={flaggedOnly ?? false} onChange={event => onFlaggedOnly(event.target.checked)} /> Flagged only</label>}
+    {onFlaggedOnly && <label className="library-flagged-filter"><input type="checkbox" checked={flaggedOnly ?? false} onChange={event => onFlaggedOnly(event.target.checked)} /> Flagged</label>}
   </div>
 }

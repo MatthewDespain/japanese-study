@@ -24,7 +24,7 @@ export default function VocabularyContextMenu({ x, y, count, canManage, onEdit, 
       onClose={onClose}
       actions={[
         { label: 'Edit vocabulary', icon: Pencil, disabled: count !== 1 || !canManage, onSelect: onEdit },
-        { label: 'Study Progress', icon: ChartNoAxesCombined, disabled: count !== 1 || !canManage, onSelect: onProgress },
+        { label: 'Study progress', icon: ChartNoAxesCombined, disabled: count !== 1 || !canManage, onSelect: onProgress },
         {
           label: 'Select all displayed', icon: CheckSquare, onSelect: onSelectAll, shortcut: 'Ctrl+A', divider: true,
           matchesShortcut: event => (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a'
