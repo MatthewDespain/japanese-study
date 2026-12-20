@@ -1,5 +1,7 @@
 
 import { toHiragana, toRomaji } from 'wanakana'
+import { getPlainReading } from './plainReading'
+export { getPlainReading } from './plainReading'
 
 export interface FuriganaSegment {
   text: string
@@ -10,12 +12,6 @@ const KANJI = /^[\p{Script=Han}々〆]$/u
 
 const KANA =
   /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u
-
-export function getPlainReading(
-  furigana: string
-): string {
-  return furigana.replace(/[[\]]/g, '')
-}
 
 export function getRomaji(
   furigana: string

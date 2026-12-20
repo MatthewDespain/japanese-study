@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { CUSTOM_CONTENT_FOLDER_ID } from './types'
 import type { CustomFolder, FolderData } from './types'
 import type { FolderStorage } from './storage'
@@ -34,7 +34,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
 
   const dataRef = useRef(data)
 
-  const nodes = buildNodes(data.folders)
+  const nodes = useMemo(() => buildNodes(data.folders), [buildNodes, data.folders])
 
 
   // ========================================

@@ -2,6 +2,11 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Vocabulary sorting equivalence', '/src/features/vocabulary/library/tests/vocabularySortTests.ts', 'runVocabularySortTests', 18],
+  ['Shared search index', '/src/shared/library/tests/searchIndexTests.ts', 'runSearchIndexTests', 10],
+  ['Vocabulary search index equivalence', '/src/features/vocabulary/library/tests/vocabularySearchIndexTests.ts', 'runVocabularySearchIndexTests', 27],
+  ['Shared folder membership indexing', '/src/features/vocabulary/folders/tests/membershipIndexTests.ts', 'runMembershipIndexTests', 26],
+  ['Vocabulary benchmark fixtures and operations', '/src/features/vocabulary/benchmarks/vocabularyFixtureTests.ts', 'runVocabularyFixtureTests', 24],
   ['Shared revisioned storage boundary', '/src/shared/storage/tests/revisionedStoreTests.ts', 'runRevisionedStoreTests', 22],
   ['Shared incorrect-answer retry rounds', '/src/shared/study/tests/retryTests.ts', 'runRetryTests', 26],
   ['Shared Typed Answer history and validation', '/src/shared/study/tests/typedAnswerTests.ts', 'runTypedAnswerTests', 36],

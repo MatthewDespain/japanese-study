@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import type {
   FolderNode
@@ -21,18 +21,10 @@ export function useFolderSelection(
   const [navigatedFolder, setNavigatedFolder] =
     useState<string | null>(null)
 
-  const validIds = new Set(
-    nodes.map(node => node.id)
-  )
-
-  const selectedIds =
-    selection === null
-
-      ? nodes.map(node => node.id)
-
-      : selection.filter(
-          id => validIds.has(id)
-        )
+  const validIds = useMemo(() => new Set(nodes.map(node => node.id)), [nodes])
+  const selectedIds = useMemo(() => selection === null
+    ? nodes.map(node => node.id)
+    : selection.filter(id => validIds.has(id)), [nodes, selection, validIds])
 
   const currentFolderId =
     navigatedFolder &&

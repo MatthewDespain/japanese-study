@@ -1,0 +1,575 @@
+{
+  "schemaVersion": 1,
+  "adapter": "vocabulary",
+  "profile": "core",
+  "generatedAt": "2026-12-20T01:10:07.423Z",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCPUs": 5,
+    "timezone": "UTC"
+  },
+  "options": {
+    "sizes": [
+      100,
+      1000,
+      5000,
+      10000
+    ],
+    "seed": 42,
+    "history": 5,
+    "runs": 5,
+    "warmups": 1,
+    "suite": "all",
+    "core": true,
+    "includeExpensive": true
+  },
+  "datasets": [
+    {
+      "size": 100,
+      "generationMs": 6.956700000000012,
+      "summary": {
+        "words": 100,
+        "cards": 200,
+        "folders": 32,
+        "memberships": 70,
+        "stages": {
+          "new": 38,
+          "learning": 30,
+          "review": 99,
+          "relearning": 33
+        },
+        "historyRecords": 483,
+        "flagged": 14,
+        "suspended": 13,
+        "dueBeforeEligibility": 161
+      },
+      "storage": {
+        "folders": {
+          "utf8Bytes": 8957,
+          "utf16CodeUnits": 8957,
+          "utf16BytesEstimate": 17914
+        },
+        "vocabulary": {
+          "utf8Bytes": 241068,
+          "utf16CodeUnits": 238556,
+          "utf16BytesEstimate": 477112
+        }
+      },
+      "total": {
+        "utf8Bytes": 250025,
+        "utf16CodeUnits": 247513,
+        "utf16BytesEstimate": 495026
+      },
+      "fingerprint": "b27117510325354a5557f315736d4cde23ec43f7ee49b05b81ad7f48dc64d57b",
+      "operations": [
+        {
+          "name": "folder selection (all)",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 0.12073200000000384,
+          "p95Ms": 9.425574000000012,
+          "minMs": 0.06444700000000125,
+          "maxMs": 9.425574000000012,
+          "samplesMs": [
+            1.6882359999999892,
+            9.425574000000012,
+            0.12073200000000384,
+            0.08219400000001542,
+            0.06444700000000125
+          ]
+        },
+        {
+          "name": "folder display index",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 0.7227999999999781,
+          "p95Ms": 0.7914739999999938,
+          "minMs": 0.53800099999998,
+          "maxMs": 0.7914739999999938,
+          "samplesMs": [
+            0.685054000000008,
+            0.7227999999999781,
+            0.53800099999998,
+            0.7914739999999938,
+            0.7750680000000045
+          ]
+        },
+        {
+          "name": "Practice pool (all folders, both directions)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 0.13482300000001146,
+          "p95Ms": 1.3224840000000029,
+          "minMs": 0.11195900000001302,
+          "maxMs": 1.3224840000000029,
+          "samplesMs": [
+            0.40949799999998504,
+            1.3224840000000029,
+            0.13482300000001146,
+            0.11634499999999548,
+            0.11195900000001302
+          ]
+        },
+        {
+          "name": "Review folder counts",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 0.7707629999999881,
+          "p95Ms": 4.722853000000015,
+          "minMs": 0.49553800000001047,
+          "maxMs": 4.722853000000015,
+          "samplesMs": [
+            0.49553800000001047,
+            4.722853000000015,
+            2.896807999999993,
+            0.7707629999999881,
+            0.6104909999999961
+          ]
+        },
+        {
+          "name": "Review pool (all folders)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 0.9554710000000171,
+          "p95Ms": 3.2612980000000107,
+          "minMs": 0.3381299999999783,
+          "maxMs": 3.2612980000000107,
+          "samplesMs": [
+            3.2612980000000107,
+            0.3381299999999783,
+            0.3824070000000006,
+            0.9554710000000171,
+            1.0513760000000048
+          ]
+        },
+        {
+          "name": "Review forecast",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 0.7220389999999952,
+          "p95Ms": 1.9817989999999952,
+          "minMs": 0.37767000000002326,
+          "maxMs": 1.9817989999999952,
+          "samplesMs": [
+            0.48606300000000147,
+            0.37767000000002326,
+            1.6838189999999997,
+            0.7220389999999952,
+            1.9817989999999952
+          ]
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "generationMs": 44.97858199999996,
+      "summary": {
+        "words": 1000,
+        "cards": 2000,
+        "folders": 32,
+        "memberships": 700,
+        "stages": {
+          "new": 345,
+          "learning": 323,
+          "review": 1000,
+          "relearning": 332
+        },
+        "historyRecords": 4999,
+        "flagged": 198,
+        "suspended": 103,
+        "dueBeforeEligibility": 1583
+      },
+      "storage": {
+        "folders": {
+          "utf8Bytes": 49690,
+          "utf16CodeUnits": 49690,
+          "utf16BytesEstimate": 99380
+        },
+        "vocabulary": {
+          "utf8Bytes": 2463502,
+          "utf16CodeUnits": 2438502,
+          "utf16BytesEstimate": 4877004
+        }
+      },
+      "total": {
+        "utf8Bytes": 2513192,
+        "utf16CodeUnits": 2488192,
+        "utf16BytesEstimate": 4976384
+      },
+      "fingerprint": "f813511677b647b5fcf4ffe387c4eee4e7f2909152cc9ae42a3b607bc512a79b",
+      "operations": [
+        {
+          "name": "folder selection (all)",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 1.9089890000000196,
+          "p95Ms": 10.89623199999994,
+          "minMs": 1.4738629999999375,
+          "maxMs": 10.89623199999994,
+          "samplesMs": [
+            1.4738629999999375,
+            10.89623199999994,
+            1.9089890000000196,
+            1.8400350000000572,
+            2.4849570000000085
+          ]
+        },
+        {
+          "name": "folder display index",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 6.842204000000038,
+          "p95Ms": 15.036486999999966,
+          "minMs": 1.9519040000000132,
+          "maxMs": 15.036486999999966,
+          "samplesMs": [
+            1.9519040000000132,
+            6.842204000000038,
+            15.036486999999966,
+            3.2630000000000337,
+            12.920746000000008
+          ]
+        },
+        {
+          "name": "Practice pool (all folders, both directions)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 3.2478179999999384,
+          "p95Ms": 5.825255000000084,
+          "minMs": 1.3679539999999406,
+          "maxMs": 5.825255000000084,
+          "samplesMs": [
+            5.825255000000084,
+            1.3679539999999406,
+            4.952688999999964,
+            2.95646899999997,
+            3.2478179999999384
+          ]
+        },
+        {
+          "name": "Review folder counts",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 30.29269499999998,
+          "p95Ms": 36.61431199999993,
+          "minMs": 5.276242000000025,
+          "maxMs": 36.61431199999993,
+          "samplesMs": [
+            36.61431199999993,
+            35.78287899999998,
+            5.276242000000025,
+            6.608977000000095,
+            30.29269499999998
+          ]
+        },
+        {
+          "name": "Review pool (all folders)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 3.360928000000058,
+          "p95Ms": 18.24583199999995,
+          "minMs": 2.240218000000027,
+          "maxMs": 18.24583199999995,
+          "samplesMs": [
+            18.24583199999995,
+            2.405558000000042,
+            4.355258000000049,
+            3.360928000000058,
+            2.240218000000027
+          ]
+        },
+        {
+          "name": "Review forecast",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 5.417654999999968,
+          "p95Ms": 12.125327000000084,
+          "minMs": 3.647109999999998,
+          "maxMs": 12.125327000000084,
+          "samplesMs": [
+            3.647109999999998,
+            3.680370000000039,
+            12.125327000000084,
+            5.417654999999968,
+            7.392048000000045
+          ]
+        }
+      ]
+    },
+    {
+      "size": 5000,
+      "generationMs": 85.20023400000002,
+      "summary": {
+        "words": 5000,
+        "cards": 10000,
+        "folders": 32,
+        "memberships": 3500,
+        "stages": {
+          "new": 1717,
+          "learning": 1612,
+          "review": 5017,
+          "relearning": 1654
+        },
+        "historyRecords": 24925,
+        "flagged": 977,
+        "suspended": 507,
+        "dueBeforeEligibility": 7934
+      },
+      "storage": {
+        "folders": {
+          "utf8Bytes": 233523,
+          "utf16CodeUnits": 233523,
+          "utf16BytesEstimate": 467046
+        },
+        "vocabulary": {
+          "utf8Bytes": 12352273,
+          "utf16CodeUnits": 12227273,
+          "utf16BytesEstimate": 24454546
+        }
+      },
+      "total": {
+        "utf8Bytes": 12585796,
+        "utf16CodeUnits": 12460796,
+        "utf16BytesEstimate": 24921592
+      },
+      "fingerprint": "3377ad3a5c3bce403d3e30b1233adf8ecfb1f90c9306b4d1069edc5e250eaa68",
+      "operations": [
+        {
+          "name": "folder selection (all)",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 6.376485999999659,
+          "p95Ms": 63.457960000000185,
+          "minMs": 3.7146520000001146,
+          "maxMs": 63.457960000000185,
+          "samplesMs": [
+            3.7146520000001146,
+            63.457960000000185,
+            6.126308999999765,
+            6.611880999999812,
+            6.376485999999659
+          ]
+        },
+        {
+          "name": "folder display index",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 27.87994899999967,
+          "p95Ms": 41.412338999999974,
+          "minMs": 22.235082000000148,
+          "maxMs": 41.412338999999974,
+          "samplesMs": [
+            27.87994899999967,
+            25.901652000000013,
+            41.412338999999974,
+            37.7616979999998,
+            22.235082000000148
+          ]
+        },
+        {
+          "name": "Practice pool (all folders, both directions)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 17.13524099999995,
+          "p95Ms": 56.190403999999944,
+          "minMs": 11.537598999999773,
+          "maxMs": 56.190403999999944,
+          "samplesMs": [
+            38.39195800000016,
+            56.190403999999944,
+            11.537598999999773,
+            14.649773000000096,
+            17.13524099999995
+          ]
+        },
+        {
+          "name": "Review folder counts",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 73.90831500000013,
+          "p95Ms": 87.49819500000012,
+          "minMs": 46.63623200000029,
+          "maxMs": 87.49819500000012,
+          "samplesMs": [
+            73.90831500000013,
+            61.274421000000075,
+            87.49819500000012,
+            76.03262899999982,
+            46.63623200000029
+          ]
+        },
+        {
+          "name": "Review pool (all folders)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 29.269631000000118,
+          "p95Ms": 36.91784200000029,
+          "minMs": 26.859747999999854,
+          "maxMs": 36.91784200000029,
+          "samplesMs": [
+            29.269631000000118,
+            30.918820000000323,
+            28.950730999999905,
+            36.91784200000029,
+            26.859747999999854
+          ]
+        },
+        {
+          "name": "Review forecast",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 47.086477999999715,
+          "p95Ms": 84.55676799999992,
+          "minMs": 30.89760299999989,
+          "maxMs": 84.55676799999992,
+          "samplesMs": [
+            39.986869999999726,
+            47.086477999999715,
+            84.55676799999992,
+            68.0822119999998,
+            30.89760299999989
+          ]
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "generationMs": 197.0255030000003,
+      "summary": {
+        "words": 10000,
+        "cards": 20000,
+        "folders": 32,
+        "memberships": 7000,
+        "stages": {
+          "new": 3348,
+          "learning": 3282,
+          "review": 10016,
+          "relearning": 3354
+        },
+        "historyRecords": 50071,
+        "flagged": 1940,
+        "suspended": 1032,
+        "dueBeforeEligibility": 15830
+      },
+      "storage": {
+        "folders": {
+          "utf8Bytes": 463315,
+          "utf16CodeUnits": 463315,
+          "utf16BytesEstimate": 926630
+        },
+        "vocabulary": {
+          "utf8Bytes": 24769699,
+          "utf16CodeUnits": 24519699,
+          "utf16BytesEstimate": 49039398
+        }
+      },
+      "total": {
+        "utf8Bytes": 25233014,
+        "utf16CodeUnits": 24983014,
+        "utf16BytesEstimate": 49966028
+      },
+      "fingerprint": "0664519a823a28b499008e8cac321491198905c8647a8e3019e753d66e429ad8",
+      "operations": [
+        {
+          "name": "folder selection (all)",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 32.91000200000053,
+          "p95Ms": 57.15853100000004,
+          "minMs": 24.936917999999423,
+          "maxMs": 57.15853100000004,
+          "samplesMs": [
+            57.15853100000004,
+            44.98011899999983,
+            32.91000200000053,
+            26.840588999999454,
+            24.936917999999423
+          ]
+        },
+        {
+          "name": "folder display index",
+          "group": "library",
+          "status": "measured",
+          "medianMs": 77.30507000000034,
+          "p95Ms": 160.62606799999958,
+          "minMs": 45.662053000000014,
+          "maxMs": 160.62606799999958,
+          "samplesMs": [
+            45.662053000000014,
+            71.47665500000039,
+            77.30507000000034,
+            82.24385300000085,
+            160.62606799999958
+          ]
+        },
+        {
+          "name": "Practice pool (all folders, both directions)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 45.6637410000003,
+          "p95Ms": 69.06786700000066,
+          "minMs": 29.47694500000034,
+          "maxMs": 69.06786700000066,
+          "samplesMs": [
+            69.06786700000066,
+            45.6637410000003,
+            40.003168999999616,
+            29.47694500000034,
+            51.77835799999957
+          ]
+        },
+        {
+          "name": "Review folder counts",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 214.75865900000008,
+          "p95Ms": 253.48727699999927,
+          "minMs": 122.409267,
+          "maxMs": 253.48727699999927,
+          "samplesMs": [
+            245.01264999999967,
+            122.409267,
+            253.48727699999927,
+            182.12194499999987,
+            214.75865900000008
+          ]
+        },
+        {
+          "name": "Review pool (all folders)",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 96.21121700000003,
+          "p95Ms": 130.0607060000002,
+          "minMs": 90.82021799999893,
+          "maxMs": 130.0607060000002,
+          "samplesMs": [
+            120.96044099999926,
+            90.82021799999893,
+            92.74130399999922,
+            130.0607060000002,
+            96.21121700000003
+          ]
+        },
+        {
+          "name": "Review forecast",
+          "group": "study",
+          "status": "measured",
+          "medianMs": 93.36921099999927,
+          "p95Ms": 122.59894700000041,
+          "minMs": 82.15293600000041,
+          "maxMs": 122.59894700000041,
+          "samplesMs": [
+            122.59894700000041,
+            92.35084000000097,
+            93.36921099999927,
+            82.15293600000041,
+            98.93769900000007
+          ]
+        }
+      ]
+    }
+  ]
+}

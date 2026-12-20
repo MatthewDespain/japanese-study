@@ -1,3 +1,5 @@
+import { createLocaleComparator } from '../../../../shared/library/sortKeys'
+import { buildMembershipIndex } from '../../../../shared/folders/membership'
 import { COURSES } from '../../../../shared/data/courses'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
 import type { FolderNode } from '../../../../shared/folders/types'
@@ -14,9 +16,12 @@ export interface VocabularyFolderTag {
   lessonOrder: number
 }
 
+const compareNaturalPath = createLocaleComparator('en', { numeric: true, sensitivity: 'base' })
+const compareExactPath = createLocaleComparator('en')
+
 const comparePath = (a: VocabularyFolderTag, b: VocabularyFolderTag) =>
-  a.path.localeCompare(b.path, 'en', { numeric: true, sensitivity: 'base' }) ||
-  a.path.localeCompare(b.path, 'en') || a.id.localeCompare(b.id)
+  compareNaturalPath(a.path, b.path) ||
+  compareExactPath(a.path, b.path) || a.id.localeCompare(b.id)
 
 export function buildVocabularyFolderDisplay(
   words: readonly VocabularyWord[],
@@ -34,13 +39,8 @@ export function buildVocabularyFolderDisplay(
       courseOrder, lessonOrder
     })
   }
-  const customByWord = new Map<string, Set<string>>()
-  for (const membership of memberships) {
-    if (tags.get(membership.folderId)?.kind !== 'custom') continue
-    let ids = customByWord.get(membership.wordId)
-    if (!ids) { ids = new Set(); customByWord.set(membership.wordId, ids) }
-    ids.add(membership.folderId)
-  }
+  const customByWord = buildMembershipIndex(memberships, membership => membership.wordId,
+    id => tags.get(id)?.kind === 'custom')
   const result = new Map<string, VocabularyFolderTag[]>()
   for (const word of words) {
     const academic = tags.get(getLessonFolderId(word.course, word.lesson))
