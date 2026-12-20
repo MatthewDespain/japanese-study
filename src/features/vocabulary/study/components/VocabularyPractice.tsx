@@ -83,12 +83,13 @@ export default function VocabularyPractice({ words, cards, onFlag, onSuspend, on
     answer: <VocabularyStudyFace {...faceProps} answer />
   } : null
   const cardActions = card && word ? {
+    editLabel: 'Edit vocabulary',
     flagged: isCardFlagged(card), disabled: storageBlocked || !!folders.error,
     onFlag: () => setActionError(onFlag(card.id, !isCardFlagged(card)) ? '' : 'Unable to save flashcard flag.'),
     onEdit: () => { setActionError(''); setEditId(word.id) },
     onProgress: () => { setActionError(''); setProgressId(word.id) }
   } : undefined
-  const presentation = typed && content ? <TypedAnswerCard prompt={content.prompt} answer={content.answer} response={typedQuiz.response} onChange={typedQuiz.change} onSubmit={() => { typedQuiz.submit(); controller.markStudied() }} onNext={controller.next} actions={cardActions} /> : question && content ? <MultipleChoiceCard actions={cardActions} question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
+  const presentation = typed && content ? <TypedAnswerCard inputLabel="Type your answer in Japanese" answerLanguage="ja" questionLabel="Recall the Japanese word" prompt={content.prompt} answer={content.answer} response={typedQuiz.response} onChange={typedQuiz.change} onSubmit={() => { typedQuiz.submit(); controller.markStudied() }} onNext={controller.next} actions={cardActions} /> : question && content ? <MultipleChoiceCard actions={cardActions} question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
     const entry = wordsById.get(choice.id)
     return !english && entry ? <FuriganaText japanese={choice.label} furigana={entry.furigana} showFurigana={showReading} /> : choice.label
   }} /> : preferences.format === 'mcq' && content ? <div className="study-mcq-fallback"><p role="status">Not enough distinct answer choices. Use this flashcard instead.</p><StudyCard {...content} actions={cardActions} revealed={controller.session.revealed} onToggle={controller.toggleAnswer} /></div> : undefined

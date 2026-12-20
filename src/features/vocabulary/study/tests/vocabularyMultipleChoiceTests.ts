@@ -50,5 +50,14 @@ export function runVocabularyMultipleChoiceTests() {
   check('Practice preference permits MCQ',normalizeVocabularyPreferences({format:'mcq'}).format==='mcq')
   const review=effectiveStudySettings('review',normalizeVocabularyPreferences({format:'mcq'}))
   check('Review remains shuffled flashcards',review.format==='flashcards' && review.shuffle)
+  // Meanings may contain newline-separated alternatives (e.g. imported Excel cells).
+  const multiline = { ...a, meaning: 'Geography\r\nEarth studies' }
+  const overlapping = { ...e, meaning: 'Earth studies' }
+  const multilineWords = [multiline, overlapping, b]
+  check('Newline-separated English answer variants exclude overlapping distractors', !buildVocabularyQuestion(multiline, 'english-recall', multilineWords, selected, () => 0)?.choices.some(c => c.id === overlapping.id))
+  check('Newline-separated English prompts exclude ambiguous Japanese answers', !buildVocabularyQuestion(multiline, 'japanese-recall', multilineWords, selected, () => 0)?.choices.some(c => c.id === overlapping.id))
+  check('Multiline variants still permit a distinct choice', buildVocabularyQuestion(multiline, 'english-recall', multilineWords, selected, () => 0)?.choices.some(c => c.id === b.id) === true)
+  const fullwidth = { ...a, meaning: 'Geography；Earth studies' }
+  check('Fullwidth separators remain supported', !buildVocabularyQuestion(fullwidth, 'english-recall', [fullwidth, overlapping, b], selected, () => 0)?.choices.some(c => c.id === overlapping.id))
   return { passed, failed }
 }

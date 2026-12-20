@@ -1,8 +1,9 @@
+import { effectiveStudySettings } from '../../../../shared/study/engine/eligibility'
 import { normalizeStudyPreferences, readStudyPreferences, writeStudyPreferences } from '../../../../shared/study/engine/preferences'
 import { shuffleUnseenCards } from '../../../../shared/study/engine/queue'
 import { seededStudyOrder } from '../../../../shared/study/engine/ordering'
 import { reconcileStudySession, createStudySession, shuffleActiveStudySession } from '../../../../shared/study/engine/session'
-import { normalizeVocabularyPreferences, sortVocabularyCards } from '../adapters/vocabularyStudyPreferences'
+import { normalizeVocabularyPreferences, sortVocabularyCards, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
 import type { VocabularyCard, VocabularyWord } from '../../types/vocab'
 export function runStudyPreferencesTests() {
   let passed=0, failed=0
@@ -55,5 +56,10 @@ export function runStudyPreferencesTests() {
   check('Active shuffle with one unseen card swaps it', shuffleActiveStudySession(active,new Set(['a','b','c','d']),()=>0).currentId === 'e')
   check('Japanese default', normalizeVocabularyPreferences(null).directions.join() === 'japanese-recall')
   check('Existing explicit English preference preserved', normalizeVocabularyPreferences({directions:['english-recall']}).directions.join() === 'english-recall')
+  const prefs = normalizeVocabularyPreferences({ format: 'typed', directions: ['english-recall'] })
+  check('Typed preference persisted', prefs.format === 'typed')
+  check('Typed direction locked', vocabularyPracticeDirections(prefs).join() === 'japanese-recall')
+  check('Previous direction retained', vocabularyPracticeDirections({ ...prefs, format: 'mcq' }).join() === 'english-recall')
+  check('Review remains flashcards', effectiveStudySettings('review', prefs).format === 'flashcards')
   return {passed,failed}
 }

@@ -19,7 +19,7 @@ import type {
 } from '../types/vocab'
 
 import {
-  loadVocabulary,
+  loadVocabularySnapshot,
   commitVocabularyRevision,
   createEmptyVocabulary,
   vocabularyStorageRevision
@@ -35,8 +35,7 @@ export function useVocabulary() {
   const [initial] = useState(() => {
     try {
       return {
-        revision: vocabularyStorageRevision(),
-        data: loadVocabulary(),
+        ...loadVocabularySnapshot(),
         error: null
       }
     } catch {

@@ -1,7 +1,5 @@
 import { matchesTypedAnswer, changeTypedAnswer, submitTypedAnswer, typedAnswerScore, shouldSubmitTypedKey, typedInputAction } from '../engine/typedAnswer'
 import type { TypedHistory } from '../engine/typedAnswer'
-import { normalizeVocabularyPreferences, vocabularyPracticeDirections } from '../../../features/vocabulary/study/adapters/vocabularyStudyPreferences'
-import { effectiveStudySettings } from '../engine/eligibility'
 export function runTypedAnswerTests() {
   let passed = 0, failed = 0
   function check(label: string, ok: boolean) { if (ok) passed++; else { failed++; console.error(label) } }
@@ -48,10 +46,5 @@ export function runTypedAnswerTests() {
   check('Legacy IME code does not advance', typedInputAction({ ...key, keyCode: 229 }, correct.get('a')!) === null)
   check('Held Enter does not advance', typedInputAction({ ...key, repeat: true }, correct.get('a')!) === null)
   check('Modified Enter does not advance', typedInputAction({ ...key, ctrlKey: true }, correct.get('a')!) === null)
-  const prefs = normalizeVocabularyPreferences({ format: 'typed', directions: ['english-recall'] })
-  check('Typed preference persisted', prefs.format === 'typed')
-  check('Typed direction locked', vocabularyPracticeDirections(prefs).join() === 'japanese-recall')
-  check('Previous direction retained', vocabularyPracticeDirections({ ...prefs, format: 'mcq' }).join() === 'english-recall')
-  check('Review remains flashcards', effectiveStudySettings('review', prefs).format === 'flashcards')
   return { passed, failed }
 }

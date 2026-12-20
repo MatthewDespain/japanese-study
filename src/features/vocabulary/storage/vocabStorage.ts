@@ -1,3 +1,4 @@
+import { createRevisionedStore } from '../../../shared/storage/revisionedStore'
 import { validateCardMetadata } from '../../../shared/study/metadata/cardMetadata'
 import type {
   VocabularyData,
@@ -19,11 +20,7 @@ import {
 // Storage configuration
 // ========================================
 
-const STORAGE_KEY = 'japanese-study-vocab-v1'
-
-export function vocabularyStorageRevision(): string | null {
-  return localStorage.getItem(STORAGE_KEY)
-}
+export const VOCABULARY_STORAGE_KEY = 'japanese-study-vocab-v1'
 
 
 // ========================================
@@ -64,14 +61,7 @@ export function createEmptyVocabulary(): VocabularyData {
 // Load vocabulary
 // ========================================
 
-export function loadVocabulary(): VocabularyData {
-
-  const saved =
-    localStorage.getItem(STORAGE_KEY)
-
-  if (!saved) {
-    return createEmptyVocabulary()
-  }
+export function decodeVocabulary(saved: string): VocabularyData {
 
   const data =
     JSON.parse(saved) as LegacyVocabularyData
@@ -210,23 +200,18 @@ export function loadVocabulary(): VocabularyData {
 // Save vocabulary
 // ========================================
 
-export function saveVocabulary(
-  data: VocabularyData
-): void {
+export const vocabularyStore = createRevisionedStore({
+  key: VOCABULARY_STORAGE_KEY,
+  createEmpty: createEmptyVocabulary,
+  decode: decodeVocabulary,
+  conflictMessage: 'Saved vocabulary changed. Reload before saving.'
+})
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify(data)
-  )
-}
-/** Commit only against the revision originally loaded by the caller.
- * Returns the new revision only after the storage write succeeds.
- */
-export function commitVocabularyRevision(data: VocabularyData, expected: string | null): string {
-  if (vocabularyStorageRevision() !== expected) {
-    throw new Error('Saved vocabulary changed. Reload before saving.')
-  }
-  const revision = JSON.stringify(data)
-  localStorage.setItem(STORAGE_KEY, revision)
-  return revision
+// Retain the established feature API for callers and migration tests.
+export const loadVocabularySnapshot = vocabularyStore.loadSnapshot
+export const vocabularyStorageRevision = vocabularyStore.readRevision
+export const saveVocabulary = vocabularyStore.save
+export const commitVocabularyRevision = vocabularyStore.commit
+export function loadVocabulary(): VocabularyData {
+  return loadVocabularySnapshot().data
 }

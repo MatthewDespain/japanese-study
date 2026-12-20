@@ -6,6 +6,9 @@ import { normalizeTypedAnswer, typedInputAction } from '../engine/typedAnswer'
 import type { TypedResponse } from '../engine/typedAnswer'
 
 interface Props {
+  inputLabel?: string
+  answerLanguage?: string
+  questionLabel?: string
   prompt: ReactNode
   answer: ReactNode
   response: TypedResponse
@@ -14,7 +17,7 @@ interface Props {
   onNext: () => void
   actions?: StudyCardActionProps
 }
-export default function TypedAnswerCard({ prompt, answer, response, onChange, onSubmit, onNext, actions }: Props) {
+export default function TypedAnswerCard({ inputLabel = 'Type your answer', answerLanguage, questionLabel = 'Recall the answer', prompt, answer, response, onChange, onSubmit, onNext, actions }: Props) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const composing = useRef(false)
@@ -37,10 +40,10 @@ export default function TypedAnswerCard({ prompt, answer, response, onChange, on
     inputRef.current?.blur()
   }
   return <div className="study-typed-answer">
-    <StudyCard prompt={prompt} answer={answer} questionLabel="Recall the Japanese word" revealed={submitted} actions={actions} />
+    <StudyCard prompt={prompt} answer={answer} questionLabel={questionLabel} revealed={submitted} actions={actions} />
     <div className="study-typed-input-row">
-      <label htmlFor={inputId}>Type your answer in Japanese</label>
-      <input ref={inputRef} id={inputId} lang="ja" autoComplete="off" spellCheck={false} value={response.text} readOnly={submitted}
+      <label htmlFor={inputId}>{inputLabel}</label>
+      <input ref={inputRef} id={inputId} lang={answerLanguage} autoComplete="off" spellCheck={false} value={response.text} readOnly={submitted}
         className={submitted ? `study-typed-${response.result}` : undefined} aria-describedby={submitted ? `${inputId}-result` : undefined}
         onChange={event => onChange(event.target.value)}
         onCompositionStart={() => { composing.current = true }}

@@ -17,6 +17,7 @@ import PageHeader from '../../shared/components/PageHeader'
 import VocabLibrary from './library/components/VocabLibrary'
 import VocabularyPractice from './study/components/VocabularyPractice'
 import VocabularyReview from './study/components/VocabularyReview'
+import VocabularyDueCount from './study/components/VocabularyDueCount'
 
 
 // ========================================
@@ -92,7 +93,6 @@ export default function Vocab() {
 
     cards,
 
-    dueCards,
     reviewData,
     previewReview, reviewCard, undoReview, clearReviewUndo, reviewStorageBlocked,
 
@@ -196,9 +196,7 @@ export default function Vocab() {
 
             <div className="stat-card-content">
 
-              <h2>
-                {dueCards.length}
-              </h2>
+              <VocabularyDueCount data={reviewData} storageBlocked={reviewStorageBlocked} />
 
               <p>
                 Due for review

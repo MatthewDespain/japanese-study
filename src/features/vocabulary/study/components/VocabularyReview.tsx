@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useStudyClock } from '../../../../shared/study/hooks/useStudyClock'
 import VocabularyStudyEdit from './VocabularyStudyEdit'
 import VocabularyStudyProgress from '../../library/components/VocabularyStudyProgress'
 import type { CardManagementActions } from '../../../../shared/study/components/StudyProgressDialog'
@@ -60,20 +61,13 @@ export default function VocabularyReview({ data, storageBlocked, managementBlock
   const [showFurigana, setShowFurigana] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
-  const [now, setNow] = useState(() => Date.now())
+  const [now, setNow] = useStudyClock()
   const busy = useRef(false)
   const clearUndoRef = useRef(clearReviewUndo)
   useEffect(() => {
     const clear = clearUndoRef.current
     clear()
     return clear
-  }, [])
-  useEffect(() => {
-    const refresh = () => setNow(Date.now())
-    const timer = window.setInterval(refresh, 1000)
-    window.addEventListener('focus', refresh)
-    document.addEventListener('visibilitychange', refresh)
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', refresh); document.removeEventListener('visibilitychange', refresh) }
   }, [])
   const pool = getVocabularyReviewPool(data, { nodes: folders.nodes, memberships: folders.memberships, selectedFolderIds: folders.error || storageBlocked ? [] : selection.selectedIds, settings: preferences, now })
   const controller = useReviewQueue(pool.cards.map(card => card.id))
@@ -89,7 +83,7 @@ export default function VocabularyReview({ data, storageBlocked, managementBlock
     return saved
   }
   const cardActions = card && word ? {
-    flagged: isCardFlagged(card), disabled: storageBlocked || managementBlocked || !!folders.error,
+    editLabel: 'Edit vocabulary', flagged: isCardFlagged(card), disabled: storageBlocked || managementBlocked || !!folders.error,
     onFlag: () => {
       if (!onFlag(card.id, !isCardFlagged(card))) { setNotice('Unable to save flashcard flag.'); return }
       if (history[history.length - 1]?.cardId === card.id) setCanUndo(false)

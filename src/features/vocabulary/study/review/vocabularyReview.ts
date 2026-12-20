@@ -68,6 +68,11 @@ export function eligibleVocabularyReviews(data: VocabularyData, now: number): Vo
   })
 }
 
+/** Count the same eligible candidates as Review, across all vocabulary folders. */
+export function countEligibleVocabularyReviews(data: VocabularyData, now: number): number {
+  return new Set(eligibleVocabularyReviews(data, now).map(card => card.id)).size
+}
+
 export interface VocabularyReviewPreview {
   readonly cardId: string
   readonly revision: string

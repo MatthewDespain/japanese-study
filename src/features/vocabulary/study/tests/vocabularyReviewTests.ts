@@ -1,4 +1,4 @@
-import { applyVocabularyReview, dailyReviewUsage, eligibleVocabularyReviews, previewVocabularyReview, undoVocabularyReview, vocabularySchedulingState } from '../review/vocabularyReview'
+import { countEligibleVocabularyReviews, applyVocabularyReview, dailyReviewUsage, eligibleVocabularyReviews, previewVocabularyReview, undoVocabularyReview, vocabularySchedulingState } from '../review/vocabularyReview'
 import { createCard } from '../../flashcards/spacedRepetition'
 import type { VocabularyCard, VocabularyData, VocabularyWord } from '../../types/vocab'
 import { localReviewDay, validateDailyLimits } from '../../../../shared/study/scheduling/eligibility/dailyLimits'
@@ -73,5 +73,12 @@ export function runVocabularyReviewTests() {
   check('Serialized scheduler state survives reload', vocabularySchedulingState(roundtrip.cards[0]).recoveryDays===30 && dailyReviewUsage(roundtrip,now).reviewCards===1)
   const stale = previewVocabularyReview(reviewData,mature.id,now)
   check('Changed overdue preview rejected', rejects(()=>applyVocabularyReview(reviewData,stale,'good',now+30*DAY_MINUTES*MINUTE_MS,'r6')))
+  check('Header count follows exact due timestamp', countEligibleVocabularyReviews(data, now-1) === 0 && countEligibleVocabularyReviews(data, now) === 2)
+  check('Header count updates after rating', countEligibleVocabularyReviews(r.data, now+1000) === 1)
+  check('Header count honors daily limits', countEligibleVocabularyReviews(limited, now+1000) === 0)
+  check('Header count honors suspension', countEligibleVocabularyReviews({ ...data, cards: [{ ...a, suspended:true }, b] }, now) === 1)
+  check('Header count excludes orphan cards and deduplicates IDs', countEligibleVocabularyReviews({ ...data, cards: [a,a,b,{ ...b, id:'orphan',wordId:'missing' }] }, now) === 2)
+  check('Header count detects invalid limits rather than reporting zero', rejects(() => countEligibleVocabularyReviews({ ...data, dailyLimits:{ newCards:-1,reviewCards:null } },now)))
+  check('Header count read-only', JSON.stringify(data) === original)
   return { passed, failed }
 }

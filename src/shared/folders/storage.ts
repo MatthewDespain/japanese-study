@@ -1,3 +1,5 @@
+import { createRevisionedStore } from '../storage/revisionedStore'
+import type { StringStorage } from '../storage/revisionedStore'
 import { buildFolderNodes, getAncestorIds } from './tree'
 import { CUSTOM_CONTENT_FOLDER_ID, ROOT_FOLDER_IDS } from './types'
 import type { FolderData } from './types'
@@ -12,7 +14,7 @@ type FolderStorageOptions<Membership extends { folderId: string }> = {
   key: string
   version: number
   migrate: (data: FolderData<Membership>) => FolderData<Membership>
-  storage?: Pick<Storage, 'getItem' | 'setItem'>
+  storage?: StringStorage
 }
 
 export function createFolderStorage<Membership extends { folderId: string }>({
@@ -22,16 +24,13 @@ export function createFolderStorage<Membership extends { folderId: string }>({
     return { version, folders: [], memberships: [] }
   }
 
-  return {
-    createEmpty,
-    load() {
-      const stored = (storage ?? localStorage).getItem(key)
-      return stored ? migrate(JSON.parse(stored) as FolderData<Membership>) : createEmpty()
-    },
-    save(data) {
-      (storage ?? localStorage).setItem(key, JSON.stringify({ ...data, version }))
-    }
-  }
+  const store = createRevisionedStore({
+    key, createEmpty,
+    decode: raw => migrate(JSON.parse(raw) as FolderData<Membership>),
+    encode: data => JSON.stringify({ ...data, version }),
+    getStorage: () => storage ?? localStorage
+  })
+  return { createEmpty, load: () => store.loadSnapshot().data, save: store.save }
 }
 
 type FolderNormalizationOptions<Membership> = {

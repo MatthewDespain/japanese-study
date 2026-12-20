@@ -1,4 +1,4 @@
-import { loadVocabulary, saveVocabulary } from '../vocabStorage'
+import { loadVocabulary, saveVocabulary, loadVocabularySnapshot, commitVocabularyRevision } from '../vocabStorage'
 import type { VocabularyCard, VocabularyWord } from '../../types/vocab'
 
 const storedWord: VocabularyWord = {
@@ -60,6 +60,15 @@ export function runVocabularyStorageTests() {
         JSON.stringify(loaded.cards) === JSON.stringify(storedCards))
       check(`Version ${version} load leaves the original bytes untouched`, values.get(key) === raw)
     }
+    const raw = values.get(key)!
+    const snapshot = loadVocabularySnapshot()
+    check('Vocabulary snapshot binds normalized data to exact legacy bytes', snapshot.revision === raw && snapshot.data.version === 3 && values.get(key) === raw)
+    const changed = { ...snapshot.data, words: [{ ...snapshot.data.words[0], meaning: 'Changed elsewhere' }] }
+    saveVocabulary(changed)
+    let staleRejected = false
+    try { commitVocabularyRevision(snapshot.data, snapshot.revision) } catch { staleRejected = true }
+    check('Vocabulary compatibility API rejects a stale snapshot', staleRejected && values.get(key) === JSON.stringify(changed))
+    values.set(key, raw)
     const loaded = loadVocabulary()
     const edited = { ...loaded, words: [{ ...loaded.words[0], meaning: 'Physical geography' }] }
     saveVocabulary(edited)

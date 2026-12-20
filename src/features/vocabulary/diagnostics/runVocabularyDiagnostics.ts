@@ -1,6 +1,6 @@
 import { inspectVocabularyIntegrity } from './vocabularyDiagnostics'
 import type { IntegrityReport } from './vocabularyDiagnostics'
-import { createEmptyVocabulary, loadVocabulary } from '../storage/vocabStorage'
+import { createEmptyVocabulary, loadVocabulary, vocabularyStorageRevision } from '../storage/vocabStorage'
 import { createEmptyFolderData, loadFolders, VOCABULARY_FOLDER_STORAGE_KEY } from '../folders/storage/folderStorage'
 
 function printReport(label: string, report: IntegrityReport) {
@@ -20,7 +20,7 @@ export function runVocabularyDiagnostics() {
   const errors: string[] = []
   console.group('Vocabulary storage integrity (read-only)')
   try {
-    const vocabulary = localStorage.getItem('japanese-study-vocab-v1')
+    const vocabulary = vocabularyStorageRevision()
     const folders = localStorage.getItem(VOCABULARY_FOLDER_STORAGE_KEY)
     if (vocabulary === null) console.info('No saved vocabulary key; using empty dataset.')
     if (folders === null) console.info('No saved folder key; using empty dataset.')

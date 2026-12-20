@@ -11,7 +11,9 @@ function kana(value: string) {
 }
 function variants(value: string) {
   const normalized = canonical(value)
-  return [...new Set([normalized, ...normalized.split(/[;,/\n]+/).map(s => s.trim())].filter(Boolean))]
+  // Split before canonical() collapses whitespace, so newline-delimited
+  // alternatives are not merged into a single answer key.
+  return [...new Set([normalized, ...value.normalize('NFKC').split(/[;,/\r\n]+/).map(canonical)].filter(Boolean))]
 }
 function choice(word: VocabularyWord, direction: CardDirection): StudyChoice {
   const english = direction === 'english-recall'
