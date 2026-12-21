@@ -15,17 +15,18 @@ type FolderStorageOptions<Membership extends { folderId: string }> = {
   version: number
   migrate: (data: FolderData<Membership>) => FolderData<Membership>
   storage?: StringStorage
+  beforeWrite?: () => void
 }
 
 export function createFolderStorage<Membership extends { folderId: string }>({
-  key, version, migrate, storage
+  key, version, migrate, storage, beforeWrite
 }: FolderStorageOptions<Membership>): FolderStorage<Membership> {
   function createEmpty(): FolderData<Membership> {
     return { version, folders: [], memberships: [] }
   }
 
   const store = createRevisionedStore({
-    key, createEmpty,
+    key, createEmpty, beforeWrite,
     decode: raw => migrate(JSON.parse(raw) as FolderData<Membership>),
     encode: data => JSON.stringify({ ...data, version }),
     getStorage: () => storage ?? localStorage

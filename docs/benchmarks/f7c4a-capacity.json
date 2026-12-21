@@ -1,0 +1,3053 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-20T02:57:26.729Z",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "timezone": "UTC"
+  },
+  "seed": 42,
+  "datasets": [
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 5,
+      "historyDistribution": "uniform",
+      "historyRecords": 483,
+      "averageHistory": 2.415,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 24224,
+          "utf16CodeUnits": 21712,
+          "utf16BytesEstimate": 43424
+        },
+        "cardMetadata": {
+          "utf8Bytes": 100497,
+          "utf16CodeUnits": 100497,
+          "utf16BytesEstimate": 200994
+        },
+        "reviewHistory": {
+          "utf8Bytes": 116312,
+          "utf16CodeUnits": 116312,
+          "utf16BytesEstimate": 232624
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 466,
+          "utf16CodeUnits": 466,
+          "utf16BytesEstimate": 932
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 241068,
+        "utf16CodeUnits": 238556,
+        "utf16BytesEstimate": 477112
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 250025,
+        "utf16CodeUnits": 247513,
+        "utf16BytesEstimate": 495026
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 250542,
+        "utf16CodeUnits": 248030,
+        "utf16BytesEstimate": 496060
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 5,
+      "historyDistribution": "uniform",
+      "historyRecords": 4999,
+      "averageHistory": 2.4995,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 245138,
+          "utf16CodeUnits": 220138,
+          "utf16BytesEstimate": 440276
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1009457,
+          "utf16CodeUnits": 1009457,
+          "utf16BytesEstimate": 2018914
+        },
+        "reviewHistory": {
+          "utf8Bytes": 1208872,
+          "utf16CodeUnits": 1208872,
+          "utf16BytesEstimate": 2417744
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 484,
+          "utf16CodeUnits": 484,
+          "utf16BytesEstimate": 968
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 2463502,
+        "utf16CodeUnits": 2438502,
+        "utf16BytesEstimate": 4877004
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 2513192,
+        "utf16CodeUnits": 2488192,
+        "utf16BytesEstimate": 4976384
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 2513727,
+        "utf16CodeUnits": 2488727,
+        "utf16BytesEstimate": 4977454
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 5,
+      "historyDistribution": "uniform",
+      "historyRecords": 24925,
+      "averageHistory": 2.4925,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 1237951,
+          "utf16CodeUnits": 1112951,
+          "utf16BytesEstimate": 2225902
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5065228,
+          "utf16CodeUnits": 5065228,
+          "utf16BytesEstimate": 10130456
+        },
+        "reviewHistory": {
+          "utf8Bytes": 6049059,
+          "utf16CodeUnits": 6049059,
+          "utf16BytesEstimate": 12098118
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 499,
+          "utf16CodeUnits": 499,
+          "utf16BytesEstimate": 998
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 12352273,
+        "utf16CodeUnits": 12227273,
+        "utf16BytesEstimate": 24454546
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 12585796,
+        "utf16CodeUnits": 12460796,
+        "utf16BytesEstimate": 24921592
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 12586346,
+        "utf16CodeUnits": 12461346,
+        "utf16BytesEstimate": 24922692
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 5,
+      "historyDistribution": "uniform",
+      "historyRecords": 50071,
+      "averageHistory": 2.50355,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476325,
+          "utf16CodeUnits": 2226325,
+          "utf16BytesEstimate": 4452650
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10136345,
+          "utf16CodeUnits": 10136345,
+          "utf16BytesEstimate": 20272690
+        },
+        "reviewHistory": {
+          "utf8Bytes": 12156994,
+          "utf16CodeUnits": 12156994,
+          "utf16BytesEstimate": 24313988
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 502,
+          "utf16CodeUnits": 502,
+          "utf16BytesEstimate": 1004
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 24769699,
+        "utf16CodeUnits": 24519699,
+        "utf16BytesEstimate": 49039398
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 25233014,
+        "utf16CodeUnits": 24983014,
+        "utf16BytesEstimate": 49966028
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 25233567,
+        "utf16CodeUnits": 24983567,
+        "utf16BytesEstimate": 49967134
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 24385,
+          "utf16CodeUnits": 21873,
+          "utf16BytesEstimate": 43746
+        },
+        "cardMetadata": {
+          "utf8Bytes": 97740,
+          "utf16CodeUnits": 97740,
+          "utf16BytesEstimate": 195480
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 122160,
+        "utf16CodeUnits": 119648,
+        "utf16BytesEstimate": 239296
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 131117,
+        "utf16CodeUnits": 128605,
+        "utf16BytesEstimate": 257210
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 131184,
+        "utf16CodeUnits": 128672,
+        "utf16BytesEstimate": 257344
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 1000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 24352,
+          "utf16CodeUnits": 21840,
+          "utf16BytesEstimate": 43680
+        },
+        "cardMetadata": {
+          "utf8Bytes": 101217,
+          "utf16CodeUnits": 101217,
+          "utf16BytesEstimate": 202434
+        },
+        "reviewHistory": {
+          "utf8Bytes": 241800,
+          "utf16CodeUnits": 241800,
+          "utf16BytesEstimate": 483600
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 471,
+          "utf16CodeUnits": 471,
+          "utf16BytesEstimate": 942
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 367404,
+        "utf16CodeUnits": 364892,
+        "utf16BytesEstimate": 729784
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 376361,
+        "utf16CodeUnits": 373849,
+        "utf16BytesEstimate": 747698
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 376883,
+        "utf16CodeUnits": 374371,
+        "utf16BytesEstimate": 748742
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 2000,
+      "averageHistory": 10,
+      "modeledReviewDays": 54,
+      "components": {
+        "words": {
+          "utf8Bytes": 24340,
+          "utf16CodeUnits": 21828,
+          "utf16BytesEstimate": 43656
+        },
+        "cardMetadata": {
+          "utf8Bytes": 101703,
+          "utf16CodeUnits": 101703,
+          "utf16BytesEstimate": 203406
+        },
+        "reviewHistory": {
+          "utf8Bytes": 484374,
+          "utf16CodeUnits": 484374,
+          "utf16BytesEstimate": 968748
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2426,
+          "utf16CodeUnits": 2426,
+          "utf16BytesEstimate": 4852
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 610452,
+        "utf16CodeUnits": 607940,
+        "utf16BytesEstimate": 1215880
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 619409,
+        "utf16CodeUnits": 616897,
+        "utf16BytesEstimate": 1233794
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 621886,
+        "utf16CodeUnits": 619374,
+        "utf16BytesEstimate": 1238748
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 5000,
+      "averageHistory": 25,
+      "modeledReviewDays": 386,
+      "components": {
+        "words": {
+          "utf8Bytes": 24279,
+          "utf16CodeUnits": 21767,
+          "utf16BytesEstimate": 43534
+        },
+        "cardMetadata": {
+          "utf8Bytes": 101586,
+          "utf16CodeUnits": 101586,
+          "utf16BytesEstimate": 203172
+        },
+        "reviewHistory": {
+          "utf8Bytes": 1217432,
+          "utf16CodeUnits": 1217432,
+          "utf16BytesEstimate": 2434864
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 17106,
+          "utf16CodeUnits": 17106,
+          "utf16BytesEstimate": 34212
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 1343332,
+        "utf16CodeUnits": 1340820,
+        "utf16BytesEstimate": 2681640
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 1352289,
+        "utf16CodeUnits": 1349777,
+        "utf16BytesEstimate": 2699554
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 1369446,
+        "utf16CodeUnits": 1366934,
+        "utf16BytesEstimate": 2733868
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 10000,
+      "averageHistory": 50,
+      "modeledReviewDays": 548,
+      "components": {
+        "words": {
+          "utf8Bytes": 24418,
+          "utf16CodeUnits": 21906,
+          "utf16BytesEstimate": 43812
+        },
+        "cardMetadata": {
+          "utf8Bytes": 101959,
+          "utf16CodeUnits": 101959,
+          "utf16BytesEstimate": 203918
+        },
+        "reviewHistory": {
+          "utf8Bytes": 2436851,
+          "utf16CodeUnits": 2436851,
+          "utf16BytesEstimate": 4873702
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 24308,
+          "utf16CodeUnits": 24308,
+          "utf16BytesEstimate": 48616
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 2563263,
+        "utf16CodeUnits": 2560751,
+        "utf16BytesEstimate": 5121502
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 2572220,
+        "utf16CodeUnits": 2569708,
+        "utf16BytesEstimate": 5139416
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 2596579,
+        "utf16CodeUnits": 2594067,
+        "utf16BytesEstimate": 5188134
+      }
+    },
+    {
+      "size": 100,
+      "cards": 200,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 20000,
+      "averageHistory": 100,
+      "modeledReviewDays": 728,
+      "components": {
+        "words": {
+          "utf8Bytes": 24258,
+          "utf16CodeUnits": 21746,
+          "utf16BytesEstimate": 43492
+        },
+        "cardMetadata": {
+          "utf8Bytes": 102325,
+          "utf16CodeUnits": 102325,
+          "utf16BytesEstimate": 204650
+        },
+        "reviewHistory": {
+          "utf8Bytes": 4876040,
+          "utf16CodeUnits": 4876040,
+          "utf16BytesEstimate": 9752080
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 4447,
+          "utf16CodeUnits": 4447,
+          "utf16BytesEstimate": 8894
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 32401,
+          "utf16CodeUnits": 32401,
+          "utf16BytesEstimate": 64802
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 5002658,
+        "utf16CodeUnits": 5000146,
+        "utf16BytesEstimate": 10000292
+      },
+      "folders": {
+        "utf8Bytes": 8957,
+        "utf16CodeUnits": 8957,
+        "utf16BytesEstimate": 17914
+      },
+      "total": {
+        "utf8Bytes": 5011615,
+        "utf16CodeUnits": 5009103,
+        "utf16BytesEstimate": 10018206
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 5044067,
+        "utf16CodeUnits": 5041555,
+        "utf16BytesEstimate": 10083110
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 122652,
+          "utf16CodeUnits": 110140,
+          "utf16BytesEstimate": 220280
+        },
+        "cardMetadata": {
+          "utf8Bytes": 490415,
+          "utf16CodeUnits": 490415,
+          "utf16BytesEstimate": 980830
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 613102,
+        "utf16CodeUnits": 600590,
+        "utf16BytesEstimate": 1201180
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 640163,
+        "utf16CodeUnits": 627651,
+        "utf16BytesEstimate": 1255302
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 640230,
+        "utf16CodeUnits": 627718,
+        "utf16BytesEstimate": 1255436
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 5000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 122672,
+          "utf16CodeUnits": 110160,
+          "utf16BytesEstimate": 220320
+        },
+        "cardMetadata": {
+          "utf8Bytes": 507800,
+          "utf16CodeUnits": 507800,
+          "utf16BytesEstimate": 1015600
+        },
+        "reviewHistory": {
+          "utf8Bytes": 1213400,
+          "utf16CodeUnits": 1213400,
+          "utf16BytesEstimate": 2426800
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 484,
+          "utf16CodeUnits": 484,
+          "utf16BytesEstimate": 968
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 1843907,
+        "utf16CodeUnits": 1831395,
+        "utf16BytesEstimate": 3662790
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 1870968,
+        "utf16CodeUnits": 1858456,
+        "utf16BytesEstimate": 3716912
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 1871503,
+        "utf16CodeUnits": 1858991,
+        "utf16BytesEstimate": 3717982
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 10000,
+      "averageHistory": 10,
+      "modeledReviewDays": 57,
+      "components": {
+        "words": {
+          "utf8Bytes": 122560,
+          "utf16CodeUnits": 110048,
+          "utf16BytesEstimate": 220096
+        },
+        "cardMetadata": {
+          "utf8Bytes": 510189,
+          "utf16CodeUnits": 510189,
+          "utf16BytesEstimate": 1020378
+        },
+        "reviewHistory": {
+          "utf8Bytes": 2430683,
+          "utf16CodeUnits": 2430683,
+          "utf16BytesEstimate": 4861366
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2616,
+          "utf16CodeUnits": 2616,
+          "utf16BytesEstimate": 5232
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 3063467,
+        "utf16CodeUnits": 3050955,
+        "utf16BytesEstimate": 6101910
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 3090528,
+        "utf16CodeUnits": 3078016,
+        "utf16BytesEstimate": 6156032
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 3093195,
+        "utf16CodeUnits": 3080683,
+        "utf16BytesEstimate": 6161366
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 25000,
+      "averageHistory": 25,
+      "modeledReviewDays": 581,
+      "components": {
+        "words": {
+          "utf8Bytes": 122681,
+          "utf16CodeUnits": 110169,
+          "utf16BytesEstimate": 220338
+        },
+        "cardMetadata": {
+          "utf8Bytes": 509637,
+          "utf16CodeUnits": 509637,
+          "utf16BytesEstimate": 1019274
+        },
+        "reviewHistory": {
+          "utf8Bytes": 6108517,
+          "utf16CodeUnits": 6108517,
+          "utf16BytesEstimate": 12217034
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 25876,
+          "utf16CodeUnits": 25876,
+          "utf16BytesEstimate": 51752
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 6740870,
+        "utf16CodeUnits": 6728358,
+        "utf16BytesEstimate": 13456716
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 6767931,
+        "utf16CodeUnits": 6755419,
+        "utf16BytesEstimate": 13510838
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 6793858,
+        "utf16CodeUnits": 6781346,
+        "utf16BytesEstimate": 13562692
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 50000,
+      "averageHistory": 50,
+      "modeledReviewDays": 897,
+      "components": {
+        "words": {
+          "utf8Bytes": 122531,
+          "utf16CodeUnits": 110019,
+          "utf16BytesEstimate": 220038
+        },
+        "cardMetadata": {
+          "utf8Bytes": 511580,
+          "utf16CodeUnits": 511580,
+          "utf16BytesEstimate": 1023160
+        },
+        "reviewHistory": {
+          "utf8Bytes": 12229919,
+          "utf16CodeUnits": 12229919,
+          "utf16BytesEstimate": 24459838
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 39960,
+          "utf16CodeUnits": 39960,
+          "utf16BytesEstimate": 79920
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 12864065,
+        "utf16CodeUnits": 12851553,
+        "utf16BytesEstimate": 25703106
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 12891126,
+        "utf16CodeUnits": 12878614,
+        "utf16BytesEstimate": 25757228
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 12931137,
+        "utf16CodeUnits": 12918625,
+        "utf16BytesEstimate": 25837250
+      }
+    },
+    {
+      "size": 500,
+      "cards": 1000,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 100000,
+      "averageHistory": 100,
+      "modeledReviewDays": 1079,
+      "components": {
+        "words": {
+          "utf8Bytes": 122708,
+          "utf16CodeUnits": 110196,
+          "utf16BytesEstimate": 220392
+        },
+        "cardMetadata": {
+          "utf8Bytes": 513405,
+          "utf16CodeUnits": 513405,
+          "utf16BytesEstimate": 1026810
+        },
+        "reviewHistory": {
+          "utf8Bytes": 24467412,
+          "utf16CodeUnits": 24467412,
+          "utf16BytesEstimate": 48934824
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 22551,
+          "utf16CodeUnits": 22551,
+          "utf16BytesEstimate": 45102
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 48275,
+          "utf16CodeUnits": 48275,
+          "utf16BytesEstimate": 96550
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 25103560,
+        "utf16CodeUnits": 25091048,
+        "utf16BytesEstimate": 50182096
+      },
+      "folders": {
+        "utf8Bytes": 27061,
+        "utf16CodeUnits": 27061,
+        "utf16BytesEstimate": 54122
+      },
+      "total": {
+        "utf8Bytes": 25130621,
+        "utf16CodeUnits": 25118109,
+        "utf16BytesEstimate": 50236218
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 25178947,
+        "utf16CodeUnits": 25166435,
+        "utf16BytesEstimate": 50332870
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 245789,
+          "utf16CodeUnits": 220789,
+          "utf16BytesEstimate": 441578
+        },
+        "cardMetadata": {
+          "utf8Bytes": 981261,
+          "utf16CodeUnits": 981261,
+          "utf16BytesEstimate": 1962522
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 1227085,
+        "utf16CodeUnits": 1202085,
+        "utf16BytesEstimate": 2404170
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 1276775,
+        "utf16CodeUnits": 1251775,
+        "utf16BytesEstimate": 2503550
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 1276842,
+        "utf16CodeUnits": 1251842,
+        "utf16BytesEstimate": 2503684
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 10000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 245258,
+          "utf16CodeUnits": 220258,
+          "utf16BytesEstimate": 440516
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1016043,
+          "utf16CodeUnits": 1016043,
+          "utf16BytesEstimate": 2032086
+        },
+        "reviewHistory": {
+          "utf8Bytes": 2427900,
+          "utf16CodeUnits": 2427900,
+          "utf16BytesEstimate": 4855800
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 486,
+          "utf16CodeUnits": 486,
+          "utf16BytesEstimate": 972
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 3689236,
+        "utf16CodeUnits": 3664236,
+        "utf16BytesEstimate": 7328472
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 3738926,
+        "utf16CodeUnits": 3713926,
+        "utf16BytesEstimate": 7427852
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 3739463,
+        "utf16CodeUnits": 3714463,
+        "utf16BytesEstimate": 7428926
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 20000,
+      "averageHistory": 10,
+      "modeledReviewDays": 57,
+      "components": {
+        "words": {
+          "utf8Bytes": 245374,
+          "utf16CodeUnits": 220374,
+          "utf16BytesEstimate": 440748
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1020802,
+          "utf16CodeUnits": 1020802,
+          "utf16BytesEstimate": 2041604
+        },
+        "reviewHistory": {
+          "utf8Bytes": 4863566,
+          "utf16CodeUnits": 4863566,
+          "utf16BytesEstimate": 9727132
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2647,
+          "utf16CodeUnits": 2647,
+          "utf16BytesEstimate": 5294
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 6129777,
+        "utf16CodeUnits": 6104777,
+        "utf16BytesEstimate": 12209554
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 6179467,
+        "utf16CodeUnits": 6154467,
+        "utf16BytesEstimate": 12308934
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 6182165,
+        "utf16CodeUnits": 6157165,
+        "utf16BytesEstimate": 12314330
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 50000,
+      "averageHistory": 25,
+      "modeledReviewDays": 665,
+      "components": {
+        "words": {
+          "utf8Bytes": 245215,
+          "utf16CodeUnits": 220215,
+          "utf16BytesEstimate": 440430
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1019728,
+          "utf16CodeUnits": 1019728,
+          "utf16BytesEstimate": 2039456
+        },
+        "reviewHistory": {
+          "utf8Bytes": 12222846,
+          "utf16CodeUnits": 12222846,
+          "utf16BytesEstimate": 24445692
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 29731,
+          "utf16CodeUnits": 29731,
+          "utf16BytesEstimate": 59462
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 13487824,
+        "utf16CodeUnits": 13462824,
+        "utf16BytesEstimate": 26925648
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 13537514,
+        "utf16CodeUnits": 13512514,
+        "utf16BytesEstimate": 27025028
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 13567296,
+        "utf16CodeUnits": 13542296,
+        "utf16BytesEstimate": 27084592
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 100000,
+      "averageHistory": 50,
+      "modeledReviewDays": 1078,
+      "components": {
+        "words": {
+          "utf8Bytes": 245085,
+          "utf16CodeUnits": 220085,
+          "utf16BytesEstimate": 440170
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1023596,
+          "utf16CodeUnits": 1023596,
+          "utf16BytesEstimate": 2047192
+        },
+        "reviewHistory": {
+          "utf8Bytes": 24470968,
+          "utf16CodeUnits": 24470968,
+          "utf16BytesEstimate": 48941936
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 48142,
+          "utf16CodeUnits": 48142,
+          "utf16BytesEstimate": 96284
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 25739684,
+        "utf16CodeUnits": 25714684,
+        "utf16BytesEstimate": 51429368
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 25789374,
+        "utf16CodeUnits": 25764374,
+        "utf16BytesEstimate": 51528748
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 25837567,
+        "utf16CodeUnits": 25812567,
+        "utf16BytesEstimate": 51625134
+      }
+    },
+    {
+      "size": 1000,
+      "cards": 2000,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 200000,
+      "averageHistory": 100,
+      "modeledReviewDays": 1256,
+      "components": {
+        "words": {
+          "utf8Bytes": 245961,
+          "utf16CodeUnits": 220961,
+          "utf16BytesEstimate": 441922
+        },
+        "cardMetadata": {
+          "utf8Bytes": 1027257,
+          "utf16CodeUnits": 1027257,
+          "utf16BytesEstimate": 2054514
+        },
+        "reviewHistory": {
+          "utf8Bytes": 48955612,
+          "utf16CodeUnits": 48955612,
+          "utf16BytesEstimate": 97911224
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 45180,
+          "utf16CodeUnits": 45180,
+          "utf16BytesEstimate": 90360
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 56250,
+          "utf16CodeUnits": 56250,
+          "utf16BytesEstimate": 112500
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 50228865,
+        "utf16CodeUnits": 50203865,
+        "utf16BytesEstimate": 100407730
+      },
+      "folders": {
+        "utf8Bytes": 49690,
+        "utf16CodeUnits": 49690,
+        "utf16BytesEstimate": 99380
+      },
+      "total": {
+        "utf8Bytes": 50278555,
+        "utf16CodeUnits": 50253555,
+        "utf16BytesEstimate": 100507110
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 50334856,
+        "utf16CodeUnits": 50309856,
+        "utf16BytesEstimate": 100619712
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 617543,
+          "utf16CodeUnits": 555031,
+          "utf16BytesEstimate": 1110062
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2459808,
+          "utf16CodeUnits": 2459808,
+          "utf16BytesEstimate": 4919616
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 3077386,
+        "utf16CodeUnits": 3014874,
+        "utf16BytesEstimate": 6029748
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 3196013,
+        "utf16CodeUnits": 3133501,
+        "utf16BytesEstimate": 6267002
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 3196080,
+        "utf16CodeUnits": 3133568,
+        "utf16BytesEstimate": 6267136
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 25000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 617495,
+          "utf16CodeUnits": 554983,
+          "utf16BytesEstimate": 1109966
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2546713,
+          "utf16CodeUnits": 2546713,
+          "utf16BytesEstimate": 5093426
+        },
+        "reviewHistory": {
+          "utf8Bytes": 6086400,
+          "utf16CodeUnits": 6086400,
+          "utf16BytesEstimate": 12172800
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 489,
+          "utf16CodeUnits": 489,
+          "utf16BytesEstimate": 978
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 9250643,
+        "utf16CodeUnits": 9188131,
+        "utf16BytesEstimate": 18376262
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 9369270,
+        "utf16CodeUnits": 9306758,
+        "utf16BytesEstimate": 18613516
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 9369810,
+        "utf16CodeUnits": 9307298,
+        "utf16BytesEstimate": 18614596
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 50000,
+      "averageHistory": 10,
+      "modeledReviewDays": 57,
+      "components": {
+        "words": {
+          "utf8Bytes": 616986,
+          "utf16CodeUnits": 554474,
+          "utf16BytesEstimate": 1108948
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2558655,
+          "utf16CodeUnits": 2558655,
+          "utf16BytesEstimate": 5117310
+        },
+        "reviewHistory": {
+          "utf8Bytes": 12192118,
+          "utf16CodeUnits": 12192118,
+          "utf16BytesEstimate": 24384236
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2698,
+          "utf16CodeUnits": 2698,
+          "utf16BytesEstimate": 5396
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 15367794,
+        "utf16CodeUnits": 15305282,
+        "utf16BytesEstimate": 30610564
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 15486421,
+        "utf16CodeUnits": 15423909,
+        "utf16BytesEstimate": 30847818
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 15489170,
+        "utf16CodeUnits": 15426658,
+        "utf16BytesEstimate": 30853316
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 125000,
+      "averageHistory": 25,
+      "modeledReviewDays": 742,
+      "components": {
+        "words": {
+          "utf8Bytes": 617126,
+          "utf16CodeUnits": 554614,
+          "utf16BytesEstimate": 1109228
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2555943,
+          "utf16CodeUnits": 2555943,
+          "utf16BytesEstimate": 5111886
+        },
+        "reviewHistory": {
+          "utf8Bytes": 30640401,
+          "utf16CodeUnits": 30640401,
+          "utf16BytesEstimate": 61280802
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 33421,
+          "utf16CodeUnits": 33421,
+          "utf16BytesEstimate": 66842
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 33813505,
+        "utf16CodeUnits": 33750993,
+        "utf16BytesEstimate": 67501986
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 33932132,
+        "utf16CodeUnits": 33869620,
+        "utf16BytesEstimate": 67739240
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 33965604,
+        "utf16CodeUnits": 33903092,
+        "utf16BytesEstimate": 67806184
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 250000,
+      "averageHistory": 50,
+      "modeledReviewDays": 1251,
+      "components": {
+        "words": {
+          "utf8Bytes": 616851,
+          "utf16CodeUnits": 554339,
+          "utf16BytesEstimate": 1108678
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2565612,
+          "utf16CodeUnits": 2565612,
+          "utf16BytesEstimate": 5131224
+        },
+        "reviewHistory": {
+          "utf8Bytes": 61343406,
+          "utf16CodeUnits": 61343406,
+          "utf16BytesEstimate": 122686812
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 56181,
+          "utf16CodeUnits": 56181,
+          "utf16BytesEstimate": 112362
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 64525904,
+        "utf16CodeUnits": 64463392,
+        "utf16BytesEstimate": 128926784
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 64644531,
+        "utf16CodeUnits": 64582019,
+        "utf16BytesEstimate": 129164038
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 64700763,
+        "utf16CodeUnits": 64638251,
+        "utf16BytesEstimate": 129276502
+      }
+    },
+    {
+      "size": 2500,
+      "cards": 5000,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 500000,
+      "averageHistory": 100,
+      "modeledReviewDays": 1415,
+      "components": {
+        "words": {
+          "utf8Bytes": 617154,
+          "utf16CodeUnits": 554642,
+          "utf16BytesEstimate": 1109284
+        },
+        "cardMetadata": {
+          "utf8Bytes": 2574811,
+          "utf16CodeUnits": 2574811,
+          "utf16BytesEstimate": 5149622
+        },
+        "reviewHistory": {
+          "utf8Bytes": 122723230,
+          "utf16CodeUnits": 122723230,
+          "utf16BytesEstimate": 245446460
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 114117,
+          "utf16CodeUnits": 114117,
+          "utf16BytesEstimate": 228234
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 63913,
+          "utf16CodeUnits": 63913,
+          "utf16BytesEstimate": 127826
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 125915230,
+        "utf16CodeUnits": 125852718,
+        "utf16BytesEstimate": 251705436
+      },
+      "folders": {
+        "utf8Bytes": 118627,
+        "utf16CodeUnits": 118627,
+        "utf16BytesEstimate": 237254
+      },
+      "total": {
+        "utf8Bytes": 126033857,
+        "utf16CodeUnits": 125971345,
+        "utf16BytesEstimate": 251942690
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 126097821,
+        "utf16CodeUnits": 126035309,
+        "utf16BytesEstimate": 252070618
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 1237146,
+          "utf16CodeUnits": 1112146,
+          "utf16BytesEstimate": 2224292
+        },
+        "cardMetadata": {
+          "utf8Bytes": 4924058,
+          "utf16CodeUnits": 4924058,
+          "utf16BytesEstimate": 9848116
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 6161239,
+        "utf16CodeUnits": 6036239,
+        "utf16BytesEstimate": 12072478
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 6394762,
+        "utf16CodeUnits": 6269762,
+        "utf16BytesEstimate": 12539524
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 6394829,
+        "utf16CodeUnits": 6269829,
+        "utf16BytesEstimate": 12539658
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 50000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 1238075,
+          "utf16CodeUnits": 1113075,
+          "utf16BytesEstimate": 2226150
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5097938,
+          "utf16CodeUnits": 5097938,
+          "utf16BytesEstimate": 10195876
+        },
+        "reviewHistory": {
+          "utf8Bytes": 12183900,
+          "utf16CodeUnits": 12183900,
+          "utf16BytesEstimate": 24367800
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 499,
+          "utf16CodeUnits": 499,
+          "utf16BytesEstimate": 998
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 18519948,
+        "utf16CodeUnits": 18394948,
+        "utf16BytesEstimate": 36789896
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 18753471,
+        "utf16CodeUnits": 18628471,
+        "utf16BytesEstimate": 37256942
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 18754021,
+        "utf16CodeUnits": 18629021,
+        "utf16BytesEstimate": 37258042
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 100000,
+      "averageHistory": 10,
+      "modeledReviewDays": 58,
+      "components": {
+        "words": {
+          "utf8Bytes": 1236533,
+          "utf16CodeUnits": 1111533,
+          "utf16BytesEstimate": 2223066
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5121760,
+          "utf16CodeUnits": 5121760,
+          "utf16BytesEstimate": 10243520
+        },
+        "reviewHistory": {
+          "utf8Bytes": 24406208,
+          "utf16CodeUnits": 24406208,
+          "utf16BytesEstimate": 48812416
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2758,
+          "utf16CodeUnits": 2758,
+          "utf16BytesEstimate": 5516
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 30764536,
+        "utf16CodeUnits": 30639536,
+        "utf16BytesEstimate": 61279072
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 30998059,
+        "utf16CodeUnits": 30873059,
+        "utf16BytesEstimate": 61746118
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 31000868,
+        "utf16CodeUnits": 30875868,
+        "utf16BytesEstimate": 61751736
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 250000,
+      "averageHistory": 25,
+      "modeledReviewDays": 755,
+      "components": {
+        "words": {
+          "utf8Bytes": 1236502,
+          "utf16CodeUnits": 1111502,
+          "utf16BytesEstimate": 2223004
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5116359,
+          "utf16CodeUnits": 5116359,
+          "utf16BytesEstimate": 10232718
+        },
+        "reviewHistory": {
+          "utf8Bytes": 61336357,
+          "utf16CodeUnits": 61336357,
+          "utf16BytesEstimate": 122672714
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 34250,
+          "utf16CodeUnits": 34250,
+          "utf16BytesEstimate": 68500
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 67689253,
+        "utf16CodeUnits": 67564253,
+        "utf16BytesEstimate": 135128506
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 67922776,
+        "utf16CodeUnits": 67797776,
+        "utf16BytesEstimate": 135595552
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 67957077,
+        "utf16CodeUnits": 67832077,
+        "utf16BytesEstimate": 135664154
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 500000,
+      "averageHistory": 50,
+      "modeledReviewDays": 1445,
+      "components": {
+        "words": {
+          "utf8Bytes": 1236727,
+          "utf16CodeUnits": 1111727,
+          "utf16BytesEstimate": 2223454
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5135657,
+          "utf16CodeUnits": 5135657,
+          "utf16BytesEstimate": 10271314
+        },
+        "reviewHistory": {
+          "utf8Bytes": 122796152,
+          "utf16CodeUnits": 122796152,
+          "utf16BytesEstimate": 245592304
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 65098,
+          "utf16CodeUnits": 65098,
+          "utf16BytesEstimate": 130196
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 129168571,
+        "utf16CodeUnits": 129043571,
+        "utf16BytesEstimate": 258087142
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 129402094,
+        "utf16CodeUnits": 129277094,
+        "utf16BytesEstimate": 258554188
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 129467243,
+        "utf16CodeUnits": 129342243,
+        "utf16BytesEstimate": 258684486
+      }
+    },
+    {
+      "size": 5000,
+      "cards": 10000,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 1000000,
+      "averageHistory": 100,
+      "modeledReviewDays": 1581,
+      "components": {
+        "words": {
+          "utf8Bytes": 1237063,
+          "utf16CodeUnits": 1112063,
+          "utf16BytesEstimate": 2224126
+        },
+        "cardMetadata": {
+          "utf8Bytes": 5154041,
+          "utf16CodeUnits": 5154041,
+          "utf16BytesEstimate": 10308082
+        },
+        "reviewHistory": {
+          "utf8Bytes": 245666194,
+          "utf16CodeUnits": 245666194,
+          "utf16BytesEstimate": 491332388
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 229013,
+          "utf16CodeUnits": 229013,
+          "utf16BytesEstimate": 458026
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 71591,
+          "utf16CodeUnits": 71591,
+          "utf16BytesEstimate": 143182
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 252057333,
+        "utf16CodeUnits": 251932333,
+        "utf16BytesEstimate": 503864666
+      },
+      "folders": {
+        "utf8Bytes": 233523,
+        "utf16CodeUnits": 233523,
+        "utf16BytesEstimate": 467046
+      },
+      "total": {
+        "utf8Bytes": 252290856,
+        "utf16CodeUnits": 252165856,
+        "utf16BytesEstimate": 504331712
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 252362498,
+        "utf16CodeUnits": 252237498,
+        "utf16BytesEstimate": 504474996
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 0,
+      "historyDistribution": "exact",
+      "historyRecords": 0,
+      "averageHistory": 0,
+      "modeledReviewDays": 0,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476032,
+          "utf16CodeUnits": 2226032,
+          "utf16BytesEstimate": 4452064
+        },
+        "cardMetadata": {
+          "utf8Bytes": 9852528,
+          "utf16CodeUnits": 9852528,
+          "utf16BytesEstimate": 19705056
+        },
+        "reviewHistory": {
+          "utf8Bytes": 0,
+          "utf16CodeUnits": 0,
+          "utf16BytesEstimate": 0
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 16,
+          "utf16CodeUnits": 16,
+          "utf16BytesEstimate": 32
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 12328595,
+        "utf16CodeUnits": 12078595,
+        "utf16BytesEstimate": 24157190
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 12791910,
+        "utf16CodeUnits": 12541910,
+        "utf16BytesEstimate": 25083820
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 12791977,
+        "utf16CodeUnits": 12541977,
+        "utf16BytesEstimate": 25083954
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 5,
+      "historyDistribution": "exact",
+      "historyRecords": 100000,
+      "averageHistory": 5,
+      "modeledReviewDays": 10,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476603,
+          "utf16CodeUnits": 2226603,
+          "utf16BytesEstimate": 4453206
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10200436,
+          "utf16CodeUnits": 10200436,
+          "utf16BytesEstimate": 20400872
+        },
+        "reviewHistory": {
+          "utf8Bytes": 24378900,
+          "utf16CodeUnits": 24378900,
+          "utf16BytesEstimate": 48757800
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 501,
+          "utf16CodeUnits": 501,
+          "utf16BytesEstimate": 1002
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 37055974,
+        "utf16CodeUnits": 36805974,
+        "utf16BytesEstimate": 73611948
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 37519289,
+        "utf16CodeUnits": 37269289,
+        "utf16BytesEstimate": 74538578
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 37519841,
+        "utf16CodeUnits": 37269841,
+        "utf16BytesEstimate": 74539682
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 10,
+      "historyDistribution": "exact",
+      "historyRecords": 200000,
+      "averageHistory": 10,
+      "modeledReviewDays": 58,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476086,
+          "utf16CodeUnits": 2226086,
+          "utf16BytesEstimate": 4452172
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10247980,
+          "utf16CodeUnits": 10247980,
+          "utf16BytesEstimate": 20495960
+        },
+        "reviewHistory": {
+          "utf8Bytes": 48834706,
+          "utf16CodeUnits": 48834706,
+          "utf16BytesEstimate": 97669412
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 2796,
+          "utf16CodeUnits": 2796,
+          "utf16BytesEstimate": 5592
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 61558807,
+        "utf16CodeUnits": 61308807,
+        "utf16BytesEstimate": 122617614
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 62022122,
+        "utf16CodeUnits": 61772122,
+        "utf16BytesEstimate": 123544244
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 62024969,
+        "utf16CodeUnits": 61774969,
+        "utf16BytesEstimate": 123549938
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 25,
+      "historyDistribution": "exact",
+      "historyRecords": 500000,
+      "averageHistory": 25,
+      "modeledReviewDays": 792,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476562,
+          "utf16CodeUnits": 2226562,
+          "utf16BytesEstimate": 4453124
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10236975,
+          "utf16CodeUnits": 10236975,
+          "utf16BytesEstimate": 20473950
+        },
+        "reviewHistory": {
+          "utf8Bytes": 122725464,
+          "utf16CodeUnits": 122725464,
+          "utf16BytesEstimate": 245450928
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 36186,
+          "utf16CodeUnits": 36186,
+          "utf16BytesEstimate": 72372
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 135439036,
+        "utf16CodeUnits": 135189036,
+        "utf16BytesEstimate": 270378072
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 135902351,
+        "utf16CodeUnits": 135652351,
+        "utf16BytesEstimate": 271304702
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 135938588,
+        "utf16CodeUnits": 135688588,
+        "utf16BytesEstimate": 271377176
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 50,
+      "historyDistribution": "exact",
+      "historyRecords": 1000000,
+      "averageHistory": 50,
+      "modeledReviewDays": 1545,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476365,
+          "utf16CodeUnits": 2226365,
+          "utf16BytesEstimate": 4452730
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10275730,
+          "utf16CodeUnits": 10275730,
+          "utf16BytesEstimate": 20551460
+        },
+        "reviewHistory": {
+          "utf8Bytes": 245696793,
+          "utf16CodeUnits": 245696793,
+          "utf16BytesEstimate": 491393586
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 69958,
+          "utf16CodeUnits": 69958,
+          "utf16BytesEstimate": 139916
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 258448923,
+        "utf16CodeUnits": 258198923,
+        "utf16BytesEstimate": 516397846
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 258912238,
+        "utf16CodeUnits": 258662238,
+        "utf16BytesEstimate": 517324476
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 258982247,
+        "utf16CodeUnits": 258732247,
+        "utf16BytesEstimate": 517464494
+      }
+    },
+    {
+      "size": 10000,
+      "cards": 20000,
+      "history": 100,
+      "historyDistribution": "exact",
+      "historyRecords": 2000000,
+      "averageHistory": 100,
+      "modeledReviewDays": 1735,
+      "components": {
+        "words": {
+          "utf8Bytes": 2476795,
+          "utf16CodeUnits": 2226795,
+          "utf16BytesEstimate": 4453590
+        },
+        "cardMetadata": {
+          "utf8Bytes": 10312560,
+          "utf16CodeUnits": 10312560,
+          "utf16BytesEstimate": 20625120
+        },
+        "reviewHistory": {
+          "utf8Bytes": 491548758,
+          "utf16CodeUnits": 491548758,
+          "utf16BytesEstimate": 983097516
+        },
+        "vocabularyEnvelope": {
+          "utf8Bytes": 35,
+          "utf16CodeUnits": 35,
+          "utf16BytesEstimate": 70
+        },
+        "folders": {
+          "utf8Bytes": 4467,
+          "utf16CodeUnits": 4467,
+          "utf16BytesEstimate": 8934
+        },
+        "memberships": {
+          "utf8Bytes": 458805,
+          "utf16CodeUnits": 458805,
+          "utf16BytesEstimate": 917610
+        },
+        "folderEnvelope": {
+          "utf8Bytes": 43,
+          "utf16CodeUnits": 43,
+          "utf16BytesEstimate": 86
+        },
+        "dailyLimits": {
+          "utf8Bytes": 51,
+          "utf16CodeUnits": 51,
+          "utf16BytesEstimate": 102
+        },
+        "reviewDays": {
+          "utf8Bytes": 78859,
+          "utf16CodeUnits": 78859,
+          "utf16BytesEstimate": 157718
+        }
+      },
+      "vocabulary": {
+        "utf8Bytes": 504338148,
+        "utf16CodeUnits": 504088148,
+        "utf16BytesEstimate": 1008176296
+      },
+      "folders": {
+        "utf8Bytes": 463315,
+        "utf16CodeUnits": 463315,
+        "utf16BytesEstimate": 926630
+      },
+      "total": {
+        "utf8Bytes": 504801463,
+        "utf16CodeUnits": 504551463,
+        "utf16BytesEstimate": 1009102926
+      },
+      "totalWithDailyMetadata": {
+        "utf8Bytes": 504880373,
+        "utf16CodeUnits": 504630373,
+        "utf16BytesEstimate": 1009260746
+      }
+    }
+  ]
+}

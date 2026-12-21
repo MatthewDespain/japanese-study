@@ -64,7 +64,7 @@ interface VocabImportDialogProps {
   onImport: (
     result: ImportValidationResult,
     assignment: VocabularyFolderAssignment
-  ) => BulkImportResult
+  ) => BulkImportResult | Promise<BulkImportResult>
 
   onClose: () => void
 }
@@ -307,7 +307,7 @@ export default function VocabImportDialog({
   // Execute vocabulary import
   // ========================================
 
-  function handleImport() {
+  async function handleImport() {
     // Prevent repeated submissions.
 
     if (
@@ -367,7 +367,7 @@ export default function VocabImportDialog({
 
       // Execute the bulk storage operation.
 
-      const result = onImport(
+      const result = await onImport(
         freshResult,
         assignment
       )
@@ -464,7 +464,7 @@ export default function VocabImportDialog({
   function handleRequestClose() {
     // Prevent closure during file reading.
 
-    if (sourceLoading || discardOpen) {
+    if (sourceLoading || discardOpen || (importLockRef.current && !completedImport)) {
       return
     }
 

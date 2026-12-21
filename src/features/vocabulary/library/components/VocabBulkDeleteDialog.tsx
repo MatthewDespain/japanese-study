@@ -14,7 +14,7 @@ interface VocabBulkDeleteDialogProps {
   cards: VocabularyCard[]
   nodes: FolderNode[]
   memberships: FolderMembership[]
-  onDelete: (reviewedPlan: BulkDeletionPlan) => BulkDeletionResult
+  onDelete: (reviewedPlan: BulkDeletionPlan) => BulkDeletionResult | Promise<BulkDeletionResult>
   onBlocked: () => void
   onClose: () => void
 }
@@ -62,13 +62,13 @@ export default function VocabBulkDeleteDialog({
     if (!submittingRef.current) onClose()
   }
 
-  function handleDelete() {
+  async function handleDelete() {
     if (!canDelete || !reviewedPlan || submittingRef.current) return
     submittingRef.current = true
     setError('')
     let result: BulkDeletionResult
     try {
-      result = onDelete(reviewedPlan)
+      result = await onDelete(reviewedPlan)
     } catch {
       result = { success: false, rollbackFailed: true, error: 'The deletion outcome is uncertain. Reload and inspect storage before retrying.' }
     }

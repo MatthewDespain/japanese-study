@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Folder, FolderPlus } from 'lucide-react'
@@ -16,7 +16,7 @@ interface FolderFormProps {
   parentId: string
   folder?: FolderNode
   description?: string
-  onSave: (name: string) => boolean
+  onSave: (name: string) => boolean | Promise<boolean>
   onClose: () => void
 }
 
@@ -36,6 +36,7 @@ export default function FolderForm({
     isRenaming ? folder?.name ?? '' : ''
   )
 
+  const saving = useRef(false)
   const [error, setError] = useState('')
 
   const parentPath =
@@ -50,10 +51,11 @@ export default function FolderForm({
       normalizeFolderName(cleanedName)
   )
 
-  function handleSubmit(
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
     event.preventDefault()
+    if (saving.current) return
 
     if (!cleanedName) {
       setError('Enter a folder name.')
@@ -67,13 +69,14 @@ export default function FolderForm({
       return
     }
 
-    if (onSave(cleanedName)) {
-      onClose()
-    } else {
-      setError(
-        'Unable to save the folder. Check your browser storage and try again.'
-      )
-    }
+    saving.current = true
+    try {
+      if (await onSave(cleanedName)) onClose()
+      else setError('Unable to save the folder. Check your browser storage and try again.')
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to save the folder.')
+    } finally { saving.current = false }
+
   }
 
   return (
@@ -86,7 +89,7 @@ export default function FolderForm({
           ? 'Choose a new name for this folder.'
           : 'Create a folder to organize your study entries.')
       }
-      onClose={onClose}
+      onClose={() => { if (!saving.current) onClose() }}
     >
       <form onSubmit={handleSubmit}>
 
@@ -155,7 +158,7 @@ export default function FolderForm({
           <button
             type="button"
             className="secondary-button"
-            onClick={onClose}
+            onClick={() => { if (!saving.current) onClose() }}
           >
             Cancel
           </button>

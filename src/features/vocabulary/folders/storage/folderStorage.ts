@@ -1,3 +1,4 @@
+import { assertLegacyVocabularyWritable } from '../../storage/live/authorityKey'
 import { createFolderStorage, normalizeFolderData } from '../../../../shared/folders/storage'
 import { LEGACY_VOCABULARY_ROOT_ID } from '../types/folder'
 import type { FolderData } from '../types/folder'
@@ -16,6 +17,7 @@ export function migrateFolderData(data: FolderData): FolderData {
 
 export const vocabularyFolderStorage = createFolderStorage({
   key: VOCABULARY_FOLDER_STORAGE_KEY,
+  beforeWrite: assertLegacyVocabularyWritable,
   version: STORAGE_VERSION,
   migrate: migrateFolderData
 })

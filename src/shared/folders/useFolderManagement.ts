@@ -7,12 +7,13 @@ import { applyBulkFolderMove, normalizeFolderName } from './movement'
 
 export function useFolderManagement<Membership extends { folderId: string }>(
   storage: FolderStorage<Membership>,
-  buildNodes: (folders: CustomFolder[]) => ReturnType<typeof buildFolderNodes> = buildFolderNodes
+  buildNodes: (folders: CustomFolder[]) => ReturnType<typeof buildFolderNodes> = buildFolderNodes,
+  external?: { data: FolderData<Membership>; current: () => FolderData<Membership>; save: (data: FolderData<Membership>) => boolean }
 ) {
   const [initialState] = useState(() => {
     try {
       return {
-        data: storage.load(),
+        data: external ? external.data : storage.load(),
         error: ''
       }
     } catch (error) {
@@ -26,13 +27,15 @@ export function useFolderManagement<Membership extends { folderId: string }>(
     }
   })
 
-  const [data, setData] =
+  const [localData, setData] =
     useState<FolderData<Membership>>(initialState.data)
 
   const [error, setError] =
     useState(initialState.error)
 
+  const data = external?.data ?? localData
   const dataRef = useRef(data)
+  const getCurrentData = () => external ? external.current() : dataRef.current
 
   const nodes = useMemo(() => buildNodes(data.folders), [buildNodes, data.folders])
 
@@ -56,6 +59,11 @@ export function useFolderManagement<Membership extends { folderId: string }>(
 
     try {
 
+      if (external) {
+        if (!external.save(nextData)) return false
+        setError('')
+        return true
+      }
       storage.save(nextData)
 
       dataRef.current = nextData
@@ -90,7 +98,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
   ): boolean {
 
     const currentNodes = buildNodes(
-      dataRef.current.folders
+      getCurrentData().folders
     )
 
     const normalizedName =
@@ -118,7 +126,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
     parentId: string = CUSTOM_CONTENT_FOLDER_ID
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const currentNodes = buildNodes(
       currentData.folders
@@ -190,7 +198,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
     name: string
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const folder = currentData.folders.find(
       item => item.id === folderId
@@ -259,7 +267,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
   function moveFolders(ids: readonly string[], targetId: string): boolean {
     if (initialState.error || error) return false
     try {
-      const current = dataRef.current
+      const current = getCurrentData()
       const next = applyBulkFolderMove(current, ids, targetId, Date.now(), buildNodes(current.folders))
       return next === current || commitData(next)
     } catch (cause) {
@@ -273,7 +281,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
     newParentId: string
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const currentNodes = buildNodes(
       currentData.folders
@@ -352,7 +360,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
 
   function deleteFolders(folderIds: readonly string[]): boolean {
     if (initialState.error || error) return false
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
     const currentNodes = buildNodes(currentData.folders)
     const ids = [...new Set(folderIds)]
     if (!ids.length) return true
@@ -375,7 +383,7 @@ export function useFolderManagement<Membership extends { folderId: string }>(
 
 
   return {
-    data, nodes, error, setError, dataRef, commitData, loadFailed: Boolean(initialState.error),
+    data, nodes, error, setError, getCurrentData, commitData, loadFailed: Boolean(initialState.error),
     createFolder, renameFolder, moveFolder, moveFolders, deleteFolder, deleteFolders
   }
 }

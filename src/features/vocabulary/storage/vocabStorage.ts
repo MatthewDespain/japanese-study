@@ -1,3 +1,4 @@
+import { assertLegacyVocabularyWritable } from './live/authorityKey'
 import { createRevisionedStore } from '../../../shared/storage/revisionedStore'
 import { validateCardMetadata } from '../../../shared/study/metadata/cardMetadata'
 import type {
@@ -202,6 +203,7 @@ export function decodeVocabulary(saved: string): VocabularyData {
 
 export const vocabularyStore = createRevisionedStore({
   key: VOCABULARY_STORAGE_KEY,
+  beforeWrite: assertLegacyVocabularyWritable,
   createEmpty: createEmptyVocabulary,
   decode: decodeVocabulary,
   conflictMessage: 'Saved vocabulary changed. Reload before saving.'

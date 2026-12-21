@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Japanese Study — Vocabulary restore and recovery</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#faf8f3;color:#25352d;max-width:54rem;margin:2.5rem auto;padding:0 1rem;line-height:1.55}
+    section{background:#fff;border:1px solid #dce0d7;border-radius:10px;padding:1.25rem;margin:1rem 0}h1,h2{line-height:1.25}h2{font-size:1.25rem;margin-top:0}
+    button,a.download{border:1px solid #285c43;border-radius:6px;padding:.6rem 1rem;background:#285c43;color:white;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+    button.danger{background:#a22d2d;border-color:#a22d2d}button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4ef;padding:.8rem;border-radius:6px;font-size:.9rem}input{max-width:100%}
+    input[type=text]{padding:.55rem;border:1px solid #8e9a91;border-radius:6px;font:inherit;width:100%;max-width:24rem}label{display:block;margin:.65rem 0}.warning{color:#8a4f13}[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <h1>Vocabulary restore &amp; recovery</h1>
+  <p><a href="/scripts/vocabulary-backup.html">Back to backup utility</a></p>
+  <p class="warning"><strong>Close every other Japanese Study tab, including older versions.</strong> Check that this is the intended website origin: <strong id="origin"></strong>. Restoring replaces the entire Vocabulary dataset, not just selected folders. Other modules and UI preferences are not changed. Keep backups privately and outside the project.</p>
+  <section>
+    <h2>1. Choose backup to restore</h2>
+    <label for="source">Saved Vocabulary JSON backup</label>
+    <input id="source" type="file" accept=".json,application/json">
+    <p><button id="prepare" disabled>Verify and preview restore</button></p>
+    <pre id="preview" role="status">No restore prepared. No study data has been changed.</pre>
+  </section>
+  <section id="safetySection" hidden>
+    <h2>2. Preserve current data</h2>
+    <p>Download this exact pre-restore database backup, then select the saved file from disk. The restore cannot proceed without verifying that file.</p>
+    <a id="safetyDownload" class="download">Download current safety backup</a>
+    <label for="safetyFile">Reselect the downloaded safety backup</label>
+    <input id="safetyFile" type="file" accept=".json,application/json">
+    <pre id="safetyStatus" role="status">Safety backup not verified.</pre>
+  </section>
+  <section id="confirmSection" hidden>
+    <h2>3. Confirm restoration</h2>
+    <p>No automatic rollback or merge occurs. The selected file becomes the current Vocabulary dataset. Close all other tabs before proceeding.</p>
+    <label><input id="closed" type="checkbox"> I have closed other Japanese Study tabs and understand that existing Vocabulary data will be replaced.</label>
+    <label for="phrase">Type <strong>RESTORE VOCABULARY</strong> to confirm.</label>
+    <input id="phrase" type="text" autocomplete="off" spellcheck="false">
+    <p><button id="restore" class="danger" disabled>Restore vocabulary backup</button></p>
+    <pre id="outcome" role="status">Waiting for confirmation.</pre>
+  </section>
+  <section>
+    <h2>Emergency read-only export</h2>
+    <p>If opening Vocabulary fails because the authority marker is missing or inconsistent, export a readable, structurally verified IndexedDB database without changing its authority. This is not a repair or a legacy fallback. If normal restore is blocked, use the saved backup on a clean origin and leave the damaged origin untouched.</p>
+    <button id="salvage">Prepare readable database export</button>
+    <a id="salvageDownload" class="download" hidden>Download database JSON</a>
+    <button id="legacy">Prepare retained legacy export</button>
+    <a id="legacyDownload" class="download" hidden>Download retained legacy JSON</a>
+    <pre id="salvageStatus" role="status">No emergency export prepared.</pre>
+  </section>
+  <script type="module">
+    import { previewLiveVocabularyRestore, executeLiveVocabularyRestore, RESTORE_CONFIRMATION } from '/src/features/vocabulary/storage/live/vocabularyRecovery.ts'
+    import { exportReadableVocabularyDatabase } from '/src/features/vocabulary/storage/live/currentVocabularyBackup.ts'
+    import { exportVocabularyLegacyBackup, VOCABULARY_BACKUP_KEYS } from '/src/features/vocabulary/storage/migration/vocabularyMigration.ts'
+    import { verifyLegacyBackup } from '/src/shared/storage/migration/legacyBackup.ts'
+    const get = id => document.getElementById(id)
+    const source = get('source'), prepare = get('prepare'), safetyFile = get('safetyFile'), phrase = get('phrase'), closed = get('closed'), restore = get('restore')
+    get('origin').textContent = location.origin
+    let busy = false, selected = null, plan = null, safety = null, finished = false
+    const urls = new Map()
+    function download(id, backup, prefix) {
+      if (urls.has(id)) URL.revokeObjectURL(urls.get(id))
+      const url = URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)], {type:'application/json'}))
+      urls.set(id,url)
+      const link = get(id)
+      link.href = url; link.download = prefix + new Date(backup.createdAt).toISOString().replace(/[:.]/g,'-') + '.json'; link.hidden = false
+    }
+    function revoke(id) {
+      if (urls.has(id)) URL.revokeObjectURL(urls.get(id))
+      urls.delete(id); get(id).removeAttribute('href'); get(id).hidden = true
+    }
+    window.addEventListener('pagehide', () => { for (const url of urls.values()) URL.revokeObjectURL(url) })
+    function refresh() {
+      source.disabled = busy || finished; prepare.disabled = busy || finished || !source.files?.length
+      safetyFile.disabled = busy || finished; phrase.disabled = busy || finished; closed.disabled = busy || finished
+      restore.disabled = busy || finished || !plan || (plan.safetyBackup && !safety) || !closed.checked || phrase.value !== RESTORE_CONFIRMATION
+      get('salvage').disabled = busy; get('legacy').disabled = busy
+    }
+    function reset() {
+      selected = null; plan = null; safety = null; closed.checked = false; phrase.value = ''; safetyFile.value = ''
+      revoke('safetyDownload'); get('safetySection').hidden = true; get('confirmSection').hidden = true
+      get('safetyStatus').textContent = 'Safety backup not verified.'
+      get('outcome').textContent = 'Waiting for confirmation.'
+    }
+    source.addEventListener('change', () => { reset(); get('preview').textContent = 'Ready to verify selected backup.'; refresh() })
+    prepare.addEventListener('click', async () => {
+      reset(); busy = true; refresh(); get('preview').textContent = 'Validating source, authority and database…'
+      try {
+        selected = JSON.parse(await source.files[0].text())
+        plan = await previewLiveVocabularyRestore(selected)
+        const names = {replace:'Replace existing Vocabulary data', 'recover-missing':'Recover missing active database', fresh:'Restore on clean origin', resume:'Resume interrupted fresh restore'}
+        get('preview').textContent = 'RESTORE PREVIEW — no study records written\n' +
+          JSON.stringify({mode:names[plan.mode], currentCounts:plan.currentCounts, backupCounts:plan.sourceCounts, mutations:plan.changes, normalizations:plan.normalizations, sourceDigest:plan.sourceDigest},null,2)
+        if (plan.safetyBackup) { download('safetyDownload', plan.safetyBackup, 'JapaneseStudy-PreRestore-'); get('safetySection').hidden = false }
+        get('confirmSection').hidden = false
+      } catch (error) { reset(); get('preview').textContent = 'Restore blocked: ' + String(error) }
+      finally { busy = false; refresh() }
+    })
+    safetyFile.addEventListener('change', async () => {
+      safety = null; busy = true; refresh()
+      try {
+        const file = safetyFile.files?.[0]
+        if (!file || !plan?.safetyBackup) throw new Error('Select the downloaded safety backup.')
+        const candidate = await verifyLegacyBackup(JSON.parse(await file.text()), 'vocabulary', VOCABULARY_BACKUP_KEYS)
+        if (candidate.sha256 !== plan.safetyBackup.sha256) throw new Error('File differs from the prepared safety backup.')
+        safety = candidate; get('safetyStatus').textContent = 'SAFETY BACKUP VERIFIED'
+      } catch (error) { get('safetyStatus').textContent = 'Safety backup rejected: ' + String(error) }
+      finally { busy = false; refresh() }
+    })
+    phrase.addEventListener('input',refresh); closed.addEventListener('change',refresh)
+    restore.addEventListener('click', async () => {
+      if (restore.disabled) return
+      busy = true; refresh(); get('outcome').textContent = 'Restoring in one transaction and verifying every record…'
+      try {
+        const report = await executeLiveVocabularyRestore(selected, plan, safety, phrase.value)
+        finished = true
+        get('outcome').textContent = 'RESTORE VERIFIED — reload the normal website before studying.\n' + JSON.stringify(report,null,2)
+      } catch (error) {
+        finished = true
+        get('outcome').textContent = 'Restore not confirmed: ' + String(error) + '\nDo not clear data, retry blindly, or revert code. Reload this utility and inspect/export the database. If a fresh restore is pending, select the exact same source backup to resume.'
+      } finally { busy = false; refresh() }
+    })
+    get('salvage').addEventListener('click', async () => {
+      busy=true; refresh(); revoke('salvageDownload')
+      try {
+        const {backup, revision} = await exportReadableVocabularyDatabase()
+        download('salvageDownload',backup,'JapaneseStudy-Recovery-IndexedDB-')
+        get('salvageStatus').textContent = 'Readable IndexedDB export prepared. Authority was not changed.\nRevision: ' + revision + '\nSHA-256: '+backup.sha256
+      } catch(error) { get('salvageStatus').textContent = 'Database export blocked: '+String(error) }
+      finally {busy=false;refresh()}
+    })
+    get('legacy').addEventListener('click', async () => {
+      busy=true; refresh(); revoke('legacyDownload')
+      try {
+        const backup=await exportVocabularyLegacyBackup(localStorage)
+        download('legacyDownload',backup,'JapaneseStudy-Retained-Legacy-')
+        get('salvageStatus').textContent = 'Retained legacy export prepared. It may be stale or invalid; it is NOT the current IndexedDB data.\nSHA-256: '+backup.sha256
+      } catch(error) { get('salvageStatus').textContent = 'Legacy export failed: '+String(error) }
+      finally {busy=false;refresh()}
+    })
+    refresh()
+  </script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import {
   RotateCcw
 } from 'lucide-react'
 
+import VocabularyStorageGate from './storage/live/VocabularyStorageGate'
 import { useVocabulary } from './hooks/useVocabulary'
 
 import PageHeader from '../../shared/components/PageHeader'
@@ -66,6 +67,10 @@ const tabs = [
 let bulkManagementRecoveryRequired = false
 
 export default function Vocab() {
+  return <VocabularyStorageGate><VocabularyContent /></VocabularyStorageGate>
+}
+
+function VocabularyContent() {
   const [bulkManagementBlocked, setBulkManagementBlocked] =
     useState(() => bulkManagementRecoveryRequired)
 
@@ -89,6 +94,7 @@ export default function Vocab() {
 
   const {
 
+    pending,
     words,
 
     cards,
@@ -121,6 +127,7 @@ export default function Vocab() {
   return (
 
     <div className="page vocab-page study-controls">
+      {pending && <p role="status">Saving vocabulary…</p>}
 
 
       {/* ========================================
@@ -264,6 +271,7 @@ export default function Vocab() {
 
               aria-pressed={isActive}
 
+              disabled={pending}
               onClick={() =>
                 setActiveTab(tab.id)
               }
@@ -305,7 +313,7 @@ export default function Vocab() {
           onUpdate={updateWord}
           onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress}
 
-          canRepairMemberships={!storageError}
+          canRepairMemberships={!storageError && !pending}
           getCurrentWords={getCurrentWords}
           onUpdateAcademicAssignments={updateAcademicAssignments}
           bulkManagementBlocked={bulkManagementBlocked}

@@ -11,17 +11,17 @@ export interface ProgressCard {
   suspended: boolean
 }
 export interface CardManagementActions {
-  onFlag: (id: string, flagged: boolean) => boolean
-  onSuspend: (id: string, suspended: boolean) => boolean
-  onReset: (id: string) => boolean
+  onFlag: (id: string, flagged: boolean) => boolean | Promise<boolean>
+  onSuspend: (id: string, suspended: boolean) => boolean | Promise<boolean>
+  onReset: (id: string) => boolean | Promise<boolean>
 }
 
 export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, onFlag, onSuspend, onReset }: CardManagementActions & { entry: ReactNode; dateAdded: string; cards: readonly ProgressCard[]; onClose: () => void }) {
   const [resetId, setResetId] = useState<string | null>(null)
   const [error, setError] = useState('')
   const resetting = cards.find(card => card.id === resetId)
-  function apply(action: () => boolean) {
-    const saved = action()
+  async function apply(action: () => boolean | Promise<boolean>) {
+    const saved = await action()
     setError(saved ? '' : 'Unable to save this change. Check storage and try again.')
     return saved
   }
@@ -35,6 +35,6 @@ export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, 
       <div className="study-progress-detail-actions"><button type="button" className="secondary-button" onClick={() => apply(() => onSuspend(card.id, !card.suspended))}>{card.suspended ? <Play size={15} /> : <Pause size={15} />}{card.suspended ? 'Resume' : 'Suspend'}</button><button type="button" className="secondary-button" onClick={() => { setError(''); setResetId(card.id) }}><RotateCcw size={15} /> Reset progress</button></div>
     </section>)}</div>
   </ModalDialog>
-    {resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" onClick={() => { if (apply(() => onReset(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset learning progress for this card, and the scheduling algorithm will start from the beginning. Historical reviews, flags, and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
+    {resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" onClick={async () => { if (await apply(() => onReset(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset learning progress for this card, and the scheduling algorithm will start from the beginning. Historical reviews, flags, and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
   </>
 }

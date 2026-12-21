@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { retryStudyPool, startStudyRetry, restartStudyRound } from '../engine/retry'
 import { createStudySession, reconcileStudySession, navigateStudySession, toggleStudyAnswer, shuffleActiveStudySession } from '../engine/session'
 
+import { reconcileStudyQueue } from '../engine/queue'
 import { isLastStudyCard, remapStudyDirections, recordStudiedCard, resumeStudyCompletion } from '../engine/completion'
 
 export function useStudySession(ids: readonly string[], directionKey = '', entryId: (id: string) => string = id => id) {
@@ -10,9 +11,16 @@ export function useStudySession(ids: readonly string[], directionKey = '', entry
     return { session, studied: new Set<string>() as ReadonlySet<string>, completed: new Set<string>() as ReadonlySet<string>, seen: new Set(session.currentId ? [session.currentId] : []), shuffled: false, motion: 0, direction: 1 as -1 | 1, shuffleCount: 0, restartCount: 0, directionKey, finished: false, retryIds: null as readonly string[] | null, retryRound: 0 }
   })
   const directionChanged = state.directionKey !== directionKey
-  const eligible = retryStudyPool(ids, directionChanged ? null : state.retryIds)
-  const next = directionChanged ? remapStudyDirections(state.session, eligible, entryId) : reconcileStudySession(state.session, eligible, state.shuffled)
-  const changed = directionChanged || next.queue.length !== state.session.queue.length || next.queue.some((id, i) => id !== state.session.queue[i])
+  const retryIds = directionChanged ? null : state.retryIds
+  const eligible = useMemo(() => retryStudyPool(ids, retryIds), [ids, retryIds])
+  const queue = state.session.queue
+  const queueChanged = useMemo(() => {
+    const nextQueue = reconcileStudyQueue(queue, eligible, state.shuffled)
+    return nextQueue.length !== queue.length || nextQueue.some((id, i) => id !== queue[i])
+  }, [queue, eligible, state.shuffled])
+  const changed = directionChanged || queueChanged
+  const next = directionChanged ? remapStudyDirections(state.session, eligible, entryId)
+    : queueChanged ? reconcileStudySession(state.session, eligible, state.shuffled) : state.session
   const current = directionChanged && state.retryIds !== null
     ? { ...restartStudyRound(state, ids), directionKey }
     : changed ? { ...visit(state, next), directionKey, finished: false, motion: state.motion + (next.currentId !== state.session.currentId ? 1 : 0) } : state

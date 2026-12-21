@@ -1,10 +1,9 @@
-import { applyVocabularyCardAction } from '../study/review/vocabularyCardMetadata'
 import type { VocabularyCardAction } from '../study/review/vocabularyCardMetadata'
 
-import { useRef, useState } from 'react'
-import { applyVocabularyReview, previewVocabularyReview, undoVocabularyReview, eligibleVocabularyReviews } from '../study/review/vocabularyReview'
+import { useRef } from 'react'
+import { useVocabularyRepository } from '../storage/live/useVocabularyRepository'
+import { previewVocabularyReview, eligibleVocabularyReviews } from '../study/review/vocabularyReview'
 import type { VocabularyReviewPreview, ReviewUndo } from '../study/review/vocabularyReview'
-import { validateDailyLimits } from '../../../shared/study/scheduling/eligibility/dailyLimits'
 import type { DailyStudyLimits } from '../../../shared/study/scheduling'
 import type { BulkDeletionPlan } from '../types/bulkVocabularyDeletion'
 import { applyVocabularyDeletion } from '../library/utils/bulkVocabularyDeletion'
@@ -19,64 +18,21 @@ import type {
 } from '../types/vocab'
 
 import {
-  loadVocabularySnapshot,
-  commitVocabularyRevision,
-  createEmptyVocabulary,
-  vocabularyStorageRevision
-} from '../storage/vocabStorage'
-
-import {
   createCard,
   getDueCards,
   getDifficultCards
 } from '../flashcards/spacedRepetition'
 
 export function useVocabulary() {
-  const [initial] = useState(() => {
-    try {
-      return {
-        ...loadVocabularySnapshot(),
-        error: null
-      }
-    } catch {
-      return {
-        revision: null,
-        data: createEmptyVocabulary(),
-        error: 'Unable to load saved vocabulary.'
-      }
-    }
-  })
-
-  const [data, setData] =
-    useState<VocabularyData>(initial.data)
-
-  const [storageError, setStorageError] =
-    useState<string | null>(initial.error)
-
-  const dataRef = useRef(data)
-  const storageRevision = useRef(initial.revision)
+  const { session, snapshot, error: storageError, pending } = useVocabularyRepository()
+  const data = snapshot.vocabulary
   const undoRef = useRef<ReviewUndo | null>(null)
-
-  // Save and update vocabulary data.
   function commitData(nextData: VocabularyData): boolean {
-    // Protect existing data if loading failed.
-    if (initial.error) {
-      return false
-    }
-
-    try {
-      storageRevision.current = commitVocabularyRevision(nextData, storageRevision.current)
-      dataRef.current = nextData
-      setData(nextData)
-      setStorageError(null)
-
-      return true
-    } catch (error) {
-      setStorageError(error instanceof Error && error.message === 'Saved vocabulary changed. Reload before saving.'
-        ? error.message : 'Unable to save vocabulary to browser storage.')
-
-      return false
-    }
+    return session.setVocabulary(nextData)
+  }
+  function setStorageError(message: string) {
+    // Domain failures are returned to their caller; never publish a draft.
+    console.warn(message)
   }
 
   // Add a single vocabulary word.
@@ -126,7 +82,7 @@ export function useVocabulary() {
     // Prevent collisions with existing vocabulary.
 
     const existingIds = new Set(
-      dataRef.current.words.map(word => word.id)
+      session.current().vocabulary.words.map(word => word.id)
     )
 
     if (
@@ -168,15 +124,15 @@ export function useVocabulary() {
     // Save the entire batch together.
 
     return commitData({
-      ...dataRef.current,
+      ...session.current().vocabulary,
 
       words: [
-        ...dataRef.current.words,
+        ...session.current().vocabulary.words,
         ...newWords
       ],
 
       cards: [
-        ...dataRef.current.cards,
+        ...session.current().vocabulary.cards,
         ...newCards
       ]
     })
@@ -189,9 +145,9 @@ export function useVocabulary() {
     input: VocabularyInput
   ): boolean {
     return commitData({
-      ...dataRef.current,
+      ...session.current().vocabulary,
 
-      words: dataRef.current.words.map(word =>
+      words: session.current().vocabulary.words.map(word =>
         word.id === wordId
           ? {
               ...word,
@@ -206,13 +162,13 @@ export function useVocabulary() {
   // Delete a vocabulary word and its associated flashcards.
   function deleteWord(wordId: string): boolean {
     return commitData({
-      ...dataRef.current,
+      ...session.current().vocabulary,
 
-      words: dataRef.current.words.filter(
+      words: session.current().vocabulary.words.filter(
         word => word.id !== wordId
       ),
 
-      cards: dataRef.current.cards.filter(
+      cards: session.current().vocabulary.cards.filter(
         card => card.wordId !== wordId
       )
     })
@@ -220,9 +176,9 @@ export function useVocabulary() {
 
   // Delete a reviewed batch of words and all associated study data.
   function deleteWords(plan: BulkDeletionPlan): boolean {
-    if (initial.error) return false
+    if (storageError) return false
     try {
-      const current = dataRef.current
+      const current = session.current().vocabulary
       const next = applyVocabularyDeletion(current, plan)
       return next === current || commitData(next)
     } catch (error) {
@@ -232,37 +188,35 @@ export function useVocabulary() {
   }
 
   function getCurrentVocabularySnapshot() {
-    const { words, cards } = dataRef.current
+    const { words, cards } = session.current().vocabulary
     return { words, cards }
   }
 
   // Review-only API. A preview binds the submission to the card revision.
   function assertReviewStorageCurrent() {
-    if (initial.error || vocabularyStorageRevision() !== storageRevision.current) {
+    if (storageError) {
       throw new Error('Saved vocabulary changed. Reload before reviewing.')
     }
   }
   function previewReview(cardId: string, now = Date.now()) {
     assertReviewStorageCurrent()
-    return previewVocabularyReview(dataRef.current, cardId, now)
+    return previewVocabularyReview(session.current().vocabulary, cardId, now)
   }
-  function reviewCard(preview: VocabularyReviewPreview, rating: CardRating): boolean {
+  async function reviewCard(preview: VocabularyReviewPreview, rating: CardRating): Promise<boolean> {
     try {
       assertReviewStorageCurrent()
-      const result = applyVocabularyReview(dataRef.current, preview, rating, Date.now(), crypto.randomUUID())
-      if (!commitData(result.data)) return false
-      undoRef.current = result.undo
+      undoRef.current = await session.review(preview, rating, Date.now(), crypto.randomUUID())
       return true
     } catch (error) {
       setStorageError(error instanceof Error ? error.message : 'Unable to save review.')
       return false
     }
   }
-  function undoReview(): boolean {
+  async function undoReview(): Promise<boolean> {
     if (!undoRef.current) return false
     try {
       assertReviewStorageCurrent()
-      if (!commitData(undoVocabularyReview(dataRef.current, undoRef.current))) return false
+      if (!await session.undoReview(undoRef.current)) return false
       undoRef.current = null
       return true
     } catch (error) {
@@ -271,13 +225,13 @@ export function useVocabulary() {
     }
   }
   // Manual card management is not a study encounter, including in Practice.
-  function updateCardMetadata(cardId: string, action: VocabularyCardAction): boolean {
+  async function updateCardMetadata(cardId: string, action: VocabularyCardAction): Promise<boolean> {
     try {
       assertReviewStorageCurrent()
-      const current = dataRef.current
-      const next = applyVocabularyCardAction(current, cardId, action)
-      if (next === current) return true
-      if (!commitData(next)) return false
+      const before = session.current().vocabulary.cards.find(card => card.id === cardId)
+      if (!await session.updateCardMetadata(cardId, action)) return false
+      const after = session.current().vocabulary.cards.find(card => card.id === cardId)
+      if (before === after) return true
       // An older undo snapshot must not overwrite a newer manual card change.
       if (undoRef.current?.after.id === cardId) undoRef.current = null
       return true
@@ -295,26 +249,25 @@ export function useVocabulary() {
   function resetCardProgress(cardId: string) {
     return updateCardMetadata(cardId, { type: 'reset', now: Date.now() })
   }
-  function setDailyReviewLimits(limits: DailyStudyLimits): boolean {
+  async function setDailyReviewLimits(limits: DailyStudyLimits): Promise<boolean> {
     try {
-      validateDailyLimits(limits)
       assertReviewStorageCurrent()
-      return commitData({ ...dataRef.current, dailyLimits: { ...limits } })
+      return await session.setDailyLimits(limits)
     } catch (error) {
       setStorageError(error instanceof Error ? error.message : 'Invalid daily review limits.')
       return false
     }
   }
   function getEligibleReviews(now = Date.now()) {
-    return eligibleVocabularyReviews(dataRef.current, now)
+    return eligibleVocabularyReviews(session.current().vocabulary, now)
   }
 
   // Batch academic updates also touch the update timestamp of custom-only changes.
   function updateAcademicAssignments(updates: AcademicAssignmentUpdate[]): boolean {
-    if (initial.error) return false
+    if (storageError) return false
 
     try {
-      const current = dataRef.current
+      const current = session.current().vocabulary
       const next = applyAcademicAssignmentBatch(current, updates)
       return next === current || commitData(next)
     } catch (error) {
@@ -335,7 +288,8 @@ export function useVocabulary() {
     words: data.words,
     cards: data.cards,
     reviewData: data,
-    reviewStorageBlocked: !!initial.error,
+    reviewStorageBlocked: !!storageError,
+    session, pending,
 
     // Study queues
     dueCards,
@@ -349,7 +303,7 @@ export function useVocabulary() {
     addWords,
     updateWord,
     updateAcademicAssignments,
-    getCurrentWords: () => dataRef.current.words,
+    getCurrentWords: () => session.current().vocabulary.words,
     deleteWord,
     deleteWords,
     getCurrentVocabularySnapshot,

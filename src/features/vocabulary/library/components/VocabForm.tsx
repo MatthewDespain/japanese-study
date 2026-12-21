@@ -61,7 +61,7 @@ interface VocabFormProps {
   onSave: (
     input: VocabularyInput,
     assignment: VocabularyFolderAssignment
-  ) => string | null
+  ) => string | null | Promise<string | null>
 
   onClose: () => void
 
@@ -120,6 +120,7 @@ export default function VocabForm({
 }: VocabFormProps) {
 
 
+  const saving = useRef(false)
   const dialogRef =
     useRef<HTMLDialogElement>(null)
 
@@ -257,11 +258,12 @@ export default function VocabForm({
   // Form submission
   // ========================================
 
-  function handleSubmit(
+  async function handleSubmit(
     event: FormEvent<HTMLFormElement>
   ) {
 
     event.preventDefault()
+    if (saving.current) return
 
     setError('')
 
@@ -470,24 +472,14 @@ export default function VocabForm({
     // Save vocabulary and folder assignments
     // ========================================
 
-    const saveError = onSave(
-
-      finalInput,
-
-      validAssignment
-
-    )
-
-
-    if (saveError === null) {
-
-      onClose()
-
-    } else {
-
-      setError(saveError)
-
-    }
+    saving.current = true
+    try {
+      const saveError = await onSave(finalInput, validAssignment)
+      if (saveError === null) onClose()
+      else setError(saveError)
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to confirm vocabulary save.')
+    } finally { saving.current = false } 
 
   }
 
@@ -510,7 +502,7 @@ export default function VocabForm({
 
         event.preventDefault()
 
-        onClose()
+        if (!saving.current) onClose()
 
       }}
 
@@ -546,7 +538,7 @@ export default function VocabForm({
 
           aria-label="Close vocabulary form"
 
-          onClick={onClose}
+          onClick={() => { if (!saving.current) onClose() }}
 
         >
 
@@ -863,7 +855,7 @@ export default function VocabForm({
 
               className="secondary-button"
 
-              onClick={onClose}
+              onClick={() => { if (!saving.current) onClose() }}
 
             >
 

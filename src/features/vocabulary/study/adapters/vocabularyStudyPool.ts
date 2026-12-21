@@ -9,7 +9,7 @@ import { vocabularyStudyAdapter } from './vocabularyStudyAdapter'
 
 export function getVocabularyStudyPool(options: {
   words: VocabularyWord[]
-  cards: VocabularyCard[]
+  cards: readonly VocabularyCard[]
   nodes: FolderNode[]
   memberships: FolderMembership[]
   selectedFolderIds: string[]

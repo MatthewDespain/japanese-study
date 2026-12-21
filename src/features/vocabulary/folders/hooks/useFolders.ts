@@ -1,3 +1,4 @@
+import { useVocabularyRepository } from '../../storage/live/useVocabularyRepository'
 import { useFolderManagement } from '../../../../shared/folders/useFolderManagement'
 import {
   getChildFolders, getDescendantIds, getAncestorIds, getFolderPath, canMoveFolder,
@@ -12,10 +13,11 @@ import {
 } from '../utils/vocabularyFolderMembership'
 
 export function useFolders() {
+  const { session, snapshot } = useVocabularyRepository()
   const {
-    data, nodes, error, setError, dataRef, commitData, loadFailed,
+    data, nodes, error, setError, getCurrentData, commitData, loadFailed,
     createFolder, renameFolder, moveFolder, moveFolders, deleteFolder, deleteFolders
-  } = useFolderManagement(vocabularyFolderStorage, buildVocabularyFolderNodes)
+  } = useFolderManagement(vocabularyFolderStorage, buildVocabularyFolderNodes, { data: snapshot.folders, current: () => session.current().folders, save: session.setFolders })
 
   // ========================================
   // Assign a word to a custom folder
@@ -26,7 +28,7 @@ export function useFolders() {
     folderId: string
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const folderExists = currentData.folders.some(
       folder => folder.id === folderId
@@ -75,7 +77,7 @@ export function useFolders() {
     folderId: string
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const remainingMemberships =
       currentData.memberships.filter(
@@ -112,7 +114,7 @@ export function useFolders() {
     folderId: string
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const assigned = currentData.memberships.some(
       membership =>
@@ -143,7 +145,7 @@ export function useFolders() {
     folderIds: string[]
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const uniqueFolderIds = [
       ...new Set(folderIds)
@@ -242,7 +244,7 @@ export function useFolders() {
     folderIds: string[]
   ): boolean {
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const uniqueWordIds = [
       ...new Set(wordIds)
@@ -364,7 +366,7 @@ export function useFolders() {
       return true
     }
 
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
 
     const importedIdSet = new Set(wordIds)
 
@@ -397,7 +399,7 @@ export function useFolders() {
     if (loadFailed) return false
 
     try {
-      const current = dataRef.current
+      const current = getCurrentData()
       const next = applyCustomMembershipBatch(current, updates)
       return next === current || commitData(next)
     } catch (error) {
@@ -407,7 +409,7 @@ export function useFolders() {
   }
 
   function getCurrentFolderSnapshot() {
-    const current = dataRef.current
+    const current = getCurrentData()
     return {
       nodes: buildVocabularyFolderNodes(current.folders),
       memberships: current.memberships
@@ -417,7 +419,7 @@ export function useFolders() {
   function removeOrphanedMemberships(
     validWordIds: string[]
   ): boolean {
-    const currentData = dataRef.current
+    const currentData = getCurrentData()
     const validIds = new Set(validWordIds)
 
     const remainingMemberships =
@@ -447,7 +449,7 @@ export function useFolders() {
     wordId: string
   ): string[] {
 
-    return dataRef.current.memberships
+    return getCurrentData().memberships
 
       .filter(
         membership =>

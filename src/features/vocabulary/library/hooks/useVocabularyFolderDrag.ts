@@ -1,3 +1,4 @@
+import { useVocabularyRepository } from '../../storage/live/useVocabularyRepository'
 import { useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import type { FolderEntryDrop } from '../../../../shared/folders/folderDrop'
@@ -26,6 +27,7 @@ interface VocabularyDragOptions {
 export function useVocabularyFolderDrag({
   enabled, selection, folders, getCurrentWords, updateAcademicAssignments, onDragStart, onNotice, onBlocked
 }: VocabularyDragOptions) {
+  const { session } = useVocabularyRepository()
   const dragIds = useRef<readonly string[]>([])
   const [count, setCount] = useState(0)
   const [targetId, setTargetId] = useState<string | null>(null)
@@ -86,14 +88,14 @@ export function useVocabularyFolderDrag({
     }
   }
 
-  function applyAssignment(ids: readonly string[], request: BulkAssignmentRequest, reviewedPlan: BulkAssignmentPlan) {
+  async function applyAssignment(ids: readonly string[], request: BulkAssignmentRequest, reviewedPlan: BulkAssignmentPlan) {
     if (!enabled) { onBlocked(); return }
     try {
-      const result = executeBulkAssignment({
+      const result = await session.run(() => executeBulkAssignment({
         selectedIds: ids, request, reviewedPlan, getCurrentWords,
         getCurrentFolderSnapshot: folders.getCurrentFolderSnapshot,
         operations: { updateAcademicAssignments, updateCustomMemberships: folders.updateCustomMemberships }
-      })
+      }), result => result.success)
       if (!result.success) {
         if (result.rollbackFailed) onBlocked()
         onNotice({ text: result.error, error: true })

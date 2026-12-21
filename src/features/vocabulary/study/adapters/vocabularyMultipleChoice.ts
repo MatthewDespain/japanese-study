@@ -1,5 +1,6 @@
 import { createMultipleChoice } from '../../../../shared/study/engine/multipleChoice'
-import type { StudyChoice } from '../../../../shared/study/engine/multipleChoice'
+import { createPreparedEntry } from '../../../../shared/study/engine/preparedEntry'
+import type { RankedStudyChoice, StudyChoice } from '../../../../shared/study/engine/multipleChoice'
 import { parsePartsOfSpeech } from '../../data/partsOfSpeech'
 import type { CardDirection, VocabularyWord } from '../../types/vocab'
 
@@ -15,14 +16,38 @@ function variants(value: string) {
   // alternatives are not merged into a single answer key.
   return [...new Set([normalized, ...value.normalize('NFKC').split(/[;,/\r\n]+/).map(canonical)].filter(Boolean))]
 }
-function choice(word: VocabularyWord, direction: CardDirection): StudyChoice {
-  const english = direction === 'english-recall'
-  return { id: word.id, label: english ? word.meaning : word.japanese, keys: english ? variants(word.meaning) : [...new Set([kana(word.japanese),kana(word.furigana)].filter(Boolean))] }
+/** Only deterministic text/POS preparation is cached; ranking and randomness remain live. */
+export function createVocabularyQuestionBuilder() {
+  const prepare = createPreparedEntry(
+    (word: VocabularyWord) => [word.japanese, word.furigana, word.meaning, word.partOfSpeech],
+    ([japanese, furigana, meaning, partOfSpeech]) => ({
+      japaneseKeys: [...new Set([kana(japanese), kana(furigana)].filter(Boolean))],
+      englishKeys: variants(meaning),
+      parts: parsePartsOfSpeech(partOfSpeech),
+    })
+  )
+  return (word: VocabularyWord, direction: CardDirection, words: readonly VocabularyWord[], selected: ReadonlySet<string>, random: () => number) => {
+    const english = direction === 'english-recall'
+    const prepared = prepare(word)
+    const parts = new Set(prepared.parts)
+    const promptKeys = english ? prepared.japaneseKeys : prepared.englishKeys
+    const correct: StudyChoice = { id: word.id, label: english ? word.meaning : word.japanese, keys: english ? prepared.englishKeys : prepared.japaneseKeys }
+    const candidates: RankedStudyChoice[] = []
+    for (const candidate of words) {
+      if (candidate.id === word.id) continue
+      const info = prepare(candidate)
+      if ((english ? info.japaneseKeys : info.englishKeys).some(key => promptKeys.includes(key))) continue
+      candidates.push({
+        id: candidate.id,
+        label: english ? candidate.meaning : candidate.japanese,
+        keys: english ? info.englishKeys : info.japaneseKeys,
+        priority: (info.parts.some(part => parts.has(part)) ? 0 : 4) + (selected.has(candidate.id) ? 0 : 2) + (word.course && candidate.course === word.course ? 0 : 1),
+      })
+    }
+    const question = createMultipleChoice(correct, candidates, random)
+    // Do not expose cached key arrays to consumers of generated questions.
+    return question && { ...question, choices: question.choices.map(choice => ({ ...choice, keys: [...choice.keys] })) }
+  }
 }
-export function buildVocabularyQuestion(word: VocabularyWord, direction: CardDirection, words: readonly VocabularyWord[], selected: ReadonlySet<string>, random: () => number) {
-  const parts = new Set(parsePartsOfSpeech(word.partOfSpeech))
-  const promptKeys = direction === 'english-recall' ? choice(word,'japanese-recall').keys : variants(word.meaning)
-  const candidates = words.filter(w => w.id !== word.id && !(direction === 'english-recall' ? choice(w,'japanese-recall').keys : variants(w.meaning)).some(k => promptKeys.includes(k)))
-    .map(w => ({ ...choice(w,direction), priority: (parsePartsOfSpeech(w.partOfSpeech).some(p => parts.has(p)) ? 0 : 4) + (selected.has(w.id) ? 0 : 2) + (word.course && w.course === word.course ? 0 : 1) }))
-  return createMultipleChoice(choice(word,direction), candidates, random)
-}
+
+export const buildVocabularyQuestion = createVocabularyQuestionBuilder()

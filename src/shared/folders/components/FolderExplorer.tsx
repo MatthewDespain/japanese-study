@@ -41,8 +41,8 @@ interface FolderExplorerProps {
 
   itemCounts?: ReadonlyMap<string, number>
   readOnly?: boolean
-  onDeleteFolders: (ids: readonly string[]) => boolean
-  onMoveFolders?: (ids: readonly string[], targetId: string) => boolean
+  onDeleteFolders: (ids: readonly string[]) => boolean | Promise<boolean>
+  onMoveFolders?: (ids: readonly string[], targetId: string) => boolean | Promise<boolean>
   onFolderMessage?: (message: FolderNotice | null) => void
   folderDragEnabled?: boolean
   entryDrop?: FolderEntryDrop
@@ -72,12 +72,12 @@ interface FolderExplorerProps {
   onCreate: (
     name: string,
     parentId: string
-  ) => boolean
+  ) => boolean | Promise<boolean>
 
   onRename: (
     folderId: string,
     name: string
-  ) => boolean
+  ) => boolean | Promise<boolean>
 
 }
 
@@ -232,13 +232,13 @@ export default function FolderExplorer({
     } catch { return 'invalid' }
   }
 
-  function handleFolderDrop(targetId: string) {
+  async function handleFolderDrop(targetId: string) {
     const ids = [...sourceRef.current]
     finishFolderDrag()
     if (!ids.length || !folderDragEnabled || entryDragActive || !onMoveFolders) return
     try {
       const changes = planBulkFolderMove(nodes, ids, targetId)
-      if (!onMoveFolders(ids, targetId)) {
+      if (!await onMoveFolders(ids, targetId)) {
         setFolderMessage({ text: 'Unable to move folders. Check the folder storage error.', error: true })
         return
       }
@@ -333,12 +333,12 @@ export default function FolderExplorer({
   // Save new folder
   // ========================================
 
-  function saveNewFolder(
+  async function saveNewFolder(
     name: string,
     parentId: string
-  ): boolean {
+  ): Promise<boolean> {
 
-    const saved = onCreate(name, parentId)
+    const saved = await onCreate(name, parentId)
 
     if (saved) {
       revealFolder(parentId)
@@ -348,9 +348,9 @@ export default function FolderExplorer({
   }
 
 
-  function saveDeletedFolders(ids: readonly string[]): boolean {
+  async function saveDeletedFolders(ids: readonly string[]): Promise<boolean> {
     const count = new Set(ids.flatMap(id => getDescendantIds(nodes, id))).size
-    if (!onDeleteFolders(ids)) return false
+    if (!await onDeleteFolders(ids)) return false
     moveSelection.clear()
     setFolderMessage({ text: `Deleted ${count} folder(s).`, error: false })
     return true

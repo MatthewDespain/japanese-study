@@ -109,11 +109,11 @@ export default function VocabLibrary({
         </div>
         <div className="vocab-library-actions vocab-library-header-actions">
           <LibraryRowHeight id="vocab-row-height" value={rowHeight} onChange={setRowHeight} />
-          <button type="button" className="secondary-button" onClick={entryDialogs.openImport}>
+          <button type="button" className="secondary-button" disabled={!canRepairMemberships} onClick={entryDialogs.openImport}>
             <Upload size={16} />
             Import
           </button>
-          <button type="button" className="primary-button" onClick={entryDialogs.add}>
+          <button type="button" className="primary-button" disabled={!canRepairMemberships} onClick={entryDialogs.add}>
             <Plus size={17} />
             Add word
           </button>

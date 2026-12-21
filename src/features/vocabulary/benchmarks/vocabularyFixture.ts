@@ -31,7 +31,9 @@ function suffix(index: number): string {
   return text
 }
 
-export function createVocabularyFixture({ size, seed, history }: BenchmarkOptions) {
+type FixtureOptions = BenchmarkOptions & { historyDistribution?: 'uniform' | 'exact' }
+
+function generateVocabularyFixture({ size, seed, history, historyDistribution = 'uniform' }: FixtureOptions, visitCard?: (card: VocabularyCard) => void) {
   if (!Number.isSafeInteger(size) || size < 1 || size > 50_000) throw new RangeError('Size must be 1–50000')
   if (!Number.isSafeInteger(history) || history < 0 || history > 100) throw new RangeError('History must be 0–100')
   // Avoid accidental multi-gigabyte benchmark allocations.
@@ -46,7 +48,8 @@ export function createVocabularyFixture({ size, seed, history }: BenchmarkOption
 
   function makeCard(wordId: string, direction: CardDirection, index: number): VocabularyCard {
     const id = `${wordId}-${direction}`
-    const count = Math.floor(random() * (history + 1))
+    const sampledCount = Math.floor(random() * (history + 1))
+    const count = historyDistribution === 'exact' ? history : sampledCount
     let state = scheduler.initialize(createdAt, config)
     const records: ReviewRecord[] = []
     let correct = 0, streak = 0
@@ -82,10 +85,24 @@ export function createVocabularyFixture({ size, seed, history }: BenchmarkOption
     words.push(word)
     if (i % 2 === 0) folderData.memberships.push({ wordId: word.id, folderId: `benchmark-folder-${8 + i % 24}` })
     if (i % 5 === 0) folderData.memberships.push({ wordId: word.id, folderId: `benchmark-folder-${i % 8}` })
-    cards.push(makeCard(word.id, 'japanese-recall', 2 * i), makeCard(word.id, 'english-recall', 2 * i + 1))
+    for (const [direction, index] of [['japanese-recall', 2 * i], ['english-recall', 2 * i + 1]] as const) {
+      const card = makeCard(word.id, direction, index)
+      if (visitCard) visitCard(card)
+      else cards.push(card)
+    }
   }
   const data: VocabularyData = { version: 3, words, cards }
   return { data, folderData, nodes: buildVocabularyFolderNodes(folderData.folders), now: FIXTURE_NOW, seed }
+}
+
+export function createVocabularyFixture(options: FixtureOptions) {
+  return generateVocabularyFixture(options)
+}
+
+/** Capacity audit only: retain words/folders but release each card after visiting it. */
+export function visitVocabularyFixtureCards(options: FixtureOptions, visit: (card: VocabularyCard) => void) {
+  const { data, folderData } = generateVocabularyFixture(options, visit)
+  return { words: data.words, folderData }
 }
 
 export type VocabularyFixture = ReturnType<typeof createVocabularyFixture>

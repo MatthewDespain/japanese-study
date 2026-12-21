@@ -2,6 +2,17 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Vocabulary recovery and transaction verification', '/src/features/vocabulary/storage/live/tests/vocabularyRecoveryTests.ts', 'runVocabularyRecoveryTests', 59],
+  ['Vocabulary incremental review storage', '/src/features/vocabulary/storage/live/tests/vocabularyReviewRepositoryTests.ts', 'runVocabularyReviewRepositoryTests', 60],
+  ['Vocabulary live repository integration', '/src/features/vocabulary/storage/live/tests/vocabularyRepositorySessionTests.ts', 'runVocabularyRepositorySessionTests', 40],
+  ['Vocabulary legacy migration and backup', '/src/features/vocabulary/storage/migration/tests/vocabularyMigrationTests.ts', 'runVocabularyMigrationTests', 56],
+  ['Compact IndexedDB history codec', '/src/shared/storage/repository/tests/reviewCodecTests.ts', 'runReviewCodecTests', 42],
+  ['Shared asynchronous repository contracts', '/src/shared/storage/repository/tests/repositoryContractTests.ts', 'runRepositoryContractTests', 62],
+  ['Vocabulary persistence performance audit', '/src/features/vocabulary/benchmarks/vocabularyPersistenceAuditTests.ts', 'runVocabularyPersistenceAuditTests', 20],
+  ['Vocabulary storage capacity audit', '/src/features/vocabulary/benchmarks/vocabularyStorageAuditTests.ts', 'runVocabularyStorageAuditTests', 20],
+  ['Vocabulary study memoization', '/src/features/vocabulary/study/tests/vocabularyStudyMemoTests.ts', 'runVocabularyStudyMemoTests', 34],
+  ['Vocabulary MCQ cache equivalence', '/src/features/vocabulary/study/tests/vocabularyMcqCacheTests.ts', 'runVocabularyMcqCacheTests', 26],
+  ['Review eligibility snapshot', '/src/features/vocabulary/study/tests/vocabularyEligibilitySnapshotTests.ts', 'runVocabularyEligibilitySnapshotTests', 33],
   ['Vocabulary sorting equivalence', '/src/features/vocabulary/library/tests/vocabularySortTests.ts', 'runVocabularySortTests', 18],
   ['Shared search index', '/src/shared/library/tests/searchIndexTests.ts', 'runSearchIndexTests', 10],
   ['Vocabulary search index equivalence', '/src/features/vocabulary/library/tests/vocabularySearchIndexTests.ts', 'runVocabularySearchIndexTests', 27],

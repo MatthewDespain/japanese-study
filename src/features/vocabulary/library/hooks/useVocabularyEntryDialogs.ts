@@ -1,3 +1,4 @@
+import { useVocabularyRepository } from '../../storage/live/useVocabularyRepository'
 import { useState } from 'react'
 import type { FolderNotice } from '../../../../shared/folders/useFolderNotice'
 import type { useFolders } from '../../folders/hooks/useFolders'
@@ -28,31 +29,34 @@ type EntryForm = { mode: 'add' } | { mode: 'edit'; word: VocabularyWord }
 export function useVocabularyEntryDialogs({
   words, folders, currentFolderId, addWord, addWords, updateWord, onNotice
 }: EntryDialogOptions) {
+  const { session } = useVocabularyRepository()
   const [form, setForm] = useState<EntryForm | null>(null)
   const [importOpen, setImportOpen] = useState(false)
   const existingWord = form?.mode === 'edit' ? form.word : undefined
   const { nodes, memberships } = folders
 
-  function save(input: VocabularyInput, assignment: VocabularyFolderAssignment) {
-    const result = saveVocabularyEntry({
-      input, assignment, existingWord, nodes, memberships,
-      operations: { addWord, updateWord, setWordFolders: folders.setWordFolders }
-    })
-    if (result.error === null && result.assignmentsChanged) {
-      onNotice({ text: 'Updated folder assignments for 1 word(s).', error: false })
-    }
-    return result.error
+  async function save(input: VocabularyInput, assignment: VocabularyFolderAssignment) {
+    try {
+      const result = await session.run(() => saveVocabularyEntry({
+        input, assignment, existingWord, nodes, memberships,
+        operations: { addWord, updateWord, setWordFolders: folders.setWordFolders }
+      }), result => result.error === null)
+      if (result.error === null && result.assignmentsChanged) {
+        onNotice({ text: 'Updated folder assignments for 1 word(s).', error: false })
+      }
+      return result.error
+    } catch { return 'Unable to confirm vocabulary save. Reload and inspect storage before retrying.' }
   }
 
-  function importWords(result: ImportValidationResult, assignment: VocabularyFolderAssignment) {
-    return executeBulkImport({
+  async function importWords(result: ImportValidationResult, assignment: VocabularyFolderAssignment) {
+    return session.run(() => executeBulkImport({
       result, assignment, nodes, existingWords: words,
       operations: {
         addWords,
         assignImportedWords: folders.assignImportedWords,
         removeImportedWordMemberships: folders.removeImportedWordMemberships
       }
-    })
+    }), result => result.success)
   }
 
   return {

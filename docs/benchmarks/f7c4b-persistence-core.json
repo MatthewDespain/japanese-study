@@ -1,0 +1,2787 @@
+{
+  "schemaVersion": 1,
+  "profile": "core",
+  "runtime": {
+    "node": "v22.16.0",
+    "platform": "linux",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "timezone": "UTC"
+  },
+  "seed": 42,
+  "runs": 3,
+  "warmups": 1,
+  "datasets": [
+    {
+      "size": 100,
+      "history": 0,
+      "historyRecords": 0,
+      "vocabularyUtf8": 122160,
+      "vocabularyCodeUnits": 119648,
+      "folderUtf8": 8957,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            0.552213000000009,
+            0.9851660000000066,
+            1.270216000000005
+          ],
+          "medianMs": 0.9851660000000066,
+          "p95Ms": 1.270216000000005,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            0.39456500000000005,
+            0.35402400000000966,
+            0.4736039999999946
+          ],
+          "medianMs": 0.39456500000000005,
+          "p95Ms": 0.4736039999999946,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            0.7640329999999977,
+            0.7623099999999994,
+            0.7574320000000085
+          ],
+          "medianMs": 0.7623099999999994,
+          "p95Ms": 0.7640329999999977,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0009420000000091022,
+            0.0006509999999906313,
+            0.00048000000001025
+          ],
+          "medianMs": 0.0006509999999906313,
+          "p95Ms": 0.0009420000000091022,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            1.3986289999999997,
+            0.23975200000000996,
+            0.17690699999999993
+          ],
+          "medianMs": 0.23975200000000996,
+          "p95Ms": 1.3986289999999997,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            0.3953259999999972,
+            0.46077499999999816,
+            0.36958699999999567
+          ],
+          "medianMs": 0.3953259999999972,
+          "p95Ms": 0.46077499999999816,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 119935,
+          "writtenUtf8": 122447,
+          "logicalPayloadUtf8": 745,
+          "amplification": 164.35838926174497
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            2.476735000000005,
+            2.423045000000002,
+            2.1295720000000102
+          ],
+          "medianMs": 2.423045000000002,
+          "p95Ms": 2.476735000000005,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 119935,
+          "writtenUtf8": 122447,
+          "logicalPayloadUtf8": 745,
+          "amplification": 164.35838926174497
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            0.4229079999999925,
+            0.369536999999994,
+            0.3486960000000039
+          ],
+          "medianMs": 0.369536999999994,
+          "p95Ms": 0.4229079999999925,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 119935,
+          "writtenCodeUnits": 119707,
+          "writtenUtf8": 122219,
+          "logicalPayloadUtf8": 517,
+          "amplification": 236.40038684719536
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            0.3710090000000008,
+            0.9070680000000095,
+            0.7335369999999983
+          ],
+          "medianMs": 0.7335369999999983,
+          "p95Ms": 0.9070680000000095,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 119660,
+          "writtenUtf8": 122172,
+          "logicalPayloadUtf8": 292,
+          "amplification": 418.3972602739726
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            0.650390999999999,
+            1.3868109999999945,
+            0.9641940000000062
+          ],
+          "medianMs": 0.9641940000000062,
+          "p95Ms": 1.3868109999999945,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 262453,
+          "writtenUtf8": 267877,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 1.9586949686684263
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.006329999999991287,
+            0.0036860000000018545,
+            0.00320500000000834
+          ],
+          "medianMs": 0.0036860000000018545,
+          "p95Ms": 0.006329999999991287,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 119648,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 100,
+      "history": 5,
+      "historyRecords": 1000,
+      "vocabularyUtf8": 367404,
+      "vocabularyCodeUnits": 364892,
+      "folderUtf8": 8957,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            2.745691999999991,
+            2.7885960000000125,
+            1.5554659999999956
+          ],
+          "medianMs": 2.745691999999991,
+          "p95Ms": 2.7885960000000125,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            1.0748310000000174,
+            1.0808899999999824,
+            1.1604999999999848
+          ],
+          "medianMs": 1.0808899999999824,
+          "p95Ms": 1.1604999999999848,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            1.2096739999999784,
+            1.269644999999997,
+            2.2924469999999815
+          ],
+          "medianMs": 1.269644999999997,
+          "p95Ms": 2.2924469999999815,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.00040100000001075387,
+            0.0002800000000036107,
+            0.0002499999999940883
+          ],
+          "medianMs": 0.0002800000000036107,
+          "p95Ms": 0.00040100000001075387,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            0.5454329999999743,
+            0.6408659999999884,
+            0.6530350000000169
+          ],
+          "medianMs": 0.6408659999999884,
+          "p95Ms": 0.6530350000000169,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            3.057522000000006,
+            3.0868250000000046,
+            2.9580410000000086
+          ],
+          "medianMs": 3.057522000000006,
+          "p95Ms": 3.0868250000000046,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 365169,
+          "writtenUtf8": 367681,
+          "logicalPayloadUtf8": 1960,
+          "amplification": 187.5923469387755
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            3.3563330000000065,
+            1.798954000000009,
+            1.7271150000000262
+          ],
+          "medianMs": 1.798954000000009,
+          "p95Ms": 3.3563330000000065,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 365169,
+          "writtenUtf8": 367681,
+          "logicalPayloadUtf8": 1960,
+          "amplification": 187.5923469387755
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            1.0798489999999958,
+            1.4161359999999945,
+            1.0539899999999989
+          ],
+          "medianMs": 1.0798489999999958,
+          "p95Ms": 1.4161359999999945,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 365169,
+          "writtenCodeUnits": 364952,
+          "writtenUtf8": 367464,
+          "logicalPayloadUtf8": 1743,
+          "amplification": 210.82271944922547
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            0.9881000000000029,
+            0.8910840000000064,
+            1.2362249999999904
+          ],
+          "medianMs": 0.9881000000000029,
+          "p95Ms": 1.2362249999999904,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 364904,
+          "writtenUtf8": 367416,
+          "logicalPayloadUtf8": 292,
+          "amplification": 1258.2739726027398
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            1.1644070000000113,
+            1.366531000000009,
+            1.8574109999999848
+          ],
+          "medianMs": 1.366531000000009,
+          "p95Ms": 1.8574109999999848,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 507697,
+          "writtenUtf8": 513121,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 3.7518992710016597
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.007830999999981714,
+            0.008411999999992759,
+            0.005779000000018186
+          ],
+          "medianMs": 0.007830999999981714,
+          "p95Ms": 0.008411999999992759,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 364892,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "history": 0,
+      "historyRecords": 0,
+      "vocabularyUtf8": 1227085,
+      "vocabularyCodeUnits": 1202085,
+      "folderUtf8": 49690,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            9.426037000000008,
+            9.475502000000006,
+            7.449915999999973
+          ],
+          "medianMs": 9.426037000000008,
+          "p95Ms": 9.475502000000006,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            3.861444000000006,
+            3.7956649999999854,
+            4.2701999999999884
+          ],
+          "medianMs": 3.861444000000006,
+          "p95Ms": 4.2701999999999884,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            4.001644999999996,
+            5.440615999999977,
+            8.273657999999955
+          ],
+          "medianMs": 5.440615999999977,
+          "p95Ms": 8.273657999999955,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.006009000000005926,
+            0.0004799999999818283,
+            0.011566999999956806
+          ],
+          "medianMs": 0.006009000000005926,
+          "p95Ms": 0.011566999999956806,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            2.5896660000000224,
+            2.6265520000000038,
+            2.6545639999999935
+          ],
+          "medianMs": 2.6265520000000038,
+          "p95Ms": 2.6545639999999935,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            9.319285999999977,
+            9.596272999999997,
+            11.014364
+          ],
+          "medianMs": 9.596272999999997,
+          "p95Ms": 11.014364,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 1202372,
+          "writtenUtf8": 1227372,
+          "logicalPayloadUtf8": 745,
+          "amplification": 1647.4791946308724
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            6.896270999999956,
+            3.821975000000009,
+            3.960803999999996
+          ],
+          "medianMs": 3.960803999999996,
+          "p95Ms": 6.896270999999956,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 1202372,
+          "writtenUtf8": 1227372,
+          "logicalPayloadUtf8": 745,
+          "amplification": 1647.4791946308724
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            4.260987,
+            4.057890999999984,
+            4.157681000000025
+          ],
+          "medianMs": 4.157681000000025,
+          "p95Ms": 4.260987,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1202372,
+          "writtenCodeUnits": 1202144,
+          "writtenUtf8": 1227144,
+          "logicalPayloadUtf8": 517,
+          "amplification": 2373.586073500967
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            3.2359609999999748,
+            3.234149000000002,
+            3.349501000000032
+          ],
+          "medianMs": 3.2359609999999748,
+          "p95Ms": 3.349501000000032,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 1202097,
+          "writtenUtf8": 1227097,
+          "logicalPayloadUtf8": 292,
+          "amplification": 4202.38698630137
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            4.306125000000009,
+            4.619187000000011,
+            3.405565999999965
+          ],
+          "medianMs": 4.306125000000009,
+          "p95Ms": 4.619187000000011,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 1385623,
+          "writtenUtf8": 1413535,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 10.335653649013256
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.01020499999998492,
+            0.08929399999999532,
+            0.010997000000031676
+          ],
+          "medianMs": 0.010997000000031676,
+          "p95Ms": 0.08929399999999532,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1202085,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "history": 5,
+      "historyRecords": 10000,
+      "vocabularyUtf8": 3689236,
+      "vocabularyCodeUnits": 3664236,
+      "folderUtf8": 49690,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            17.349188000000026,
+            11.726625999999897,
+            10.905749000000014
+          ],
+          "medianMs": 11.726625999999897,
+          "p95Ms": 17.349188000000026,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            11.03022599999997,
+            12.667817000000014,
+            13.746343000000024
+          ],
+          "medianMs": 12.667817000000014,
+          "p95Ms": 13.746343000000024,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            11.283608999999956,
+            12.782689000000005,
+            11.645836000000031
+          ],
+          "medianMs": 11.645836000000031,
+          "p95Ms": 12.782689000000005,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.00032999999996263796,
+            0.00022999999998774,
+            0.0001999999999497959
+          ],
+          "medianMs": 0.00022999999998774,
+          "p95Ms": 0.00032999999996263796,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            3.953442999999993,
+            3.47156700000005,
+            3.7828359999999748
+          ],
+          "medianMs": 3.7828359999999748,
+          "p95Ms": 3.953442999999993,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            11.021604000000025,
+            14.740171999999916,
+            11.557431000000065
+          ],
+          "medianMs": 11.557431000000065,
+          "p95Ms": 14.740171999999916,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 3664514,
+          "writtenUtf8": 3689514,
+          "logicalPayloadUtf8": 1961,
+          "amplification": 1881.4451810300866
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            19.67588599999999,
+            18.527934999999957,
+            15.698588000000086
+          ],
+          "medianMs": 18.527934999999957,
+          "p95Ms": 19.67588599999999,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 3664514,
+          "writtenUtf8": 3689514,
+          "logicalPayloadUtf8": 1961,
+          "amplification": 1881.4451810300866
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            14.388171000000057,
+            11.379363000000012,
+            10.745267000000013
+          ],
+          "medianMs": 11.379363000000012,
+          "p95Ms": 14.388171000000057,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 3664514,
+          "writtenCodeUnits": 3664297,
+          "writtenUtf8": 3689297,
+          "logicalPayloadUtf8": 1744,
+          "amplification": 2115.4225917431195
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            14.224212999999963,
+            11.480506000000105,
+            10.610703999999942
+          ],
+          "medianMs": 11.480506000000105,
+          "p95Ms": 14.224212999999963,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 3664248,
+          "writtenUtf8": 3689248,
+          "logicalPayloadUtf8": 292,
+          "amplification": 12634.410958904109
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            14.948486000000003,
+            11.850324,
+            11.617701999999781
+          ],
+          "medianMs": 11.850324,
+          "p95Ms": 14.948486000000003,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 3847774,
+          "writtenUtf8": 3875686,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 28.338702719302734
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.009074000000055094,
+            0.0069500000001880835,
+            0.005818999999974039
+          ],
+          "medianMs": 0.0069500000001880835,
+          "p95Ms": 0.009074000000055094,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 3664236,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 5000,
+      "history": 0,
+      "historyRecords": 0,
+      "vocabularyUtf8": 6161239,
+      "vocabularyCodeUnits": 6036239,
+      "folderUtf8": 233523,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            17.87743300000011,
+            17.68127800000002,
+            17.68740700000012
+          ],
+          "medianMs": 17.68740700000012,
+          "p95Ms": 17.87743300000011,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            19.381152000000156,
+            22.68099899999993,
+            17.96382399999993
+          ],
+          "medianMs": 19.381152000000156,
+          "p95Ms": 22.68099899999993,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            19.03953700000011,
+            19.510336000000052,
+            18.051627000000053
+          ],
+          "medianMs": 19.03953700000011,
+          "p95Ms": 19.510336000000052,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0003699999999753345,
+            0.00019100000008620555,
+            0.00020100000006095797
+          ],
+          "medianMs": 0.00020100000006095797,
+          "p95Ms": 0.0003699999999753345,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            1.7954879999999775,
+            1.5766180000000531,
+            1.6582809999999881
+          ],
+          "medianMs": 1.6582809999999881,
+          "p95Ms": 1.7954879999999775,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            17.53696100000002,
+            17.65519900000004,
+            17.567988000000014
+          ],
+          "medianMs": 17.567988000000014,
+          "p95Ms": 17.65519900000004,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 6036526,
+          "writtenUtf8": 6161526,
+          "logicalPayloadUtf8": 745,
+          "amplification": 8270.504697986577
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            30.238358000000062,
+            20.89815999999996,
+            19.933745000000044
+          ],
+          "medianMs": 20.89815999999996,
+          "p95Ms": 30.238358000000062,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 6036526,
+          "writtenUtf8": 6161526,
+          "logicalPayloadUtf8": 745,
+          "amplification": 8270.504697986577
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            25.9542449999999,
+            17.698684000000185,
+            18.461935999999923
+          ],
+          "medianMs": 18.461935999999923,
+          "p95Ms": 25.9542449999999,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6036526,
+          "writtenCodeUnits": 6036298,
+          "writtenUtf8": 6161298,
+          "logicalPayloadUtf8": 517,
+          "amplification": 11917.404255319148
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            24.862629999999854,
+            17.167324000000008,
+            16.888471999999865
+          ],
+          "medianMs": 17.167324000000008,
+          "p95Ms": 24.862629999999854,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 6036251,
+          "writtenUtf8": 6161251,
+          "logicalPayloadUtf8": 292,
+          "amplification": 21100.174657534248
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            25.025474999999915,
+            18.121692999999823,
+            18.359001000000035
+          ],
+          "medianMs": 18.359001000000035,
+          "p95Ms": 25.025474999999915,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 6403610,
+          "writtenUtf8": 6531522,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 47.75796085198482
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.008622999999943204,
+            0.00641000000018721,
+            0.005818999999974039
+          ],
+          "medianMs": 0.00641000000018721,
+          "p95Ms": 0.008622999999943204,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6036239,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 5000,
+      "history": 5,
+      "historyRecords": 50000,
+      "vocabularyUtf8": 18519948,
+      "vocabularyCodeUnits": 18394948,
+      "folderUtf8": 233523,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            93.80822800000033,
+            83.54811299999983,
+            81.2519299999999
+          ],
+          "medianMs": 83.54811299999983,
+          "p95Ms": 93.80822800000033,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            65.69589700000006,
+            68.3407159999997,
+            77.27709400000003
+          ],
+          "medianMs": 68.3407159999997,
+          "p95Ms": 77.27709400000003,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            71.3312560000004,
+            77.08363299999974,
+            77.17126400000006
+          ],
+          "medianMs": 77.08363299999974,
+          "p95Ms": 77.17126400000006,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0005409999998846615,
+            0.0002899999999499414,
+            0.00019000000020241714
+          ],
+          "medianMs": 0.0002899999999499414,
+          "p95Ms": 0.0005409999998846615,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            27.100443999999698,
+            25.323624999999993,
+            23.673727000000326
+          ],
+          "medianMs": 25.323624999999993,
+          "p95Ms": 27.100443999999698,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            91.79750100000001,
+            82.14544499999965,
+            76.43767800000023
+          ],
+          "medianMs": 82.14544499999965,
+          "p95Ms": 91.79750100000001,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 18395227,
+          "writtenUtf8": 18520227,
+          "logicalPayloadUtf8": 1962,
+          "amplification": 9439.463302752294
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            122.86139700000058,
+            118.26741800000036,
+            119.17374499999914
+          ],
+          "medianMs": 119.17374499999914,
+          "p95Ms": 122.86139700000058,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 18395227,
+          "writtenUtf8": 18520227,
+          "logicalPayloadUtf8": 1962,
+          "amplification": 9439.463302752294
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            110.81675299999915,
+            86.14024999999947,
+            83.62040999999954
+          ],
+          "medianMs": 86.14024999999947,
+          "p95Ms": 110.81675299999915,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 18395227,
+          "writtenCodeUnits": 18395010,
+          "writtenUtf8": 18520010,
+          "logicalPayloadUtf8": 1745,
+          "amplification": 10613.186246418338
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            98.09802299999956,
+            89.29063200000019,
+            82.07548999999926
+          ],
+          "medianMs": 89.29063200000019,
+          "p95Ms": 98.09802299999956,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 18394960,
+          "writtenUtf8": 18519960,
+          "logicalPayloadUtf8": 292,
+          "amplification": 63424.520547945205
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            93.55520200000046,
+            84.84345500000018,
+            84.04493000000002
+          ],
+          "medianMs": 84.84345500000018,
+          "p95Ms": 93.55520200000046,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 18762319,
+          "writtenUtf8": 18890231,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 138.12384197480313
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.008832999999867752,
+            0.006660000000010768,
+            0.005738999999266525
+          ],
+          "medianMs": 0.006660000000010768,
+          "p95Ms": 0.008832999999867752,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 18394948,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "history": 0,
+      "historyRecords": 0,
+      "vocabularyUtf8": 12328595,
+      "vocabularyCodeUnits": 12078595,
+      "folderUtf8": 463315,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            41.4328830000004,
+            40.09779999999955,
+            40.067133999999896
+          ],
+          "medianMs": 40.09779999999955,
+          "p95Ms": 41.4328830000004,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            38.35461099999975,
+            38.57560399999966,
+            38.543445999999676
+          ],
+          "medianMs": 38.543445999999676,
+          "p95Ms": 38.57560399999966,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            38.33142600000065,
+            37.64319799999976,
+            38.06412199999977
+          ],
+          "medianMs": 38.06412199999977,
+          "p95Ms": 38.33142600000065,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.00038099999983387534,
+            0.0002300000005561742,
+            0.0001900000006571645
+          ],
+          "medianMs": 0.0002300000005561742,
+          "p95Ms": 0.00038099999983387534,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            3.4914069999995263,
+            4.257340999999542,
+            3.358455999999933
+          ],
+          "medianMs": 3.4914069999995263,
+          "p95Ms": 4.257340999999542,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            41.81717299999946,
+            41.1783489999998,
+            41.34574299999986
+          ],
+          "medianMs": 41.34574299999986,
+          "p95Ms": 41.81717299999946,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 12078882,
+          "writtenUtf8": 12328882,
+          "logicalPayloadUtf8": 745,
+          "amplification": 16548.83489932886
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            57.530133000000205,
+            48.90492300000005,
+            53.07407200000034
+          ],
+          "medianMs": 53.07407200000034,
+          "p95Ms": 57.530133000000205,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 12078882,
+          "writtenUtf8": 12328882,
+          "logicalPayloadUtf8": 745,
+          "amplification": 16548.83489932886
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            51.591136000000006,
+            44.320128999999724,
+            44.28618700000061
+          ],
+          "medianMs": 44.320128999999724,
+          "p95Ms": 51.591136000000006,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 12078882,
+          "writtenCodeUnits": 12078654,
+          "writtenUtf8": 12328654,
+          "logicalPayloadUtf8": 517,
+          "amplification": 23846.526112185686
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            50.042599999999766,
+            41.11503499999981,
+            43.99594999999954
+          ],
+          "medianMs": 43.99594999999954,
+          "p95Ms": 50.042599999999766,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 12078607,
+          "writtenUtf8": 12328607,
+          "logicalPayloadUtf8": 292,
+          "amplification": 42221.25684931507
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            51.952581000000464,
+            44.47766700000011,
+            42.588456000000406
+          ],
+          "medianMs": 44.47766700000011,
+          "p95Ms": 51.952581000000464,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 12675758,
+          "writtenUtf8": 12928670,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 94.5333898788415
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.00801199999932578,
+            0.00650000000041473,
+            0.0056679999997868435
+          ],
+          "medianMs": 0.00650000000041473,
+          "p95Ms": 0.00801199999932578,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 12078595,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 10000,
+      "history": 5,
+      "historyRecords": 100000,
+      "vocabularyUtf8": 37055974,
+      "vocabularyCodeUnits": 36805974,
+      "folderUtf8": 463315,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            189.4372800000001,
+            175.44538600000124,
+            168.67221099999915
+          ],
+          "medianMs": 175.44538600000124,
+          "p95Ms": 189.4372800000001,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            141.0029830000003,
+            196.9017189999995,
+            129.8247769999998
+          ],
+          "medianMs": 141.0029830000003,
+          "p95Ms": 196.9017189999995,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            140.42857000000004,
+            142.2442030000002,
+            143.12136200000168
+          ],
+          "medianMs": 142.2442030000002,
+          "p95Ms": 143.12136200000168,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0003300000007584458,
+            0.00021100000049045775,
+            0.0001900000006571645
+          ],
+          "medianMs": 0.00021100000049045775,
+          "p95Ms": 0.0003300000007584458,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            62.40881199999967,
+            58.44209899999987,
+            60.72051500000089
+          ],
+          "medianMs": 60.72051500000089,
+          "p95Ms": 62.40881199999967,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            219.79587999999967,
+            178.45802099999855,
+            177.7372030000006
+          ],
+          "medianMs": 178.45802099999855,
+          "p95Ms": 219.79587999999967,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 36806253,
+          "writtenUtf8": 37056253,
+          "logicalPayloadUtf8": 1962,
+          "amplification": 18886.979102956167
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            290.0876420000004,
+            256.166201,
+            252.12975499999993
+          ],
+          "medianMs": 256.166201,
+          "p95Ms": 290.0876420000004,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 36806253,
+          "writtenUtf8": 37056253,
+          "logicalPayloadUtf8": 1962,
+          "amplification": 18886.979102956167
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            167.91126900000017,
+            425.100824000001,
+            198.3110029999989
+          ],
+          "medianMs": 198.3110029999989,
+          "p95Ms": 425.100824000001,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 36806253,
+          "writtenCodeUnits": 36806036,
+          "writtenUtf8": 37056036,
+          "logicalPayloadUtf8": 1745,
+          "amplification": 21235.55071633238
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            170.3883760000008,
+            178.56790600000022,
+            169.05125899999985
+          ],
+          "medianMs": 170.3883760000008,
+          "p95Ms": 178.56790600000022,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 36805986,
+          "writtenUtf8": 37055986,
+          "logicalPayloadUtf8": 292,
+          "amplification": 126904.06164383562
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            171.9800380000015,
+            200.88578899999993,
+            184.93430199999966
+          ],
+          "medianMs": 184.93430199999966,
+          "p95Ms": 200.88578899999993,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 37403137,
+          "writtenUtf8": 37656049,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 275.3379861512251
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.008573000000978936,
+            0.006830999998783227,
+            0.03743599999870639
+          ],
+          "medianMs": 0.008573000000978936,
+          "p95Ms": 0.03743599999870639,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 36805974,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 100,
+      "history": 10,
+      "historyRecords": 2000,
+      "vocabularyUtf8": 610452,
+      "vocabularyCodeUnits": 607940,
+      "folderUtf8": 8957,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            3.086995999999999,
+            2.9835900000000066,
+            3.8272819999999967
+          ],
+          "medianMs": 3.086995999999999,
+          "p95Ms": 3.8272819999999967,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            2.107648999999995,
+            1.9935270000000003,
+            2.219256999999999
+          ],
+          "medianMs": 2.107648999999995,
+          "p95Ms": 2.219256999999999,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            1.9045529999999928,
+            2.1329570000000047,
+            2.4587980000000016
+          ],
+          "medianMs": 2.1329570000000047,
+          "p95Ms": 2.4587980000000016,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0011219999999951824,
+            0.0008519999999947458,
+            0.0004710000000045511
+          ],
+          "medianMs": 0.0008519999999947458,
+          "p95Ms": 0.0011219999999951824,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            1.2551930000000056,
+            0.9348800000000068,
+            0.9105339999999984
+          ],
+          "medianMs": 0.9348800000000068,
+          "p95Ms": 1.2551930000000056,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            5.659907000000004,
+            4.3595650000000035,
+            3.250171999999992
+          ],
+          "medianMs": 4.3595650000000035,
+          "p95Ms": 5.659907000000004,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 608216,
+          "writtenUtf8": 610728,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 192.7194698643105
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            10.313044999999988,
+            4.379275000000007,
+            3.9370580000000075
+          ],
+          "medianMs": 4.379275000000007,
+          "p95Ms": 10.313044999999988,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 608216,
+          "writtenUtf8": 610728,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 192.7194698643105
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            2.471868999999998,
+            2.396554000000009,
+            2.402483999999987
+          ],
+          "medianMs": 2.402483999999987,
+          "p95Ms": 2.471868999999998,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 608216,
+          "writtenCodeUnits": 607999,
+          "writtenUtf8": 610511,
+          "logicalPayloadUtf8": 2952,
+          "amplification": 206.81266937669378
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            2.2231929999999807,
+            2.2185360000000003,
+            2.1823210000000017
+          ],
+          "medianMs": 2.2185360000000003,
+          "p95Ms": 2.2231929999999807,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 607952,
+          "writtenUtf8": 610464,
+          "logicalPayloadUtf8": 292,
+          "amplification": 2090.6301369863013
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            2.7944450000000245,
+            3.2063059999999837,
+            2.7173690000000192
+          ],
+          "medianMs": 2.7944450000000245,
+          "p95Ms": 3.2063059999999837,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 750745,
+          "writtenUtf8": 756169,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 5.529046598860803
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.0062590000000000146,
+            0.004065999999994574,
+            0.0032239999999887914
+          ],
+          "medianMs": 0.004065999999994574,
+          "p95Ms": 0.0062590000000000146,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 607940,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 100,
+      "history": 25,
+      "historyRecords": 5000,
+      "vocabularyUtf8": 1343332,
+      "vocabularyCodeUnits": 1340820,
+      "folderUtf8": 8957,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            5.668739000000016,
+            6.665674000000024,
+            3.710015999999996
+          ],
+          "medianMs": 5.668739000000016,
+          "p95Ms": 6.665674000000024,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            4.328507999999999,
+            3.9821359999999686,
+            4.599007000000029
+          ],
+          "medianMs": 4.328507999999999,
+          "p95Ms": 4.599007000000029,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            9.319996000000003,
+            8.525398999999993,
+            8.309132999999974
+          ],
+          "medianMs": 8.525398999999993,
+          "p95Ms": 9.319996000000003,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0004910000000108994,
+            0.00027000000000043656,
+            0.00024000000001933586
+          ],
+          "medianMs": 0.00027000000000043656,
+          "p95Ms": 0.0004910000000108994,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            2.439559000000031,
+            1.9081379999999513,
+            2.5618939999999952
+          ],
+          "medianMs": 2.439559000000031,
+          "p95Ms": 2.5618939999999952,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            6.263888000000009,
+            9.44000699999998,
+            10.436630999999977
+          ],
+          "medianMs": 9.44000699999998,
+          "p95Ms": 10.436630999999977,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 1341096,
+          "writtenUtf8": 1343608,
+          "logicalPayloadUtf8": 6820,
+          "amplification": 197.0099706744868
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            10.485023000000012,
+            6.62417099999999,
+            6.291409999999985
+          ],
+          "medianMs": 6.62417099999999,
+          "p95Ms": 10.485023000000012,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 1341096,
+          "writtenUtf8": 1343608,
+          "logicalPayloadUtf8": 6820,
+          "amplification": 197.0099706744868
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            13.817669999999964,
+            11.704073999999991,
+            6.810861999999986
+          ],
+          "medianMs": 11.704073999999991,
+          "p95Ms": 13.817669999999964,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1341096,
+          "writtenCodeUnits": 1340879,
+          "writtenUtf8": 1343391,
+          "logicalPayloadUtf8": 6603,
+          "amplification": 203.4516129032258
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            5.160344000000009,
+            5.534567999999979,
+            5.3820969999999875
+          ],
+          "medianMs": 5.3820969999999875,
+          "p95Ms": 5.534567999999979,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 1340832,
+          "writtenUtf8": 1343344,
+          "logicalPayloadUtf8": 292,
+          "amplification": 4600.493150684932
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            7.147159999999985,
+            5.505213000000026,
+            3.809665999999993
+          ],
+          "medianMs": 5.505213000000026,
+          "p95Ms": 7.147159999999985,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 1483625,
+          "writtenUtf8": 1489049,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 10.887805912417832
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.008823000000006687,
+            0.00818200000003344,
+            0.005699000000049637
+          ],
+          "medianMs": 0.00818200000003344,
+          "p95Ms": 0.008823000000006687,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 1340820,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "history": 10,
+      "historyRecords": 20000,
+      "vocabularyUtf8": 6129777,
+      "vocabularyCodeUnits": 6104777,
+      "folderUtf8": 49690,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            20.073856999999975,
+            18.746565000000032,
+            18.468394999999987
+          ],
+          "medianMs": 18.746565000000032,
+          "p95Ms": 20.073856999999975,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            25.037964000000102,
+            22.05650700000001,
+            19.044074000000023
+          ],
+          "medianMs": 22.05650700000001,
+          "p95Ms": 25.037964000000102,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            28.306413999999904,
+            21.36732700000016,
+            18.523147999999992
+          ],
+          "medianMs": 21.36732700000016,
+          "p95Ms": 28.306413999999904,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.007000000000061846,
+            0.0005609999998341664,
+            0.00031099999978323467
+          ],
+          "medianMs": 0.0005609999998341664,
+          "p95Ms": 0.007000000000061846,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            7.326600000000099,
+            6.413293000000067,
+            7.0717359999998735
+          ],
+          "medianMs": 7.0717359999998735,
+          "p95Ms": 7.326600000000099,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            19.69565700000021,
+            22.39182299999993,
+            21.54545600000006
+          ],
+          "medianMs": 21.54545600000006,
+          "p95Ms": 22.39182299999993,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 6105053,
+          "writtenUtf8": 6130053,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 1934.3808772483433
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            28.678546000000097,
+            56.94728600000008,
+            77.69489499999986
+          ],
+          "medianMs": 56.94728600000008,
+          "p95Ms": 77.69489499999986,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 6105053,
+          "writtenUtf8": 6130053,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 1934.3808772483433
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            30.051085000000057,
+            21.74414499999989,
+            20.921345999999858
+          ],
+          "medianMs": 21.74414499999989,
+          "p95Ms": 30.051085000000057,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6105053,
+          "writtenCodeUnits": 6104836,
+          "writtenUtf8": 6129836,
+          "logicalPayloadUtf8": 2952,
+          "amplification": 2076.5027100271004
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            29.32914599999981,
+            19.876948999999968,
+            19.042110999999977
+          ],
+          "medianMs": 19.876948999999968,
+          "p95Ms": 29.32914599999981,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 6104789,
+          "writtenUtf8": 6129789,
+          "logicalPayloadUtf8": 292,
+          "amplification": 20992.428082191782
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            30.21258899999998,
+            22.0378189999999,
+            22.005694999999832
+          ],
+          "medianMs": 22.0378189999999,
+          "p95Ms": 30.21258899999998,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 6288315,
+          "writtenUtf8": 6316227,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 46.18374121655711
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.010375999999951091,
+            0.0927400000000489,
+            0.010635999999976775
+          ],
+          "medianMs": 0.010635999999976775,
+          "p95Ms": 0.0927400000000489,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 6104777,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 1000,
+      "history": 25,
+      "historyRecords": 50000,
+      "vocabularyUtf8": 13487824,
+      "vocabularyCodeUnits": 13462824,
+      "folderUtf8": 49690,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            51.39415500000041,
+            62.507628000000295,
+            53.46386200000006
+          ],
+          "medianMs": 53.46386200000006,
+          "p95Ms": 62.507628000000295,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            51.32360299999982,
+            58.01766799999996,
+            47.15578800000003
+          ],
+          "medianMs": 51.32360299999982,
+          "p95Ms": 58.01766799999996,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            48.80349299999989,
+            48.74230099999977,
+            49.51303399999961
+          ],
+          "medianMs": 48.80349299999989,
+          "p95Ms": 49.51303399999961,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0004210000001876324,
+            0.00021999999989930075,
+            0.00019000000020241714
+          ],
+          "medianMs": 0.00021999999989930075,
+          "p95Ms": 0.0004210000001876324,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            19.73102800000015,
+            19.222360000000208,
+            19.18566499999997
+          ],
+          "medianMs": 19.222360000000208,
+          "p95Ms": 19.73102800000015,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            51.77729799999997,
+            51.10152900000003,
+            50.66739400000006
+          ],
+          "medianMs": 51.10152900000003,
+          "p95Ms": 51.77729799999997,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 13463101,
+          "writtenUtf8": 13488101,
+          "logicalPayloadUtf8": 6821,
+          "amplification": 1977.4374725113619
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            79.99963100000014,
+            77.20981299999994,
+            76.41711900000018
+          ],
+          "medianMs": 77.20981299999994,
+          "p95Ms": 79.99963100000014,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 13463101,
+          "writtenUtf8": 13488101,
+          "logicalPayloadUtf8": 6821,
+          "amplification": 1977.4374725113619
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            63.59368899999981,
+            50.040056999999706,
+            51.251866000000064
+          ],
+          "medianMs": 51.251866000000064,
+          "p95Ms": 63.59368899999981,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 13463101,
+          "writtenCodeUnits": 13462884,
+          "writtenUtf8": 13487884,
+          "logicalPayloadUtf8": 6604,
+          "amplification": 2042.3809812235008
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            66.06475600000022,
+            51.076640999999654,
+            49.10980500000005
+          ],
+          "medianMs": 51.076640999999654,
+          "p95Ms": 66.06475600000022,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 13462836,
+          "writtenUtf8": 13487836,
+          "logicalPayloadUtf8": 292,
+          "amplification": 46191.21917808219
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            61.09929199999988,
+            50.87508700000035,
+            49.972365999999965
+          ],
+          "medianMs": 50.87508700000035,
+          "p95Ms": 61.09929199999988,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 13646362,
+          "writtenUtf8": 13674274,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 99.98518605178302
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.008712999999261228,
+            0.006499999999505235,
+            0.005718999999771768
+          ],
+          "medianMs": 0.006499999999505235,
+          "p95Ms": 0.008712999999261228,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 13462824,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 5000,
+      "history": 10,
+      "historyRecords": 100000,
+      "vocabularyUtf8": 30764536,
+      "vocabularyCodeUnits": 30639536,
+      "folderUtf8": 233523,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            124.47437499999978,
+            121.86444000000029,
+            123.45137299999988
+          ],
+          "medianMs": 123.45137299999988,
+          "p95Ms": 124.47437499999978,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            115.59043700000075,
+            115.3999700000004,
+            158.84036399999968
+          ],
+          "medianMs": 115.59043700000075,
+          "p95Ms": 158.84036399999968,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            107.20359000000008,
+            115.13486999999986,
+            108.79920599999969
+          ],
+          "medianMs": 108.79920599999969,
+          "p95Ms": 115.13486999999986,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.0003999999998995918,
+            0.00021999999989930075,
+            0.00021999999989930075
+          ],
+          "medianMs": 0.00021999999989930075,
+          "p95Ms": 0.0003999999998995918,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            50.19357000000036,
+            50.8127829999994,
+            49.69521800000075
+          ],
+          "medianMs": 50.19357000000036,
+          "p95Ms": 50.8127829999994,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            130.6313309999996,
+            132.41696200000024,
+            132.85415999999987
+          ],
+          "medianMs": 132.41696200000024,
+          "p95Ms": 132.85415999999987,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 30639812,
+          "writtenUtf8": 30764812,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 9708.050489113284
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            326.2701050000005,
+            226.70293599999968,
+            204.55530500000168
+          ],
+          "medianMs": 226.70293599999968,
+          "p95Ms": 326.2701050000005,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 30639812,
+          "writtenUtf8": 30764812,
+          "logicalPayloadUtf8": 3169,
+          "amplification": 9708.050489113284
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            158.49929799999882,
+            142.35188500000004,
+            130.90400000000045
+          ],
+          "medianMs": 142.35188500000004,
+          "p95Ms": 158.49929799999882,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 30639812,
+          "writtenCodeUnits": 30639595,
+          "writtenUtf8": 30764595,
+          "logicalPayloadUtf8": 2952,
+          "amplification": 10421.610772357724
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            145.82763599999998,
+            174.387788,
+            169.232657999999
+          ],
+          "medianMs": 169.232657999999,
+          "p95Ms": 174.387788,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 30639548,
+          "writtenUtf8": 30764548,
+          "logicalPayloadUtf8": 292,
+          "amplification": 105358.04109589041
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            134.3516299999992,
+            129.80015399999866,
+            173.63269599999876
+          ],
+          "medianMs": 134.3516299999992,
+          "p95Ms": 173.63269599999876,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 31006907,
+          "writtenUtf8": 31134819,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 227.65527957122907
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.009863999999652151,
+            0.006921000000147615,
+            0.0061589999986608746
+          ],
+          "medianMs": 0.006921000000147615,
+          "p95Ms": 0.009863999999652151,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 30639536,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    },
+    {
+      "size": 5000,
+      "history": 25,
+      "historyRecords": 250000,
+      "vocabularyUtf8": 67689253,
+      "vocabularyCodeUnits": 67564253,
+      "folderUtf8": 233523,
+      "profile": "core",
+      "operations": [
+        {
+          "name": "serialize snapshot",
+          "samples": [
+            350.58719500000007,
+            469.6513500000001,
+            391.7626449999989
+          ],
+          "medianMs": 391.7626449999989,
+          "p95Ms": 469.6513500000001,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "parse snapshot",
+          "samples": [
+            330.7036769999995,
+            304.3210629999994,
+            313.63033299999915
+          ],
+          "medianMs": 313.63033299999915,
+          "p95Ms": 330.7036769999995,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "load and parse (core)",
+          "samples": [
+            340.353360000001,
+            360.2400379999999,
+            474.480857999999
+          ],
+          "medianMs": 360.2400379999999,
+          "p95Ms": 474.480857999999,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "revision read and equality (same reference)",
+          "samples": [
+            0.00044100000013713725,
+            0.0002299999978276901,
+            0.0001899999988381751
+          ],
+          "medianMs": 0.0002299999978276901,
+          "p95Ms": 0.00044100000013713725,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating calculation",
+          "samples": [
+            125.91993499999808,
+            125.43257000000085,
+            125.97733199999857
+          ],
+          "medianMs": 125.91993499999808,
+          "p95Ms": 125.97733199999857,
+          "reads": 0,
+          "writes": 0,
+          "readCodeUnits": 0,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        },
+        {
+          "name": "rating commit",
+          "samples": [
+            807.4664110000012,
+            355.8154939999986,
+            335.6131110000024
+          ],
+          "medianMs": 355.8154939999986,
+          "p95Ms": 807.4664110000012,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 67564531,
+          "writtenUtf8": 67689531,
+          "logicalPayloadUtf8": 6822,
+          "amplification": 9922.24142480211
+        },
+        {
+          "name": "rating calculation and commit",
+          "samples": [
+            524.1839370000016,
+            505.0069760000006,
+            697.3847339999993
+          ],
+          "medianMs": 524.1839370000016,
+          "p95Ms": 697.3847339999993,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 67564531,
+          "writtenUtf8": 67689531,
+          "logicalPayloadUtf8": 6822,
+          "amplification": 9922.24142480211
+        },
+        {
+          "name": "Undo calculation and commit",
+          "samples": [
+            509.3062089999985,
+            363.1213429999989,
+            399.9406310000013
+          ],
+          "medianMs": 399.9406310000013,
+          "p95Ms": 509.3062089999985,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 67564531,
+          "writtenCodeUnits": 67564314,
+          "writtenUtf8": 67689314,
+          "logicalPayloadUtf8": 6605,
+          "amplification": 10248.192884178652
+        },
+        {
+          "name": "single vocabulary edit commit",
+          "samples": [
+            380.03498599999875,
+            338.6690759999983,
+            335.2634799999978
+          ],
+          "medianMs": 338.6690759999983,
+          "p95Ms": 380.03498599999875,
+          "reads": 1,
+          "writes": 1,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 67564265,
+          "writtenUtf8": 67689265,
+          "logicalPayloadUtf8": 292,
+          "amplification": 231812.551369863
+        },
+        {
+          "name": "prepared batch import commit (100 words, custom memberships)",
+          "samples": [
+            331.3315110000003,
+            319.1948369999991,
+            374.812245000001
+          ],
+          "medianMs": 331.3315110000003,
+          "p95Ms": 374.812245000001,
+          "reads": 1,
+          "writes": 2,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 67931624,
+          "writtenUtf8": 68059536,
+          "logicalPayloadUtf8": 136763,
+          "amplification": 497.64582525975595
+        },
+        {
+          "name": "stale revision rejection",
+          "samples": [
+            0.012639000000490341,
+            0.009604999999282882,
+            0.00832299999819952
+          ],
+          "medianMs": 0.009604999999282882,
+          "p95Ms": 0.012639000000490341,
+          "reads": 1,
+          "writes": 0,
+          "readCodeUnits": 67564253,
+          "writtenCodeUnits": 0,
+          "writtenUtf8": 0,
+          "logicalPayloadUtf8": null,
+          "amplification": null
+        }
+      ]
+    }
+  ]
+}

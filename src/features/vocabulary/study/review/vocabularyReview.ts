@@ -80,7 +80,22 @@ export interface VocabularyReviewPreview {
   readonly ratings: RatingPreviews<Sm2State>
 }
 export function previewVocabularyReview(data: VocabularyData, cardId: string, now: number): VocabularyReviewPreview {
-  const card = eligibleVocabularyReviews(data, now).find(c => c.id === cardId)
+  return previewWithUsage(data, cardId, now, dailyReviewUsage(data, now))
+}
+
+function previewWithUsage(data: VocabularyData, cardId: string, now: number, usage: DailyUsage): VocabularyReviewPreview {
+  const card = data.cards.find(c => c.id === cardId)
+  const limits = data.dailyLimits ?? DEFAULT_DAILY_LIMITS
+  validateDailyLimits(limits)
+  if (card) validateCardMetadata(card)
+  const eligible = card && data.words.some(word => word.id === card.wordId) && !isCardSuspended(card) &&
+    card.dueAt <= now && canUseDailyLimit(vocabularySchedulingState(card).stage, usage, limits) ? [card] : []
+  return previewEligibleVocabularyReview(data, cardId, now, eligible)
+}
+
+/** Display-only callers may reuse an eligibility snapshot; submissions use the fresh path above. */
+export function previewEligibleVocabularyReview(data: VocabularyData, cardId: string, now: number, eligible: readonly VocabularyCard[]): VocabularyReviewPreview {
+  const card = eligible.find(c => c.id === cardId)
   if (!card || data.cards.filter(c => c.id === cardId).length !== 1) throw new Error('Card is missing, suspended, not due, or daily limit reached')
   return { cardId, revision: snapshot(card), at: now, ratings: scheduler.preview(vocabularySchedulingState(card), { now, seed: card.id }, config) }
 }
@@ -92,9 +107,10 @@ export interface ReviewUndo {
   readonly bucket: ReturnType<typeof dailyBucket>
   readonly usageAfter: DailyUsage
 }
-export function applyVocabularyReview(data: VocabularyData, preview: VocabularyReviewPreview, rating: ReviewRating, now: number, recordId: string): { data: VocabularyData; undo: ReviewUndo } {
-  if (!REVIEW_RATINGS.includes(rating) || !recordId.trim() || !integer(now) || now < preview.at || data.cards.some(c => c.history.some(r => r.id === recordId))) throw new Error('Invalid review submission')
-  const current = previewVocabularyReview(data, preview.cardId, now)
+export function applyVocabularyReview(data: VocabularyData, preview: VocabularyReviewPreview, rating: ReviewRating, now: number, recordId: string, hasReviewId = (id: string) => data.cards.some(c => c.history.some(r => r.id === id))): { data: VocabularyData; undo: ReviewUndo } {
+  if (!REVIEW_RATINGS.includes(rating) || !recordId.trim() || !integer(now) || now < preview.at || hasReviewId(recordId)) throw new Error('Invalid review submission')
+  const usage = dailyReviewUsage(data, now)
+  const current = previewWithUsage(data, preview.cardId, now, usage)
   if (current.revision !== preview.revision || current.ratings[rating].state.intervalMinutes !== preview.ratings[rating].state.intervalMinutes) throw new Error('Review changed; reveal a fresh preview before rating')
   const before = data.cards.find(c => c.id === preview.cardId)
   if (!before) throw new Error('Card no longer exists')
@@ -103,7 +119,7 @@ export function applyVocabularyReview(data: VocabularyData, preview: VocabularyR
   const next = result.state
   const record: ReviewRecord = { id: recordId, timestamp: now, rating, mode: 'scheduled', intervalBefore: before.interval, intervalAfter: next.intervalMinutes, stageBefore: state.stage, stageAfter: next.stage, schedulerId: scheduler.id, schedulerVersion: scheduler.version }
   const after: VocabularyCard = { ...before, dueAt: next.dueAt, interval: next.intervalMinutes, easeFactor: next.easeFactor, scheduling: schedulingMetadata(next), repetitions: result.correct ? before.repetitions+1 : 0, totalReviews: before.totalReviews+1, correctReviews: before.correctReviews+Number(result.correct), incorrectReviews: before.incorrectReviews+Number(!result.correct), consecutiveCorrect: result.correct ? before.consecutiveCorrect+1 : 0, lastReviewedAt: now, lastRating: rating, history: [...before.history, record] }
-  const day = localReviewDay(now), bucket = dailyBucket(state.stage), usage = dailyReviewUsage(data, now)
+  const day = localReviewDay(now), bucket = dailyBucket(state.stage)
   if (bucket) usage[bucket]++
   return { data: { ...data, cards: data.cards.map(c => c.id === after.id ? after : c), reviewDays: { ...data.reviewDays, [day]: usage } }, undo: { before, after, day, bucket, usageAfter: usage } }
 }

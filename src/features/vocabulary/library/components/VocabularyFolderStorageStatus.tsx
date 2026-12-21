@@ -1,3 +1,4 @@
+import { useVocabularyRepository, saveVocabularyCommand } from '../../storage/live/useVocabularyRepository'
 import { AlertTriangle } from 'lucide-react'
 import type { useFolders } from '../../folders/hooks/useFolders'
 import type { FolderMembership } from '../../folders/types/folder'
@@ -19,10 +20,11 @@ function countOrphans(ids: ReadonlySet<string>, memberships: readonly FolderMemb
 }
 
 export default function VocabularyFolderStorageStatus({ words, getCurrentWords, folders, canRepairMemberships, blocked }: Props) {
+  const { session } = useVocabularyRepository()
   const orphanedCount = countOrphans(new Set(words.map(word => word.id)), folders.memberships)
   const canRepair = canRepairMemberships && !folders.error && !blocked
 
-  function repair() {
+  async function repair() {
     if (!canRepair) return
     const currentWordIds = getCurrentWords().map(word => word.id)
     const currentCount = countOrphans(new Set(currentWordIds), folders.getCurrentFolderSnapshot().memberships)
@@ -31,7 +33,7 @@ export default function VocabularyFolderStorageStatus({ words, getCurrentWords, 
       `Remove ${currentCount} orphaned folder membership(s)?\n\n` +
       'No vocabulary, flashcards, or folders will be deleted.'
     )) return
-    if (!folders.removeOrphanedMemberships(currentWordIds)) {
+    if (!await saveVocabularyCommand(session, () => folders.removeOrphanedMemberships(currentWordIds))) {
       window.alert('Unable to repair folder memberships. No repair was confirmed. Inspect the storage error before retrying.')
     }
   }

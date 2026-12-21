@@ -13,16 +13,23 @@ export function summarizeReview(history: readonly ReviewEncounter[]) {
 }
 
 export function forecastReviews(cards: readonly ForecastCard[], now: number, usage: DailyUsage, limits: DailyStudyLimits) {
+  return forecastReviewSnapshot(cards, now, usage, limits).value
+}
+
+/** Forecast values are constant until a due, waiting-window, or calendar boundary. */
+export function forecastReviewSnapshot(cards: readonly ForecastCard[], now: number, usage: DailyUsage, limits: DailyStudyLimits) {
   validateDailyLimits(limits)
   const midnight = new Date(now)
   midnight.setHours(24, 0, 0, 0)
   const resetAt = midnight.getTime()
+  let boundary = resetAt
   let blocked = 0, upcoming = 0, shortly = 0, eligible = 0
   let nextAt: number | null = null
   const seen = new Set<string>()
   for (const card of cards) {
     if (seen.has(card.id) || !Number.isFinite(card.dueAt)) continue
     seen.add(card.id)
+    if (card.dueAt > now) boundary = Math.min(boundary, card.dueAt)
     const allowed = canUseDailyLimit(card.stage, usage, limits)
     if (card.dueAt <= now) { if (allowed) eligible++; else blocked++ }
     else upcoming++
@@ -31,9 +38,11 @@ export function forecastReviews(cards: readonly ForecastCard[], now: number, usa
     const at = Math.max(card.dueAt, allowed ? now : resetAt)
     if (at <= now) continue
     if (at - now <= WAIT_WINDOW_MS) shortly++
+    else boundary = Math.min(boundary, at - WAIT_WINDOW_MS)
+    boundary = Math.min(boundary, at)
     if (nextAt === null || at < nextAt) nextAt = at
   }
-  return { total: seen.size, eligible, blocked, upcoming, shortly, nextAt, resetAt }
+  return { value: { total: seen.size, eligible, blocked, upcoming, shortly, nextAt, resetAt }, nextAt: boundary }
 }
 export type ReviewForecast = ReturnType<typeof forecastReviews>
 export function reviewEmptyState(forecast: ReviewForecast, encounters: number, hasSelection: boolean, error: boolean) {

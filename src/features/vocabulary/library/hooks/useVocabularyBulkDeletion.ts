@@ -1,3 +1,4 @@
+import { useVocabularyRepository } from '../../storage/live/useVocabularyRepository'
 import { useState } from 'react'
 import type { LibraryRowSelection } from '../../../../shared/library/useRowSelection'
 import type { useFolders } from '../../folders/hooks/useFolders'
@@ -27,6 +28,7 @@ interface DeletionReview {
 export function useVocabularyBulkDeletion({
   selection, pageWords, folders, canManage, blocked, onBlocked, getCurrentWords, getCurrentVocabularySnapshot, deleteWords
 }: BulkDeletionOptions) {
+  const { session } = useVocabularyRepository()
   const [review, setReview] = useState<DeletionReview | null>(null)
   const canReviewSelection = canManage && selection.selectedCount > 0
 
@@ -43,20 +45,20 @@ export function useVocabularyBulkDeletion({
     setReview({ ids: [...ids], hiddenCount: ids.filter(id => !visible.has(id)).length })
   }
 
-  function confirm(reviewedPlan: BulkDeletionPlan): BulkDeletionResult {
+  async function confirm(reviewedPlan: BulkDeletionPlan): Promise<BulkDeletionResult> {
     if (blocked || !review) {
       return {
         success: false,
         error: 'Bulk deletion is unavailable. Reload and inspect saved data before retrying.'
       }
     }
-    const result = executeBulkDeletion({
+    const result = await session.run(() => executeBulkDeletion({
       selectedIds: review.ids,
       reviewedPlan,
       getCurrentVocabularySnapshot,
       getCurrentFolderSnapshot: folders.getCurrentFolderSnapshot,
       operations: { deleteWords, updateCustomMemberships: folders.updateCustomMemberships }
-    })
+    }), result => result.success)
     if (result.success) selection.clearSelection()
     else if (result.rollbackFailed) onBlocked()
     return result

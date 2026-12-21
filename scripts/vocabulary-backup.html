@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Japanese Study — Vocabulary backup and migration rehearsal</title>
+  <style>
+    *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#faf8f3;color:#25352d;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.6}
+    section{background:#fff;border:1px solid #dce0d7;border-radius:10px;padding:1.25rem;margin:1rem 0}h1,h2{line-height:1.25}h2{font-size:1.25rem;margin-top:0}
+    button,a.download{border:1px solid #285c43;border-radius:6px;padding:.6rem 1rem;background:#285c43;color:white;font:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+    button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4ef;padding:.8rem;border-radius:6px;font-size:.9rem}input{max-width:100%}
+    [hidden]{display:none!important}.warning{color:#8a4f13}
+  </style>
+</head>
+<body>
+  <h1>Vocabulary backup &amp; migration rehearsal</h1>
+  <p>Export your current vocabulary and folder data. Before activation, this is an exact copy of the legacy keys. After activation, it is a consistent portable snapshot of IndexedDB. A rehearsal verifies the exported file in a disposable IndexedDB database without switching the website's storage.</p>
+  <p class="warning">Open this page on the same origin as your normal study website, close other study tabs, and pause editing while exporting. Your current origin is <strong id="origin"></strong>.</p>
+  <section>
+    <h2>Export current backup</h2>
+    <button id="capture">Prepare backup</button>
+    <a class="download" id="download" hidden>Download JSON backup</a>
+    <pre id="captureResult" role="status">No data has been read.</pre>
+  </section>
+  <section>
+    <h2>Verify and rehearse a backup</h2>
+    <label for="file">Select your downloaded JSON backup</label>
+    <p><input type="file" id="file" accept=".json,application/json"></p>
+    <button id="verify" disabled>Verify backup and prepare migration</button>
+    <button id="rehearse" disabled>Run isolated IndexedDB rehearsal</button>
+    <pre id="result" role="status">No backup selected.</pre>
+  </section>
+  <section><h2>Restore a saved backup</h2><p>Use the recovery utility to preview and explicitly confirm a restore. Existing data must be backed up before replacement.</p><a class="download" href="/scripts/vocabulary-recovery.html">Open restore and recovery utility</a></section>
+  <p>Only Vocabulary study data and folders are exported. The original legacy backup remains important; after activation its contents are no longer current. Interface preferences are not included. Keep the backup private; it contains your study history.</p>
+  <script type="module">
+    import { prepareVocabularyMigration } from '/src/features/vocabulary/storage/migration/vocabularyMigration.ts'
+    import { rehearseVocabularyMigration } from '/src/features/vocabulary/storage/migration/stageVocabularyMigration.ts'
+    import { exportCurrentVocabularyBackup } from '/src/features/vocabulary/storage/live/currentVocabularyBackup.ts'
+    const origin = document.querySelector('#origin')
+    const capture = document.querySelector('#capture')
+    const captureResult = document.querySelector('#captureResult')
+    const download = document.querySelector('#download')
+    const file = document.querySelector('#file')
+    const verify = document.querySelector('#verify')
+    const rehearse = document.querySelector('#rehearse')
+    const result = document.querySelector('#result')
+    origin.textContent = location.origin
+    let url = null
+    let verifiedBackup = null
+    let busy = false
+    function refresh() {
+      capture.disabled = busy
+      file.disabled = busy
+      verify.disabled = busy || !file.files?.length
+      rehearse.disabled = busy || !verifiedBackup
+    }
+    function revoke() { if (url) URL.revokeObjectURL(url); url = null; download.hidden = true; download.removeAttribute('href') }
+    window.addEventListener('pagehide', revoke)
+    capture.addEventListener('click', async () => {
+      busy = true; refresh(); revoke()
+      captureResult.textContent = 'Capturing the authoritative vocabulary data…'
+      try {
+        const { backup, backend } = await exportCurrentVocabularyBackup()
+        url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
+        download.href = url
+        download.download = 'JapaneseStudy-Vocabulary-Backup-' + new Date(backup.createdAt).toISOString().replace(/[:.]/g,'-') + '.json'
+        download.hidden = false
+        const absent = backup.values.every(v => v.raw === null)
+        captureResult.textContent = 'Source: ' + backend + '\n' + (absent ? 'Both keys absent. Check that you opened the exact origin containing your study data.\n' : '') +
+          backup.values.map(v => v.key + ': ' + (v.raw === null ? 'absent' : v.raw.length.toLocaleString() + ' UTF-16 code units')).join('\n') +
+          '\nSHA-256: ' + backup.sha256 + '\nClick Download JSON backup to save the file.'
+      } catch (error) { captureResult.textContent = 'Backup failed: ' + String(error) }
+      finally { busy = false; refresh() }
+    })
+    file.addEventListener('change', () => { verifiedBackup = null; result.textContent = file.files?.length ? 'Ready to verify selected file.' : 'No backup selected.'; refresh() })
+    verify.addEventListener('click', async () => {
+      busy = true; verifiedBackup = null; refresh()
+      result.textContent = 'Verifying checksum, schema and record parity…'
+      try {
+        const selected = file.files?.[0]
+        if (!selected) throw new Error('Select a backup first.')
+        const backup = JSON.parse(await selected.text())
+        const plan = await prepareVocabularyMigration(backup)
+        verifiedBackup = backup
+        result.textContent = 'BACKUP VERIFIED — no database writes\n' + JSON.stringify({ sourceDigest: plan.sourceDigest, counts: plan.counts, normalizations: plan.normalizations }, null, 2)
+      } catch (error) { result.textContent = 'Migration blocked: ' + String(error) }
+      finally { busy = false; refresh() }
+    })
+    rehearse.addEventListener('click', async () => {
+      if (!verifiedBackup) return
+      busy = true; refresh()
+      result.textContent = 'Writing and reading back records in a temporary database…'
+      try {
+        const report = await rehearseVocabularyMigration(verifiedBackup)
+        result.textContent = 'MIGRATION REHEARSAL VERIFIED — temporary database deleted; legacy data unchanged\n' +
+          JSON.stringify({ sourceDigest: report.sourceDigest, counts: report.counts, normalizations: report.normalizations }, null, 2)
+      } catch (error) { result.textContent = 'Rehearsal failed: ' + String(error) }
+      finally { busy = false; refresh() }
+    })
+  </script>
+</body>
+</html>

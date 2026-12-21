@@ -25,21 +25,23 @@ interface Options<T> {
   encode?: (data: T) => string
   getStorage?: () => StringStorage
   conflictMessage?: string
+  beforeWrite?: () => void
 }
 
 /** Read the data and its revision from the SAME raw value, without migrating on disk.
  * A localStorage compare-before-write is not an atomic cross-tab transaction.
  * Remote persistence will require an asynchronous, server-enforced revision contract.
  */
-export function createRevisionedStore<T>({ key, createEmpty, decode, encode = data => JSON.stringify(data), getStorage = () => localStorage, conflictMessage }: Options<T>): RevisionedStore<T> {
+export function createRevisionedStore<T>({ key, createEmpty, decode, encode = data => JSON.stringify(data), getStorage = () => localStorage, conflictMessage, beforeWrite }: Options<T>): RevisionedStore<T> {
   return {
     loadSnapshot() {
       const revision = getStorage().getItem(key)
       return { revision, data: revision ? decode(revision) : createEmpty() }
     },
     readRevision() { return getStorage().getItem(key) },
-    save(data) { getStorage().setItem(key, encode(data)) },
+    save(data) { beforeWrite?.(); getStorage().setItem(key, encode(data)) },
     commit(data, expected) {
+      beforeWrite?.()
       const storage = getStorage()
       if (storage.getItem(key) !== expected) throw new StorageConflictError(conflictMessage)
       const revision = encode(data)

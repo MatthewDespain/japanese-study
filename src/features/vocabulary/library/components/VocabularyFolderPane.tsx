@@ -1,3 +1,4 @@
+import { useVocabularyRepository, saveVocabularyCommand } from '../../storage/live/useVocabularyRepository'
 import FolderSelectionActions from '../../../../shared/folders/components/FolderSelectionActions'
 import FolderExplorer from '../../../../shared/folders/components/FolderExplorer'
 import type { FolderEntryDrop } from '../../../../shared/folders/folderDrop'
@@ -19,12 +20,13 @@ interface Props {
 }
 
 export default function VocabularyFolderPane({ folders, selection, entryDrop, folderDragEnabled, onNotice, onFilterChange }: Props) {
+  const { session } = useVocabularyRepository()
   return (
     <div className="folder-selection-panel">
       <FolderExplorer
         nodes={folders.nodes}
-        onMoveFolders={folders.moveFolders}
-        onDeleteFolders={folders.deleteFolders}
+        onMoveFolders={(ids, target) => saveVocabularyCommand(session, () => folders.moveFolders(ids, target))}
+        onDeleteFolders={ids => saveVocabularyCommand(session, () => folders.deleteFolders(ids))}
         onFolderMessage={onNotice}
         folderDragEnabled={folderDragEnabled}
         expansionStorage={vocabularyExpansionStorage}
@@ -37,8 +39,8 @@ export default function VocabularyFolderPane({ folders, selection, entryDrop, fo
         onToggleSelection={id => { selection.toggleFolder(id); onFilterChange() }}
         onNavigate={id => { selection.selectOnlyFolder(id); onFilterChange() }}
         onSelectSearchResult={id => { selection.addFolderSelection(id); onFilterChange() }}
-        onCreate={folders.createFolder}
-        onRename={folders.renameFolder}
+        onCreate={(name, parent) => saveVocabularyCommand(session, () => folders.createFolder(name, parent))}
+        onRename={(id, name) => saveVocabularyCommand(session, () => folders.renameFolder(id, name))}
       />
       <FolderSelectionActions
         onSelectAll={() => { selection.selectAll(); onFilterChange() }}

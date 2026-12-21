@@ -11,7 +11,14 @@
     "test": "node scripts/run-vocab-tests.mjs",
     "check:architecture": "node scripts/check-architecture.mjs",
     "benchmark": "node scripts/run-benchmarks.mjs",
-    "benchmark:test": "node --test scripts/benchmarks/runner.test.mjs"
+    "benchmark:test": "node --test scripts/benchmarks/runner.test.mjs",
+    "storage:audit": "node scripts/run-storage-audit.mjs",
+    "storage:performance": "node scripts/run-persistence-audit.mjs",
+    "storage:indexeddb:test": "vite --host 127.0.0.1 --port 5174 --strictPort --open /scripts/indexeddb-test.html",
+    "storage:migration:test": "vite --host 127.0.0.1 --port 5175 --strictPort --open /scripts/migration-test.html",
+    "storage:library:test": "vite --host 127.0.0.1 --port 5176 --strictPort --open /scripts/library-repository-test.html",
+    "storage:review:test": "vite --host 127.0.0.1 --port 5177 --strictPort --open /scripts/review-repository-test.html",
+    "storage:recovery:test": "vite --host 127.0.0.1 --port 5178 --strictPort --open /scripts/recovery-repository-test.html"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

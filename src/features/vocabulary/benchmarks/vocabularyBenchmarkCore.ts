@@ -1,3 +1,5 @@
+import { createVocabularyStudyMemo } from '../study/adapters/vocabularyStudyMemo'
+import { createVocabularyEligibilityReader } from '../study/review/vocabularyEligibilitySnapshot'
 import { compareVocabularyMeaning } from '../library/utils/vocabularySort'
 import type { BenchmarkAdapter, BenchmarkOperation } from '../../../shared/benchmarks/fixtureRandom'
 import { fixtureRandom } from '../../../shared/benchmarks/fixtureRandom'
@@ -14,9 +16,9 @@ import { inspectVocabularyIntegrity } from '../diagnostics/vocabularyDiagnostics
 import { buildVocabularyFolderDisplay } from '../folders/utils/vocabularyFolderDisplay'
 import { getSelectedFolderWords } from '../folders/utils/vocabularyFolderMembership'
 import { applyVocabularyDeletion, planBulkDeletion } from '../library/utils/bulkVocabularyDeletion'
-import { buildVocabularyQuestion } from '../study/adapters/vocabularyMultipleChoice'
+import { createVocabularyQuestionBuilder } from '../study/adapters/vocabularyMultipleChoice'
 import { getVocabularyReviewCounts } from '../study/adapters/vocabularyReviewCounts'
-import { getVocabularyReviewPool, getVocabularyReviewForecast } from '../study/adapters/vocabularyReviewPool'
+import { getVocabularyReviewPool, getVocabularyReviewForecast, getVocabularyReviewForecastSnapshot } from '../study/adapters/vocabularyReviewPool'
 import { getVocabularyStudyPool } from '../study/adapters/vocabularyStudyPool'
 import { defaults, directions } from '../study/adapters/vocabularyStudyPreferences'
 import { applyVocabularyReview, countEligibleVocabularyReviews, eligibleVocabularyReviews, previewVocabularyReview, undoVocabularyReview } from '../study/review/vocabularyReview'
@@ -44,7 +46,32 @@ export function coreOperations({ data, folderData, nodes, now, seed }: Vocabular
   const store = createRevisionedStore<VocabularyData>({ key: 'benchmark-only', createEmpty: () => ({ version: 3, words: [], cards: [] }), decode: text => JSON.parse(text) as VocabularyData, getStorage: () => ({ getItem: () => raw, setItem: (_key, value) => { raw = value } }) })
   const deletion = { selectedIds: wordIds.slice(0, 1000), words, cards, nodes, memberships }
   const plan = planBulkDeletion(deletion)
+  const eligibilityReader = createVocabularyEligibilityReader()
+  const initialEligibility = eligibilityReader(data, now)
+  const warmAt = Math.min(now + 1000, initialEligibility.nextAt - 1)
+  // Explicitly populate this fixture's independent cache even with zero runner warmups.
+  const buildQuestion = createVocabularyQuestionBuilder()
+  buildQuestion(words[0], 'japanese-recall', words, selected, fixtureRandom(seed))
+  const replacementWords = words.map((word, i) => i === 1 ? { ...word, meaning: `${word.meaning}; benchmark edit` } : word)
+  const memo = createVocabularyStudyMemo()
+  const scope = { nodes, memberships, selectedFolderIds, settings: selection.settings }
+  const input = { ...scope, data }
+  const snap = memo.eligible(data, now)
+  memo.practice(words, cards, scope)
+  memo.pool(input, snap)
+  memo.counts(words, nodes, memberships, snap.cards)
+  memo.display(words, nodes, memberships)
+  memo.forecast(input, now)
+  const forecastAt = Math.min(now + 1000, getVocabularyReviewForecastSnapshot(data, selection).nextAt - 1)
+  const changedMemo = createVocabularyStudyMemo()
   const operations: BenchmarkOperation[] = [
+    { name: 'Practice derived pool unchanged', group: 'study', run: () => memo.practice(words, cards, scope) },
+    { name: 'Review pool unchanged snapshot', group: 'study', run: () => memo.pool(input, snap) },
+    { name: 'Review folder counts unchanged snapshot', group: 'study', run: () => memo.counts(words, nodes, memberships, snap.cards) },
+    { name: 'Study folder display unchanged', group: 'study', run: () => memo.display(words, nodes, memberships) },
+    { name: 'Review forecast unchanged tick', group: 'study', run: () => memo.forecast(input, forecastAt) },
+    { name: 'Review pool changed selection', group: 'study', run: () => changedMemo.pool({ ...input, selectedFolderIds: selectedFolderIds.slice(0, Math.ceil(selectedFolderIds.length / 2)) }, snap) },
+    { name: 'Review pool changed data', group: 'study', run: () => { const updated = { ...input, data: { ...rated.data } }; return changedMemo.pool(updated, changedMemo.eligible(updated.data, now)) } },
     { name: 'folder selection (all)', group: 'library', expensive: true, run: () => getSelectedFolderWords(selectedFolderIds, nodes, words, memberships) },
     { name: 'folder display index', group: 'library', run: () => buildVocabularyFolderDisplay(words, nodes, memberships) },
     { name: 'sort English meanings', group: 'library', run: () => sortLibraryEntries(words, 'asc', compareVocabularyMeaning) },
@@ -56,10 +83,19 @@ export function coreOperations({ data, folderData, nodes, now, seed }: Vocabular
     { name: 'Practice pool (all folders, both directions)', group: 'study', expensive: true, run: () => getVocabularyStudyPool({ ...selection, words, cards, mode: 'practice' }) },
     { name: 'shuffle card IDs', group: 'study', run: () => orderStudyCards(cards, card => card.id, { shuffle: true, random: fixtureRandom(seed) }) },
     { name: 'navigate from middle of queue', group: 'study', run: () => navigateStudySession(session, 1) },
-    { name: 'MCQ generation (Japanese recall)', group: 'study', run: () => buildVocabularyQuestion(words[0], 'japanese-recall', words, selected, fixtureRandom(seed)) },
-    { name: 'MCQ generation (English recall)', group: 'study', run: () => buildVocabularyQuestion(words[0], 'english-recall', words, selected, fixtureRandom(seed)) },
+    { name: 'MCQ generation (Japanese recall)', group: 'study', run: () => buildQuestion(words[0], 'japanese-recall', words, selected, fixtureRandom(seed)) },
+    { name: 'MCQ generation (English recall)', group: 'study', run: () => buildQuestion(words[0], 'english-recall', words, selected, fixtureRandom(seed)) },
+    { name: 'MCQ cold generation (Japanese recall)', group: 'study', run: () => createVocabularyQuestionBuilder()(words[0], 'japanese-recall', words, selected, fixtureRandom(seed)) },
+    { name: 'MCQ cold generation (English recall)', group: 'study', run: () => createVocabularyQuestionBuilder()(words[0], 'english-recall', words, selected, fixtureRandom(seed)) },
+    { name: 'MCQ generation after single entry replacement', group: 'study', run: () => {
+      // A fresh replacement each repetition; the rest of the collection stays warm.
+      const edited = replacementWords.map((word, i) => i === 1 ? { ...word } : word)
+      return buildQuestion(edited[0], 'japanese-recall', edited, selected, fixtureRandom(seed))
+    } },
     { name: 'typed exact-match validation', group: 'study', run: () => matchesTypedAnswer(words[0].japanese, [words[0].japanese]) },
     { name: 'retry pool (10 percent)', group: 'study', run: () => retryStudyPool(cardIds, retryIds) },
+    { name: 'Review eligibility snapshot cold', group: 'study', run: () => createVocabularyEligibilityReader()(data, now) },
+    { name: 'Review eligibility unchanged tick', group: 'study', run: () => eligibilityReader(data, warmAt) },
     { name: 'Review eligibility scan', group: 'study', run: () => countEligibleVocabularyReviews(data, now) },
     { name: 'Review folder counts', group: 'study', run: () => getVocabularyReviewCounts(data, nodes, memberships, now) },
     { name: 'Review pool (all folders)', group: 'study', expensive: true, run: () => { const result = getVocabularyReviewPool(data, selection); if (result.error) throw new Error(result.error); return result.cards } },
