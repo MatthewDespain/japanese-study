@@ -5,13 +5,15 @@ import { localReviewDay } from '../../../../../shared/study/scheduling/eligibili
 import type { VocabularyRepositoryRecords } from '../../migration/vocabularyMigration'
 import { VOCABULARY_BACKUP_KEYS, prepareVocabularyMigration } from '../../migration/vocabularyMigration'
 import { migrationFixture, fixtureBackup } from '../../migration/tests/migrationFixture'
-import { initializeVocabularyAuthority } from '../vocabularyAuthority'
+import { initializeVocabularyAuthority as initializeAuthority } from '../vocabularyAuthority'
 import { readVocabularyRecords, VocabularyRepositorySession, VOCABULARY_SCOPE } from '../vocabularyRepositorySession'
 import { exportRepositoryVocabularyBackup } from '../currentVocabularyBackup'
 import { applyVocabularyReview, dailyReviewUsage, previewVocabularyReview, undoVocabularyReview } from '../../../study/review/vocabularyReview'
 import type { VocabularyData } from '../../../types/vocab'
 
 type Repo = AsyncStudyRepository<VocabularyRepositoryRecords>
+// Retain the complete-projection regression contract; scoped production coverage is separate.
+const initializeVocabularyAuthority = (repo: Repo, storage: Parameters<typeof initializeAuthority>[1], activate: boolean) => initializeAuthority(repo, storage, activate, 'full')
 type Commit = RepositoryCommit<VocabularyRepositoryRecords>
 const NOW = 1797854401123
 const DAY = localReviewDay(NOW)

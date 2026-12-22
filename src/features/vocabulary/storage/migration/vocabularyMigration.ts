@@ -1,3 +1,4 @@
+import { orderByPosition } from '../../../../shared/storage/repository/stableOrder'
 import { captureLegacyBackup, verifyLegacyBackup } from '../../../../shared/storage/migration/legacyBackup'
 import type { LegacyBackup } from '../../../../shared/storage/migration/legacyBackup'
 import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
@@ -16,7 +17,7 @@ import { VOCABULARY_STORAGE_KEY, createEmptyVocabulary, decodeVocabulary } from 
 
 export const VOCABULARY_BACKUP_KEYS = [VOCABULARY_STORAGE_KEY, VOCABULARY_FOLDER_STORAGE_KEY] as const
 export type VocabularyEntryRecord = VocabularyWord & { position: number }
-export type VocabularyStudyCardRecord = Omit<VocabularyCard, 'wordId' | 'history'> & StudyCardRecord
+export type VocabularyStudyCardRecord = Omit<VocabularyCard, 'wordId' | 'history' | 'historySummary'> & StudyCardRecord
 export interface VocabularyRepositoryRecords extends RepositoryRecords<VocabularyEntryRecord, VocabularyStudyCardRecord> {
   settings: StudySettingsRecord & { reviewDaysPresent: boolean }
 }
@@ -155,11 +156,12 @@ export async function prepareVocabularyMigration(input: unknown): Promise<Vocabu
 
 /** One record projection shared by migration and targeted review transactions. */
 export function projectVocabularyCard(card: VocabularyCard, position: number): VocabularyStudyCardRecord {
-  return { ...omit(card, 'wordId', 'history'), entryId: card.wordId, position }
+  return { ...omit(card, 'wordId', 'history', 'historySummary'), entryId: card.wordId, position }
 }
 
 /** Plain domain projection, shared by migration and live repository commands. */
 export function projectVocabularyRecords(vocabulary: VocabularyData, folders: FolderData): VocabularyMigrationRecords {
+  if (vocabulary.historySummaryTimeZone !== undefined || vocabulary.cards.some(card => card.historySummary)) throw new Error('Complete history is required for a portable projection.')
   return {
     entries: vocabulary.words.map((w, position) => ({ ...w, position })),
     cards: vocabulary.cards.map(projectVocabularyCard),
@@ -174,7 +176,7 @@ export function projectVocabularyRecords(vocabulary: VocabularyData, folders: Fo
 /** Reconstruct normalized legacy projection for parity tests and later adapters.
  * A missing scheduler state remains missing; its inference still needs history. */
 export function reconstructLegacyVocabulary(records: VocabularyMigrationRecords): { vocabulary: VocabularyData; folders: FolderData } {
-  const ordered = <T extends { position: number }>(rows: T[]) => [...rows].sort((a,b) => a.position-b.position)
+  const ordered = orderByPosition
   const events = new Map<string, ReviewHistoryRecord[]>()
   for (const event of records.reviewHistory) {
     const list = events.get(event.cardId) ?? []

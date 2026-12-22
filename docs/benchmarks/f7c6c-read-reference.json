@@ -1,0 +1,2454 @@
+{
+  "schemaVersion": 1,
+  "kind": "memory-reference-not-native",
+  "seed": 42,
+  "runs": 3,
+  "warmups": 1,
+  "generatedAt": "2026-12-21T23:30:41.812Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "linux"
+  },
+  "datasets": [
+    {
+      "size": 100,
+      "history": 0,
+      "counts": {
+        "entries": 100,
+        "cards": 200,
+        "reviewHistory": 0,
+        "folders": 32,
+        "folderMemberships": 70,
+        "dailyUsage": 0,
+        "settings": 1
+      },
+      "revision": "revision:1",
+      "query": {
+        "entryId": "benchmark-word-0",
+        "cardId": "benchmark-word-0-japanese-recall",
+        "folderId": "benchmark-folder-8",
+        "at": 1797681600000,
+        "fromInclusive": 1797076800000,
+        "toExclusive": 1797681600001,
+        "pageSize": 500,
+        "firstPageSize": 100
+      },
+      "operations": [
+        {
+          "name": "full-hydration",
+          "metrics": {
+            "calls": 8,
+            "rows": {
+              "entries": 100,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 32,
+              "folderMemberships": 70,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 404
+          },
+          "resultUtf8Bytes": 269532,
+          "timing": {
+            "total": {
+              "samples": [
+                28.64000199999998,
+                14.067362000000003,
+                6.833502999999951
+              ],
+              "minMs": 6.833502999999951,
+              "medianMs": 14.067362000000003,
+              "p95Ms": 28.64000199999998,
+              "maxMs": 28.64000199999998
+            },
+            "adapterRead": {
+              "samples": [
+                1.8713340000001608,
+                0.7792310000000953,
+                0.8083330000000615
+              ],
+              "minMs": 0.7792310000000953,
+              "medianMs": 0.8083330000000615,
+              "p95Ms": 1.8713340000001608,
+              "maxMs": 1.8713340000001608
+            },
+            "outsideRead": {
+              "samples": [
+                26.76866799999982,
+                13.288130999999908,
+                6.025169999999889
+              ],
+              "minMs": 6.025169999999889,
+              "medianMs": 13.288130999999908,
+              "p95Ms": 26.76866799999982,
+              "maxMs": 26.76866799999982
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "library-scoped",
+          "metrics": {
+            "calls": 7,
+            "rows": {
+              "entries": 100,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 32,
+              "folderMemberships": 70,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 404
+          },
+          "resultUtf8Bytes": 138346,
+          "timing": {
+            "total": {
+              "samples": [
+                0.8733490000000756,
+                0.8985349999999244,
+                0.8658470000000307
+              ],
+              "minMs": 0.8658470000000307,
+              "medianMs": 0.8733490000000756,
+              "p95Ms": 0.8985349999999244,
+              "maxMs": 0.8985349999999244
+            },
+            "adapterRead": {
+              "samples": [
+                0.7465700000001334,
+                0.8495130000001154,
+                0.8271399999998721
+              ],
+              "minMs": 0.7465700000001334,
+              "medianMs": 0.8271399999998721,
+              "p95Ms": 0.8495130000001154,
+              "maxMs": 0.8495130000001154
+            },
+            "outsideRead": {
+              "samples": [
+                0.12677899999994224,
+                0.04902199999980894,
+                0.03870700000015859
+              ],
+              "minMs": 0.03870700000015859,
+              "medianMs": 0.04902199999980894,
+              "p95Ms": 0.12677899999994224,
+              "maxMs": 0.12677899999994224
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "entry-key",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 1,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1
+          },
+          "resultUtf8Bytes": 295,
+          "timing": {
+            "total": {
+              "samples": [
+                0.03846699999996872,
+                0.0132099999999582,
+                0.009022999999956482
+              ],
+              "minMs": 0.009022999999956482,
+              "medianMs": 0.0132099999999582,
+              "p95Ms": 0.03846699999996872,
+              "maxMs": 0.03846699999996872
+            },
+            "adapterRead": {
+              "samples": [
+                0.029534000000012384,
+                0.008872999999994136,
+                0.006048999999961779
+              ],
+              "minMs": 0.006048999999961779,
+              "medianMs": 0.008872999999994136,
+              "p95Ms": 0.029534000000012384,
+              "maxMs": 0.029534000000012384
+            },
+            "outsideRead": {
+              "samples": [
+                0.008932999999956337,
+                0.004336999999964064,
+                0.002973999999994703
+              ],
+              "minMs": 0.002973999999994703,
+              "medianMs": 0.004336999999964064,
+              "p95Ms": 0.008932999999956337,
+              "maxMs": 0.008932999999956337
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "cards-by-entry",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 2,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2
+          },
+          "resultUtf8Bytes": 976,
+          "timing": {
+            "total": {
+              "samples": [
+                0.05521199999998316,
+                0.09902599999998074,
+                0.04828099999997448
+              ],
+              "minMs": 0.04828099999997448,
+              "medianMs": 0.05521199999998316,
+              "p95Ms": 0.09902599999998074,
+              "maxMs": 0.09902599999998074
+            },
+            "adapterRead": {
+              "samples": [
+                0.048431999999934305,
+                0.09447000000000116,
+                0.04042899999990368
+              ],
+              "minMs": 0.04042899999990368,
+              "medianMs": 0.048431999999934305,
+              "p95Ms": 0.09447000000000116,
+              "maxMs": 0.09447000000000116
+            },
+            "outsideRead": {
+              "samples": [
+                0.006780000000048858,
+                0.004555999999979576,
+                0.007852000000070802
+              ],
+              "minMs": 0.004555999999979576,
+              "medianMs": 0.006780000000048858,
+              "p95Ms": 0.007852000000070802,
+              "maxMs": 0.007852000000070802
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "memberships-by-folder",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 5,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 5
+          },
+          "resultUtf8Bytes": 658,
+          "timing": {
+            "total": {
+              "samples": [
+                0.02296400000000176,
+                0.01712499999996453,
+                0.015183000000092761
+              ],
+              "minMs": 0.015183000000092761,
+              "medianMs": 0.01712499999996453,
+              "p95Ms": 0.02296400000000176,
+              "maxMs": 0.02296400000000176
+            },
+            "adapterRead": {
+              "samples": [
+                0.01967899999999645,
+                0.015533000000004904,
+                0.013519999999971333
+              ],
+              "minMs": 0.013519999999971333,
+              "medianMs": 0.015533000000004904,
+              "p95Ms": 0.01967899999999645,
+              "maxMs": 0.01967899999999645
+            },
+            "outsideRead": {
+              "samples": [
+                0.0032850000000053114,
+                0.0015919999999596257,
+                0.0016630000001214285
+              ],
+              "minMs": 0.0015919999999596257,
+              "medianMs": 0.0016630000001214285,
+              "p95Ms": 0.0032850000000053114,
+              "maxMs": 0.0032850000000053114
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-index",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 200
+          },
+          "resultUtf8Bytes": 98232,
+          "timing": {
+            "total": {
+              "samples": [
+                1.0073859999999968,
+                1.1332620000000588,
+                0.6172900000000254
+              ],
+              "minMs": 0.6172900000000254,
+              "medianMs": 1.0073859999999968,
+              "p95Ms": 1.1332620000000588,
+              "maxMs": 1.1332620000000588
+            },
+            "adapterRead": {
+              "samples": [
+                0.9863450000000284,
+                1.1215949999999566,
+                0.593264999999974
+              ],
+              "minMs": 0.593264999999974,
+              "medianMs": 0.9863450000000284,
+              "p95Ms": 1.1215949999999566,
+              "maxMs": 1.1215949999999566
+            },
+            "outsideRead": {
+              "samples": [
+                0.021040999999968335,
+                0.011667000000102234,
+                0.024025000000051477
+              ],
+              "minMs": 0.011667000000102234,
+              "medianMs": 0.021040999999968335,
+              "p95Ms": 0.024025000000051477,
+              "maxMs": 0.024025000000051477
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-scan",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 200
+          },
+          "resultUtf8Bytes": 98232,
+          "timing": {
+            "total": {
+              "samples": [
+                0.7289160000000265,
+                0.6317320000000564,
+                0.7159359999999424
+              ],
+              "minMs": 0.6317320000000564,
+              "medianMs": 0.7159359999999424,
+              "p95Ms": 0.7289160000000265,
+              "maxMs": 0.7289160000000265
+            },
+            "adapterRead": {
+              "samples": [
+                0.628718000000049,
+                0.5428910000000542,
+                0.670690000000036
+              ],
+              "minMs": 0.5428910000000542,
+              "medianMs": 0.628718000000049,
+              "p95Ms": 0.670690000000036,
+              "maxMs": 0.670690000000036
+            },
+            "outsideRead": {
+              "samples": [
+                0.10019799999997758,
+                0.08884100000000217,
+                0.04524599999990642
+              ],
+              "minMs": 0.04524599999990642,
+              "medianMs": 0.08884100000000217,
+              "p95Ms": 0.10019799999997758,
+              "maxMs": 0.10019799999997758
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "card-history",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 0
+          },
+          "resultUtf8Bytes": 2,
+          "timing": {
+            "total": {
+              "samples": [
+                0.010274999999978718,
+                0.005728999999973894,
+                0.004125999999928354
+              ],
+              "minMs": 0.004125999999928354,
+              "medianMs": 0.005728999999973894,
+              "p95Ms": 0.010274999999978718,
+              "maxMs": 0.010274999999978718
+            },
+            "adapterRead": {
+              "samples": [
+                0.006990999999970882,
+                0.0041260000000420405,
+                0.0029339999999820066
+              ],
+              "minMs": 0.0029339999999820066,
+              "medianMs": 0.0041260000000420405,
+              "p95Ms": 0.006990999999970882,
+              "maxMs": 0.006990999999970882
+            },
+            "outsideRead": {
+              "samples": [
+                0.003284000000007836,
+                0.0016029999999318534,
+                0.001191999999946347
+              ],
+              "minMs": 0.001191999999946347,
+              "medianMs": 0.0016029999999318534,
+              "p95Ms": 0.003284000000007836,
+              "maxMs": 0.003284000000007836
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-first-page",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 0
+          },
+          "resultUtf8Bytes": 30,
+          "timing": {
+            "total": {
+              "samples": [
+                0.00961399999994228,
+                0.008874000000105298,
+                0.00453699999991386
+              ],
+              "minMs": 0.00453699999991386,
+              "medianMs": 0.008874000000105298,
+              "p95Ms": 0.00961399999994228,
+              "maxMs": 0.00961399999994228
+            },
+            "adapterRead": {
+              "samples": [
+                0.006770000000074106,
+                0.007861999999931868,
+                0.003765000000043983
+              ],
+              "minMs": 0.003765000000043983,
+              "medianMs": 0.006770000000074106,
+              "p95Ms": 0.007861999999931868,
+              "maxMs": 0.007861999999931868
+            },
+            "outsideRead": {
+              "samples": [
+                0.002843999999868174,
+                0.0010120000001734297,
+                0.0007719999998698768
+              ],
+              "minMs": 0.0007719999998698768,
+              "medianMs": 0.0010120000001734297,
+              "p95Ms": 0.002843999999868174,
+              "maxMs": 0.002843999999868174
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-time-range",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 0
+          },
+          "resultUtf8Bytes": 2,
+          "timing": {
+            "total": {
+              "samples": [
+                0.00521800000001349,
+                0.004896999999914442,
+                0.005778000000077554
+              ],
+              "minMs": 0.004896999999914442,
+              "medianMs": 0.00521800000001349,
+              "p95Ms": 0.005778000000077554,
+              "maxMs": 0.005778000000077554
+            },
+            "adapterRead": {
+              "samples": [
+                0.0038759999999911088,
+                0.0035950000000184446,
+                0.0046269999999140055
+              ],
+              "minMs": 0.0035950000000184446,
+              "medianMs": 0.0038759999999911088,
+              "p95Ms": 0.0046269999999140055,
+              "maxMs": 0.0046269999999140055
+            },
+            "outsideRead": {
+              "samples": [
+                0.0013420000000223808,
+                0.0013019999998959975,
+                0.001151000000163549
+              ],
+              "minMs": 0.001151000000163549,
+              "medianMs": 0.0013019999998959975,
+              "p95Ms": 0.0013420000000223808,
+              "maxMs": 0.0013420000000223808
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-all",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 0
+          },
+          "resultUtf8Bytes": 2,
+          "timing": {
+            "total": {
+              "samples": [
+                0.006359999999972388,
+                0.003676000000041313,
+                0.00368500000001859
+              ],
+              "minMs": 0.003676000000041313,
+              "medianMs": 0.00368500000001859,
+              "p95Ms": 0.006359999999972388,
+              "maxMs": 0.006359999999972388
+            },
+            "adapterRead": {
+              "samples": [
+                0.003776000000016211,
+                0.002644000000032065,
+                0.0026740000000700093
+              ],
+              "minMs": 0.002644000000032065,
+              "medianMs": 0.0026740000000700093,
+              "p95Ms": 0.003776000000016211,
+              "maxMs": 0.003776000000016211
+            },
+            "outsideRead": {
+              "samples": [
+                0.002583999999956177,
+                0.0010320000000092477,
+                0.0010109999999485808
+              ],
+              "minMs": 0.0010109999999485808,
+              "medianMs": 0.0010320000000092477,
+              "p95Ms": 0.002583999999956177,
+              "maxMs": 0.002583999999956177
+            }
+          },
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "size": 100,
+      "history": 5,
+      "counts": {
+        "entries": 100,
+        "cards": 200,
+        "reviewHistory": 1000,
+        "folders": 32,
+        "folderMemberships": 70,
+        "dailyUsage": 0,
+        "settings": 1
+      },
+      "revision": "revision:1",
+      "query": {
+        "entryId": "benchmark-word-0",
+        "cardId": "benchmark-word-0-japanese-recall",
+        "folderId": "benchmark-folder-8",
+        "at": 1797681600000,
+        "fromInclusive": 1797076800000,
+        "toExclusive": 1797681600001,
+        "pageSize": 500,
+        "firstPageSize": 100
+      },
+      "operations": [
+        {
+          "name": "full-hydration",
+          "metrics": {
+            "calls": 9,
+            "rows": {
+              "entries": 100,
+              "cards": 200,
+              "reviewHistory": 1000,
+              "folders": 32,
+              "folderMemberships": 70,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 1404
+          },
+          "resultUtf8Bytes": 817619,
+          "timing": {
+            "total": {
+              "samples": [
+                27.899495000000115,
+                26.6501209999999,
+                22.320453000000043
+              ],
+              "minMs": 22.320453000000043,
+              "medianMs": 26.6501209999999,
+              "p95Ms": 27.899495000000115,
+              "maxMs": 27.899495000000115
+            },
+            "adapterRead": {
+              "samples": [
+                5.993232000000262,
+                3.5044899999995778,
+                2.41361000000029
+              ],
+              "minMs": 2.41361000000029,
+              "medianMs": 3.5044899999995778,
+              "p95Ms": 5.993232000000262,
+              "maxMs": 5.993232000000262
+            },
+            "outsideRead": {
+              "samples": [
+                21.906262999999853,
+                23.14563100000032,
+                19.906842999999753
+              ],
+              "minMs": 19.906842999999753,
+              "medianMs": 21.906262999999853,
+              "p95Ms": 23.14563100000032,
+              "maxMs": 23.14563100000032
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "library-scoped",
+          "metrics": {
+            "calls": 7,
+            "rows": {
+              "entries": 100,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 32,
+              "folderMemberships": 70,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 404
+          },
+          "resultUtf8Bytes": 141790,
+          "timing": {
+            "total": {
+              "samples": [
+                1.0244219999999586,
+                0.9431919999999536,
+                0.9002980000000207
+              ],
+              "minMs": 0.9002980000000207,
+              "medianMs": 0.9431919999999536,
+              "p95Ms": 1.0244219999999586,
+              "maxMs": 1.0244219999999586
+            },
+            "adapterRead": {
+              "samples": [
+                0.954328999999916,
+                0.9034420000002683,
+                0.7738910000000487
+              ],
+              "minMs": 0.7738910000000487,
+              "medianMs": 0.9034420000002683,
+              "p95Ms": 0.954328999999916,
+              "maxMs": 0.954328999999916
+            },
+            "outsideRead": {
+              "samples": [
+                0.0700930000000426,
+                0.039749999999685315,
+                0.12640699999997196
+              ],
+              "minMs": 0.039749999999685315,
+              "medianMs": 0.0700930000000426,
+              "p95Ms": 0.12640699999997196,
+              "maxMs": 0.12640699999997196
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "entry-key",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 1,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1
+          },
+          "resultUtf8Bytes": 295,
+          "timing": {
+            "total": {
+              "samples": [
+                0.014480999999932465,
+                0.011105999999927008,
+                0.006168999999999869
+              ],
+              "minMs": 0.006168999999999869,
+              "medianMs": 0.011105999999927008,
+              "p95Ms": 0.014480999999932465,
+              "maxMs": 0.014480999999932465
+            },
+            "adapterRead": {
+              "samples": [
+                0.012318000000050233,
+                0.009573999999929583,
+                0.005258000000139873
+              ],
+              "minMs": 0.005258000000139873,
+              "medianMs": 0.009573999999929583,
+              "p95Ms": 0.012318000000050233,
+              "maxMs": 0.012318000000050233
+            },
+            "outsideRead": {
+              "samples": [
+                0.0021629999998822314,
+                0.0015319999999974243,
+                0.000910999999859996
+              ],
+              "minMs": 0.000910999999859996,
+              "medianMs": 0.0015319999999974243,
+              "p95Ms": 0.0021629999998822314,
+              "maxMs": 0.0021629999998822314
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "cards-by-entry",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 2,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2
+          },
+          "resultUtf8Bytes": 1012,
+          "timing": {
+            "total": {
+              "samples": [
+                0.052085999999917476,
+                0.04443500000002132,
+                0.06088999999997213
+              ],
+              "minMs": 0.04443500000002132,
+              "medianMs": 0.052085999999917476,
+              "p95Ms": 0.06088999999997213,
+              "maxMs": 0.06088999999997213
+            },
+            "adapterRead": {
+              "samples": [
+                0.050323999999818625,
+                0.043194000000085,
+                0.05800499999986641
+              ],
+              "minMs": 0.043194000000085,
+              "medianMs": 0.050323999999818625,
+              "p95Ms": 0.05800499999986641,
+              "maxMs": 0.05800499999986641
+            },
+            "outsideRead": {
+              "samples": [
+                0.0017620000000988512,
+                0.0012409999999363208,
+                0.0028850000001057197
+              ],
+              "minMs": 0.0012409999999363208,
+              "medianMs": 0.0017620000000988512,
+              "p95Ms": 0.0028850000001057197,
+              "maxMs": 0.0028850000001057197
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "memberships-by-folder",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 5,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 5
+          },
+          "resultUtf8Bytes": 658,
+          "timing": {
+            "total": {
+              "samples": [
+                0.10934099999985847,
+                0.022263000000066313,
+                0.039799000000130036
+              ],
+              "minMs": 0.022263000000066313,
+              "medianMs": 0.039799000000130036,
+              "p95Ms": 0.10934099999985847,
+              "maxMs": 0.10934099999985847
+            },
+            "adapterRead": {
+              "samples": [
+                0.10643700000014178,
+                0.020620999999891865,
+                0.03846700000008241
+              ],
+              "minMs": 0.020620999999891865,
+              "medianMs": 0.03846700000008241,
+              "p95Ms": 0.10643700000014178,
+              "maxMs": 0.10643700000014178
+            },
+            "outsideRead": {
+              "samples": [
+                0.0029039999997166888,
+                0.0016420000001744484,
+                0.0013320000000476284
+              ],
+              "minMs": 0.0013320000000476284,
+              "medianMs": 0.0016420000001744484,
+              "p95Ms": 0.0029039999997166888,
+              "maxMs": 0.0029039999997166888
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-index",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 151,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 151
+          },
+          "resultUtf8Bytes": 76736,
+          "timing": {
+            "total": {
+              "samples": [
+                0.38872300000002724,
+                0.4236350000001039,
+                0.3864699999999175
+              ],
+              "minMs": 0.3864699999999175,
+              "medianMs": 0.38872300000002724,
+              "p95Ms": 0.4236350000001039,
+              "maxMs": 0.4236350000001039
+            },
+            "adapterRead": {
+              "samples": [
+                0.38321499999983644,
+                0.4174760000000788,
+                0.3824339999998756
+              ],
+              "minMs": 0.3824339999998756,
+              "medianMs": 0.38321499999983644,
+              "p95Ms": 0.4174760000000788,
+              "maxMs": 0.4174760000000788
+            },
+            "outsideRead": {
+              "samples": [
+                0.005508000000190805,
+                0.006159000000025117,
+                0.004036000000041895
+              ],
+              "minMs": 0.004036000000041895,
+              "medianMs": 0.005508000000190805,
+              "p95Ms": 0.006159000000025117,
+              "maxMs": 0.006159000000025117
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-scan",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 200,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 200
+          },
+          "resultUtf8Bytes": 76736,
+          "timing": {
+            "total": {
+              "samples": [
+                0.9519439999999122,
+                0.5041439999999966,
+                0.6321219999999812
+              ],
+              "minMs": 0.5041439999999966,
+              "medianMs": 0.6321219999999812,
+              "p95Ms": 0.9519439999999122,
+              "maxMs": 0.9519439999999122
+            },
+            "adapterRead": {
+              "samples": [
+                0.6310410000000957,
+                0.47044499999992695,
+                0.5986239999999725
+              ],
+              "minMs": 0.47044499999992695,
+              "medianMs": 0.5986239999999725,
+              "p95Ms": 0.6310410000000957,
+              "maxMs": 0.6310410000000957
+            },
+            "outsideRead": {
+              "samples": [
+                0.32090299999981653,
+                0.033699000000069645,
+                0.03349800000000869
+              ],
+              "minMs": 0.03349800000000869,
+              "medianMs": 0.033699000000069645,
+              "p95Ms": 0.32090299999981653,
+              "maxMs": 0.32090299999981653
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "card-history",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 5,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 5
+          },
+          "resultUtf8Bytes": 1494,
+          "timing": {
+            "total": {
+              "samples": [
+                0.2549659999999676,
+                0.20569399999999405,
+                0.20119599999998172
+              ],
+              "minMs": 0.20119599999998172,
+              "medianMs": 0.20569399999999405,
+              "p95Ms": 0.2549659999999676,
+              "maxMs": 0.2549659999999676
+            },
+            "adapterRead": {
+              "samples": [
+                0.2510409999999865,
+                0.20291900000006535,
+                0.199483999999984
+              ],
+              "minMs": 0.199483999999984,
+              "medianMs": 0.20291900000006535,
+              "p95Ms": 0.2510409999999865,
+              "maxMs": 0.2510409999999865
+            },
+            "outsideRead": {
+              "samples": [
+                0.0039249999999810825,
+                0.0027749999999286956,
+                0.0017119999999977153
+              ],
+              "minMs": 0.0017119999999977153,
+              "medianMs": 0.0027749999999286956,
+              "p95Ms": 0.0039249999999810825,
+              "maxMs": 0.0039249999999810825
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-first-page",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 100,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 100
+          },
+          "resultUtf8Bytes": 29786,
+          "timing": {
+            "total": {
+              "samples": [
+                0.6689170000001923,
+                0.7037390000000414,
+                0.6664829999999711
+              ],
+              "minMs": 0.6664829999999711,
+              "medianMs": 0.6689170000001923,
+              "p95Ms": 0.7037390000000414,
+              "maxMs": 0.7037390000000414
+            },
+            "adapterRead": {
+              "samples": [
+                0.6657319999999345,
+                0.7002130000000761,
+                0.64445099999989
+              ],
+              "minMs": 0.64445099999989,
+              "medianMs": 0.6657319999999345,
+              "p95Ms": 0.7002130000000761,
+              "maxMs": 0.7002130000000761
+            },
+            "outsideRead": {
+              "samples": [
+                0.003185000000257787,
+                0.003525999999965279,
+                0.022032000000081098
+              ],
+              "minMs": 0.003185000000257787,
+              "medianMs": 0.003525999999965279,
+              "p95Ms": 0.022032000000081098,
+              "maxMs": 0.022032000000081098
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-time-range",
+          "metrics": {
+            "calls": 2,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 846,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 846
+          },
+          "resultUtf8Bytes": 253591,
+          "timing": {
+            "total": {
+              "samples": [
+                2.026079000000209,
+                2.1199280000000726,
+                1.9954749999999422
+              ],
+              "minMs": 1.9954749999999422,
+              "medianMs": 2.026079000000209,
+              "p95Ms": 2.1199280000000726,
+              "maxMs": 2.1199280000000726
+            },
+            "adapterRead": {
+              "samples": [
+                1.99101799999994,
+                2.0985270000001037,
+                1.9759749999998348
+              ],
+              "minMs": 1.9759749999998348,
+              "medianMs": 1.99101799999994,
+              "p95Ms": 2.0985270000001037,
+              "maxMs": 2.0985270000001037
+            },
+            "outsideRead": {
+              "samples": [
+                0.035061000000268905,
+                0.021400999999968917,
+                0.01950000000010732
+              ],
+              "minMs": 0.01950000000010732,
+              "medianMs": 0.021400999999968917,
+              "p95Ms": 0.035061000000268905,
+              "maxMs": 0.035061000000268905
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-all",
+          "metrics": {
+            "calls": 2,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 1000,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1000
+          },
+          "resultUtf8Bytes": 299401,
+          "timing": {
+            "total": {
+              "samples": [
+                1.9937119999999595,
+                1.789700000000039,
+                1.9157060000000001
+              ],
+              "minMs": 1.789700000000039,
+              "medianMs": 1.9157060000000001,
+              "p95Ms": 1.9937119999999595,
+              "maxMs": 1.9937119999999595
+            },
+            "adapterRead": {
+              "samples": [
+                1.970196999999871,
+                1.763241999999991,
+                1.8880659999999807
+              ],
+              "minMs": 1.763241999999991,
+              "medianMs": 1.8880659999999807,
+              "p95Ms": 1.970196999999871,
+              "maxMs": 1.970196999999871
+            },
+            "outsideRead": {
+              "samples": [
+                0.02351500000008855,
+                0.026458000000047832,
+                0.027640000000019427
+              ],
+              "minMs": 0.02351500000008855,
+              "medianMs": 0.026458000000047832,
+              "p95Ms": 0.027640000000019427,
+              "maxMs": 0.027640000000019427
+            }
+          },
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "size": 1000,
+      "history": 5,
+      "counts": {
+        "entries": 1000,
+        "cards": 2000,
+        "reviewHistory": 10000,
+        "folders": 32,
+        "folderMemberships": 700,
+        "dailyUsage": 0,
+        "settings": 1
+      },
+      "revision": "revision:1",
+      "query": {
+        "entryId": "benchmark-word-0",
+        "cardId": "benchmark-word-0-japanese-recall",
+        "folderId": "benchmark-folder-8",
+        "at": 1797681600000,
+        "fromInclusive": 1797076800000,
+        "toExclusive": 1797681600001,
+        "pageSize": 500,
+        "firstPageSize": 100
+      },
+      "operations": [
+        {
+          "name": "full-hydration",
+          "metrics": {
+            "calls": 32,
+            "rows": {
+              "entries": 1000,
+              "cards": 2000,
+              "reviewHistory": 10000,
+              "folders": 32,
+              "folderMemberships": 700,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 13734
+          },
+          "resultUtf8Bytes": 8136062,
+          "timing": {
+            "total": {
+              "samples": [
+                254.36055499999975,
+                288.04802900000004,
+                242.3694620000001
+              ],
+              "minMs": 242.3694620000001,
+              "medianMs": 254.36055499999975,
+              "p95Ms": 288.04802900000004,
+              "maxMs": 288.04802900000004
+            },
+            "adapterRead": {
+              "samples": [
+                50.43335900000011,
+                70.04607000000078,
+                53.72290900000007
+              ],
+              "minMs": 50.43335900000011,
+              "medianMs": 53.72290900000007,
+              "p95Ms": 70.04607000000078,
+              "maxMs": 70.04607000000078
+            },
+            "outsideRead": {
+              "samples": [
+                203.92719599999964,
+                218.00195899999926,
+                188.64655300000004
+              ],
+              "minMs": 188.64655300000004,
+              "medianMs": 203.92719599999964,
+              "p95Ms": 218.00195899999926,
+              "maxMs": 218.00195899999926
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "library-scoped",
+          "metrics": {
+            "calls": 12,
+            "rows": {
+              "entries": 1000,
+              "cards": 2000,
+              "reviewHistory": 0,
+              "folders": 32,
+              "folderMemberships": 700,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 3734
+          },
+          "resultUtf8Bytes": 1383268,
+          "timing": {
+            "total": {
+              "samples": [
+                8.60646799999995,
+                9.59592799999973,
+                9.496032000000014
+              ],
+              "minMs": 8.60646799999995,
+              "medianMs": 9.496032000000014,
+              "p95Ms": 9.59592799999973,
+              "maxMs": 9.59592799999973
+            },
+            "adapterRead": {
+              "samples": [
+                8.51811699999962,
+                9.511575000001358,
+                9.414953999999852
+              ],
+              "minMs": 8.51811699999962,
+              "medianMs": 9.414953999999852,
+              "p95Ms": 9.511575000001358,
+              "maxMs": 9.511575000001358
+            },
+            "outsideRead": {
+              "samples": [
+                0.0883510000003298,
+                0.08435299999837298,
+                0.08107800000016141
+              ],
+              "minMs": 0.08107800000016141,
+              "medianMs": 0.08435299999837298,
+              "p95Ms": 0.0883510000003298,
+              "maxMs": 0.0883510000003298
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "entry-key",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 1,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1
+          },
+          "resultUtf8Bytes": 295,
+          "timing": {
+            "total": {
+              "samples": [
+                0.013741000000663917,
+                0.0069899999998597195,
+                0.005447999999887543
+              ],
+              "minMs": 0.005447999999887543,
+              "medianMs": 0.0069899999998597195,
+              "p95Ms": 0.013741000000663917,
+              "maxMs": 0.013741000000663917
+            },
+            "adapterRead": {
+              "samples": [
+                0.012198000000353204,
+                0.005828000000292377,
+                0.004496999999901163
+              ],
+              "minMs": 0.004496999999901163,
+              "medianMs": 0.005828000000292377,
+              "p95Ms": 0.012198000000353204,
+              "maxMs": 0.012198000000353204
+            },
+            "outsideRead": {
+              "samples": [
+                0.0015430000003107125,
+                0.0011619999995673425,
+                0.0009509999999863794
+              ],
+              "minMs": 0.0009509999999863794,
+              "medianMs": 0.0011619999995673425,
+              "p95Ms": 0.0015430000003107125,
+              "maxMs": 0.0015430000003107125
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "cards-by-entry",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 2,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2
+          },
+          "resultUtf8Bytes": 1012,
+          "timing": {
+            "total": {
+              "samples": [
+                0.4700439999996888,
+                0.5127659999998286,
+                0.44164199999977427
+              ],
+              "minMs": 0.44164199999977427,
+              "medianMs": 0.4700439999996888,
+              "p95Ms": 0.5127659999998286,
+              "maxMs": 0.5127659999998286
+            },
+            "adapterRead": {
+              "samples": [
+                0.4666079999997237,
+                0.5100729999994655,
+                0.439408000000185
+              ],
+              "minMs": 0.439408000000185,
+              "medianMs": 0.4666079999997237,
+              "p95Ms": 0.5100729999994655,
+              "maxMs": 0.5100729999994655
+            },
+            "outsideRead": {
+              "samples": [
+                0.0034359999999651336,
+                0.0026930000003630994,
+                0.0022339999995892867
+              ],
+              "minMs": 0.0022339999995892867,
+              "medianMs": 0.0026930000003630994,
+              "p95Ms": 0.0034359999999651336,
+              "maxMs": 0.0034359999999651336
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "memberships-by-folder",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 42,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 42
+          },
+          "resultUtf8Bytes": 5652,
+          "timing": {
+            "total": {
+              "samples": [
+                2.0231449999992037,
+                0.19059199999992416,
+                0.1650840000002063
+              ],
+              "minMs": 0.1650840000002063,
+              "medianMs": 0.19059199999992416,
+              "p95Ms": 2.0231449999992037,
+              "maxMs": 2.0231449999992037
+            },
+            "adapterRead": {
+              "samples": [
+                2.019029999999475,
+                0.18652599999950326,
+                0.16296999999940454
+              ],
+              "minMs": 0.16296999999940454,
+              "medianMs": 0.18652599999950326,
+              "p95Ms": 2.019029999999475,
+              "maxMs": 2.019029999999475
+            },
+            "outsideRead": {
+              "samples": [
+                0.004114999999728752,
+                0.0040660000004209,
+                0.0021140000008017523
+              ],
+              "minMs": 0.0021140000008017523,
+              "medianMs": 0.0040660000004209,
+              "p95Ms": 0.004114999999728752,
+              "maxMs": 0.004114999999728752
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-index",
+          "metrics": {
+            "calls": 4,
+            "rows": {
+              "entries": 0,
+              "cards": 1501,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1501
+          },
+          "resultUtf8Bytes": 767219,
+          "timing": {
+            "total": {
+              "samples": [
+                6.801945999999589,
+                6.839560999999776,
+                6.07962100000077
+              ],
+              "minMs": 6.07962100000077,
+              "medianMs": 6.801945999999589,
+              "p95Ms": 6.839560999999776,
+              "maxMs": 6.839560999999776
+            },
+            "adapterRead": {
+              "samples": [
+                6.761687000000165,
+                6.804960999999821,
+                6.047443000000385
+              ],
+              "minMs": 6.047443000000385,
+              "medianMs": 6.761687000000165,
+              "p95Ms": 6.804960999999821,
+              "maxMs": 6.804960999999821
+            },
+            "outsideRead": {
+              "samples": [
+                0.040258999999423395,
+                0.03459999999995489,
+                0.03217800000038551
+              ],
+              "minMs": 0.03217800000038551,
+              "medianMs": 0.03459999999995489,
+              "p95Ms": 0.040258999999423395,
+              "maxMs": 0.040258999999423395
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-scan",
+          "metrics": {
+            "calls": 4,
+            "rows": {
+              "entries": 0,
+              "cards": 2000,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2000
+          },
+          "resultUtf8Bytes": 767219,
+          "timing": {
+            "total": {
+              "samples": [
+                9.130431999999928,
+                7.829141000000163,
+                8.59649300000001
+              ],
+              "minMs": 7.829141000000163,
+              "medianMs": 8.59649300000001,
+              "p95Ms": 9.130431999999928,
+              "maxMs": 9.130431999999928
+            },
+            "adapterRead": {
+              "samples": [
+                8.274209000001065,
+                7.2228460000005725,
+                8.110126000000491
+              ],
+              "minMs": 7.2228460000005725,
+              "medianMs": 8.110126000000491,
+              "p95Ms": 8.274209000001065,
+              "maxMs": 8.274209000001065
+            },
+            "outsideRead": {
+              "samples": [
+                0.8562229999988631,
+                0.6062949999995908,
+                0.48636699999951816
+              ],
+              "minMs": 0.48636699999951816,
+              "medianMs": 0.6062949999995908,
+              "p95Ms": 0.8562229999988631,
+              "maxMs": 0.8562229999988631
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "card-history",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 5,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 5
+          },
+          "resultUtf8Bytes": 1494,
+          "timing": {
+            "total": {
+              "samples": [
+                2.2307810000002064,
+                1.7630709999993996,
+                1.7469980000005307
+              ],
+              "minMs": 1.7469980000005307,
+              "medianMs": 1.7630709999993996,
+              "p95Ms": 2.2307810000002064,
+              "maxMs": 2.2307810000002064
+            },
+            "adapterRead": {
+              "samples": [
+                2.224471999999878,
+                1.7583239999994476,
+                1.742551000000276
+              ],
+              "minMs": 1.742551000000276,
+              "medianMs": 1.7583239999994476,
+              "p95Ms": 2.224471999999878,
+              "maxMs": 2.224471999999878
+            },
+            "outsideRead": {
+              "samples": [
+                0.006309000000328524,
+                0.004746999999952095,
+                0.004447000000254775
+              ],
+              "minMs": 0.004447000000254775,
+              "medianMs": 0.004746999999952095,
+              "p95Ms": 0.006309000000328524,
+              "maxMs": 0.006309000000328524
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-first-page",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 100,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 100
+          },
+          "resultUtf8Bytes": 30046,
+          "timing": {
+            "total": {
+              "samples": [
+                3.6213830000006055,
+                3.2925279999999475,
+                3.342410999999629
+              ],
+              "minMs": 3.2925279999999475,
+              "medianMs": 3.342410999999629,
+              "p95Ms": 3.6213830000006055,
+              "maxMs": 3.6213830000006055
+            },
+            "adapterRead": {
+              "samples": [
+                3.616616000000249,
+                3.2881820000002335,
+                3.33815500000037
+              ],
+              "minMs": 3.2881820000002335,
+              "medianMs": 3.33815500000037,
+              "p95Ms": 3.616616000000249,
+              "maxMs": 3.616616000000249
+            },
+            "outsideRead": {
+              "samples": [
+                0.004767000000356347,
+                0.0043459999997139676,
+                0.004255999999259075
+              ],
+              "minMs": 0.004255999999259075,
+              "medianMs": 0.0043459999997139676,
+              "p95Ms": 0.004767000000356347,
+              "maxMs": 0.004767000000356347
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-time-range",
+          "metrics": {
+            "calls": 18,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 8610,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 8610
+          },
+          "resultUtf8Bytes": 2597753,
+          "timing": {
+            "total": {
+              "samples": [
+                82.50211899999977,
+                100.79087400000026,
+                90.36219600000004
+              ],
+              "minMs": 82.50211899999977,
+              "medianMs": 90.36219600000004,
+              "p95Ms": 100.79087400000026,
+              "maxMs": 100.79087400000026
+            },
+            "adapterRead": {
+              "samples": [
+                82.27727700000105,
+                100.17295999999897,
+                90.04565800000091
+              ],
+              "minMs": 82.27727700000105,
+              "medianMs": 90.04565800000091,
+              "p95Ms": 100.17295999999897,
+              "maxMs": 100.17295999999897
+            },
+            "outsideRead": {
+              "samples": [
+                0.22484199999871635,
+                0.6179140000012922,
+                0.31653799999912735
+              ],
+              "minMs": 0.22484199999871635,
+              "medianMs": 0.31653799999912735,
+              "p95Ms": 0.6179140000012922,
+              "maxMs": 0.6179140000012922
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-all",
+          "metrics": {
+            "calls": 20,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 10000,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 10000
+          },
+          "resultUtf8Bytes": 3013801,
+          "timing": {
+            "total": {
+              "samples": [
+                40.620903,
+                44.986134999999194,
+                41.19514200000049
+              ],
+              "minMs": 40.620903,
+              "medianMs": 41.19514200000049,
+              "p95Ms": 44.986134999999194,
+              "maxMs": 44.986134999999194
+            },
+            "adapterRead": {
+              "samples": [
+                40.41120200000023,
+                44.81294000000071,
+                41.06452799999988
+              ],
+              "minMs": 40.41120200000023,
+              "medianMs": 41.06452799999988,
+              "p95Ms": 44.81294000000071,
+              "maxMs": 44.81294000000071
+            },
+            "outsideRead": {
+              "samples": [
+                0.2097009999997681,
+                0.1731949999984863,
+                0.1306140000006053
+              ],
+              "minMs": 0.1306140000006053,
+              "medianMs": 0.1731949999984863,
+              "p95Ms": 0.2097009999997681,
+              "maxMs": 0.2097009999997681
+            }
+          },
+          "verified": true
+        }
+      ],
+      "verified": true
+    },
+    {
+      "size": 1000,
+      "history": 25,
+      "counts": {
+        "entries": 1000,
+        "cards": 2000,
+        "reviewHistory": 50000,
+        "folders": 32,
+        "folderMemberships": 700,
+        "dailyUsage": 0,
+        "settings": 1
+      },
+      "revision": "revision:1",
+      "query": {
+        "entryId": "benchmark-word-0",
+        "cardId": "benchmark-word-0-japanese-recall",
+        "folderId": "benchmark-folder-8",
+        "at": 1797681600000,
+        "fromInclusive": 1797076800000,
+        "toExclusive": 1797681600001,
+        "pageSize": 500,
+        "firstPageSize": 100
+      },
+      "operations": [
+        {
+          "name": "full-hydration",
+          "metrics": {
+            "calls": 112,
+            "rows": {
+              "entries": 1000,
+              "cards": 2000,
+              "reviewHistory": 50000,
+              "folders": 32,
+              "folderMemberships": 700,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 53734
+          },
+          "resultUtf8Bytes": 30098838,
+          "timing": {
+            "total": {
+              "samples": [
+                2023.377405000001,
+                1957.6334330000027,
+                2587.215886000002
+              ],
+              "minMs": 1957.6334330000027,
+              "medianMs": 2023.377405000001,
+              "p95Ms": 2587.215886000002,
+              "maxMs": 2587.215886000002
+            },
+            "adapterRead": {
+              "samples": [
+                1333.062208999996,
+                1275.3507580000187,
+                1614.559190000029
+              ],
+              "minMs": 1275.3507580000187,
+              "medianMs": 1333.062208999996,
+              "p95Ms": 1614.559190000029,
+              "maxMs": 1614.559190000029
+            },
+            "outsideRead": {
+              "samples": [
+                690.315196000005,
+                682.282674999984,
+                972.6566959999727
+              ],
+              "minMs": 682.282674999984,
+              "medianMs": 690.315196000005,
+              "p95Ms": 972.6566959999727,
+              "maxMs": 972.6566959999727
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "library-scoped",
+          "metrics": {
+            "calls": 12,
+            "rows": {
+              "entries": 1000,
+              "cards": 2000,
+              "reviewHistory": 0,
+              "folders": 32,
+              "folderMemberships": 700,
+              "dailyUsage": 0,
+              "settings": 2
+            },
+            "recordsReturned": 3734
+          },
+          "resultUtf8Bytes": 1386910,
+          "timing": {
+            "total": {
+              "samples": [
+                14.343794000000344,
+                13.955690999999206,
+                13.144225000000006
+              ],
+              "minMs": 13.144225000000006,
+              "medianMs": 13.955690999999206,
+              "p95Ms": 14.343794000000344,
+              "maxMs": 14.343794000000344
+            },
+            "adapterRead": {
+              "samples": [
+                14.18308800000159,
+                13.826360999992175,
+                13.026229999995849
+              ],
+              "minMs": 13.026229999995849,
+              "medianMs": 13.826360999992175,
+              "p95Ms": 14.18308800000159,
+              "maxMs": 14.18308800000159
+            },
+            "outsideRead": {
+              "samples": [
+                0.16070599999875412,
+                0.12933000000703032,
+                0.11799500000415719
+              ],
+              "minMs": 0.11799500000415719,
+              "medianMs": 0.12933000000703032,
+              "p95Ms": 0.16070599999875412,
+              "maxMs": 0.16070599999875412
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "entry-key",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 1,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1
+          },
+          "resultUtf8Bytes": 295,
+          "timing": {
+            "total": {
+              "samples": [
+                0.010244999997667037,
+                0.005918999999266816,
+                0.004907000002276618
+              ],
+              "minMs": 0.004907000002276618,
+              "medianMs": 0.005918999999266816,
+              "p95Ms": 0.010244999997667037,
+              "maxMs": 0.010244999997667037
+            },
+            "adapterRead": {
+              "samples": [
+                0.008913000001484761,
+                0.004916999998386018,
+                0.0039949999991222285
+              ],
+              "minMs": 0.0039949999991222285,
+              "medianMs": 0.004916999998386018,
+              "p95Ms": 0.008913000001484761,
+              "maxMs": 0.008913000001484761
+            },
+            "outsideRead": {
+              "samples": [
+                0.001331999996182276,
+                0.0010020000008807983,
+                0.0009120000031543896
+              ],
+              "minMs": 0.0009120000031543896,
+              "medianMs": 0.0010020000008807983,
+              "p95Ms": 0.001331999996182276,
+              "maxMs": 0.001331999996182276
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "cards-by-entry",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 2,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2
+          },
+          "resultUtf8Bytes": 1016,
+          "timing": {
+            "total": {
+              "samples": [
+                0.46366499999930966,
+                0.5163319999992382,
+                0.6031299999995099
+              ],
+              "minMs": 0.46366499999930966,
+              "medianMs": 0.5163319999992382,
+              "p95Ms": 0.6031299999995099,
+              "maxMs": 0.6031299999995099
+            },
+            "adapterRead": {
+              "samples": [
+                0.4602690000028815,
+                0.5130069999977422,
+                0.5991750000030152
+              ],
+              "minMs": 0.4602690000028815,
+              "medianMs": 0.5130069999977422,
+              "p95Ms": 0.5991750000030152,
+              "maxMs": 0.5991750000030152
+            },
+            "outsideRead": {
+              "samples": [
+                0.003395999996428145,
+                0.003325000001495937,
+                0.003954999996494735
+              ],
+              "minMs": 0.003325000001495937,
+              "medianMs": 0.003395999996428145,
+              "p95Ms": 0.003954999996494735,
+              "maxMs": 0.003954999996494735
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "memberships-by-folder",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 42,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 42
+          },
+          "resultUtf8Bytes": 5652,
+          "timing": {
+            "total": {
+              "samples": [
+                0.3221750000011525,
+                0.16662599999835948,
+                0.23285399999804213
+              ],
+              "minMs": 0.16662599999835948,
+              "medianMs": 0.23285399999804213,
+              "p95Ms": 0.3221750000011525,
+              "maxMs": 0.3221750000011525
+            },
+            "adapterRead": {
+              "samples": [
+                0.3190310000027239,
+                0.16430300000138232,
+                0.2303200000023935
+              ],
+              "minMs": 0.16430300000138232,
+              "medianMs": 0.2303200000023935,
+              "p95Ms": 0.3190310000027239,
+              "maxMs": 0.3190310000027239
+            },
+            "outsideRead": {
+              "samples": [
+                0.003143999998428626,
+                0.0023229999969771598,
+                0.002533999995648628
+              ],
+              "minMs": 0.0023229999969771598,
+              "medianMs": 0.002533999995648628,
+              "p95Ms": 0.003143999998428626,
+              "maxMs": 0.003143999998428626
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-index",
+          "metrics": {
+            "calls": 4,
+            "rows": {
+              "entries": 0,
+              "cards": 1501,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 1501
+          },
+          "resultUtf8Bytes": 769963,
+          "timing": {
+            "total": {
+              "samples": [
+                10.257064000001265,
+                10.386695000001055,
+                10.418091999999888
+              ],
+              "minMs": 10.257064000001265,
+              "medianMs": 10.386695000001055,
+              "p95Ms": 10.418091999999888,
+              "maxMs": 10.418091999999888
+            },
+            "adapterRead": {
+              "samples": [
+                10.19138699999894,
+                10.318253000004916,
+                10.349309999997786
+              ],
+              "minMs": 10.19138699999894,
+              "medianMs": 10.318253000004916,
+              "p95Ms": 10.349309999997786,
+              "maxMs": 10.349309999997786
+            },
+            "outsideRead": {
+              "samples": [
+                0.06567700000232435,
+                0.0684419999961392,
+                0.068782000002102
+              ],
+              "minMs": 0.06567700000232435,
+              "medianMs": 0.0684419999961392,
+              "p95Ms": 0.068782000002102,
+              "maxMs": 0.068782000002102
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "due-scan",
+          "metrics": {
+            "calls": 4,
+            "rows": {
+              "entries": 0,
+              "cards": 2000,
+              "reviewHistory": 0,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 2000
+          },
+          "resultUtf8Bytes": 769963,
+          "timing": {
+            "total": {
+              "samples": [
+                11.789985999999772,
+                9.115981000002648,
+                11.282426000001578
+              ],
+              "minMs": 9.115981000002648,
+              "medianMs": 11.282426000001578,
+              "p95Ms": 11.789985999999772,
+              "maxMs": 11.789985999999772
+            },
+            "adapterRead": {
+              "samples": [
+                10.75384699999995,
+                8.519733000000997,
+                10.602264000001014
+              ],
+              "minMs": 8.519733000000997,
+              "medianMs": 10.602264000001014,
+              "p95Ms": 10.75384699999995,
+              "maxMs": 10.75384699999995
+            },
+            "outsideRead": {
+              "samples": [
+                1.036138999999821,
+                0.5962480000016512,
+                0.6801620000005641
+              ],
+              "minMs": 0.5962480000016512,
+              "medianMs": 0.6801620000005641,
+              "p95Ms": 1.036138999999821,
+              "maxMs": 1.036138999999821
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "card-history",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 25,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 25
+          },
+          "resultUtf8Bytes": 7509,
+          "timing": {
+            "total": {
+              "samples": [
+                14.415460000000166,
+                16.884072000000742,
+                21.73685199999818
+              ],
+              "minMs": 14.415460000000166,
+              "medianMs": 16.884072000000742,
+              "p95Ms": 21.73685199999818,
+              "maxMs": 21.73685199999818
+            },
+            "adapterRead": {
+              "samples": [
+                14.398834999999963,
+                16.86700700000074,
+                21.71992699999828
+              ],
+              "minMs": 14.398834999999963,
+              "medianMs": 16.86700700000074,
+              "p95Ms": 21.71992699999828,
+              "maxMs": 21.71992699999828
+            },
+            "outsideRead": {
+              "samples": [
+                0.016625000000203727,
+                0.01706500000000233,
+                0.016924999999901047
+              ],
+              "minMs": 0.016625000000203727,
+              "medianMs": 0.016924999999901047,
+              "p95Ms": 0.01706500000000233,
+              "maxMs": 0.01706500000000233
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-first-page",
+          "metrics": {
+            "calls": 1,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 100,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 100
+          },
+          "resultUtf8Bytes": 30511,
+          "timing": {
+            "total": {
+              "samples": [
+                21.432192999996914,
+                22.295146000000386,
+                18.314722999999503
+              ],
+              "minMs": 18.314722999999503,
+              "medianMs": 21.432192999996914,
+              "p95Ms": 22.295146000000386,
+              "maxMs": 22.295146000000386
+            },
+            "adapterRead": {
+              "samples": [
+                21.414026000002195,
+                22.27856199999951,
+                18.29802799999743
+              ],
+              "minMs": 18.29802799999743,
+              "medianMs": 21.414026000002195,
+              "p95Ms": 22.27856199999951,
+              "maxMs": 22.27856199999951
+            },
+            "outsideRead": {
+              "samples": [
+                0.018166999994718935,
+                0.016584000000875676,
+                0.016695000002073357
+              ],
+              "minMs": 0.016584000000875676,
+              "medianMs": 0.016695000002073357,
+              "p95Ms": 0.018166999994718935,
+              "maxMs": 0.018166999994718935
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-time-range",
+          "metrics": {
+            "calls": 9,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 4114,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 4114
+          },
+          "resultUtf8Bytes": 1254707,
+          "timing": {
+            "total": {
+              "samples": [
+                183.3206570000002,
+                197.08549700000003,
+                186.4918460000008
+              ],
+              "minMs": 183.3206570000002,
+              "medianMs": 186.4918460000008,
+              "p95Ms": 197.08549700000003,
+              "maxMs": 197.08549700000003
+            },
+            "adapterRead": {
+              "samples": [
+                183.11881800000265,
+                196.86483200000293,
+                186.2804729999989
+              ],
+              "minMs": 183.11881800000265,
+              "medianMs": 186.2804729999989,
+              "p95Ms": 196.86483200000293,
+              "maxMs": 196.86483200000293
+            },
+            "outsideRead": {
+              "samples": [
+                0.2018389999975625,
+                0.22066499999709777,
+                0.21137300000191317
+              ],
+              "minMs": 0.2018389999975625,
+              "medianMs": 0.21137300000191317,
+              "p95Ms": 0.22066499999709777,
+              "maxMs": 0.22066499999709777
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "history-all",
+          "metrics": {
+            "calls": 100,
+            "rows": {
+              "entries": 0,
+              "cards": 0,
+              "reviewHistory": 50000,
+              "folders": 0,
+              "folderMemberships": 0,
+              "dailyUsage": 0,
+              "settings": 0
+            },
+            "recordsReturned": 50000
+          },
+          "resultUtf8Bytes": 15174347,
+          "timing": {
+            "total": {
+              "samples": [
+                1361.4059820000002,
+                1324.0636360000026,
+                1307.2121280000028
+              ],
+              "minMs": 1307.2121280000028,
+              "medianMs": 1324.0636360000026,
+              "p95Ms": 1361.4059820000002,
+              "maxMs": 1361.4059820000002
+            },
+            "adapterRead": {
+              "samples": [
+                1357.094913999983,
+                1319.282571000018,
+                1303.6381069999734
+              ],
+              "minMs": 1303.6381069999734,
+              "medianMs": 1319.282571000018,
+              "p95Ms": 1357.094913999983,
+              "maxMs": 1357.094913999983
+            },
+            "outsideRead": {
+              "samples": [
+                4.311068000017258,
+                4.781064999984665,
+                3.574021000029461
+              ],
+              "minMs": 3.574021000029461,
+              "medianMs": 4.311068000017258,
+              "p95Ms": 4.781064999984665,
+              "maxMs": 4.781064999984665
+            }
+          },
+          "verified": true
+        }
+      ],
+      "verified": true
+    }
+  ]
+}

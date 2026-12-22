@@ -5,13 +5,15 @@ import { migrationFixture, fixtureBackup } from '../../migration/tests/migration
 import { VOCABULARY_BACKUP_KEYS, prepareVocabularyMigration } from '../../migration/vocabularyMigration'
 import type { VocabularyRepositoryRecords } from '../../migration/vocabularyMigration'
 import { stagePlan, verifyVocabularyPlan } from '../../migration/stageVocabularyMigration'
-import { initializeVocabularyAuthority, readAuthority, VOCABULARY_AUTHORITY_KEY } from '../vocabularyAuthority'
+import { initializeVocabularyAuthority as initializeAuthority, readAuthority, VOCABULARY_AUTHORITY_KEY } from '../vocabularyAuthority'
 import { readVocabularyRecords, VOCABULARY_SCOPE } from '../vocabularyRepositorySession'
 import { exportRepositoryVocabularyBackup } from '../currentVocabularyBackup'
 import { prepareVocabularyRestore, restoreVocabularyBackup, RESTORE_CONFIRMATION } from '../vocabularyRecovery'
 import { previewVocabularyReview } from '../../../study/review/vocabularyReview'
 
 type Repo = AsyncStudyRepository<VocabularyRepositoryRecords>
+// Retain the complete-projection regression contract; scoped production coverage is separate.
+const initializeVocabularyAuthority = (repo: Repo, storage: Parameters<typeof initializeAuthority>[1], activate: boolean) => initializeAuthority(repo, storage, activate, 'full')
 const NOW = 1797854401123
 export async function runVocabularyRecoveryTests(makeRepo: () => Promise<Repo> = async () => createMemoryRepository<VocabularyRepositoryRecords>()) {
   let passed = 0
@@ -160,6 +162,27 @@ export async function runVocabularyRecoveryTests(makeRepo: () => Promise<Repo> =
   }
   check('Competing writer invalidates restore CAS', await rejects(() => restoreVocabularyBackup(competing, race.storage, target, racePreview, racePreview.safetyBackup, RESTORE_CONFIRMATION)))
   check('Competing writer preserved without replacement', equal((await readVocabularyRecords(race.repo)).snapshot, race.session.current()))
+  const sparse = await setup()
+  const dense = await readVocabularyRecords(sparse.repo)
+  await sparse.repo.commit({scope:VOCABULARY_SCOPE,expectedRevision:dense.revision,operationId:'sparse-fixture',mutations:[
+    ...dense.records.entries.map(record=>({store:'entries' as const,kind:'replace' as const,record:{...record,position:record.position*3+2}})),
+    ...dense.records.cards.map(record=>({store:'cards' as const,kind:'replace' as const,record:{...record,position:record.position*3+2}})),
+    ...dense.records.folders.map(record=>({store:'folders' as const,kind:'replace' as const,record:{...record,position:record.position*3+2}})),
+    ...dense.records.folderMemberships.map(record=>({store:'folderMemberships' as const,kind:'replace' as const,record:{...record,position:record.position*3+2}}))
+  ]})
+  const gap = await readVocabularyRecords(sparse.repo)
+  check('Sparse database retains exact domain content',equal(gap.snapshot,dense.snapshot))
+  const sparseBackup=(await exportRepositoryVocabularyBackup(sparse.repo)).backup
+  const same=await prepareVocabularyRestore(sparse.repo,sparse.storage,sparseBackup)
+  check('Portable backup of sparse database previews zero mutations',same.changes===0)
+  const sameResult=await restoreVocabularyBackup(sparse.repo,sparse.storage,sparseBackup,same,same.safetyBackup,RESTORE_CONFIRMATION)
+  check('No-op portable restore preserves physical labels and revision',sameResult.mutations===0&&equal(await readVocabularyRecords(sparse.repo),gap))
+  const sparseReplace=await prepareVocabularyRestore(sparse.repo,sparse.storage,target)
+  const drop=await restoreVocabularyBackup(sparse.repo,sparse.storage,target,sparseReplace,sparseReplace.safetyBackup,RESTORE_CONFIRMATION)
+  check('Sparse safety backup authorizes exact replacement',drop.mutations===sparseReplace.changes&&(await readVocabularyRecords(sparse.repo)).snapshot.vocabulary.words.length===0)
+  const sparseRestore=await prepareVocabularyRestore(sparse.repo,sparse.storage,sparseBackup)
+  await restoreVocabularyBackup(sparse.repo,sparse.storage,sparseBackup,sparseRestore,sparseRestore.safetyBackup,RESTORE_CONFIRMATION)
+  check('Portable recovery preserves order and all study history after sparse restore',equal((await readVocabularyRecords(sparse.repo)).snapshot,gap.snapshot))
   const corrupt = await setup()
   const corruptBefore = await readVocabularyRecords(corrupt.repo)
   await corrupt.repo.commit({ scope: VOCABULARY_SCOPE, expectedRevision: corruptBefore.revision, operationId: 'corrupt-fixture', mutations: [{ store: 'settings', kind: 'delete', id: 'study' }] })

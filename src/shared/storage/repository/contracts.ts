@@ -16,7 +16,7 @@ export type RepositoryRevision = string | null
 
 export interface EntryRecord {
   readonly id: string
-  /** Stable logical order; migrations preserve legacy array position. */
+  /** Stable logical order within an ordered store; gaps are valid. Migrations preserve legacy array order. */
   readonly position: number
 }
 
@@ -82,7 +82,7 @@ export type RepositoryStore = typeof REPOSITORY_STORES[number]
 
 /** Logical index queries; no backend-specific cursors, SQL, or JS predicates.
  * all/equality: ID order; dueBy: (dueAt, ID); byCard: (sequence, ID);
- * timeRange: (timestamp, ID). String ordering is deterministic code-unit ordering,
+ * byCardOrder: (cardId, sequence, ID); timeRange: (timestamp, ID). String ordering is deterministic code-unit ordering,
  * never the display collation used by the Library. */
 type All = { readonly kind: 'all' }
 type ByEntry = { readonly kind: 'byEntry'; readonly entryId: string }
@@ -90,7 +90,7 @@ type ByFolder = { readonly kind: 'byFolder'; readonly folderId: string }
 export interface RepositoryFilters {
   entries: All
   cards: All | ByEntry | { readonly kind: 'dueBy'; readonly at: number }
-  reviewHistory: All | { readonly kind: 'byCard'; readonly cardId: string } |
+  reviewHistory: All | { readonly kind: 'byCard'; readonly cardId: string } | { readonly kind: 'byCardOrder' } |
     { readonly kind: 'timeRange'; readonly fromInclusive: number; readonly toExclusive: number }
   folders: All | { readonly kind: 'byParent'; readonly parentId: string | null }
   folderMemberships: All | ByEntry | ByFolder

@@ -6,10 +6,12 @@ import type { VocabularyMigrationRecords, VocabularyRepositoryRecords } from '..
 type Tables = { [K in RepositoryStore]: Map<string, VocabularyRepositoryRecords[K]> }
 
 /** Private write-through index of the last committed revision. No array of
- * unrelated history is copied or serialized to prepare an incremental review. */
+ * unrelated history is copied or serialized to prepare a targeted Library or review command. */
 export class VocabularyRecordCache {
   private tables: Tables
-  constructor(records: VocabularyMigrationRecords) {
+  private readonly deferHistory: boolean
+  constructor(records: VocabularyMigrationRecords, deferHistory = false) {
+    this.deferHistory = deferHistory
     this.tables = Object.fromEntries(REPOSITORY_STORES.map(store => [store, new Map(records[store].map(row => [row.id, row]))])) as Tables
   }
   get<K extends RepositoryStore>(store: K, id: string): VocabularyRepositoryRecords[K] | undefined {
@@ -26,13 +28,10 @@ export class VocabularyRecordCache {
   /** Only called after a confirmed transaction receipt. */
   apply(mutations: readonly RepositoryMutation<VocabularyRepositoryRecords>[]) {
     for (const mutation of mutations) {
+      if (this.deferHistory && mutation.store === 'reviewHistory') continue
       const table: Map<string, VocabularyRepositoryRecords[RepositoryStore]> = this.tables[mutation.store]
       if (mutation.kind === 'delete') table.delete(mutation.id)
       else table.set(mutation.record.id, mutation.record)
     }
-  }
-  /** Generic Library compound commands still use the complete projection. */
-  records(): VocabularyMigrationRecords {
-    return Object.fromEntries(REPOSITORY_STORES.map(store => [store, [...this.tables[store].values()]])) as VocabularyMigrationRecords
   }
 }

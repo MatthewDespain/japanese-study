@@ -7,6 +7,7 @@ import type { VocabularySnapshot } from './vocabularyRepositorySession'
 import type { AsyncStudyRepository } from '../../../../shared/storage/repository/contracts'
 
 export function exportVocabularySnapshotBackup(snapshot: VocabularySnapshot, createdAt = Date.now()) {
+  if (snapshot.vocabulary.historySummaryTimeZone !== undefined || snapshot.vocabulary.cards.some(card => card.historySummary)) throw new Error('Complete history is required for a portable backup.')
   const values = new Map<string, string>([
     [VOCABULARY_BACKUP_KEYS[0], JSON.stringify(snapshot.vocabulary)],
     [VOCABULARY_BACKUP_KEYS[1], JSON.stringify(snapshot.folders)]

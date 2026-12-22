@@ -3,6 +3,7 @@ import { exportVocabularyLegacyBackup, prepareVocabularyMigration } from '../mig
 import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
 import { stagePlan } from '../migration/stageVocabularyMigration'
 import { assertUninitializedVocabulary, readVocabularyRecords, VOCABULARY_SCOPE, VocabularyRepositorySession } from './vocabularyRepositorySession'
+import { readScopedVocabulary } from './vocabularyScopedHydration'
 import type { AsyncStudyRepository } from '../../../../shared/storage/repository/contracts'
 
 import { VOCABULARY_AUTHORITY_KEY } from './authorityKey'
@@ -29,7 +30,7 @@ export async function verifyRetainedVocabulary(storage: Pick<Storage, 'getItem'>
   return retained
 }
 
-export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean) {
+export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean, hydration: 'scoped' | 'full' = 'scoped') {
   let marker = readAuthority(storage)
   const initial = await repo.read(VOCABULARY_SCOPE, 'settings', { kind: 'keys', ids: ['study'] })
   if (!marker) {
@@ -60,7 +61,7 @@ export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerS
   // Detect an older, unpatched tab writing after cutover. Never silently
   // merge its stale legacy changes or overwrite the new database.
   const retained = await verifyRetainedVocabulary(storage, marker)
-  const loaded = await readVocabularyRecords(repo)
+  const loaded = await (hydration === 'scoped' ? readScopedVocabulary(repo) : readVocabularyRecords(repo))
   const expected = JSON.stringify(marker)
   const assertAuthority = () => {
     if (JSON.stringify(readAuthority(storage)) !== expected) throw new Error('Vocabulary authority changed. Reload required.')

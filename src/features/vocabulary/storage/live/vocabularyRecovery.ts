@@ -5,6 +5,7 @@ import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/r
 import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
 import { VOCABULARY_BACKUP_KEYS, exportVocabularyLegacyBackup, prepareVocabularyMigration } from '../migration/vocabularyMigration'
 import type { VocabularyMigrationPlan, VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
+import { alignVocabularyPositions, normalizeVocabularyPositions } from '../migration/vocabularyRecordOrder'
 import { stagePlan, verifyVocabularyPlan } from '../migration/stageVocabularyMigration'
 import { assertUninitializedVocabulary, diffVocabularyRecords, readVocabularyRecords, VOCABULARY_SCOPE } from './vocabularyRepositorySession'
 import { exportVocabularySnapshotBackup } from './currentVocabularyBackup'
@@ -63,9 +64,9 @@ export async function prepareVocabularyRestore(repo: Repo, storage: MarkerStorag
   const safetyBackup = await exportVocabularySnapshotBackup(current.snapshot)
   const verified = await prepareVocabularyMigration(safetyBackup)
   // Ensure the portable safety file really captures every committed record.
-  await verifyVocabularyPlan(repo, verified, VOCABULARY_SCOPE, current.revision)
+  if (diffVocabularyRecords(normalizeVocabularyPositions(current.records), verified.records).length) throw new Error('Safety backup does not match current records.')
   assertContext(storage, base)
-  return { ...base, mode: 'replace', currentCounts: verified.counts, changes: diffVocabularyRecords(current.records, plan.records).length, safetyBackup }
+  return { ...base, mode: 'replace', currentCounts: verified.counts, changes: diffVocabularyRecords(current.records, alignVocabularyPositions(current.records, plan.records)).length, safetyBackup }
 }
 
 export interface RestoreReport {
@@ -94,12 +95,13 @@ export async function restoreVocabularyBackup(repo: Repo, storage: MarkerStorage
     const safetyPlan = await prepareVocabularyMigration(verified)
     const current = await readVocabularyRecords(repo)
     if (current.revision !== reviewed.expectedRevision) throw new Error('Database changed after safety backup. Prepare restore again.')
-    await verifyVocabularyPlan(repo, safetyPlan, VOCABULARY_SCOPE, current.revision)
-    const mutations = diffVocabularyRecords(current.records, plan.records)
+    if (diffVocabularyRecords(normalizeVocabularyPositions(current.records), safetyPlan.records).length) throw new Error('Safety backup does not match current records.')
+    const target = {...plan,records:alignVocabularyPositions(current.records, plan.records)}
+    const mutations = diffVocabularyRecords(current.records, target.records)
     assertContext(storage, reviewed)
     const revision = mutations.length ? (await repo.commit({ scope: VOCABULARY_SCOPE, expectedRevision: current.revision, operationId: crypto.randomUUID(), mutations })).revision : current.revision
     // A failure here never triggers a blind rollback or repeats a new write.
-    await verifyVocabularyPlan(repo, plan, VOCABULARY_SCOPE, revision)
+    await verifyVocabularyPlan(repo, target, VOCABULARY_SCOPE, revision)
     assertContext(storage, reviewed)
     return { mode: fresh.mode, revision, counts: plan.counts, sourceDigest: plan.sourceDigest, mutations: mutations.length }
   }

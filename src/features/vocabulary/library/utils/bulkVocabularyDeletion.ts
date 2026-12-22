@@ -1,6 +1,7 @@
 import type { VocabularyData, VocabularyWord, VocabularyCard } from '../../types/vocab'
 import type { FolderMembership } from '../../folders/types/folder'
 import type { FolderNode } from '../../../../shared/folders/types'
+import { vocabularyHistoryCount } from '../../study/review/vocabularyReview'
 import type { BulkDeletionPlan } from '../../types/bulkVocabularyDeletion'
 
 interface PreviewOptions {
@@ -32,13 +33,13 @@ export function planBulkDeletion(options: PreviewOptions): BulkDeletionPlan {
   }
   return {
     words: words.map(word => ({ ...word })).sort((a, b) => a.id.localeCompare(b.id)),
-    cards: cards.map(card => ({ ...card, ...(card.scheduling ? { scheduling: { ...card.scheduling } } : {}), history: card.history.map(record => ({ ...record })) })).sort((a, b) => a.id.localeCompare(b.id)),
+    cards: cards.map(card => ({ ...card, ...(card.scheduling ? { scheduling: { ...card.scheduling } } : {}), history: card.history.map(record => ({ ...record })), ...(card.historySummary ? { historySummary: structuredClone(card.historySummary) } : {}) })).sort((a, b) => a.id.localeCompare(b.id)),
     memberships: [...byWord].sort(([a], [b]) => a.localeCompare(b)).map(([wordId, folders]) => ({ wordId, beforeFolderIds: folders.sort(), folderIds: [] })),
     summary: {
       words: words.length,
       flashcards: cards.length,
       memberships: [...byWord.values()].reduce((sum, ids) => sum + ids.length, 0),
-      reviewRecords: cards.reduce((sum, card) => sum + card.history.length, 0)
+      reviewRecords: cards.reduce((sum, card) => sum + vocabularyHistoryCount(card), 0)
     }
   }
 }

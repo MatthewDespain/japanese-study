@@ -55,6 +55,9 @@ export function validateRepositoryRead<K extends RepositoryStore>(
       if (store !== 'folderMemberships') invalid('Unsupported folder index')
       requireId(filter.folderId, 'folder ID')
       return
+    case 'byCardOrder':
+      if (store !== 'reviewHistory') invalid('Unsupported history order index')
+      return
     case 'byCard':
       if (store !== 'reviewHistory') invalid('Unsupported card index')
       requireId(filter.cardId, 'card ID')

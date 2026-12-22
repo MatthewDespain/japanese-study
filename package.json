@@ -18,7 +18,13 @@
     "storage:migration:test": "vite --host 127.0.0.1 --port 5175 --strictPort --open /scripts/migration-test.html",
     "storage:library:test": "vite --host 127.0.0.1 --port 5176 --strictPort --open /scripts/library-repository-test.html",
     "storage:review:test": "vite --host 127.0.0.1 --port 5177 --strictPort --open /scripts/review-repository-test.html",
-    "storage:recovery:test": "vite --host 127.0.0.1 --port 5178 --strictPort --open /scripts/recovery-repository-test.html"
+    "storage:recovery:test": "vite --host 127.0.0.1 --port 5178 --strictPort --open /scripts/recovery-repository-test.html",
+    "storage:capacity": "node scripts/run-indexeddb-capacity.mjs",
+    "storage:capacity:browser": "vite --host 127.0.0.1 --port 5180 --strictPort --open /scripts/indexeddb-capacity.html",
+    "storage:transactions:reference": "node scripts/run-transaction-reference.mjs",
+    "storage:transactions:browser": "vite --host 127.0.0.1 --port 5181 --strictPort --open /scripts/indexeddb-transactions.html",
+    "storage:reads:reference": "node scripts/run-read-reference.mjs",
+    "storage:reads:browser": "vite --host 127.0.0.1 --port 5182 --strictPort --open /scripts/indexeddb-reads.html"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

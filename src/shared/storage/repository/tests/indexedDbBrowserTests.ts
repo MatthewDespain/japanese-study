@@ -124,6 +124,15 @@ export async function runIndexedDbBrowserTests() {
     // Inject a corrupt codec version into this disposable test database only.
     await transact(raw, ['reviewHistory'], 'readwrite', tx => idbRequest(tx.objectStore('reviewHistory').put({ ...saved.event, d: { ...saved.event.d, z: 99 } })))
     check('Unknown persisted codec version fails closed', await rejects(() => a.read(scope, 'reviewHistory', keys([event.id])), 'corrupt'))
+    await transact(raw, ['reviewHistory'], 'readwrite', tx => idbRequest(tx.objectStore('reviewHistory').put(saved.event)))
+    const ordered = { kind: 'page' as const, filter: { kind: 'byCardOrder' as const }, limit: 10 }
+    check('Scope-wide history index returns all sequences', (await a.read(scope, 'reviewHistory', ordered)).records.map(r => r.id).join() === 'review-z,review-a,review-later')
+    // Remove the indexed card key without deleting the underlying primary row.
+    const missingIndexKey = { ...saved.event.d }
+    delete missingIndexKey.k
+    await transact(raw, ['reviewHistory'], 'readwrite', tx => idbRequest(tx.objectStore('reviewHistory').put({ ...saved.event, d: missingIndexKey })))
+    check('Scope-wide scan detects unindexed corrupted history', await rejects(() => a.read(scope, 'reviewHistory', ordered), 'corrupt'))
+
     raw.close()
     const upgrade = await rawOpen(name, 2)
     rawConnections.push(upgrade)

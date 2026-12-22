@@ -48,6 +48,14 @@ export interface ReviewRecord {
   schedulerVersion?: number
 }
 
+/** Runtime-only read model. A deferred history is not an empty history.
+ * Full backup/migration projections must use the repository's complete reader. */
+export interface VocabularyHistorySummary {
+  readonly count: number
+  readonly fallbackUsage: Readonly<Record<string, DailyUsage>>
+  readonly inferredState?: Sm2State
+}
+
 export interface VocabularyCard extends CardMetadata {
   id: string
   wordId: string
@@ -81,6 +89,7 @@ export interface VocabularyCard extends CardMetadata {
   lastRating: CardRating | null
 
   history: ReviewRecord[]
+  historySummary?: VocabularyHistorySummary
 }
 
 export interface VocabularyData {
@@ -89,4 +98,6 @@ export interface VocabularyData {
   cards: VocabularyCard[]
   dailyLimits?: DailyStudyLimits
   reviewDays?: Record<string, DailyUsage>
+  /** Local calendar used by the runtime-only inferred usage summaries. */
+  historySummaryTimeZone?: string
 }

@@ -4,13 +4,15 @@ import type { AsyncStudyRepository, RepositoryCommit } from '../../../../../shar
 import type { VocabularyRepositoryRecords } from '../../migration/vocabularyMigration'
 import { VOCABULARY_BACKUP_KEYS, prepareVocabularyMigration } from '../../migration/vocabularyMigration'
 import { migrationFixture, fixtureBackup } from '../../migration/tests/migrationFixture'
-import { initializeVocabularyAuthority, readAuthority, VOCABULARY_AUTHORITY_KEY } from '../vocabularyAuthority'
+import { initializeVocabularyAuthority as initializeAuthority, readAuthority, VOCABULARY_AUTHORITY_KEY } from '../vocabularyAuthority'
 import { readVocabularyRecords, VOCABULARY_SCOPE } from '../vocabularyRepositorySession'
 import { exportRepositoryVocabularyBackup } from '../currentVocabularyBackup'
 import { assertLegacyVocabularyWritable } from '../authorityKey'
 import { createCard } from '../../../flashcards/spacedRepetition'
 
 type Repo = AsyncStudyRepository<VocabularyRepositoryRecords>
+// Retain the complete-projection regression contract; scoped production coverage is separate.
+const initializeVocabularyAuthority = (repo: Repo, storage: Parameters<typeof initializeAuthority>[1], activate: boolean) => initializeAuthority(repo, storage, activate, 'full')
 export async function runVocabularyRepositorySessionTests(makeRepo: () => Promise<Repo> = async () => createMemoryRepository<VocabularyRepositoryRecords>()) {
   let passed = 0
   const failures: string[] = []
@@ -47,7 +49,8 @@ export async function runVocabularyRepositorySessionTests(makeRepo: () => Promis
   check('False domain result discards draft', session.getView().snapshot === old && (await readVocabularyRecords(repo)).revision === firstRevision)
   let observedDraft = false
   await session.run(() => {
-    session.setVocabulary({ ...vocabulary, words: [{ ...vocabulary.words[0], meaning: 'Edited' }] })
+    const current = session.current().vocabulary
+    session.setVocabulary({ ...current, words: [{ ...current.words[0], meaning: 'Edited' }] })
     observedDraft = session.current().vocabulary.words[0].meaning === 'Edited' && session.getView().snapshot === old
     return true
   }, Boolean)

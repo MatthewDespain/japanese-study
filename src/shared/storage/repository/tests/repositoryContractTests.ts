@@ -115,6 +115,12 @@ export async function verifyRepositoryContract(repo: AsyncStudyRepository<TestRe
   ] })
   const byCard = await repo.read(scope, 'reviewHistory', { kind: 'page', filter: { kind: 'byCard', cardId: 'card' }, limit: 10 })
   check('History ordered by sequence, not ID at equal timestamps', byCard.records.map(r => r.id).join() === 'review-z,review-a')
+  const historyOrder = { kind: 'page' as const, filter: { kind: 'byCardOrder' as const }, limit: 1 }
+  const orderedFirst = await repo.read(scope, 'reviewHistory', historyOrder, append.revision)
+  const orderedSecond = await repo.read(scope, 'reviewHistory', { ...historyOrder, cursor: orderedFirst.nextCursor! }, append.revision)
+  check('Scope-wide history index preserves order across pages', orderedFirst.records[0]?.id === 'review-z' && orderedSecond.records[0]?.id === 'review-a' && orderedSecond.nextCursor === null)
+  check('Scope-wide history cursor cannot be reused with card filter', await rejects(() => repo.read(scope, 'reviewHistory', { ...historyOrder, filter: { kind: 'byCard', cardId: 'card' }, cursor: orderedFirst.nextCursor! }, append.revision), 'invalid-request'))
+
   check('Time range uses exclusive upper bound', (await repo.read(scope, 'reviewHistory', { kind: 'page', filter: { kind: 'timeRange', fromInclusive: 0, toExclusive: 100 }, limit: 10 })).records.length === 0)
   check('Time range uses inclusive lower bound and ID tie-break', (await repo.read(scope, 'reviewHistory', { kind: 'page', filter: { kind: 'timeRange', fromInclusive: 100, toExclusive: 101 }, limit: 10 })).records.map(r => r.id).join() === 'review-a,review-z')
   const undo = await repo.commit({ scope, expectedRevision: append.revision, operationId: 'undo', mutations: [

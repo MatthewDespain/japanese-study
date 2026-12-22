@@ -1,14 +1,18 @@
+import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
 import { REPOSITORY_STORES } from '../../../../shared/storage/repository/contracts'
 import type { AsyncStudyRepository, RepositoryMutation, RepositoryScope, RepositoryStore } from '../../../../shared/storage/repository/contracts'
 import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
 import { inspectVocabularyIntegrity } from '../../diagnostics/vocabularyDiagnostics'
+import { normalizeVocabularyPositions } from '../migration/vocabularyRecordOrder'
 import { projectVocabularyRecords, reconstructLegacyVocabulary } from '../migration/vocabularyMigration'
 import type { VocabularyMigrationRecords, VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
 import type { VocabularyData, CardRating } from '../../types/vocab'
 import type { DailyStudyLimits } from '../../../../shared/study/scheduling'
+import { assertHistorySummaryCalendar, vocabularyHistoryCount } from '../../study/review/vocabularyReview'
 import type { ReviewUndo, VocabularyReviewPreview } from '../../study/review/vocabularyReview'
 import type { VocabularyCardAction } from '../../study/review/vocabularyCardMetadata'
 import { VocabularyRecordCache } from './vocabularyRecordCache'
+import { planLibraryMutations } from './vocabularyLibraryCommands'
 import { planScheduledReview, planReviewUndo, planCardMetadata, planDailyLimits } from './vocabularyReviewCommands'
 import type { ReviewCommand } from './vocabularyReviewCommands'
 import type { FolderData } from '../../folders/types/folder'
@@ -25,41 +29,40 @@ export async function assertUninitializedVocabulary(repo: Repo) {
   }
 }
 
-export async function readVocabularyRecords(repo: Repo, scope = VOCABULARY_SCOPE) {
+/** Core records never embed review history. A full reader explicitly opts in. */
+export async function readVocabularyCore(repo: Repo, scope = VOCABULARY_SCOPE, includeHistory = false) {
   const first = await repo.read(scope, 'settings', { kind: 'keys', ids: ['study'] })
   if (first.revision === null) throw new Error('The active vocabulary database is uninitialized. No legacy fallback is permitted.')
   const revision = first.revision
   async function read<K extends RepositoryStore>(store: K): Promise<VocabularyRepositoryRecords[K][]> {
     const records: VocabularyRepositoryRecords[K][] = []
-    let cursor: string | undefined
-    const cursors = new Set<string>()
-    do {
-      const page = await repo.read(scope, store, { kind: 'page', filter: { kind: 'all' }, limit: 500, ...(cursor === undefined ? {} : { cursor }) }, revision)
-      if (page.revision !== revision) throw new Error('Repository revision changed during loading.')
-      records.push(...page.records)
-      cursor = page.nextCursor ?? undefined
-      if (cursor !== undefined) {
-        if (!page.records.length || cursors.has(cursor)) throw new Error('Invalid repository cursor.')
-        cursors.add(cursor)
-      }
-    } while (cursor !== undefined)
+    for await (const page of readRepositoryPages(repo, scope, store, { kind: 'all' }, revision)) records.push(...page)
     return records
   }
   const records: VocabularyMigrationRecords = {
-    entries: await read('entries'), cards: await read('cards'), reviewHistory: await read('reviewHistory'),
+    entries: await read('entries'), cards: await read('cards'), reviewHistory: includeHistory ? await read('reviewHistory') : [],
     folders: await read('folders'), folderMemberships: await read('folderMemberships'), dailyUsage: await read('dailyUsage'), settings: await read('settings')
   }
+  return { revision, records, snapshot: verifyVocabularyProjection(records) }
+}
+
+export async function readVocabularyRecords(repo: Repo, scope = VOCABULARY_SCOPE) {
+  return readVocabularyCore(repo, scope, true)
+}
+
+function verifyVocabularyProjection(records: VocabularyMigrationRecords): VocabularySnapshot {
   if (records.settings.length !== 1 || records.settings[0].id !== 'study' || typeof records.settings[0].reviewDaysPresent !== 'boolean') throw new Error('Invalid vocabulary settings.')
   const snapshot = reconstructLegacyVocabulary(records)
   validateSnapshot(snapshot)
   // Ensure reconstruction cannot drop orphan events or records.
   const projected = projectVocabularyRecords(snapshot.vocabulary, snapshot.folders)
+  const normalized = normalizeVocabularyPositions(records)
   for (const store of REPOSITORY_STORES) {
-    const byId = new Map(records[store].map(record => [record.id, record]))
+    const byId = new Map(normalized[store].map(record => [record.id, record]))
     if (byId.size !== records[store].length || byId.size !== projected[store].length ||
       projected[store].some(record => canonicalJson(record) !== canonicalJson(byId.get(record.id)))) throw new Error('Invalid stored vocabulary projection: ' + store)
   }
-  return { revision, snapshot, records }
+  return snapshot
 }
 
 function validateSnapshot(snapshot: VocabularySnapshot) {
@@ -97,10 +100,12 @@ export class VocabularyRepositorySession {
   private revision: string
   private cache: VocabularyRecordCache
   private assertAuthority: () => void
+  private readonly scoped: boolean
   constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}) {
     this.repo = repo
     this.revision = revision
-    this.cache = new VocabularyRecordCache(records)
+    this.scoped = snapshot.vocabulary.historySummaryTimeZone !== undefined
+    this.cache = new VocabularyRecordCache(records, this.scoped)
     this.assertAuthority = assertAuthority
     this.view = { snapshot, pending: false, error: null }
   }
@@ -126,7 +131,7 @@ export class VocabularyRepositorySession {
     if (this.pending) throw new Error('A vocabulary save is already in progress.')
   }
 
-  // Both generic Library and targeted study commands share the same authority,
+  // Both targeted Library and study commands share the same authority,
   // revision, single-flight guard, commit receipt and failure policy.
   private async write<T>(action: () => Promise<T>): Promise<T> {
     this.assertWritable()
@@ -146,12 +151,21 @@ export class VocabularyRepositorySession {
   }
   private async commit(next: VocabularySnapshot, mutations: RepositoryMutation<VocabularyRepositoryRecords>[]) {
     if (!mutations.length) return
+    // New cards enter the same scoped representation after durable creation.
+    if (this.scoped && next.vocabulary.cards.some(card => !card.historySummary)) {
+      next = { ...next, vocabulary: { ...next.vocabulary, cards: next.vocabulary.cards.map(card => {
+        if (card.historySummary) return card
+        if (card.history.length || !card.scheduling) throw new Error('Invalid new scoped flashcard.')
+        return { ...card, historySummary: { count: 0, fallbackUsage: {} } }
+      }) } }
+    }
     const receipt = await this.repo.commit({ scope: VOCABULARY_SCOPE, expectedRevision: this.revision, operationId: crypto.randomUUID(), mutations })
     this.assertAuthority()
     this.revision = receipt.revision
     this.cache.apply(mutations)
     this.publish({ snapshot: next, pending: true, error: null })
   }
+  /** Library-only compound draft. Study changes use dedicated methods below. */
   async run<T>(action: () => T, succeeded: (result: T) => boolean): Promise<T> {
     return this.write(async () => {
       const before = this.view.snapshot
@@ -166,9 +180,25 @@ export class VocabularyRepositorySession {
       finally { this.draft = null }
       if (!succeeded(result)) return result
       if (next !== before) {
-        validateSnapshot(next)
-        const records = projectVocabularyRecords(next.vocabulary, next.folders)
-        await this.commit(next, diffVocabularyRecords(this.cache.records(), records))
+        const histories = new Map<string, string[]>()
+        if (this.scoped && before.vocabulary.cards !== next.vocabulary.cards) {
+          const remaining = new Set(next.vocabulary.cards.map(card => card.id))
+          for (const card of before.vocabulary.cards) {
+            if (remaining.has(card.id)) continue
+            const events: string[] = []
+            if (vocabularyHistoryCount(card)) {
+              for await (const page of readRepositoryPages(this.repo, VOCABULARY_SCOPE, 'reviewHistory', { kind: 'byCard', cardId: card.id }, this.revision)) {
+                for (const event of page) {
+                  if (event.cardId !== card.id || event.sequence !== events.length) throw new Error('Invalid committed review event.')
+                  events.push(event.id)
+                }
+              }
+            }
+            histories.set(card.id, events)
+          }
+        }
+        this.assertAuthority()
+        await this.commit(next, planLibraryMutations(this.cache, before, next, histories))
       }
       return result
     })
@@ -187,11 +217,46 @@ export class VocabularyRepositorySession {
       return plan.result
     })
   }
+  /** Read preconditions and commit share the single-flight guard. Domain
+   * rejection is returned outside the write boundary; read/commit failure
+   * still blocks the session until reload. */
+  private async scopedTargeted<T>(prepare: () => Promise<(data: VocabularyData) => ReviewCommand<T>>): Promise<T> {
+    const result = await this.write(async () => {
+      const before = this.view.snapshot
+      const planner = await prepare()
+      this.assertAuthority()
+      let plan: ReviewCommand<T>
+      try { plan = planner(before.vocabulary) }
+      catch (error) { return { ok: false as const, error } }
+      await this.commit({ ...before, vocabulary: plan.data }, plan.mutations)
+      return { ok: true as const, value: plan.result }
+    })
+    if (!result.ok) throw result.error
+    return result.value
+  }
+  private async readEvent(id: string) {
+    const page = await this.repo.read(VOCABULARY_SCOPE, 'reviewHistory', { kind: 'keys', ids: [id] }, this.revision)
+    if (page.revision !== this.revision || page.nextCursor !== null || page.records.length > 1 || page.records.some(event => event.id !== id)) throw new Error('Invalid history key response.')
+    return page.records[0]
+  }
   review(preview: VocabularyReviewPreview, rating: CardRating, now: number, eventId: string): Promise<ReviewUndo> {
-    return this.targeted(data => planScheduledReview(this.cache, data, preview, rating, now, eventId))
+    if (!eventId.trim()) return Promise.reject(new Error('Invalid review submission'))
+    if (!this.scoped) return this.targeted(data => planScheduledReview(this.cache, data, preview, rating, now, eventId))
+    return this.scopedTargeted(async () => {
+      const existing = await this.readEvent(eventId)
+      return data => planScheduledReview(this.cache, data, preview, rating, now, eventId, () => !!existing)
+    })
   }
   undoReview(undo: ReviewUndo): Promise<boolean> {
-    return this.targeted(data => planReviewUndo(this.cache, data, undo))
+    if (!this.scoped) return this.targeted(data => planReviewUndo(this.cache, data, undo))
+    return this.scopedTargeted(async () => {
+      const persisted = undo.event ? await this.readEvent(undo.event.id) : undefined
+      return data => {
+        assertHistorySummaryCalendar(data)
+        if (!persisted || !undo.event || canonicalJson(persisted) !== canonicalJson({ ...undo.event, cardId: undo.after.id, sequence: vocabularyHistoryCount(undo.before) })) throw new Error('Review can no longer be undone')
+        return planReviewUndo(this.cache, data, undo, persisted)
+      }
+    })
   }
   updateCardMetadata(id: string, action: VocabularyCardAction): Promise<boolean> {
     return this.targeted(data => planCardMetadata(this.cache, data, id, action))
@@ -202,11 +267,15 @@ export class VocabularyRepositorySession {
 
   /** Bounded, revision-pinned event query for per-card history views. It does
    * not hydrate unrelated cards, and cursors cannot cross revisions. */
-  readCardHistoryPage(cardId: string, limit = 100, cursor?: string) {
+  async readCardHistoryPage(cardId: string, limit = 100, cursor?: string) {
     this.assertWritable()
     this.assertAuthority()
     if (!this.cache.has('cards', cardId)) throw new Error('Missing flashcard.')
-    return this.repo.read(VOCABULARY_SCOPE, 'reviewHistory',
-      { kind: 'page', filter: { kind: 'byCard', cardId }, limit, ...(cursor === undefined ? {} : { cursor }) }, this.revision)
+    const revision = this.revision
+    const page = await this.repo.read(VOCABULARY_SCOPE, 'reviewHistory',
+      { kind: 'page', filter: { kind: 'byCard', cardId }, limit, ...(cursor === undefined ? {} : { cursor }) }, revision)
+    this.assertAuthority()
+    if (revision !== this.revision || page.revision !== revision || page.records.some(event => event.cardId !== cardId)) throw new Error('History changed. Request a fresh page.')
+    return page
   }
 }

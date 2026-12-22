@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IndexedDB transaction benchmark</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:75rem;margin:3rem auto;padding:0 1rem}button,a{margin:.4rem .4rem .4rem 0}button,input{padding:.6rem}table{border-collapse:collapse;width:100%;font-size:.9rem}td,th{border:1px solid #ccc;padding:.45rem;text-align:right}th:first-child,td:first-child{text-align:left}[hidden]{display:none!important}label{display:inline-block;margin-right:1rem}input[type=number]{width:5rem}</style>
+</head>
+<body>
+<h1>F.7C.7D — IndexedDB transaction performance</h1>
+<p>Measures the production scoped repository session and native IndexedDB adapter on disposable synthetic databases. Fixture setup, reset and verification are outside timing. Command reads are measured inside pre-commit preparation (not added again to total). Adapter time includes request validation, encoding, hashing, and transaction completion. No production data or localStorage accessed.</p>
+<p>Close other test tabs, keep this page visible, and wait for completion. The extended case can take several minutes. The benchmark does not fill storage or request persistent storage.</p>
+<p id="origin"></p>
+<label>Measured repeats <input id="runs" type="number" min="1" max="20" value="10"></label>
+<label>Warmups <input id="warmups" type="number" min="0" max="3" value="2"></label>
+<label><input id="extended" type="checkbox"> Include 5,000-word / 5-review extended case</label>
+<p><button id="run">Run isolated transaction benchmark</button><a id="download" hidden>Download JSON</a> <a id="csv" hidden>Download CSV</a></p>
+<p id="status" role="status">Ready.</p>
+<div style="overflow:auto"><table id="table" hidden><thead><tr><th>Words / reviews per card</th><th>Operation</th><th>Median ms</th><th>p95 ms</th><th>Pre-commit median</th><th>Adapter median</th><th>Post-commit median</th><th>Domain mutations</th><th>Envelope bytes</th><th>Command read calls</th><th>History rows</th><th>Command read median ms</th></tr></thead><tbody></tbody></table></div>
+<script type="module">
+import { runBrowserTransactionBenchmark,TRANSACTION_ORIGIN } from '/src/features/vocabulary/benchmarks/vocabularyTransactionBrowser.ts'
+const get=id=>document.getElementById(id),run=get('run'),status=get('status'),table=get('table')
+const urls=[]
+const fmt=x=>x==null?'—':x.toFixed(3)
+function clearUrls(){while(urls.length)URL.revokeObjectURL(urls.pop())}
+function link(id,content,type,name){
+ const url=URL.createObjectURL(new Blob([content],{type}));urls.push(url)
+ const el=get(id);el.href=url;el.download=name;el.hidden=false
+}
+get('origin').textContent='Current origin: '+location.origin
+if(location.origin!==TRANSACTION_ORIGIN){run.disabled=true;status.textContent='Use '+TRANSACTION_ORIGIN+'/scripts/indexeddb-transactions.html'}
+run.addEventListener('click',async()=>{
+ run.disabled=true;get('download').hidden=true;get('csv').hidden=true;table.hidden=true;clearUrls()
+ try{
+  const runs=Number(get('runs').value),warmups=Number(get('warmups').value),extended=get('extended').checked
+  if(!get('runs').checkValidity()||!get('warmups').checkValidity()||!get('runs').value||!get('warmups').value)throw new Error('Enter valid repetition counts')
+  const report=await runBrowserTransactionBenchmark(runs,warmups,extended,message=>status.textContent=message)
+  const tbody=table.querySelector('tbody');tbody.replaceChildren()
+  const rows=[['words','history','operation','total_median_ms','total_p95_ms','pre_commit_median_ms','adapter_commit_median_ms','post_commit_median_ms','domain_mutations','record_envelope_utf8','delete_key_utf8','request_min_utf8','request_max_utf8','command_read_calls','command_history_rows','command_read_median_ms']]
+  for(const d of report.datasets)for(const o of d.operations){
+   const values=[d.size+'/'+d.history,o.name,fmt(o.timing.total.medianMs),fmt(o.timing.total.p95Ms),fmt(o.timing.preCommit?.medianMs),fmt(o.timing.adapterCommit?.medianMs),fmt(o.timing.postCommit?.medianMs),o.metrics.domainMutations,o.metrics.envelopeUtf8Bytes,o.commandReads?.calls??'—',o.commandReads?.historyRows??'—',fmt(o.timing.commandRead?.medianMs)]
+   const tr=document.createElement('tr')
+   for(const val of values){const td=document.createElement('td');td.textContent=val;tr.append(td)}
+   tbody.append(tr)
+   rows.push([d.size,d.history,o.name,o.timing.total.medianMs,o.timing.total.p95Ms,o.timing.preCommit?.medianMs??'',o.timing.adapterCommit?.medianMs??'',o.timing.postCommit?.medianMs??'',o.metrics.domainMutations,o.metrics.envelopeUtf8Bytes,o.metrics.deleteKeyUtf8Bytes,o.requestUtf8Bytes.min,o.requestUtf8Bytes.max,o.commandReads?.calls??'',o.commandReads?.historyRows??'',o.timing.commandRead?.medianMs??''])
+  }
+  table.hidden=!report.datasets.length
+  status.textContent=report.error?'STOPPED — '+report.error:'ALL TRANSACTION DATASETS VERIFIED — '+report.datasets.length+'/'+(extended?5:4)+'; temporary databases deleted.'
+  link('download',JSON.stringify(report,null,2),'application/json','F7C7D-Transactions-Browser.json')
+  link('csv',rows.map(row=>row.join(',')).join('\n')+'\n','text/csv','F7C7D-Transactions-Browser.csv')
+ }catch(error){status.textContent='Benchmark stopped: '+String(error)}
+ finally{run.disabled=false}
+})
+window.addEventListener('pagehide',clearUrls)
+</script>
+</body>
+</html>

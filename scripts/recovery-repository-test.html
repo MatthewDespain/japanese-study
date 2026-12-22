@@ -18,7 +18,7 @@
     const output = document.querySelector('#results')
     try {
       const result = await runVocabularyRecoveryBrowserTests()
-      const success = result.passed === 59 && result.failed === 0
+      const success = result.passed === 64 && result.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL RECOVERY REPOSITORY CHECKS PASSED' : 'RECOVERY REPOSITORY CHECK FAILED'
       output.textContent = JSON.stringify(result, null, 2)

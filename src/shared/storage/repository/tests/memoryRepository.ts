@@ -39,6 +39,10 @@ export function createMemoryRepository<R extends RepositoryRecords>(): AsyncStud
         case 'byEntry': records = records.filter(r => 'entryId' in r && r.entryId === filter.entryId); break
         case 'byFolder': records = records.filter(r => 'folderId' in r && r.folderId === filter.folderId); break
         case 'byParent': records = records.filter(r => 'parentId' in r && r.parentId === filter.parentId); break
+        case 'byCardOrder':
+          records = records.filter((r): r is R['reviewHistory'] => 'cardId' in r)
+            .sort((a, b) => (a.cardId < b.cardId ? -1 : a.cardId > b.cardId ? 1 : 0) || a.sequence - b.sequence || compareId(a, b))
+          break
         case 'byCard':
           records = records.filter((r): r is R['reviewHistory'] => 'cardId' in r && r.cardId === filter.cardId)
             .sort((a, b) => a.sequence - b.sequence || compareId(a, b))

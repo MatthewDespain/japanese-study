@@ -1,0 +1,4432 @@
+{
+  "schemaVersion": 1,
+  "kind": "memory-reference-not-native",
+  "seed": 42,
+  "runs": 3,
+  "warmups": 1,
+  "generatedAt": "2026-12-21T23:10:28.298Z",
+  "runtime": {
+    "node": "v24.24.0",
+    "platform": "linux",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "timezone": "America/New_York"
+  },
+  "datasets": [
+    {
+      "size": 100,
+      "history": 0,
+      "historyRecords": 0,
+      "activeCardId": "benchmark-word-0-japanese-recall",
+      "operations": [
+        {
+          "name": "add-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 2,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 1655,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1850,
+            "max": 1850
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                23.12534900000003,
+                8.351887999999917,
+                8.379508999999985
+              ],
+              "minMs": 8.351887999999917,
+              "medianMs": 8.379508999999985,
+              "p95Ms": 23.12534900000003,
+              "maxMs": 23.12534900000003
+            },
+            "preCommit": {
+              "samples": [
+                22.968007000000057,
+                8.18333999999993,
+                8.058325000000082
+              ],
+              "minMs": 8.058325000000082,
+              "medianMs": 8.18333999999993,
+              "p95Ms": 22.968007000000057,
+              "maxMs": 22.968007000000057
+            },
+            "adapterCommit": {
+              "samples": [
+                0.1330959999999095,
+                0.11549999999999727,
+                0.2815650000000005
+              ],
+              "minMs": 0.11549999999999727,
+              "medianMs": 0.1330959999999095,
+              "p95Ms": 0.2815650000000005,
+              "maxMs": 0.2815650000000005
+            },
+            "postCommit": {
+              "samples": [
+                0.02424600000006194,
+                0.05304799999998977,
+                0.03961899999990237
+              ],
+              "minMs": 0.02424600000006194,
+              "medianMs": 0.03961899999990237,
+              "p95Ms": 0.05304799999998977,
+              "maxMs": 0.05304799999998977
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "edit-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 344,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 514,
+            "max": 514
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                5.916637000000037,
+                8.712491,
+                6.229798999999957
+              ],
+              "minMs": 5.916637000000037,
+              "medianMs": 6.229798999999957,
+              "p95Ms": 8.712491,
+              "maxMs": 8.712491
+            },
+            "preCommit": {
+              "samples": [
+                5.810871000000134,
+                8.63420599999995,
+                5.99020500000006
+              ],
+              "minMs": 5.810871000000134,
+              "medianMs": 5.99020500000006,
+              "p95Ms": 8.63420599999995,
+              "maxMs": 8.63420599999995
+            },
+            "adapterCommit": {
+              "samples": [
+                0.09199499999999716,
+                0.06446499999992739,
+                0.22485200000005534
+              ],
+              "minMs": 0.06446499999992739,
+              "medianMs": 0.09199499999999716,
+              "p95Ms": 0.22485200000005534,
+              "maxMs": 0.22485200000005534
+            },
+            "postCommit": {
+              "samples": [
+                0.013770999999906053,
+                0.0138200000001234,
+                0.014741999999841937
+              ],
+              "minMs": 0.013770999999906053,
+              "medianMs": 0.0138200000001234,
+              "p95Ms": 0.014741999999841937,
+              "maxMs": 0.014741999999841937
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "import-100",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 200,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 400,
+            "envelopeUtf8Bytes": 162320,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 165882,
+            "max": 165882
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                10.599783000000116,
+                9.93613500000015,
+                9.90517900000009
+              ],
+              "minMs": 9.90517900000009,
+              "medianMs": 9.93613500000015,
+              "p95Ms": 10.599783000000116,
+              "maxMs": 10.599783000000116
+            },
+            "preCommit": {
+              "samples": [
+                7.911588000000165,
+                7.552468999999974,
+                7.868094000000156
+              ],
+              "minMs": 7.552468999999974,
+              "medianMs": 7.868094000000156,
+              "p95Ms": 7.911588000000165,
+              "maxMs": 7.911588000000165
+            },
+            "adapterCommit": {
+              "samples": [
+                2.6138449999998556,
+                2.2618270000000393,
+                1.9304369999999835
+              ],
+              "minMs": 1.9304369999999835,
+              "medianMs": 2.2618270000000393,
+              "p95Ms": 2.6138449999998556,
+              "maxMs": 2.6138449999998556
+            },
+            "postCommit": {
+              "samples": [
+                0.07435000000009495,
+                0.12183900000013637,
+                0.10664799999995012
+              ],
+              "minMs": 0.07435000000009495,
+              "medianMs": 0.10664799999995012,
+              "p95Ms": 0.12183900000013637,
+              "maxMs": 0.12183900000013637
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "delete-first-10",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 90,
+                "delete": 10
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 180,
+                "delete": 20
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 63,
+                "delete": 7
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 370,
+            "envelopeUtf8Bytes": 132673,
+            "deleteKeyUtf8Bytes": 2219
+          },
+          "requestUtf8Bytes": {
+            "min": 138536,
+            "max": 138536
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                11.697693000000072,
+                7.7751680000001215,
+                16.39684299999999
+              ],
+              "minMs": 7.7751680000001215,
+              "medianMs": 11.697693000000072,
+              "p95Ms": 16.39684299999999,
+              "maxMs": 16.39684299999999
+            },
+            "preCommit": {
+              "samples": [
+                9.832032000000027,
+                6.042372000000114,
+                10.742555000000038
+              ],
+              "minMs": 6.042372000000114,
+              "medianMs": 9.832032000000027,
+              "p95Ms": 10.742555000000038,
+              "maxMs": 10.742555000000038
+            },
+            "adapterCommit": {
+              "samples": [
+                1.8045509999999467,
+                1.6868779999999788,
+                5.562493000000131
+              ],
+              "minMs": 1.6868779999999788,
+              "medianMs": 1.8045509999999467,
+              "p95Ms": 5.562493000000131,
+              "maxMs": 5.562493000000131
+            },
+            "postCommit": {
+              "samples": [
+                0.06111000000009881,
+                0.04591800000002877,
+                0.09179499999981999
+              ],
+              "minMs": 0.04591800000002877,
+              "medianMs": 0.06111000000009881,
+              "p95Ms": 0.09179499999981999,
+              "maxMs": 0.09179499999981999
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-cold-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 887,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1216,
+            "max": 1216
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.45666399999981877,
+                0.45372999999995045,
+                0.46711899999991147
+              ],
+              "minMs": 0.45372999999995045,
+              "medianMs": 0.45666399999981877,
+              "p95Ms": 0.46711899999991147,
+              "maxMs": 0.46711899999991147
+            },
+            "preCommit": {
+              "samples": [
+                0.336556999999857,
+                0.3907369999999446,
+                0.3973359999999957
+              ],
+              "minMs": 0.336556999999857,
+              "medianMs": 0.3907369999999446,
+              "p95Ms": 0.3973359999999957,
+              "maxMs": 0.3973359999999957
+            },
+            "adapterCommit": {
+              "samples": [
+                0.1115340000001197,
+                0.0582160000001295,
+                0.06433500000002823
+              ],
+              "minMs": 0.0582160000001295,
+              "medianMs": 0.06433500000002823,
+              "p95Ms": 0.1115340000001197,
+              "maxMs": 0.1115340000001197
+            },
+            "postCommit": {
+              "samples": [
+                0.008572999999842068,
+                0.004776999999876352,
+                0.005447999999887543
+              ],
+              "minMs": 0.004776999999876352,
+              "medianMs": 0.005447999999887543,
+              "p95Ms": 0.008572999999842068,
+              "maxMs": 0.008572999999842068
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-warm-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 809,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1130,
+            "max": 1130
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.2174009999998816,
+                0.3075739999999314,
+                0.3992789999999786
+              ],
+              "minMs": 0.2174009999998816,
+              "medianMs": 0.3075739999999314,
+              "p95Ms": 0.3992789999999786,
+              "maxMs": 0.3992789999999786
+            },
+            "preCommit": {
+              "samples": [
+                0.16728699999998753,
+                0.217441000000008,
+                0.24212699999998222
+              ],
+              "minMs": 0.16728699999998753,
+              "medianMs": 0.217441000000008,
+              "p95Ms": 0.24212699999998222,
+              "maxMs": 0.24212699999998222
+            },
+            "adapterCommit": {
+              "samples": [
+                0.045846999999866966,
+                0.08492500000011205,
+                0.1510329999998703
+              ],
+              "minMs": 0.045846999999866966,
+              "medianMs": 0.08492500000011205,
+              "p95Ms": 0.1510329999998703,
+              "maxMs": 0.1510329999998703
+            },
+            "postCommit": {
+              "samples": [
+                0.00426700000002711,
+                0.0052079999998113635,
+                0.006119000000126107
+              ],
+              "minMs": 0.00426700000002711,
+              "medianMs": 0.0052079999998113635,
+              "p95Ms": 0.006119000000126107,
+              "maxMs": 0.006119000000126107
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-prepared-commit",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 887,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1216,
+            "max": 1216
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.04215199999998731,
+                0.0425030000001243,
+                0.0385470000001078
+              ],
+              "minMs": 0.0385470000001078,
+              "medianMs": 0.04215199999998731,
+              "p95Ms": 0.0425030000001243,
+              "maxMs": 0.0425030000001243
+            },
+            "preCommit": {
+              "samples": [
+                0.000559999999950378,
+                0.0009720000000470463,
+                0.0005110000001877779
+              ],
+              "minMs": 0.0005110000001877779,
+              "medianMs": 0.000559999999950378,
+              "p95Ms": 0.0009720000000470463,
+              "maxMs": 0.0009720000000470463
+            },
+            "adapterCommit": {
+              "samples": [
+                0.04123099999992519,
+                0.04105000000004111,
+                0.03757499999983338
+              ],
+              "minMs": 0.03757499999983338,
+              "medianMs": 0.04105000000004111,
+              "p95Ms": 0.04123099999992519,
+              "maxMs": 0.04123099999992519
+            },
+            "postCommit": {
+              "samples": [
+                0.00036100000011174416,
+                0.00048100000003614696,
+                0.0004610000000866421
+              ],
+              "minMs": 0.00036100000011174416,
+              "medianMs": 0.0004610000000866421,
+              "p95Ms": 0.00048100000003614696,
+              "maxMs": 0.00048100000003614696
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "undo",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 1
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 614,
+            "deleteKeyUtf8Bytes": 47
+          },
+          "requestUtf8Bytes": {
+            "min": 860,
+            "max": 860
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.41461100000014994,
+                0.36430700000005345,
+                0.13003200000002835
+              ],
+              "minMs": 0.13003200000002835,
+              "medianMs": 0.36430700000005345,
+              "p95Ms": 0.41461100000014994,
+              "maxMs": 0.41461100000014994
+            },
+            "preCommit": {
+              "samples": [
+                0.3496150000000853,
+                0.27935200000001714,
+                0.08854100000007747
+              ],
+              "minMs": 0.08854100000007747,
+              "medianMs": 0.27935200000001714,
+              "p95Ms": 0.3496150000000853,
+              "maxMs": 0.3496150000000853
+            },
+            "adapterCommit": {
+              "samples": [
+                0.05924800000002506,
+                0.07925699999987046,
+                0.03758500000003551
+              ],
+              "minMs": 0.03758500000003551,
+              "medianMs": 0.05924800000002506,
+              "p95Ms": 0.07925699999987046,
+              "maxMs": 0.07925699999987046
+            },
+            "postCommit": {
+              "samples": [
+                0.00574800000003961,
+                0.005698000000165848,
+                0.003905999999915366
+              ],
+              "minMs": 0.003905999999915366,
+              "medianMs": 0.005698000000165848,
+              "p95Ms": 0.00574800000003961,
+              "maxMs": 0.00574800000003961
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "flag",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 526,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 694,
+            "max": 694
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.20601299999998446,
+                0.7438870000000861,
+                0.4189369999999144
+              ],
+              "minMs": 0.20601299999998446,
+              "medianMs": 0.4189369999999144,
+              "p95Ms": 0.7438870000000861,
+              "maxMs": 0.7438870000000861
+            },
+            "preCommit": {
+              "samples": [
+                0.1563699999999244,
+                0.3889630000001034,
+                0.1809969999999339
+              ],
+              "minMs": 0.1563699999999244,
+              "medianMs": 0.1809969999999339,
+              "p95Ms": 0.3889630000001034,
+              "maxMs": 0.3889630000001034
+            },
+            "adapterCommit": {
+              "samples": [
+                0.04574800000000323,
+                0.3477629999999863,
+                0.23276299999997718
+              ],
+              "minMs": 0.04574800000000323,
+              "medianMs": 0.23276299999997718,
+              "p95Ms": 0.3477629999999863,
+              "maxMs": 0.3477629999999863
+            },
+            "postCommit": {
+              "samples": [
+                0.0038950000000568252,
+                0.00716099999999642,
+                0.005177000000003318
+              ],
+              "minMs": 0.0038950000000568252,
+              "medianMs": 0.005177000000003318,
+              "p95Ms": 0.00716099999999642,
+              "maxMs": 0.00716099999999642
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "suspend",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 526,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 694,
+            "max": 694
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.1360410000002048,
+                0.27587699999958204,
+                0.13267499999983556
+              ],
+              "minMs": 0.13267499999983556,
+              "medianMs": 0.1360410000002048,
+              "p95Ms": 0.27587699999958204,
+              "maxMs": 0.27587699999958204
+            },
+            "preCommit": {
+              "samples": [
+                0.08991300000025149,
+                0.1575329999996029,
+                0.09357799999997951
+              ],
+              "minMs": 0.08991300000025149,
+              "medianMs": 0.09357799999997951,
+              "p95Ms": 0.1575329999996029,
+              "maxMs": 0.1575329999996029
+            },
+            "adapterCommit": {
+              "samples": [
+                0.04190199999993638,
+                0.11189500000000407,
+                0.03554200000007768
+              ],
+              "minMs": 0.03554200000007768,
+              "medianMs": 0.04190199999993638,
+              "p95Ms": 0.11189500000000407,
+              "maxMs": 0.11189500000000407
+            },
+            "postCommit": {
+              "samples": [
+                0.004226000000016938,
+                0.006448999999975058,
+                0.0035549999997783743
+              ],
+              "minMs": 0.0035549999997783743,
+              "medianMs": 0.004226000000016938,
+              "p95Ms": 0.006448999999975058,
+              "maxMs": 0.006448999999975058
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "stale-revision",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 0,
+            "envelopeUtf8Bytes": 0,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 530,
+            "max": 530
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.04655899999988833,
+                0.01691499999969892,
+                0.01159700000016528
+              ],
+              "minMs": 0.01159700000016528,
+              "medianMs": 0.01691499999969892,
+              "p95Ms": 0.04655899999988833,
+              "maxMs": 0.04655899999988833
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        },
+        {
+          "name": "competing-writes",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 345,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1030,
+            "max": 1030
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.0501139999996667,
+                0.04730999999992491,
+                0.029003000000102475
+              ],
+              "minMs": 0.029003000000102475,
+              "medianMs": 0.04730999999992491,
+              "p95Ms": 0.0501139999996667,
+              "maxMs": 0.0501139999996667
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        }
+      ],
+      "setupCommits": 49,
+      "measuredCommits": 33,
+      "warmupCommits": 11,
+      "verified": true
+    },
+    {
+      "size": 100,
+      "history": 5,
+      "historyRecords": 1000,
+      "activeCardId": "benchmark-word-0-japanese-recall",
+      "operations": [
+        {
+          "name": "add-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 2,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 1655,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1850,
+            "max": 1850
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                32.41793899999993,
+                20.3254579999998,
+                39.831914000000324
+              ],
+              "minMs": 20.3254579999998,
+              "medianMs": 32.41793899999993,
+              "p95Ms": 39.831914000000324,
+              "maxMs": 39.831914000000324
+            },
+            "preCommit": {
+              "samples": [
+                32.250241999999616,
+                19.891118000000006,
+                39.66371600000002
+              ],
+              "minMs": 19.891118000000006,
+              "medianMs": 32.250241999999616,
+              "p95Ms": 39.66371600000002,
+              "maxMs": 39.66371600000002
+            },
+            "adapterCommit": {
+              "samples": [
+                0.1512630000001991,
+                0.3791489999998703,
+                0.1518140000002859
+              ],
+              "minMs": 0.1512630000001991,
+              "medianMs": 0.1518140000002859,
+              "p95Ms": 0.3791489999998703,
+              "maxMs": 0.3791489999998703
+            },
+            "postCommit": {
+              "samples": [
+                0.01643400000011752,
+                0.055190999999922496,
+                0.016384000000016385
+              ],
+              "minMs": 0.016384000000016385,
+              "medianMs": 0.01643400000011752,
+              "p95Ms": 0.055190999999922496,
+              "maxMs": 0.055190999999922496
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "edit-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 344,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 514,
+            "max": 514
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                23.87743300000011,
+                15.204604999999901,
+                12.904512000000068
+              ],
+              "minMs": 12.904512000000068,
+              "medianMs": 15.204604999999901,
+              "p95Ms": 23.87743300000011,
+              "maxMs": 23.87743300000011
+            },
+            "preCommit": {
+              "samples": [
+                23.70816300000024,
+                15.080863000000136,
+                12.760479999999916
+              ],
+              "minMs": 12.760479999999916,
+              "medianMs": 15.080863000000136,
+              "p95Ms": 23.70816300000024,
+              "maxMs": 23.70816300000024
+            },
+            "adapterCommit": {
+              "samples": [
+                0.15513899999996283,
+                0.10522499999979118,
+                0.13080300000001444
+              ],
+              "minMs": 0.10522499999979118,
+              "medianMs": 0.13080300000001444,
+              "p95Ms": 0.15513899999996283,
+              "maxMs": 0.15513899999996283
+            },
+            "postCommit": {
+              "samples": [
+                0.014130999999906635,
+                0.01851699999997436,
+                0.013229000000137603
+              ],
+              "minMs": 0.013229000000137603,
+              "medianMs": 0.014130999999906635,
+              "p95Ms": 0.01851699999997436,
+              "maxMs": 0.01851699999997436
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "import-100",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 200,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 400,
+            "envelopeUtf8Bytes": 162320,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 165882,
+            "max": 165882
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                21.05752799999982,
+                16.75685399999975,
+                18.361933000000136
+              ],
+              "minMs": 16.75685399999975,
+              "medianMs": 18.361933000000136,
+              "p95Ms": 21.05752799999982,
+              "maxMs": 21.05752799999982
+            },
+            "preCommit": {
+              "samples": [
+                18.395211000000018,
+                13.793603000000076,
+                14.926425999999992
+              ],
+              "minMs": 13.793603000000076,
+              "medianMs": 14.926425999999992,
+              "p95Ms": 18.395211000000018,
+              "maxMs": 18.395211000000018
+            },
+            "adapterCommit": {
+              "samples": [
+                2.5770410000000084,
+                2.820169999999962,
+                3.1320590000000266
+              ],
+              "minMs": 2.5770410000000084,
+              "medianMs": 2.820169999999962,
+              "p95Ms": 3.1320590000000266,
+              "maxMs": 3.1320590000000266
+            },
+            "postCommit": {
+              "samples": [
+                0.0852759999997943,
+                0.1430809999997109,
+                0.30344800000011674
+              ],
+              "minMs": 0.0852759999997943,
+              "medianMs": 0.1430809999997109,
+              "p95Ms": 0.30344800000011674,
+              "maxMs": 0.30344800000011674
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "delete-first-10",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 90,
+                "delete": 10
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 180,
+                "delete": 20
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 100
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 63,
+                "delete": 7
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 470,
+            "envelopeUtf8Bytes": 135821,
+            "deleteKeyUtf8Bytes": 9269
+          },
+          "requestUtf8Bytes": {
+            "min": 150734,
+            "max": 150734
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                18.003071999999975,
+                18.034433999999692,
+                28.70796700000028
+              ],
+              "minMs": 18.003071999999975,
+              "medianMs": 18.034433999999692,
+              "p95Ms": 28.70796700000028,
+              "maxMs": 28.70796700000028
+            },
+            "preCommit": {
+              "samples": [
+                13.572007000000212,
+                15.832165999999688,
+                25.85653100000036
+              ],
+              "minMs": 13.572007000000212,
+              "medianMs": 15.832165999999688,
+              "p95Ms": 25.85653100000036,
+              "maxMs": 25.85653100000036
+            },
+            "adapterCommit": {
+              "samples": [
+                4.326791999999841,
+                2.1339170000001104,
+                2.7709069999996245
+              ],
+              "minMs": 2.1339170000001104,
+              "medianMs": 2.7709069999996245,
+              "p95Ms": 4.326791999999841,
+              "maxMs": 4.326791999999841
+            },
+            "postCommit": {
+              "samples": [
+                0.10427299999992101,
+                0.06835099999989325,
+                0.08052900000029695
+              ],
+              "minMs": 0.06835099999989325,
+              "medianMs": 0.08052900000029695,
+              "p95Ms": 0.10427299999992101,
+              "maxMs": 0.10427299999992101
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-cold-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 893,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1223,
+            "max": 1223
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.7662900000000263,
+                0.9345189999999093,
+                1.2178460000000086
+              ],
+              "minMs": 0.7662900000000263,
+              "medianMs": 0.9345189999999093,
+              "p95Ms": 1.2178460000000086,
+              "maxMs": 1.2178460000000086
+            },
+            "preCommit": {
+              "samples": [
+                0.6368790000001354,
+                0.8068199999997887,
+                1.0438199999998687
+              ],
+              "minMs": 0.6368790000001354,
+              "medianMs": 0.8068199999997887,
+              "p95Ms": 1.0438199999998687,
+              "maxMs": 1.0438199999998687
+            },
+            "adapterCommit": {
+              "samples": [
+                0.12453400000003967,
+                0.12272100000018327,
+                0.16762699999981123
+              ],
+              "minMs": 0.12272100000018327,
+              "medianMs": 0.12453400000003967,
+              "p95Ms": 0.16762699999981123,
+              "maxMs": 0.16762699999981123
+            },
+            "postCommit": {
+              "samples": [
+                0.00487699999985125,
+                0.00497799999993731,
+                0.0063990000003286696
+              ],
+              "minMs": 0.00487699999985125,
+              "medianMs": 0.00497799999993731,
+              "p95Ms": 0.0063990000003286696,
+              "maxMs": 0.0063990000003286696
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-warm-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 815,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1137,
+            "max": 1137
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.3672320000000582,
+                0.5576320000000123,
+                0.2695779999999104
+              ],
+              "minMs": 0.2695779999999104,
+              "medianMs": 0.3672320000000582,
+              "p95Ms": 0.5576320000000123,
+              "maxMs": 0.5576320000000123
+            },
+            "preCommit": {
+              "samples": [
+                0.23191199999973833,
+                0.3585080000002563,
+                0.16014599999971324
+              ],
+              "minMs": 0.16014599999971324,
+              "medianMs": 0.23191199999973833,
+              "p95Ms": 0.3585080000002563,
+              "maxMs": 0.3585080000002563
+            },
+            "adapterCommit": {
+              "samples": [
+                0.13040300000011484,
+                0.1918630000000121,
+                0.10491500000034648
+              ],
+              "minMs": 0.10491500000034648,
+              "medianMs": 0.13040300000011484,
+              "p95Ms": 0.1918630000000121,
+              "maxMs": 0.1918630000000121
+            },
+            "postCommit": {
+              "samples": [
+                0.004917000000205007,
+                0.0072609999997439445,
+                0.004516999999850668
+              ],
+              "minMs": 0.004516999999850668,
+              "medianMs": 0.004917000000205007,
+              "p95Ms": 0.0072609999997439445,
+              "maxMs": 0.0072609999997439445
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-prepared-commit",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 893,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1223,
+            "max": 1223
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.09510099999988597,
+                0.10656700000026831,
+                0.09424900000021808
+              ],
+              "minMs": 0.09424900000021808,
+              "medianMs": 0.09510099999988597,
+              "p95Ms": 0.10656700000026831,
+              "maxMs": 0.10656700000026831
+            },
+            "preCommit": {
+              "samples": [
+                0.0008419999999205174,
+                0.0012420000002748566,
+                0.0005410000003394089
+              ],
+              "minMs": 0.0005410000003394089,
+              "medianMs": 0.0008419999999205174,
+              "p95Ms": 0.0012420000002748566,
+              "maxMs": 0.0012420000002748566
+            },
+            "adapterCommit": {
+              "samples": [
+                0.09384799999997995,
+                0.10477499999979045,
+                0.09331699999984266
+              ],
+              "minMs": 0.09331699999984266,
+              "medianMs": 0.09384799999997995,
+              "p95Ms": 0.10477499999979045,
+              "maxMs": 0.10477499999979045
+            },
+            "postCommit": {
+              "samples": [
+                0.0004109999999855063,
+                0.0005500000002029992,
+                0.00039100000003600144
+              ],
+              "minMs": 0.00039100000003600144,
+              "medianMs": 0.0004109999999855063,
+              "p95Ms": 0.0005500000002029992,
+              "maxMs": 0.0005500000002029992
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "undo",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 1
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 633,
+            "deleteKeyUtf8Bytes": 47
+          },
+          "requestUtf8Bytes": {
+            "min": 879,
+            "max": 879
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.2432690000000548,
+                0.33154899999999543,
+                0.24511200000006284
+              ],
+              "minMs": 0.2432690000000548,
+              "medianMs": 0.24511200000006284,
+              "p95Ms": 0.33154899999999543,
+              "maxMs": 0.33154899999999543
+            },
+            "preCommit": {
+              "samples": [
+                0.13572000000021944,
+                0.22623299999986557,
+                0.14427299999988463
+              ],
+              "minMs": 0.13572000000021944,
+              "medianMs": 0.14427299999988463,
+              "p95Ms": 0.22623299999986557,
+              "maxMs": 0.22623299999986557
+            },
+            "adapterCommit": {
+              "samples": [
+                0.10365299999966737,
+                0.1014999999997599,
+                0.09677300000021205
+              ],
+              "minMs": 0.09677300000021205,
+              "medianMs": 0.1014999999997599,
+              "p95Ms": 0.10365299999966737,
+              "maxMs": 0.10365299999966737
+            },
+            "postCommit": {
+              "samples": [
+                0.0038960000001679873,
+                0.003816000000369968,
+                0.004065999999966152
+              ],
+              "minMs": 0.003816000000369968,
+              "medianMs": 0.0038960000001679873,
+              "p95Ms": 0.004065999999966152,
+              "maxMs": 0.004065999999966152
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "flag",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 544,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 712,
+            "max": 712
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.18492299999979878,
+                0.1653040000001056,
+                0.1494699999993827
+              ],
+              "minMs": 0.1494699999993827,
+              "medianMs": 0.1653040000001056,
+              "p95Ms": 0.18492299999979878,
+              "maxMs": 0.18492299999979878
+            },
+            "preCommit": {
+              "samples": [
+                0.13495899999998073,
+                0.12455399999998917,
+                0.10178999999970983
+              ],
+              "minMs": 0.10178999999970983,
+              "medianMs": 0.12455399999998917,
+              "p95Ms": 0.13495899999998073,
+              "maxMs": 0.13495899999998073
+            },
+            "adapterCommit": {
+              "samples": [
+                0.04641799999990326,
+                0.037444999999934225,
+                0.04437599999982922
+              ],
+              "minMs": 0.037444999999934225,
+              "medianMs": 0.04437599999982922,
+              "p95Ms": 0.04641799999990326,
+              "maxMs": 0.04641799999990326
+            },
+            "postCommit": {
+              "samples": [
+                0.003545999999914784,
+                0.00330500000018219,
+                0.0033039999998436542
+              ],
+              "minMs": 0.0033039999998436542,
+              "medianMs": 0.00330500000018219,
+              "p95Ms": 0.003545999999914784,
+              "maxMs": 0.003545999999914784
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "suspend",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 544,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 712,
+            "max": 712
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.36370700000043144,
+                0.38586900000063906,
+                0.12232000000039989
+              ],
+              "minMs": 0.12232000000039989,
+              "medianMs": 0.36370700000043144,
+              "p95Ms": 0.38586900000063906,
+              "maxMs": 0.38586900000063906
+            },
+            "preCommit": {
+              "samples": [
+                0.1669160000001284,
+                0.32303700000011304,
+                0.08335299999998824
+              ],
+              "minMs": 0.08335299999998824,
+              "medianMs": 0.1669160000001284,
+              "p95Ms": 0.32303700000011304,
+              "maxMs": 0.32303700000011304
+            },
+            "adapterCommit": {
+              "samples": [
+                0.1930449999999837,
+                0.05922700000064651,
+                0.03531199999997625
+              ],
+              "minMs": 0.03531199999997625,
+              "medianMs": 0.05922700000064651,
+              "p95Ms": 0.1930449999999837,
+              "maxMs": 0.1930449999999837
+            },
+            "postCommit": {
+              "samples": [
+                0.0037460000003193272,
+                0.00360499999987951,
+                0.0036550000004353933
+              ],
+              "minMs": 0.00360499999987951,
+              "medianMs": 0.0036550000004353933,
+              "p95Ms": 0.0037460000003193272,
+              "maxMs": 0.0037460000003193272
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "stale-revision",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 0,
+            "envelopeUtf8Bytes": 0,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 530,
+            "max": 530
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.031235999999807973,
+                0.012929000000440283,
+                0.011457000000518747
+              ],
+              "minMs": 0.011457000000518747,
+              "medianMs": 0.012929000000440283,
+              "p95Ms": 0.031235999999807973,
+              "maxMs": 0.031235999999807973
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        },
+        {
+          "name": "competing-writes",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 345,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1030,
+            "max": 1030
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.0391379999991841,
+                0.027791000000433996,
+                0.09962700000050972
+              ],
+              "minMs": 0.027791000000433996,
+              "medianMs": 0.0391379999991841,
+              "p95Ms": 0.09962700000050972,
+              "maxMs": 0.09962700000050972
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        }
+      ],
+      "setupCommits": 49,
+      "measuredCommits": 33,
+      "warmupCommits": 11,
+      "verified": true
+    },
+    {
+      "size": 1000,
+      "history": 5,
+      "historyRecords": 10000,
+      "activeCardId": "benchmark-word-0-japanese-recall",
+      "operations": [
+        {
+          "name": "add-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 2,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 1659,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1854,
+            "max": 1854
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                237.51431799999955,
+                183.6135060000006,
+                169.79176600000028
+              ],
+              "minMs": 169.79176600000028,
+              "medianMs": 183.6135060000006,
+              "p95Ms": 237.51431799999955,
+              "maxMs": 237.51431799999955
+            },
+            "preCommit": {
+              "samples": [
+                236.58235499999955,
+                182.31346100000064,
+                168.9815610000005
+              ],
+              "minMs": 168.9815610000005,
+              "medianMs": 182.31346100000064,
+              "p95Ms": 236.58235499999955,
+              "maxMs": 236.58235499999955
+            },
+            "adapterCommit": {
+              "samples": [
+                0.9098610000000917,
+                1.2835209999993822,
+                0.795603999999912
+              ],
+              "minMs": 0.795603999999912,
+              "medianMs": 0.9098610000000917,
+              "p95Ms": 1.2835209999993822,
+              "maxMs": 1.2835209999993822
+            },
+            "postCommit": {
+              "samples": [
+                0.022101999999904365,
+                0.016524000000572414,
+                0.014600999999856867
+              ],
+              "minMs": 0.014600999999856867,
+              "medianMs": 0.016524000000572414,
+              "p95Ms": 0.022101999999904365,
+              "maxMs": 0.022101999999904365
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "edit-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 344,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 514,
+            "max": 514
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                263.3393820000001,
+                200.69487899999876,
+                219.9011640000008
+              ],
+              "minMs": 200.69487899999876,
+              "medianMs": 219.9011640000008,
+              "p95Ms": 263.3393820000001,
+              "maxMs": 263.3393820000001
+            },
+            "preCommit": {
+              "samples": [
+                262.8096710000009,
+                200.266748,
+                219.45813100000123
+              ],
+              "minMs": 200.266748,
+              "medianMs": 219.45813100000123,
+              "p95Ms": 262.8096710000009,
+              "maxMs": 262.8096710000009
+            },
+            "adapterCommit": {
+              "samples": [
+                0.4840639999983978,
+                0.4153519999999844,
+                0.39883799999915936
+              ],
+              "minMs": 0.39883799999915936,
+              "medianMs": 0.4153519999999844,
+              "p95Ms": 0.4840639999983978,
+              "maxMs": 0.4840639999983978
+            },
+            "postCommit": {
+              "samples": [
+                0.045647000000826665,
+                0.012778999998772633,
+                0.04419500000039989
+              ],
+              "minMs": 0.012778999998772633,
+              "medianMs": 0.04419500000039989,
+              "p95Ms": 0.045647000000826665,
+              "maxMs": 0.045647000000826665
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "import-100",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 200,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 400,
+            "envelopeUtf8Bytes": 162650,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 166212,
+            "max": 166212
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                218.59882300000027,
+                188.32359299999916,
+                221.60141900000053
+              ],
+              "minMs": 188.32359299999916,
+              "medianMs": 218.59882300000027,
+              "p95Ms": 221.60141900000053,
+              "maxMs": 221.60141900000053
+            },
+            "preCommit": {
+              "samples": [
+                213.7964609999999,
+                184.1320109999997,
+                217.23765300000014
+              ],
+              "minMs": 184.1320109999997,
+              "medianMs": 213.7964609999999,
+              "p95Ms": 217.23765300000014,
+              "maxMs": 217.23765300000014
+            },
+            "adapterCommit": {
+              "samples": [
+                4.414500000000771,
+                3.8267139999989013,
+                4.0896819999998115
+              ],
+              "minMs": 3.8267139999989013,
+              "medianMs": 4.0896819999998115,
+              "p95Ms": 4.414500000000771,
+              "maxMs": 4.414500000000771
+            },
+            "postCommit": {
+              "samples": [
+                0.38786199999958626,
+                0.36486800000056974,
+                0.27408400000058464
+              ],
+              "minMs": 0.27408400000058464,
+              "medianMs": 0.36486800000056974,
+              "p95Ms": 0.38786199999958626,
+              "maxMs": 0.38786199999958626
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "delete-first-10",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 990,
+                "delete": 10
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1980,
+                "delete": 20
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 100
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 693,
+                "delete": 7
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3800,
+            "envelopeUtf8Bytes": 1503802,
+            "deleteKeyUtf8Bytes": 9269
+          },
+          "requestUtf8Bytes": {
+            "min": 1548055,
+            "max": 1548055
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                246.44650400000137,
+                201.8700259999987,
+                212.87330500000098
+              ],
+              "minMs": 201.8700259999987,
+              "medianMs": 212.87330500000098,
+              "p95Ms": 246.44650400000137,
+              "maxMs": 246.44650400000137
+            },
+            "preCommit": {
+              "samples": [
+                205.89236900000105,
+                169.2931520000002,
+                175.62772899999982
+              ],
+              "minMs": 169.2931520000002,
+              "medianMs": 175.62772899999982,
+              "p95Ms": 205.89236900000105,
+              "maxMs": 205.89236900000105
+            },
+            "adapterCommit": {
+              "samples": [
+                37.22118899999987,
+                31.71918899999946,
+                36.20421999999962
+              ],
+              "minMs": 31.71918899999946,
+              "medianMs": 36.20421999999962,
+              "p95Ms": 37.22118899999987,
+              "maxMs": 37.22118899999987
+            },
+            "postCommit": {
+              "samples": [
+                3.3329460000004474,
+                0.8576849999990372,
+                1.0413560000015423
+              ],
+              "minMs": 0.8576849999990372,
+              "medianMs": 1.0413560000015423,
+              "p95Ms": 3.3329460000004474,
+              "maxMs": 3.3329460000004474
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-cold-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 894,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1224,
+            "max": 1224
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                8.916886999999406,
+                6.027520999999979,
+                6.549920000001293
+              ],
+              "minMs": 6.027520999999979,
+              "medianMs": 6.549920000001293,
+              "p95Ms": 8.916886999999406,
+              "maxMs": 8.916886999999406
+            },
+            "preCommit": {
+              "samples": [
+                4.519711000000825,
+                4.134999000001699,
+                4.40229299999919
+              ],
+              "minMs": 4.134999000001699,
+              "medianMs": 4.40229299999919,
+              "p95Ms": 4.519711000000825,
+              "maxMs": 4.519711000000825
+            },
+            "adapterCommit": {
+              "samples": [
+                4.379278999997041,
+                1.879622999997082,
+                2.1330660000021453
+              ],
+              "minMs": 1.879622999997082,
+              "medianMs": 2.1330660000021453,
+              "p95Ms": 4.379278999997041,
+              "maxMs": 4.379278999997041
+            },
+            "postCommit": {
+              "samples": [
+                0.01789700000153971,
+                0.012899000001198146,
+                0.014560999999957858
+              ],
+              "minMs": 0.012899000001198146,
+              "medianMs": 0.014560999999957858,
+              "p95Ms": 0.01789700000153971,
+              "maxMs": 0.01789700000153971
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-warm-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 816,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1138,
+            "max": 1138
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                2.778407999998308,
+                2.405138000001898,
+                2.3301160000009986
+              ],
+              "minMs": 2.3301160000009986,
+              "medianMs": 2.405138000001898,
+              "p95Ms": 2.778407999998308,
+              "maxMs": 2.778407999998308
+            },
+            "preCommit": {
+              "samples": [
+                0.7256999999990512,
+                0.48532600000180537,
+                0.36770199999955366
+              ],
+              "minMs": 0.36770199999955366,
+              "medianMs": 0.48532600000180537,
+              "p95Ms": 0.7256999999990512,
+              "maxMs": 0.7256999999990512
+            },
+            "adapterCommit": {
+              "samples": [
+                2.038817000000563,
+                1.874905000000581,
+                1.95187900000019
+              ],
+              "minMs": 1.874905000000581,
+              "medianMs": 1.95187900000019,
+              "p95Ms": 2.038817000000563,
+              "maxMs": 2.038817000000563
+            },
+            "postCommit": {
+              "samples": [
+                0.013890999998693587,
+                0.044906999999511754,
+                0.010535000001254957
+              ],
+              "minMs": 0.010535000001254957,
+              "medianMs": 0.013890999998693587,
+              "p95Ms": 0.044906999999511754,
+              "maxMs": 0.044906999999511754
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-prepared-commit",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 894,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1224,
+            "max": 1224
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                1.7276080000010552,
+                1.8114409999980126,
+                5.101064000002225
+              ],
+              "minMs": 1.7276080000010552,
+              "medianMs": 1.8114409999980126,
+              "p95Ms": 5.101064000002225,
+              "maxMs": 5.101064000002225
+            },
+            "preCommit": {
+              "samples": [
+                0.0018029999991995282,
+                0.0013020000005781185,
+                0.0015020000028016511
+              ],
+              "minMs": 0.0013020000005781185,
+              "medianMs": 0.0015020000028016511,
+              "p95Ms": 0.0018029999991995282,
+              "maxMs": 0.0018029999991995282
+            },
+            "adapterCommit": {
+              "samples": [
+                1.7238520000028075,
+                1.8076860000001034,
+                5.096937999998772
+              ],
+              "minMs": 1.7238520000028075,
+              "medianMs": 1.8076860000001034,
+              "p95Ms": 5.096937999998772,
+              "maxMs": 5.096937999998772
+            },
+            "postCommit": {
+              "samples": [
+                0.0019529999990481883,
+                0.0024529999973310623,
+                0.0026240000006509945
+              ],
+              "minMs": 0.0019529999990481883,
+              "medianMs": 0.0024529999973310623,
+              "p95Ms": 0.0026240000006509945,
+              "maxMs": 0.0026240000006509945
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "undo",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 1
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 634,
+            "deleteKeyUtf8Bytes": 47
+          },
+          "requestUtf8Bytes": {
+            "min": 880,
+            "max": 880
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                2.447960999998031,
+                3.1301359999997658,
+                4.189828999999008
+              ],
+              "minMs": 2.447960999998031,
+              "medianMs": 3.1301359999997658,
+              "p95Ms": 4.189828999999008,
+              "maxMs": 4.189828999999008
+            },
+            "preCommit": {
+              "samples": [
+                0.3212439999988419,
+                0.30737299999964307,
+                0.6433479999977862
+              ],
+              "minMs": 0.30737299999964307,
+              "medianMs": 0.3212439999988419,
+              "p95Ms": 0.6433479999977862,
+              "maxMs": 0.6433479999977862
+            },
+            "adapterCommit": {
+              "samples": [
+                2.1179940000001807,
+                2.8062390000013693,
+                3.529005000000325
+              ],
+              "minMs": 2.1179940000001807,
+              "medianMs": 2.8062390000013693,
+              "p95Ms": 3.529005000000325,
+              "maxMs": 3.529005000000325
+            },
+            "postCommit": {
+              "samples": [
+                0.008722999999008607,
+                0.016523999998753425,
+                0.01747600000089733
+              ],
+              "minMs": 0.008722999999008607,
+              "medianMs": 0.016523999998753425,
+              "p95Ms": 0.01747600000089733,
+              "maxMs": 0.01747600000089733
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "flag",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 544,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 712,
+            "max": 712
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                2.645811999998841,
+                1.6770729999989271,
+                0.7485339999984717
+              ],
+              "minMs": 0.7485339999984717,
+              "medianMs": 1.6770729999989271,
+              "p95Ms": 2.645811999998841,
+              "maxMs": 2.645811999998841
+            },
+            "preCommit": {
+              "samples": [
+                1.0180120000004536,
+                0.9300920000023325,
+                0.37782700000025216
+              ],
+              "minMs": 0.37782700000025216,
+              "medianMs": 0.9300920000023325,
+              "p95Ms": 1.0180120000004536,
+              "maxMs": 1.0180120000004536
+            },
+            "adapterCommit": {
+              "samples": [
+                1.6209400000007008,
+                0.734452999997302,
+                0.3644380000005185
+              ],
+              "minMs": 0.3644380000005185,
+              "medianMs": 0.734452999997302,
+              "p95Ms": 1.6209400000007008,
+              "maxMs": 1.6209400000007008
+            },
+            "postCommit": {
+              "samples": [
+                0.0068599999976868276,
+                0.01252799999929266,
+                0.00626899999770103
+              ],
+              "minMs": 0.00626899999770103,
+              "medianMs": 0.0068599999976868276,
+              "p95Ms": 0.01252799999929266,
+              "maxMs": 0.01252799999929266
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "suspend",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 544,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 712,
+            "max": 712
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.8699730000007548,
+                0.6027789999970992,
+                1.4394929999980377
+              ],
+              "minMs": 0.6027789999970992,
+              "medianMs": 0.8699730000007548,
+              "p95Ms": 1.4394929999980377,
+              "maxMs": 1.4394929999980377
+            },
+            "preCommit": {
+              "samples": [
+                0.2805740000003425,
+                0.27088999999978114,
+                1.1529000000009546
+              ],
+              "minMs": 0.27088999999978114,
+              "medianMs": 0.2805740000003425,
+              "p95Ms": 1.1529000000009546,
+              "maxMs": 1.1529000000009546
+            },
+            "adapterCommit": {
+              "samples": [
+                0.5810170000004291,
+                0.3256299999993644,
+                0.28104499999972177
+              ],
+              "minMs": 0.28104499999972177,
+              "medianMs": 0.3256299999993644,
+              "p95Ms": 0.5810170000004291,
+              "maxMs": 0.5810170000004291
+            },
+            "postCommit": {
+              "samples": [
+                0.008381999999983236,
+                0.0062589999979536515,
+                0.00554799999736133
+              ],
+              "minMs": 0.00554799999736133,
+              "medianMs": 0.0062589999979536515,
+              "p95Ms": 0.008381999999983236,
+              "maxMs": 0.008381999999983236
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "stale-revision",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 0,
+            "envelopeUtf8Bytes": 0,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 530,
+            "max": 530
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.04195199999958277,
+                0.03217699999731849,
+                0.014101000000664499
+              ],
+              "minMs": 0.014101000000664499,
+              "medianMs": 0.03217699999731849,
+              "p95Ms": 0.04195199999958277,
+              "maxMs": 0.04195199999958277
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        },
+        {
+          "name": "competing-writes",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 345,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1030,
+            "max": 1030
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.11249599999791826,
+                0.1971799999992072,
+                0.08852000000115368
+              ],
+              "minMs": 0.08852000000115368,
+              "medianMs": 0.11249599999791826,
+              "p95Ms": 0.1971799999992072,
+              "maxMs": 0.1971799999992072
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        }
+      ],
+      "setupCommits": 49,
+      "measuredCommits": 33,
+      "warmupCommits": 11,
+      "verified": true
+    },
+    {
+      "size": 1000,
+      "history": 25,
+      "historyRecords": 50000,
+      "activeCardId": "benchmark-word-0-japanese-recall",
+      "operations": [
+        {
+          "name": "add-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 2,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 1659,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1854,
+            "max": 1854
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                501.8819470000017,
+                506.224847999998,
+                561.9348879999961
+              ],
+              "minMs": 501.8819470000017,
+              "medianMs": 506.224847999998,
+              "p95Ms": 561.9348879999961,
+              "maxMs": 561.9348879999961
+            },
+            "preCommit": {
+              "samples": [
+                501.34615699999995,
+                505.7106189999977,
+                561.3671809999942
+              ],
+              "minMs": 501.34615699999995,
+              "medianMs": 505.7106189999977,
+              "p95Ms": 561.3671809999942,
+              "maxMs": 561.3671809999942
+            },
+            "adapterCommit": {
+              "samples": [
+                0.5184450000015204,
+                0.4967130000004545,
+                0.48758900000393623
+              ],
+              "minMs": 0.48758900000393623,
+              "medianMs": 0.4967130000004545,
+              "p95Ms": 0.5184450000015204,
+              "maxMs": 0.5184450000015204
+            },
+            "postCommit": {
+              "samples": [
+                0.01734500000020489,
+                0.017515999999886844,
+                0.0801179999980377
+              ],
+              "minMs": 0.01734500000020489,
+              "medianMs": 0.017515999999886844,
+              "p95Ms": 0.0801179999980377,
+              "maxMs": 0.0801179999980377
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "edit-one",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 344,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 514,
+            "max": 514
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                528.618475000003,
+                735.2176259999978,
+                682.0737829999998
+              ],
+              "minMs": 528.618475000003,
+              "medianMs": 682.0737829999998,
+              "p95Ms": 735.2176259999978,
+              "maxMs": 735.2176259999978
+            },
+            "preCommit": {
+              "samples": [
+                528.4193200000009,
+                734.955449000001,
+                681.787510999995
+              ],
+              "minMs": 528.4193200000009,
+              "medianMs": 681.787510999995,
+              "p95Ms": 734.955449000001,
+              "maxMs": 734.955449000001
+            },
+            "adapterCommit": {
+              "samples": [
+                0.1872369999982766,
+                0.24652400000195485,
+                0.270449000003282
+              ],
+              "minMs": 0.1872369999982766,
+              "medianMs": 0.24652400000195485,
+              "p95Ms": 0.270449000003282,
+              "maxMs": 0.270449000003282
+            },
+            "postCommit": {
+              "samples": [
+                0.01191800000378862,
+                0.015652999994927086,
+                0.01582300000154646
+              ],
+              "minMs": 0.01191800000378862,
+              "medianMs": 0.015652999994927086,
+              "p95Ms": 0.01582300000154646,
+              "maxMs": 0.01582300000154646
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "import-100",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 200,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 100,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 400,
+            "envelopeUtf8Bytes": 162650,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 166212,
+            "max": 166212
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                721.0607200000013,
+                486.46717999999964,
+                597.8811740000019
+              ],
+              "minMs": 486.46717999999964,
+              "medianMs": 597.8811740000019,
+              "p95Ms": 721.0607200000013,
+              "maxMs": 721.0607200000013
+            },
+            "preCommit": {
+              "samples": [
+                717.7863979999966,
+                483.91245999999956,
+                595.2719240000006
+              ],
+              "minMs": 483.91245999999956,
+              "medianMs": 595.2719240000006,
+              "p95Ms": 717.7863979999966,
+              "maxMs": 717.7863979999966
+            },
+            "adapterCommit": {
+              "samples": [
+                3.091231999998854,
+                2.390497000000323,
+                2.4650970000002417
+              ],
+              "minMs": 2.390497000000323,
+              "medianMs": 2.4650970000002417,
+              "p95Ms": 3.091231999998854,
+              "maxMs": 3.091231999998854
+            },
+            "postCommit": {
+              "samples": [
+                0.18309000000590459,
+                0.1642229999997653,
+                0.1441530000010971
+              ],
+              "minMs": 0.1441530000010971,
+              "medianMs": 0.1642229999997653,
+              "p95Ms": 0.18309000000590459,
+              "maxMs": 0.18309000000590459
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "delete-first-10",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 990,
+                "delete": 10
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1980,
+                "delete": 20
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 500
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 693,
+                "delete": 7
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4200,
+            "envelopeUtf8Bytes": 1507384,
+            "deleteKeyUtf8Bytes": 37769
+          },
+          "requestUtf8Bytes": {
+            "min": 1588137,
+            "max": 1588137
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                500.7550510000001,
+                721.5907860000007,
+                790.595153000002
+              ],
+              "minMs": 500.7550510000001,
+              "medianMs": 721.5907860000007,
+              "p95Ms": 790.595153000002,
+              "maxMs": 790.595153000002
+            },
+            "preCommit": {
+              "samples": [
+                471.145485999994,
+                651.4851049999997,
+                734.9659700000047
+              ],
+              "minMs": 471.145485999994,
+              "medianMs": 651.4851049999997,
+              "p95Ms": 734.9659700000047,
+              "maxMs": 734.9659700000047
+            },
+            "adapterCommit": {
+              "samples": [
+                28.705111000002944,
+                68.83718000000226,
+                54.53051199999754
+              ],
+              "minMs": 28.705111000002944,
+              "medianMs": 54.53051199999754,
+              "p95Ms": 68.83718000000226,
+              "maxMs": 68.83718000000226
+            },
+            "postCommit": {
+              "samples": [
+                0.9044540000031702,
+                1.2685009999986505,
+                1.0986709999997402
+              ],
+              "minMs": 0.9044540000031702,
+              "medianMs": 1.0986709999997402,
+              "p95Ms": 1.2685009999986505,
+              "maxMs": 1.2685009999986505
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-cold-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 895,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1225,
+            "max": 1225
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                36.67437000000791,
+                45.08356100000674,
+                27.14707300000009
+              ],
+              "minMs": 27.14707300000009,
+              "medianMs": 36.67437000000791,
+              "p95Ms": 45.08356100000674,
+              "maxMs": 45.08356100000674
+            },
+            "preCommit": {
+              "samples": [
+                23.046042000001762,
+                31.0770909999992,
+                19.436888000011095
+              ],
+              "minMs": 19.436888000011095,
+              "medianMs": 23.046042000001762,
+              "p95Ms": 31.0770909999992,
+              "maxMs": 31.0770909999992
+            },
+            "adapterCommit": {
+              "samples": [
+                13.60563400000683,
+                13.898381000006339,
+                7.669575999985682
+              ],
+              "minMs": 7.669575999985682,
+              "medianMs": 13.60563400000683,
+              "p95Ms": 13.898381000006339,
+              "maxMs": 13.898381000006339
+            },
+            "postCommit": {
+              "samples": [
+                0.022693999999319203,
+                0.10808900000120047,
+                0.04060900000331458
+              ],
+              "minMs": 0.022693999999319203,
+              "medianMs": 0.04060900000331458,
+              "p95Ms": 0.10808900000120047,
+              "maxMs": 0.10808900000120047
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-warm-day",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 817,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1139,
+            "max": 1139
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                6.753125999995973,
+                9.876541999998153,
+                6.962169000005815
+              ],
+              "minMs": 6.753125999995973,
+              "medianMs": 6.962169000005815,
+              "p95Ms": 9.876541999998153,
+              "maxMs": 9.876541999998153
+            },
+            "preCommit": {
+              "samples": [
+                0.3704769999894779,
+                2.4316499999986263,
+                0.402604999995674
+              ],
+              "minMs": 0.3704769999894779,
+              "medianMs": 0.402604999995674,
+              "p95Ms": 2.4316499999986263,
+              "maxMs": 2.4316499999986263
+            },
+            "adapterCommit": {
+              "samples": [
+                6.3629000000073574,
+                7.422479000000749,
+                6.542008000003989
+              ],
+              "minMs": 6.3629000000073574,
+              "medianMs": 6.542008000003989,
+              "p95Ms": 7.422479000000749,
+              "maxMs": 7.422479000000749
+            },
+            "postCommit": {
+              "samples": [
+                0.019748999999137595,
+                0.022412999998778105,
+                0.017556000006152317
+              ],
+              "minMs": 0.017556000006152317,
+              "medianMs": 0.019748999999137595,
+              "p95Ms": 0.022412999998778105,
+              "maxMs": 0.022412999998778105
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "rate-prepared-commit",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 1,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              }
+            },
+            "domainMutations": 4,
+            "envelopeUtf8Bytes": 895,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1225,
+            "max": 1225
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                6.833652999994229,
+                6.411219000001438,
+                6.528111999999965
+              ],
+              "minMs": 6.411219000001438,
+              "medianMs": 6.528111999999965,
+              "p95Ms": 6.833652999994229,
+              "maxMs": 6.833652999994229
+            },
+            "preCommit": {
+              "samples": [
+                0.003935999993700534,
+                0.003284999998868443,
+                0.0037660000089090317
+              ],
+              "minMs": 0.003284999998868443,
+              "medianMs": 0.0037660000089090317,
+              "p95Ms": 0.003935999993700534,
+              "maxMs": 0.003935999993700534
+            },
+            "adapterCommit": {
+              "samples": [
+                6.827233000003616,
+                6.405020000005607,
+                6.5219729999953415
+              ],
+              "minMs": 6.405020000005607,
+              "medianMs": 6.5219729999953415,
+              "p95Ms": 6.827233000003616,
+              "maxMs": 6.827233000003616
+            },
+            "postCommit": {
+              "samples": [
+                0.0024839999969117343,
+                0.002913999996962957,
+                0.0023729999957140535
+              ],
+              "minMs": 0.0023729999957140535,
+              "medianMs": 0.0024839999969117343,
+              "p95Ms": 0.002913999996962957,
+              "maxMs": 0.002913999996962957
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "undo",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 1
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 3,
+            "envelopeUtf8Bytes": 634,
+            "deleteKeyUtf8Bytes": 47
+          },
+          "requestUtf8Bytes": {
+            "min": 880,
+            "max": 880
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                15.583840999999666,
+                6.70057000000088,
+                6.972930999996606
+              ],
+              "minMs": 6.70057000000088,
+              "medianMs": 6.972930999996606,
+              "p95Ms": 15.583840999999666,
+              "maxMs": 15.583840999999666
+            },
+            "preCommit": {
+              "samples": [
+                0.239664000007906,
+                0.3275639999919804,
+                0.5855639999936102
+              ],
+              "minMs": 0.239664000007906,
+              "medianMs": 0.3275639999919804,
+              "p95Ms": 0.5855639999936102,
+              "maxMs": 0.5855639999936102
+            },
+            "adapterCommit": {
+              "samples": [
+                15.318658999996842,
+                6.357784000007086,
+                6.372475000011036
+              ],
+              "minMs": 6.357784000007086,
+              "medianMs": 6.372475000011036,
+              "p95Ms": 15.318658999996842,
+              "maxMs": 15.318658999996842
+            },
+            "postCommit": {
+              "samples": [
+                0.025517999994917773,
+                0.015222000001813285,
+                0.014891999991959892
+              ],
+              "minMs": 0.014891999991959892,
+              "medianMs": 0.015222000001813285,
+              "p95Ms": 0.025517999994917773,
+              "maxMs": 0.025517999994917773
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "flag",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 545,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 713,
+            "max": 713
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.4657969999971101,
+                0.35917999999946915,
+                0.45817699999315664
+              ],
+              "minMs": 0.35917999999946915,
+              "medianMs": 0.45817699999315664,
+              "p95Ms": 0.4657969999971101,
+              "maxMs": 0.4657969999971101
+            },
+            "preCommit": {
+              "samples": [
+                0.17457699999795295,
+                0.15838399999483954,
+                0.24791599999298342
+              ],
+              "minMs": 0.15838399999483954,
+              "medianMs": 0.17457699999795295,
+              "p95Ms": 0.24791599999298342,
+              "maxMs": 0.24791599999298342
+            },
+            "adapterCommit": {
+              "samples": [
+                0.28602200000023004,
+                0.19546800000534859,
+                0.2051330000103917
+              ],
+              "minMs": 0.19546800000534859,
+              "medianMs": 0.2051330000103917,
+              "p95Ms": 0.28602200000023004,
+              "maxMs": 0.28602200000023004
+            },
+            "postCommit": {
+              "samples": [
+                0.005197999998927116,
+                0.005327999999281019,
+                0.005127999989781529
+              ],
+              "minMs": 0.005127999989781529,
+              "medianMs": 0.005197999998927116,
+              "p95Ms": 0.005327999999281019,
+              "maxMs": 0.005327999999281019
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "suspend",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 545,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 713,
+            "max": 713
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.6371499999950174,
+                0.3928600000072038,
+                0.5674579999904381
+              ],
+              "minMs": 0.3928600000072038,
+              "medianMs": 0.5674579999904381,
+              "p95Ms": 0.6371499999950174,
+              "maxMs": 0.6371499999950174
+            },
+            "preCommit": {
+              "samples": [
+                0.408462999999756,
+                0.17112300000735559,
+                0.2940939999971306
+              ],
+              "minMs": 0.17112300000735559,
+              "medianMs": 0.2940939999971306,
+              "p95Ms": 0.408462999999756,
+              "maxMs": 0.408462999999756
+            },
+            "adapterCommit": {
+              "samples": [
+                0.22313899999426212,
+                0.21538799999689218,
+                0.2651110000006156
+              ],
+              "minMs": 0.21538799999689218,
+              "medianMs": 0.22313899999426212,
+              "p95Ms": 0.2651110000006156,
+              "maxMs": 0.2651110000006156
+            },
+            "postCommit": {
+              "samples": [
+                0.005548000000999309,
+                0.006349000002956018,
+                0.008252999992691912
+              ],
+              "minMs": 0.005548000000999309,
+              "medianMs": 0.006349000002956018,
+              "p95Ms": 0.008252999992691912,
+              "maxMs": 0.008252999992691912
+            }
+          },
+          "verified": true
+        },
+        {
+          "name": "stale-revision",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 0,
+            "envelopeUtf8Bytes": 0,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 530,
+            "max": 530
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.03577299999597017,
+                0.013509999989764765,
+                0.009553999989293516
+              ],
+              "minMs": 0.009553999989293516,
+              "medianMs": 0.013509999989764765,
+              "p95Ms": 0.03577299999597017,
+              "maxMs": 0.03577299999597017
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        },
+        {
+          "name": "competing-writes",
+          "metrics": {
+            "byStore": {
+              "entries": {
+                "insert": 0,
+                "replace": 1,
+                "delete": 0
+              },
+              "cards": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "reviewHistory": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folders": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "folderMemberships": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "dailyUsage": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              },
+              "settings": {
+                "insert": 0,
+                "replace": 0,
+                "delete": 0
+              }
+            },
+            "domainMutations": 1,
+            "envelopeUtf8Bytes": 345,
+            "deleteKeyUtf8Bytes": 0
+          },
+          "requestUtf8Bytes": {
+            "min": 1030,
+            "max": 1030
+          },
+          "timing": {
+            "total": {
+              "samples": [
+                0.08798000001115724,
+                0.12081799999577925,
+                0.07871600001817569
+              ],
+              "minMs": 0.07871600001817569,
+              "medianMs": 0.08798000001115724,
+              "p95Ms": 0.12081799999577925,
+              "maxMs": 0.12081799999577925
+            },
+            "preCommit": null,
+            "adapterCommit": null,
+            "postCommit": null
+          },
+          "verified": true
+        }
+      ],
+      "setupCommits": 49,
+      "measuredCommits": 33,
+      "warmupCommits": 11,
+      "verified": true
+    }
+  ]
+}

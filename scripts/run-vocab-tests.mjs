@@ -2,12 +2,18 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Vocabulary recovery and transaction verification', '/src/features/vocabulary/storage/live/tests/vocabularyRecoveryTests.ts', 'runVocabularyRecoveryTests', 59],
+  ['Scoped vocabulary hydration', '/src/features/vocabulary/storage/live/tests/vocabularyScopedHydrationTests.ts', 'runVocabularyScopedHydrationTests', 52],
+  ['Stable repository ordering', '/src/features/vocabulary/storage/live/tests/vocabularyStableOrderTests.ts', 'runVocabularyStableOrderTests', 26],
+  ['Targeted Vocabulary Library commands', '/src/features/vocabulary/storage/live/tests/vocabularyLibraryCommandTests.ts', 'runVocabularyLibraryCommandTests', 34],
+  ['IndexedDB read benchmark verification', '/src/features/vocabulary/benchmarks/vocabularyReadBenchmarkTests.ts', 'runVocabularyReadBenchmarkTests', 27],
+  ['IndexedDB transaction benchmark verification', '/src/features/vocabulary/benchmarks/vocabularyTransactionBenchmarkTests.ts', 'runVocabularyTransactionBenchmarkTests', 40],
+  ['IndexedDB capacity and encoding audit', '/src/features/vocabulary/benchmarks/vocabularyIndexedDbCapacityTests.ts', 'runVocabularyIndexedDbCapacityTests', 31],
+  ['Vocabulary recovery and transaction verification', '/src/features/vocabulary/storage/live/tests/vocabularyRecoveryTests.ts', 'runVocabularyRecoveryTests', 64],
   ['Vocabulary incremental review storage', '/src/features/vocabulary/storage/live/tests/vocabularyReviewRepositoryTests.ts', 'runVocabularyReviewRepositoryTests', 60],
   ['Vocabulary live repository integration', '/src/features/vocabulary/storage/live/tests/vocabularyRepositorySessionTests.ts', 'runVocabularyRepositorySessionTests', 40],
   ['Vocabulary legacy migration and backup', '/src/features/vocabulary/storage/migration/tests/vocabularyMigrationTests.ts', 'runVocabularyMigrationTests', 56],
   ['Compact IndexedDB history codec', '/src/shared/storage/repository/tests/reviewCodecTests.ts', 'runReviewCodecTests', 42],
-  ['Shared asynchronous repository contracts', '/src/shared/storage/repository/tests/repositoryContractTests.ts', 'runRepositoryContractTests', 62],
+  ['Shared asynchronous repository contracts', '/src/shared/storage/repository/tests/repositoryContractTests.ts', 'runRepositoryContractTests', 64],
   ['Vocabulary persistence performance audit', '/src/features/vocabulary/benchmarks/vocabularyPersistenceAuditTests.ts', 'runVocabularyPersistenceAuditTests', 20],
   ['Vocabulary storage capacity audit', '/src/features/vocabulary/benchmarks/vocabularyStorageAuditTests.ts', 'runVocabularyStorageAuditTests', 20],
   ['Vocabulary study memoization', '/src/features/vocabulary/study/tests/vocabularyStudyMemoTests.ts', 'runVocabularyStudyMemoTests', 34],

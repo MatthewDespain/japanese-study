@@ -18,7 +18,7 @@ function indexBounds<K extends RepositoryStore>(scope: RepositoryScope, query: P
   const p = scopeKey(scope)
   const filter = query.filter
   switch (filter.kind) {
-    case 'all': return prefixBounds(p)
+    case 'all': case 'byCardOrder': return prefixBounds(p)
     case 'byEntry': return prefixBounds([...p, filter.entryId])
     case 'byFolder': return prefixBounds([...p, filter.folderId])
     case 'byCard': return prefixBounds([...p, filter.cardId])
@@ -36,11 +36,17 @@ function keyFor(record: StoredRecord, paths: string[]): IDBValidKey[] {
 export async function readPage<K extends RepositoryStore>(
   scope: RepositoryScope, store: K, table: IDBObjectStore, query: PageQuery<K>, revision: RepositoryRevision
 ): Promise<{ values: StoredRecord[]; nextCursor: string | null }> {
-  const name = query.filter.kind
+  const name = query.filter.kind === 'byCardOrder' ? 'byCard' : query.filter.kind
   const source = name === 'all' ? table : table.index(name)
   const keyPaths = name === 'all' ? PRIMARY_KEY : INDEXES[store][name]
   const [lower, upper] = indexBounds(scope, query)
   const bounds = IDBKeyRange.bound(lower, upper, false, true)
+  // A malformed record with missing indexed fields must not silently vanish
+  // from the summary scan. Compare the scope counts in the same transaction.
+  if (query.filter.kind === 'byCardOrder' && query.cursor === undefined) {
+    const [primaryCount, indexCount] = await Promise.all([idbRequest(table.count(bounds)), idbRequest(source.count(bounds))])
+    if (primaryCount !== indexCount) throw new RepositoryError('corrupt', 'History index does not cover the scope')
+  }
   const signature = canonicalJson([scopeKey(scope), store, query.filter, revision])
   let range = bounds
   if (query.cursor !== undefined) {
