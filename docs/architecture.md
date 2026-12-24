@@ -1,5 +1,11 @@
 # Architecture and reusable components
 
+## Current architecture (F.7E)
+
+Vocabulary is the implemented Library, Practice and scheduled Review reference. Grammar and Kanji are future feature implementations. The live flow is `Vocab.tsx → VocabularyStorageGate → useVocabulary / useVocabularyRepository → vocabularyRepositorySession → targeted library/review commands → AsyncStudyRepository → IndexedDB`. The shared scheduler and study engines are storage-independent. The live session holds lightweight cards with explicit history summaries; full history is fetched for verified export, diagnostics and recovery. Legacy localStorage keys are retained, not the active source of study data. UI preferences remain local.
+
+See [feature development guidance](feature-development.md), [data management](data-management.md) and [F.7C acceptance](f7c7d-performance-acceptance.md). The earlier milestone descriptions below are historical and explain the evolution of the code; when they describe placeholders, localStorage writers or future stages, they do not describe the current implementation.
+
 The router mounts feature pages. A feature composes shared controls and supplies its own entry model, storage, search and sort rules, assignment policy, and actions. Shared modules can depend on other shared modules. Keep imports of feature code in the app and feature directories.
 
 ```text
@@ -21,7 +27,7 @@ src/shared/         Folder, library, import, and common UI foundations
 
 Use the [tree operations](../src/shared/folders/tree.ts), [membership lookups](../src/shared/folders/membership.ts), and [movement planning](../src/shared/folders/movement.ts) to work with folder IDs and hierarchies. `buildFolderNodes` includes the built-in USF course and lesson tree and the Custom Content root. Features can supply their own `FolderNode[]` to the explorer and picker. The supplied folder storage normalizer uses the built-in roots, so a feature with different roots should supply its own `migrate` function to `createFolderStorage`.
 
-For a new library, give each feature separate entry, folder, and expansion storage keys. Use stable entry IDs with `EntryFolderMembership` (`folderId`, `entryId`). Vocabulary uses its existing `wordId` membership field through its [folder storage adapter](../src/features/vocabulary/folders/storage/folderStorage.ts). The feature validates entry drops and commits assignments. The shared explorer handles the drag UI through the [`FolderEntryDrop` contract](../src/shared/folders/folderDrop.ts).
+For a new library, use a distinct repository scope for entry/folder records and a separate expansion preference key. The following legacy storage details describe the original Vocabulary adapter. Use stable entry IDs with `EntryFolderMembership` (`folderId`, `entryId`). Vocabulary uses its existing `wordId` membership field through its [folder storage adapter](../src/features/vocabulary/folders/storage/folderStorage.ts). The feature validates entry drops and commits assignments. The shared explorer handles the drag UI through the [`FolderEntryDrop` contract](../src/shared/folders/folderDrop.ts).
 
 ## Library layout and table
 
@@ -51,7 +57,7 @@ The feature maps rows into entries, validates fields, identifies duplicates, sup
 - [`Vocab.tsx`](../src/features/vocabulary/Vocab.tsx) owns route-level tabs and study counts. [`useVocabulary`](../src/features/vocabulary/hooks/useVocabulary.ts) manages entries, cards, and their persistence.
 - [`VocabLibrary`](../src/features/vocabulary/library/components/VocabLibrary.tsx) composes the folder pane, toolbar, results, and dialogs. [`useVocabularyLibraryView`](../src/features/vocabulary/library/hooks/useVocabularyLibraryView.ts) assembles folder filtering, search, sort, selection, and pagination. The [column definitions](../src/features/vocabulary/library/components/vocabularyColumns.tsx) provide Vocabulary-specific rendering and comparison.
 - The [Vocabulary library hooks](../src/features/vocabulary/library/hooks) handle entry dialogs, context menus, entry drops, and bulk deletion. [Folder utilities](../src/features/vocabulary/folders/utils) own the Vocabulary assignment and bulk-move policies. [Import utilities](../src/features/vocabulary/import/utils) own Vocabulary field handling and batch writes.
-- [Spaced repetition](../src/features/vocabulary/flashcards/spacedRepetition.ts) is Vocabulary-owned. Flashcards and Review currently display counts. Shared study sessions and feature-specific Grammar and Kanji libraries are future work.
+- [Shared scheduling](../src/shared/study/scheduling) owns the SM-2 variant, registry and eligibility rules. Vocabulary adapts its independent recall cards using [study adapters](../src/features/vocabulary/study). Practice and Review are fully integrated in Vocabulary.
 
 ## Styles and verification
 

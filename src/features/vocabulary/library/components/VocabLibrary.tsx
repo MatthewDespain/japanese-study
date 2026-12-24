@@ -19,6 +19,7 @@ import VocabImportDialog from '../../import/components/VocabImportDialog'
 import VocabularyContextMenu from './VocabularyContextMenu'
 import VocabularyFolderStorageStatus from './VocabularyFolderStorageStatus'
 import { useFolders } from '../../folders/hooks/useFolders'
+import type { VocabularyFolderView } from '../../folders/hooks/useVocabularyFolderView'
 import { useVocabularyBulkDeletion } from '../hooks/useVocabularyBulkDeletion'
 import { useVocabularyContextMenu } from '../hooks/useVocabularyContextMenu'
 import { useVocabularyEntryDialogs } from '../hooks/useVocabularyEntryDialogs'
@@ -30,6 +31,7 @@ import type { BulkDeletionOperations } from '../../types/bulkVocabularyDeletion'
 import type { VocabularyEntryWrites } from '../utils/saveVocabularyEntry'
 
 interface VocabLibraryProps extends CardManagementActions {
+  folderView: VocabularyFolderView
   words: VocabularyWord[]
   cards: VocabularyCard[]
   getCurrentVocabularySnapshot: () => { words: readonly VocabularyWord[]; cards: readonly VocabularyCard[] }
@@ -45,7 +47,7 @@ interface VocabLibraryProps extends CardManagementActions {
 }
 
 export default function VocabLibrary({
-  words, cards, getCurrentVocabularySnapshot, getCurrentWords, onDeleteWords, onAdd, onAddWords, onUpdate,
+  folderView, words, cards, getCurrentVocabularySnapshot, getCurrentWords, onDeleteWords, onAdd, onAddWords, onUpdate,
   onUpdateAcademicAssignments, canRepairMemberships, bulkManagementBlocked, onBulkManagementBlocked, onFlag, onSuspend, onReset
 }: VocabLibraryProps) {
   const [progressId, setProgressId] = useState<string | null>(null)
@@ -53,7 +55,7 @@ export default function VocabLibrary({
   const [rowHeight, setRowHeight] = useState(72)
   const [notice, publishNotice] = useFolderNotice()
   const folders = useFolders()
-  const view = useVocabularyLibraryView(words, cards, folders)
+  const view = useVocabularyLibraryView(words, cards, folders, folderView.selection)
   const canManage = canRepairMemberships && !folders.error && !bulkManagementBlocked
   const context = useVocabularyContextMenu(view.selection)
   const entryDialogs = useVocabularyEntryDialogs({
@@ -142,6 +144,7 @@ export default function VocabLibrary({
           <VocabularyFolderPane
             folders={folders}
             selection={view.folderSelection}
+            expansionStorage={folderView.expansionStorage}
             entryDrop={drag.entryDrop}
             folderDragEnabled={canManage && drag.count === 0 && !dialogOpen}
             onNotice={publishNotice}

@@ -14,9 +14,7 @@ import SpacedRepetitionInfoDialog from '../../../../shared/study/components/Spac
 import { useReviewQueue } from '../../../../shared/study/hooks/useReviewQueue'
 import { useStudyKeyboard } from '../../../../shared/study/hooks/useStudyKeyboard'
 import { useStudyFullscreen } from '../../../../shared/study/hooks/useStudyFullscreen'
-import { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
-import { createFolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
-import { ROOT_FOLDER_IDS } from '../../../../shared/folders/types'
+import type { VocabularyFolderView } from '../../folders/hooks/useVocabularyFolderView'
 import { getVocabularyStudyLocation } from '../adapters/vocabularyStudyLocation'
 import { useFolders } from '../../folders/hooks/useFolders'
 import type { VocabularyData } from '../../types/vocab'
@@ -38,9 +36,9 @@ const emptyCards: readonly VocabularyCard[] = []
 const emptyIds: string[] = []
 const preferences = normalizeVocabularyReviewPreferences(null)
 
-const expansionStorage = createFolderExpansionStorage({ key: 'japanese-study-vocabulary-review-expansion-v1', defaultIds: ROOT_FOLDER_IDS })
 
 interface Props extends CardManagementActions {
+  folderView: VocabularyFolderView
   data: VocabularyData
   storageBlocked: boolean
   managementBlocked: boolean
@@ -50,9 +48,9 @@ interface Props extends CardManagementActions {
   undoReview: () => boolean | Promise<boolean>
   clearReviewUndo: () => void
 }
-export default function VocabularyReview({ data, storageBlocked, managementBlocked, onFlag, onSuspend, onReset, onUpdate, previewReview, reviewCard, undoReview, clearReviewUndo }: Props) {
+export default function VocabularyReview({ folderView, data, storageBlocked, managementBlocked, onFlag, onSuspend, onReset, onUpdate, previewReview, reviewCard, undoReview, clearReviewUndo }: Props) {
   const folders = useFolders()
-  const selection = useFolderSelection(folders.nodes)
+  const { selection, expansionStorage } = folderView
   const [memo] = useState(createVocabularyStudyMemo)
   const wordsById = useMemo(() => {
     const map = new Map<string, VocabularyData['words'][number]>()

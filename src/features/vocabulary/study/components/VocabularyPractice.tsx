@@ -24,9 +24,7 @@ import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
 import { useStudyPreferences } from '../../../../shared/study/hooks/useStudyPreferences'
 import { useStudyKeyboard } from '../../../../shared/study/hooks/useStudyKeyboard'
 import { useStudyFullscreen } from '../../../../shared/study/hooks/useStudyFullscreen'
-import { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
-import { createFolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
-import { ROOT_FOLDER_IDS } from '../../../../shared/folders/types'
+import type { VocabularyFolderView } from '../../folders/hooks/useVocabularyFolderView'
 import VocabularyStudyFace from './VocabularyStudyFace'
 import FuriganaText from '../../../../shared/japanese/FuriganaText'
 import { getVocabularyStudyLocation } from '../adapters/vocabularyStudyLocation'
@@ -35,8 +33,7 @@ import type { VocabularyWord, VocabularyCard } from '../../types/vocab'
 import { createVocabularyStudyMemo } from '../adapters/vocabularyStudyMemo'
 import { directions, normalizeVocabularyPreferences, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
 
-const expansionStorage = createFolderExpansionStorage({ key: 'japanese-study-vocabulary-practice-expansion-v1', defaultIds: ROOT_FOLDER_IDS })
-export default function VocabularyPractice({ words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
+export default function VocabularyPractice({ folderView, words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { folderView: VocabularyFolderView; words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
   const folders = useFolders()
   const [editId, setEditId] = useState<string | null>(null)
   const [progressId, setProgressId] = useState<string | null>(null)
@@ -44,7 +41,7 @@ export default function VocabularyPractice({ words, cards, onFlag, onSuspend, on
   const [actionError, setActionError] = useState('')
   const editingWord = words.find(word => word.id === editId)
   const progressWord = words.find(word => word.id === progressId)
-  const selection = useFolderSelection(folders.nodes)
+  const { selection, expansionStorage } = folderView
   const { preferences, update, storageError } = useStudyPreferences('japanese-study-vocabulary-practice-settings-v1', normalizeVocabularyPreferences)
   const fullscreen = useStudyFullscreen()
   const wordsById = useMemo(() => new Map(words.map(word => [word.id,word])), [words])

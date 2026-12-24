@@ -1,4 +1,6 @@
-# Existing Vocabulary data
+# Existing Vocabulary data — legacy localStorage only
+
+> **Current installations:** after IndexedDB activation, use [current data management](data-management.md). The legacy procedures below apply only to pre-activation localStorage data. Never use them to restore or overwrite retained keys at an activated origin; they do not back up current IndexedDB data.
 
 ## Upgrade in place
 

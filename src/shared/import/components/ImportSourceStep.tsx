@@ -257,9 +257,10 @@ export default function ImportSourceStep({
         rows={9}
         disabled={loading}
         spellCheck={false}
+        aria-describedby={textId + '-hint'}
         onKeyDown={event => {
           // Keep Shift+Tab available to leave the field using the keyboard.
-          if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing) return
+          if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
           event.preventDefault()
           const field = event.currentTarget
           field.setRangeText('\t', field.selectionStart, field.selectionEnd, 'end')
@@ -275,7 +276,7 @@ export default function ImportSourceStep({
 
       <div className="import-source-hint">
 
-        <span>
+        <span id={textId + '-hint'}>
           {hint} Press Tab to insert a column separator; Shift+Tab moves focus out.
         </span>
 

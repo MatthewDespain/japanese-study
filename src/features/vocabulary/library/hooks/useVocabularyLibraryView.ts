@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
+import type { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import { useLibraryPagination } from '../../../../shared/library/useLibraryPagination'
 import { useRowSelection } from '../../../../shared/library/useRowSelection'
 import { sortLibraryEntries } from '../../../../shared/library/view'
@@ -16,12 +16,11 @@ import { filterVocabularyWords } from '../utils/filterVocabularyWords'
 
 type ViewFolders = Pick<ReturnType<typeof useFolders>, 'nodes' | 'memberships'>
 
-export function useVocabularyLibraryView(words: VocabularyWord[], cards: VocabularyCard[], folders: ViewFolders) {
+export function useVocabularyLibraryView(words: VocabularyWord[], cards: VocabularyCard[], folders: ViewFolders, folderSelection: ReturnType<typeof useFolderSelection>) {
   const [flaggedOnly, setFlaggedOnly] = useState(false)
   const [search, setSearch] = useState('')
   const [partFilter, setPartFilter] = useState<PartOfSpeech[]>([])
   const [sort, setSort] = useState<LibrarySort<VocabularySortField>>({ field: 'createdAt', direction: 'desc' })
-  const folderSelection = useFolderSelection(folders.nodes)
   const { nodes, memberships } = folders
   const { selectedIds } = folderSelection
   const selectedWordIds = useMemo(() => new Set(getSelectedFolderWords(selectedIds, nodes, words, memberships).map(word => word.id)), [selectedIds, nodes, words, memberships])

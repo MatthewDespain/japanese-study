@@ -3,6 +3,7 @@ import { utils, write } from 'xlsx'
 import { createHeaderLookup, readMappedField, suggestHeaderMapping, validateImportMapping } from '../columnMapping'
 import ImportMappingStep from '../components/ImportMappingStep'
 import ImportPreviewStep from '../components/ImportPreviewStep'
+import ImportSourceStep from '../components/ImportSourceStep'
 import ImportStepper from '../components/ImportStepper'
 import { parseImportDocument } from '../delimitedText'
 import { MAX_IMPORT_FILE_BYTES } from '../limits'
@@ -95,6 +96,10 @@ export async function runImportFoundationTests() {
     <ImportStepper steps={['Source', 'Mapping', 'Preview', 'Folders']} currentStep={2} completed={false} disabled={false} onStep={() => {}} />
   )
   check('The stepper exposes progress and the current step', stepperMarkup.includes('aria-label="Import progress"') && stepperMarkup.includes('aria-current="step"'))
+
+  const sourceMarkup = renderToStaticMarkup(<ImportSourceStep text="" options={{}} title="Source" description="Data" label="Vocabulary data" inputId="fixture-data" onTextChange={() => {}} onOptionsChange={() => {}} onLoadingChange={() => {}} />)
+  check('Tab insertion is unconditional, with instructions and no mode checkbox', !sourceMarkup.includes('Tab inserts separators') && !sourceMarkup.includes('type="checkbox"') && sourceMarkup.includes('Press Tab to insert a column separator; Shift+Tab moves focus out.'))
+  check('Import source text field references its keyboard instructions', sourceMarkup.includes('aria-describedby="fixture-data-hint"') && sourceMarkup.includes('id="fixture-data-hint"'))
 
   const textFile = await readImportFile(new File(['山\tサン'], 'kanji.TSV'))
   check('Text files use strict UTF-8 and let the upload auto-detect formatting',

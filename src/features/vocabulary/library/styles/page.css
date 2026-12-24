@@ -131,3 +131,9 @@
 @media (max-width: 460px) {
   .vocab-page-heading .compact-stats-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Keep all three tab controls reachable at the minimum supported width. */
+@media (max-width: 420px) {
+  .vocab-tabs { flex-wrap: wrap; gap: 6px; }
+  .vocab-tab { flex: 1 1 auto; }
+}

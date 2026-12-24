@@ -40,6 +40,22 @@ export function createFolderExpansionStorage({
   }
 }
 
+/** Keep one expansion preference alive across mutually exclusive panels.
+ * A failed persistent save still preserves the latest in-memory state. */
+export function createSessionFolderExpansionStorage(storage: FolderExpansionStorage): FolderExpansionStorage {
+  let current: string[] | undefined
+  return {
+    load() {
+      if (current === undefined) current = [...storage.load()]
+      return [...current]
+    },
+    save(ids) {
+      current = [...ids]
+      storage.save([...current])
+    }
+  }
+}
+
 export function useFolderExpansion(storage: FolderExpansionStorage) {
 
   const [expandedIds, setExpandedIds] =

@@ -5,7 +5,7 @@ import type { FolderEntryDrop } from '../../../../shared/folders/folderDrop'
 import type { FolderNotice } from '../../../../shared/folders/useFolderNotice'
 import type { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import type { useFolders } from '../../folders/hooks/useFolders'
-import { vocabularyExpansionStorage } from '../../folders/storage/folderExpansionStorage'
+import type { FolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
 
 type ExplorerFolders = Pick<ReturnType<typeof useFolders>,
   'nodes' | 'memberships' | 'moveFolders' | 'deleteFolders' | 'createFolder' | 'renameFolder'>
@@ -13,13 +13,14 @@ type ExplorerFolders = Pick<ReturnType<typeof useFolders>,
 interface Props {
   folders: ExplorerFolders
   selection: ReturnType<typeof useFolderSelection>
+  expansionStorage: FolderExpansionStorage
   entryDrop: FolderEntryDrop
   folderDragEnabled: boolean
   onNotice: (notice: FolderNotice | null) => void
   onFilterChange: () => void
 }
 
-export default function VocabularyFolderPane({ folders, selection, entryDrop, folderDragEnabled, onNotice, onFilterChange }: Props) {
+export default function VocabularyFolderPane({ folders, selection, expansionStorage, entryDrop, folderDragEnabled, onNotice, onFilterChange }: Props) {
   const { session } = useVocabularyRepository()
   return (
     <div className="folder-selection-panel">
@@ -29,7 +30,7 @@ export default function VocabularyFolderPane({ folders, selection, entryDrop, fo
         onDeleteFolders={ids => saveVocabularyCommand(session, () => folders.deleteFolders(ids))}
         onFolderMessage={onNotice}
         folderDragEnabled={folderDragEnabled}
-        expansionStorage={vocabularyExpansionStorage}
+        expansionStorage={expansionStorage}
         label="Vocabulary folders"
         createFolderDescription="Create a folder to organize your vocabulary."
         deleteFolderDescription="Selected folders, their subfolders, and associated folder assignments will be permanently deleted. Vocabulary, flashcards, review history, and unselected folders outside these subtrees will remain."

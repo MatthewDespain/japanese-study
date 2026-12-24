@@ -12,6 +12,7 @@ import {
 
 import VocabularyStorageGate from './storage/live/VocabularyStorageGate'
 import { useVocabulary } from './hooks/useVocabulary'
+import { useVocabularyFolderView } from './folders/hooks/useVocabularyFolderView'
 
 import PageHeader from '../../shared/components/PageHeader'
 
@@ -118,6 +119,7 @@ function VocabularyContent() {
     deleteWords
 
   } = useVocabulary()
+  const folderView = useVocabularyFolderView()
 
 
   // ========================================
@@ -300,6 +302,7 @@ function VocabularyContent() {
       {activeTab === 'library' && (
 
         <VocabLibrary
+          folderView={folderView}
 
           words={words}
           cards={cards}
@@ -330,7 +333,7 @@ function VocabularyContent() {
 
       {activeTab === 'practice' && (
 
-        <VocabularyPractice words={words} cards={cards} onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} storageBlocked={reviewStorageBlocked || bulkManagementBlocked} />
+        <VocabularyPractice folderView={folderView} words={words} cards={cards} onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} storageBlocked={reviewStorageBlocked || bulkManagementBlocked} />
 
       )}
 
@@ -341,7 +344,7 @@ function VocabularyContent() {
 
       {activeTab === 'review' && (
 
-        <VocabularyReview onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} managementBlocked={bulkManagementBlocked} data={reviewData} storageBlocked={reviewStorageBlocked} previewReview={previewReview} reviewCard={reviewCard} undoReview={undoReview} clearReviewUndo={clearReviewUndo} />
+        <VocabularyReview folderView={folderView} onFlag={setCardFlag} onSuspend={setCardSuspended} onReset={resetCardProgress} onUpdate={updateWord} managementBlocked={bulkManagementBlocked} data={reviewData} storageBlocked={reviewStorageBlocked} previewReview={previewReview} reviewCard={reviewCard} undoReview={undoReview} clearReviewUndo={clearReviewUndo} />
 
       )}
 

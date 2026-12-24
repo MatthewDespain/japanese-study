@@ -2,7 +2,7 @@ import { getEntriesInFolders, getMembershipFolderIds } from '../../../../shared/
 import { createFolderStorage, normalizeFolderData } from '../../../../shared/folders/storage'
 import { CUSTOM_CONTENT_FOLDER_ID, ROOT_FOLDER_IDS } from '../../../../shared/folders/types'
 import type { FolderData, EntryFolderMembership } from '../../../../shared/folders/types'
-import { createFolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
+import { createFolderExpansionStorage, createSessionFolderExpansionStorage } from '../../../../shared/folders/useFolderExpansion'
 import { vocabularyExpansionStorage } from '../storage/folderExpansionStorage'
 import { loadFolders, saveFolders } from '../storage/folderStorage'
 
@@ -101,6 +101,19 @@ export function runSharedFolderStorageTests() {
     grammarExpansion.save([legacyFolder.id])
     check('Library expansion storage is independent', grammarExpansion.load().join() === legacyFolder.id &&
       kanjiExpansion.load().join() === ROOT_FOLDER_IDS.join() && vocabularyExpansionStorage.load().length === 0)
+    const session = createSessionFolderExpansionStorage(vocabularyExpansionStorage)
+    check('Shared tab expansion starts with the existing Library preference, including collapsed-all', session.load().length === 0)
+    session.save([legacyFolder.id])
+    check('A remounted tab reads the most recent shared expansion and saves to the existing key',
+      session.load().join() === legacyFolder.id && values.get(currentExpansionKey) === JSON.stringify([legacyFolder.id]))
+    session.load().push('external-mutation')
+    check('The expansion snapshot cannot be mutated by a consumer', session.load().join() === legacyFolder.id)
+    session.save([])
+    check('Collapse all persists across tab remounts and fresh sessions',
+      session.load().length === 0 && createSessionFolderExpansionStorage(vocabularyExpansionStorage).load().length === 0)
+    const blocked = createSessionFolderExpansionStorage({ load: () => [...ROOT_FOLDER_IDS], save: () => { throw new Error('Quota') } })
+    try { blocked.save([legacyFolder.id]) } catch { /* useFolderExpansion catches persistent save failures */ }
+    check('Expansion survives tab remount even if preference persistence fails', blocked.load().join() === legacyFolder.id)
     values.set(currentExpansionKey, '{invalid')
     check('Invalid current expansion falls back to the original roots', vocabularyExpansionStorage.load().join() === ROOT_FOLDER_IDS.join())
   } finally {

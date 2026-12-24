@@ -8,6 +8,7 @@ import ShowAnswerButton from '../components/ShowAnswerButton'
 import SpacedRepetitionInfoDialog from '../components/SpacedRepetitionInfoDialog'
 import StudyWindow from '../components/StudyWindow'
 import ModalDialog from '../../components/ModalDialog'
+import { blocksStudyKey } from '../hooks/useStudyKeyboard'
 import { useStudySession } from '../hooks/useStudySession'
 
 export function runStudyUiTests() {
@@ -43,6 +44,15 @@ export function runStudyUiTests() {
   check('Flag and Edit appear in order with accessible state', managed.includes('aria-pressed="true"') && managed.indexOf('Remove flashcard flag') < managed.indexOf('Edit vocabulary'))
   check('Action order is flag, edit, progress', managed.indexOf('Edit vocabulary') < managed.indexOf('Study progress'))
   check('Both action faces rotate with card and hidden face is inert', managed.includes('study-card-action-rotor') && managed.includes('study-card-action-back') && managed.includes('inert=""'))
+  const frontId = managed.match(/id="([^"]+-front)"/)?.[1]
+  const backId = managed.match(/id="([^"]+-back)"/)?.[1]
+  check('Toggle name references the visible prompt face instead of a generic action', !!frontId && managed.includes('aria-labelledby="' + frontId + '"') && !managed.includes('aria-labelledby="' + backId + '"'))
+  const revealedCard = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed onToggle={noop} />)
+  const revealedId = revealedCard.match(/id="([^"]+-back)"/)?.[1]
+  check('Revealed toggle names the answer, and its action is separately described', !!revealedId && revealedCard.includes('aria-labelledby="' + revealedId + '"') && revealedCard.includes('aria-describedby=') && revealedCard.includes('hidden="">Show question'))
+  const key = { defaultPrevented: false, repeat: false, isComposing: false, keyCode: 0 }
+  check('Open modal blocks global study actions even with body focus', blocksStudyKey(key, true) && !blocksStudyKey(key, false))
+  check('Repeated, consumed or IME keys cannot trigger study actions', [{ ...key, repeat: true }, { ...key, defaultPrevented: true }, { ...key, isComposing: true }, { ...key, keyCode: 229 }].every(event => blocksStudyKey(event, false)))
   const generic = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed={false} actions={{ flagged: false, onFlag: noop, onEdit: noop, onProgress: noop }} />)
   check('Shared card actions default to an entry-neutral label', generic.includes('aria-label="Edit entry"') && !generic.includes('Edit vocabulary'))
   const kanji = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed={false} actions={{ editLabel: 'Edit kanji', flagged: false, onFlag: noop, onEdit: noop, onProgress: noop }} />)
@@ -63,6 +73,9 @@ export function runStudyUiTests() {
   const mcq = renderToStaticMarkup(<MultipleChoiceCard question={{ correctId: 'a', choices: [{ id: 'a', label: 'A', keys: ['a'] }, { id: 'b', label: 'B', keys: ['b'] }] }} prompt="Prompt" selected={null} onSelect={noop} actions={{ editLabel: 'Edit vocabulary', flagged: true, onFlag: noop, onEdit: noop, onProgress: noop }} />)
   check('MCQ exposes independent flag and edit actions', mcq.includes('Remove flashcard flag') && mcq.includes('Edit vocabulary') && mcq.includes('study-mcq-prompt-with-actions'))
   check('MCQ includes progress action', mcq.includes('Study progress'))
+  check('MCQ available choices expose their shortcut', mcq.includes('aria-keyshortcuts="1"') && mcq.includes('aria-keyshortcuts="2"'))
+  const resultMarkup = renderToStaticMarkup(<MultipleChoiceCard question={{ correctId: 'a', choices: [{ id: 'a', label: 'A', keys: ['a'] }, { id: 'b', label: 'B', keys: ['b'] }] }} prompt="Prompt" selected="b" onSelect={noop} />)
+  check('MCQ result status identifies correct and incorrect choices without relying on color alone', resultMarkup.includes('Correct answer</span>') && resultMarkup.includes('Your incorrect answer</span>') && !resultMarkup.includes('aria-keyshortcuts'))
   check('Typed Answer includes progress action and rotates controls when revealed', correct.includes('Study progress') && correct.includes('study-card-action-rotor-revealed'))
   check('Initial Practice entry animates', navigation.includes('study-enter-next'))
   check('Practice uses shared fixed-height layout', navigation.includes('study-window study-practice-window'))
