@@ -2,27 +2,16 @@ import { RepositoryError } from '../../../../shared/storage/repository/contracts
 import type { AsyncStudyRepository, MultiScopeStudyRepository, RepositoryRevision, RepositoryScope, RepositoryStore, RepositoryReadQuery, RepositoryReadResult, RepositoryCommit, RepositoryReceipt } from '../../../../shared/storage/repository/contracts'
 import { validateRepositoryCommit } from '../../../../shared/storage/repository/validation'
 import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
+import { readSharedFolderAuthority, sharedFolderScope } from '../../../../shared/folders/repository/sharedFolderAuthority'
 import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
 import { VOCABULARY_SCOPE } from './vocabularyRepositorySession'
 
 type Records = VocabularyRepositoryRecords
 type Repo = MultiScopeStudyRepository<Records>
-export const SHARED_FOLDER_SCOPE: RepositoryScope = {collectionId:'local-user',feature:'folders'}
-export type SharedFolderMarker = Records['settings'] & {sharedFolderVersion:1; sourceDigest:string}
-export async function readSharedFolderAuthority(repo: AsyncStudyRepository<Records>) {
-  const page=await repo.read(SHARED_FOLDER_SCOPE,'settings',{kind:'keys',ids:['study']})
-  if (page.revision===null) {
-    if(page.records.length) throw new Error('Uninitialized shared folder scope contains settings.')
-    // Do not silently interpret orphaned records as an inactive hierarchy.
-    const folders=await repo.read(SHARED_FOLDER_SCOPE,'folders',{kind:'page',filter:{kind:'all'},limit:1},null)
-    if(folders.records.length||folders.nextCursor!==null)throw new Error('Uninitialized shared folder scope contains folders.')
-    return null
-  }
-  const marker=page.records[0] as SharedFolderMarker|undefined
-  if(!marker || marker.sharedFolderVersion!==1 || marker.reviewDaysPresent!==false || !/^[a-f0-9]{64}$/.test(marker.sourceDigest)) throw new Error('Invalid shared folder authority. Recovery required.')
-  return {marker,revision:page.revision}
-}
+export { readSharedFolderAuthority } from '../../../../shared/folders/repository/sharedFolderAuthority'
+export type { SharedFolderMarker } from '../../../../shared/folders/repository/sharedFolderAuthority'
+export const SHARED_FOLDER_SCOPE = sharedFolderScope()
 
 const encode = (v:string,f:string)=>JSON.stringify([v,f])
 function decode(revision: RepositoryRevision): [string,string] {

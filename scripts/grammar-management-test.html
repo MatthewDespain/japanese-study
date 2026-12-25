@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Grammar management tests</title><style>body{font:16px system-ui;max-width:55rem;margin:3rem auto}pre{white-space:pre-wrap}</style></head>
+<body><h1>Grammar management — native IndexedDB</h1><p>Uses an isolated disposable test database; never opens your study data.</p><h2 id="status">Running…</h2><pre id="results"></pre>
+<script type="module">
+import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
+import {runGrammarManagementTests} from '/src/features/grammar/library/tests/grammarManagementTests.ts'
+const name='japanese-study-grammar-management-test-'+crypto.randomUUID()
+let repo
+try {
+  const result=await runGrammarManagementTests(async()=>{repo=await openIndexedDbRepository({name});return repo})
+  document.querySelector('#status').textContent=result.passed===24&&result.failed===0?'ALL GRAMMAR MANAGEMENT CHECKS PASSED':'GRAMMAR MANAGEMENT CHECK FAILED'
+  document.querySelector('#results').textContent=JSON.stringify(result,null,2)
+} catch(error){document.querySelector('#status').textContent='GRAMMAR MANAGEMENT CHECK FAILED';document.querySelector('#results').textContent=String(error)}
+finally{repo?.close();indexedDB.deleteDatabase(name)}
+</script></body></html>

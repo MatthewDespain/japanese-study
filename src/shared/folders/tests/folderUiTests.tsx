@@ -26,6 +26,8 @@ export function runFolderUiTests() {
     <FolderExplorer
       nodes={nodes}
       label="Grammar folders"
+      itemCounts={new Map([['examples',2]])}
+      itemCountLabel="grammar points"
       expansionStorage={{ load: () => [CUSTOM_CONTENT_FOLDER_ID, 'grammar'], save: noop }}
       memberships={[{ folderId: 'examples' }]}
       getSelectionState={() => 'unchecked'}
@@ -39,6 +41,8 @@ export function runFolderUiTests() {
   )
   check('Explorer uses the supplied library label', explorer.includes('aria-label="Grammar folders"') && !explorer.includes('Vocabulary'))
   check('Explorer opens branches from the supplied expansion store', explorer.includes('data-folder-branch-id="examples"'))
+
+  check('Explorer count label is module-specific', explorer.includes('aria-label="2 grammar points"'))
 
   const options = {
     defaultFolderId: CUSTOM_CONTENT_FOLDER_ID,

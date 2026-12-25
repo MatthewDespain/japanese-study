@@ -70,7 +70,7 @@ export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerS
     for (const value of retained.values) if (storage.getItem(value.key) !== value.raw) throw new Error('Retained legacy data changed. Close older tabs and recover before saving.')
   }
   assertAuthority()
-  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority, sharedFolders)
+  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority, sharedFolders, hydration === 'scoped' ? readScopedVocabulary : readVocabularyRecords)
 }
 
 /** Serialize initialization across updated tabs. Old code cannot participate:
@@ -92,4 +92,16 @@ export async function openVocabularySession(activate: boolean) {
       return session
     } catch (error) { repo.close(); throw error }
   })
+}
+
+/** Non-destructive preflight for the older single-module deletion dialog.
+ * The transactional guard remains authoritative if another module races. */
+export async function assertVocabularyOnlyFolderDeletion() {
+  const repo=await openIndexedDbRepository({existingOnly:true})
+  try {
+    for(const feature of ['grammar','kanji']) {
+      const state=await repo.read({collectionId:'local-user',feature},'settings',{kind:'keys',ids:[]})
+      if(state.revision!==null)throw new Error('Use the Grammar Library to delete shared folders and review the impact on all modules.')
+    }
+  } finally {repo.close()}
 }

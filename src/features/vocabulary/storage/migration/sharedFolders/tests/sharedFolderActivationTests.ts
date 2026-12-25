@@ -67,6 +67,21 @@ export async function verifySharedFolderActivation(makeRepo:Factory=async()=>cre
   await session.run(()=>session.setFolders({...session.current().folders,folders:session.current().folders.folders.map(f=>f.id===newFolder.id?{...f,name:'Renamed',parentId:'folder-z',updatedAt:500}:f)}),Boolean)
   check('Rename and move persist stable ID',(await service.readHierarchy()).folders.some(f=>f.id===newFolder.id&&f.name==='Renamed'&&f.parentId==='folder-z'))
   check('Folder revision invalidates stale session',await rejects(()=>stale.updateCardMetadata('card-z',{type:'flag',value:false})))
+  const returning=(await initializeVocabularyAuthority(adapter,storage,false,'scoped',true))!
+  const priorView=returning.current()
+  await returning.refreshOnReturn()
+  check('Unchanged revision reuses Vocabulary snapshot',returning.current()===priorView)
+  const folderRevision=(await service.readHierarchy()).revision
+  const external=await service.prepareCreate('other-module-folder','other-module','Other module',700)
+  await repo.commit(external)
+  await returning.refreshOnReturn()
+  check('Returning to Vocabulary refreshes shared hierarchy',returning.current().folders.folders.some(f=>f.id==='other-module')&&equality(returning.current().vocabulary,priorView.vocabulary))
+  await repo.commit({scope:SHARED_FOLDER_SCOPE,expectedRevision:(await service.readHierarchy()).revision,operationId:'remove-other-module-folder',mutations:[{store:'folders',kind:'delete',id:'other-module'}]})
+  check('External hierarchy revisions advanced',folderRevision!==(await service.readHierarchy()).revision)
+  await session.refreshOnReturn()
+  await stale.refreshOnReturn()
+  check('Refresh never clears an existing recovery lock',await rejects(()=>stale.updateCardMetadata('card-z',{type:'flag',value:false})))
+
   const newWord={...session.current().vocabulary.words[0],id:'new-word',japanese:'地理',furigana:'[ち][り]',meaning:'Geography'}
   const cards=[createCard(newWord.id,'english-recall'),createCard(newWord.id,'japanese-recall')]
   await session.run(()=>{

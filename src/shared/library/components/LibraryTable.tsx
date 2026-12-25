@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { getLibraryAriaSort } from '../view'
@@ -26,6 +27,8 @@ interface LibraryTableProps<Entry, Field extends string> {
   onEntryActivate?: (entry: Entry, event: MouseEvent<HTMLTableRowElement>) => boolean
   onEntryMenu?: (row: HTMLTableRowElement, id: string, x: number, y: number) => void
   onDeleteSelection?: () => void
+  renderExpandedRow?: (entry: Entry) => ReactNode | null
+  getExpandedRowId?: (entry: Entry) => string
 }
 
 const ROW_SELECTOR = 'tbody tr[data-entry-id]'
@@ -33,7 +36,7 @@ const INTERACTIVE_SELECTOR = 'button, input, a, summary, select, textarea, [role
 
 export default function LibraryTable<Entry, Field extends string>({
   entries, columns, sort, onSort, label, minWidth, selection, getEntryId, getRowLabel,
-  getRowDragProps, onEntryActivate, onEntryMenu, onDeleteSelection
+  getRowDragProps, onEntryActivate, onEntryMenu, onDeleteSelection, renderExpandedRow, getExpandedRowId
 }: LibraryTableProps<Entry, Field>) {
   function handleKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     if (event.defaultPrevented) return
@@ -107,7 +110,9 @@ export default function LibraryTable<Entry, Field extends string>({
           {entries.map(entry => {
             const id = getEntryId(entry)
             const selected = selection.isSelected(id)
+            const expanded = renderExpandedRow?.(entry)
             return (
+              <Fragment key={id}>
               <tr
                 {...getRowDragProps?.(entry)}
                 key={id}
@@ -123,6 +128,8 @@ export default function LibraryTable<Entry, Field extends string>({
               >
                 {columns.map(column => <td key={column.id} {...column.cellProps}>{column.render(entry)}</td>)}
               </tr>
+              {expanded != null && <tr className="library-expanded-row" id={getExpandedRowId?.(entry)}><td colSpan={columns.length}>{expanded}</td></tr>}
+              </Fragment>
             )
           })}
         </tbody>

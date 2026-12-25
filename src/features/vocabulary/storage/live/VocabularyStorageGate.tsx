@@ -15,9 +15,11 @@ export default function VocabularyStorageGate({ children }: { children: ReactNod
   const [state, setState] = useState<State>({ kind: 'loading' })
   useEffect(() => {
     let active = true
-    open(false).then(session => {
+    open(false).then(async session => {
+      if (!active) return
+      await session?.refreshOnReturn()
       if (active) setState(session ? { kind: 'ready', session } : { kind: 'activation' })
-    }, error => { if (active) setState({ kind: 'error', error: String(error) }) })
+    }).catch(error => { if (active) setState({ kind: 'error', error: String(error) }) })
     return () => { active = false }
   }, [])
   async function activate() {

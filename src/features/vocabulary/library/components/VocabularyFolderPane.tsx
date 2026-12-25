@@ -27,13 +27,17 @@ export default function VocabularyFolderPane({ folders, selection, expansionStor
       <FolderExplorer
         nodes={folders.nodes}
         onMoveFolders={(ids, target) => saveVocabularyCommand(session, () => folders.moveFolders(ids, target))}
-        onDeleteFolders={ids => saveVocabularyCommand(session, () => folders.deleteFolders(ids))}
+        onDeleteFolders={async ids => {
+          const {assertVocabularyOnlyFolderDeletion}=await import('../../storage/live/vocabularyAuthority')
+          await assertVocabularyOnlyFolderDeletion()
+          return saveVocabularyCommand(session, () => folders.deleteFolders(ids))
+        }}
         onFolderMessage={onNotice}
         folderDragEnabled={folderDragEnabled}
         expansionStorage={expansionStorage}
         label="Vocabulary folders"
         createFolderDescription="Create a folder to organize your vocabulary."
-        deleteFolderDescription="Selected folders, their subfolders, and associated folder assignments will be permanently deleted. Vocabulary, flashcards, review history, and unselected folders outside these subtrees will remain."
+        deleteFolderDescription="Selected folders, their subfolders, and associated folder assignments will be permanently deleted. Vocabulary, flashcards, review history, and unselected folders outside these subtrees will remain. If Grammar or Kanji has been initialized, use Grammar to review shared deletion impact."
         entryDrop={entryDrop}
         memberships={folders.memberships}
         getSelectionState={selection.getSelectionState}

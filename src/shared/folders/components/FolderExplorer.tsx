@@ -5,7 +5,7 @@ import { planBulkFolderMove } from '../movement'
 import { useFolderMoveSelection } from '../useFolderMoveSelection'
 
 import { useRef, useState } from 'react'
-import type { DragEvent, MouseEvent, KeyboardEvent } from 'react'
+import type { DragEvent, MouseEvent, KeyboardEvent, ReactNode } from 'react'
 import { FOLDER_DRAG_TYPE } from '../folderDrop'
 import type { FolderEntryDrop } from '../folderDrop'
 
@@ -40,7 +40,9 @@ import FolderManagementDialog from './FolderManagementDialog'
 interface FolderExplorerProps {
 
   itemCounts?: ReadonlyMap<string, number>
+  itemCountLabel?: string
   readOnly?: boolean
+  renderDeleteDialog?: (ids:readonly string[], onClose:()=>void, onDeleted:()=>void)=>ReactNode
   onDeleteFolders: (ids: readonly string[]) => boolean | Promise<boolean>
   onMoveFolders?: (ids: readonly string[], targetId: string) => boolean | Promise<boolean>
   onFolderMessage?: (message: FolderNotice | null) => void
@@ -109,9 +111,11 @@ type FolderDialogState =
 export default function FolderExplorer({
   nodes,
   itemCounts,
+  itemCountLabel,
   readOnly = false,
   onMoveFolders,
   onDeleteFolders,
+  renderDeleteDialog,
   onFolderMessage,
   folderDragEnabled = false,
   entryDrop,
@@ -498,6 +502,7 @@ export default function FolderExplorer({
             <FolderNode
               node={root}
               itemCounts={itemCounts}
+              itemCountLabel={itemCountLabel}
               onFolderContextMenu={readOnly ? undefined : handleFolderContext}
               onFolderMenuKey={readOnly ? undefined : handleFolderMenuKey}
               folderDragEnabled={!readOnly && folderDragEnabled && !entryDragActive && Boolean(onMoveFolders)}
@@ -617,7 +622,7 @@ export default function FolderExplorer({
 
 
       {!readOnly && dialog?.type === 'delete' && (
-        <FolderManagementDialog
+        (renderDeleteDialog ? renderDeleteDialog(dialog.ids,closeDialog,()=>{moveSelection.clear();closeDialog()}) : <FolderManagementDialog
           key={`${dialog.type}:${dialog.ids.join(',')}`}
           selectedIds={dialog.ids}
           nodes={nodes}
@@ -625,7 +630,7 @@ export default function FolderExplorer({
           description={deleteFolderDescription}
           onDelete={saveDeletedFolders}
           onClose={closeDialog}
-        />
+        />)
       )}
 
     </aside>

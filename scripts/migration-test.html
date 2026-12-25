@@ -22,7 +22,7 @@
       const result = await runMigrationBrowserTests()
       const sharedFolders = await runNativeSharedFolderRehearsalTest()
       const activation = await runNativeSharedFolderActivationTests()
-      const success = result.passed === 7 && result.failed === 0 && sharedFolders.passed === 28 && sharedFolders.failed === 0 && activation.passed === 44 && activation.failed === 0
+      const success = result.passed === 7 && result.failed === 0 && sharedFolders.passed === 28 && sharedFolders.failed === 0 && activation.passed === 48 && activation.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL MIGRATION CHECKS PASSED' : 'MIGRATION CHECK FAILED'
       output.textContent = JSON.stringify({ legacy: result, sharedFolders, activation }, null, 2)

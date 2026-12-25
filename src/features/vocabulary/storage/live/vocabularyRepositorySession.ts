@@ -103,11 +103,13 @@ export class VocabularyRepositorySession {
   private assertAuthority: () => void
   private readonly scoped: boolean
   private readonly sharedFolders: boolean
-  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false) {
+  private readonly reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords>
+  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false, reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords> = readVocabularyRecords) {
     this.repo = repo
     this.revision = revision
     this.scoped = snapshot.vocabulary.historySummaryTimeZone !== undefined
     this.sharedFolders = sharedFolders
+    this.reloadSnapshot = reloadSnapshot
     this.cache = new VocabularyRecordCache(records, this.scoped)
     this.assertAuthority = assertAuthority
     this.view = { snapshot, pending: false, error: null }
@@ -167,6 +169,20 @@ export class VocabularyRepositorySession {
     this.revision = receipt.revision
     this.cache.apply(mutations)
     this.publish({ snapshot: next, pending: true, error: null })
+  }
+  /** Shared hierarchy mutations can occur while Vocabulary is unmounted.
+   * Refresh only on a changed revision; never clear a recovery lock. */
+  async refreshOnReturn() {
+    if (!this.sharedFolders || this.blocked) return
+    await this.write(async () => {
+      const head = await this.repo.read(VOCABULARY_SCOPE,'settings',{kind:'keys',ids:[]})
+      if(head.revision===this.revision)return
+      const loaded=await this.reloadSnapshot(this.repo)
+      this.assertAuthority()
+      this.revision=loaded.revision
+      this.cache=new VocabularyRecordCache(loaded.records,this.scoped)
+      this.publish({snapshot:loaded.snapshot,pending:true,error:null})
+    })
   }
   /** Library-only compound draft. Study changes use dedicated methods below. */
   async run<T>(action: () => T, succeeded: (result: T) => boolean): Promise<T> {

@@ -2,7 +2,10 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Shared folder live activation', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts', 'runSharedFolderActivationTests', 40],
+  ['Grammar repository and transactions', '/src/features/grammar/storage/tests/grammarRepositoryTests.ts', 'runGrammarRepositoryTests', 55],
+  ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 30],
+  ['Grammar management and shared hierarchy', '/src/features/grammar/library/tests/grammarManagementTests.ts', 'runGrammarManagementTests', 24],
+  ['Shared folder live activation', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts', 'runSharedFolderActivationTests', 44],
   ['Shared folder migration and recovery', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderMigrationTests.ts', 'runSharedFolderMigrationTests', 25],
   ['Shared folder repository', '/src/shared/folders/repository/tests/sharedFolderRepositoryTests.ts', 'runSharedFolderRepositoryTests', 62],
   ['Multi-scope repository contracts', '/src/shared/storage/repository/tests/multiScopeRepositoryTests.ts', 'runMultiScopeRepositoryTests', 46],
@@ -55,7 +58,7 @@ const suites = [
   ['Folder foundation', '/src/features/vocabulary/folders/tests/folderTests.ts', 'runFolderTests', 92],
   ['Shared folder storage and Vocabulary compatibility', '/src/features/vocabulary/folders/tests/sharedFolderStorageTests.ts', 'runSharedFolderStorageTests', 24],
   ['Vocabulary storage and flashcard preservation', '/src/features/vocabulary/storage/tests/vocabularyStorageTests.ts', 'runVocabularyStorageTests', 15],
-  ['Shared folder UI', '/src/shared/folders/tests/folderUiTests.tsx', 'runFolderUiTests', 7],
+  ['Shared folder UI', '/src/shared/folders/tests/folderUiTests.tsx', 'runFolderUiTests', 8],
   ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 24],
   ['Vocabulary library search and entry writes', '/src/features/vocabulary/library/tests/vocabularyLibraryTests.ts', 'runVocabularyLibraryTests', 12],
   ['Shared import foundation', '/src/shared/import/tests/importFoundationTests.tsx', 'runImportFoundationTests', 21],
