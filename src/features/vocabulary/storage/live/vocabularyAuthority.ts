@@ -1,3 +1,5 @@
+import { SHARED_FOLDER_DATABASE_VERSION } from '../../../../shared/storage/repository/indexeddb/schema'
+import { createSharedVocabularyRepository, readSharedFolderAuthority, validateActiveSharedFolders } from './sharedVocabularyRepository'
 import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
 import { exportVocabularyLegacyBackup, prepareVocabularyMigration } from '../migration/vocabularyMigration'
 import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
@@ -30,7 +32,7 @@ export async function verifyRetainedVocabulary(storage: Pick<Storage, 'getItem'>
   return retained
 }
 
-export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean, hydration: 'scoped' | 'full' = 'scoped') {
+export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean, hydration: 'scoped' | 'full' = 'scoped', sharedFolders = false) {
   let marker = readAuthority(storage)
   const initial = await repo.read(VOCABULARY_SCOPE, 'settings', { kind: 'keys', ids: ['study'] })
   if (!marker) {
@@ -68,7 +70,7 @@ export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerS
     for (const value of retained.values) if (storage.getItem(value.key) !== value.raw) throw new Error('Retained legacy data changed. Close older tabs and recover before saving.')
   }
   assertAuthority()
-  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority)
+  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority, sharedFolders)
 }
 
 /** Serialize initialization across updated tabs. Old code cannot participate:
@@ -78,7 +80,14 @@ export async function openVocabularySession(activate: boolean) {
   return navigator.locks.request('japanese-study-vocabulary-authority', async () => {
     const repo = await openIndexedDbRepository<VocabularyRepositoryRecords>()
     try {
-      const session = await initializeVocabularyAuthority(repo, localStorage, activate)
+      const shared = await readSharedFolderAuthority(repo)
+      if (shared && repo.databaseVersion !== SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder authority exists without the version fence.')
+      if (!shared && repo.databaseVersion === SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder activation is pending. Open the shared folder migration utility to complete activation with a fresh backup.')
+      if (shared) {
+        if (readAuthority(localStorage)?.state !== 'active') throw new Error('Shared folder authority requires active Vocabulary storage.')
+        await validateActiveSharedFolders(repo, shared)
+      }
+      const session = await initializeVocabularyAuthority(shared ? createSharedVocabularyRepository(repo) : repo, localStorage, activate, 'scoped', !!shared)
       if (!session) repo.close()
       return session
     } catch (error) { repo.close(); throw error }

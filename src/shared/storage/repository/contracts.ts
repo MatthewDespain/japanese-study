@@ -164,3 +164,39 @@ export interface AsyncStudyRepository<R extends RepositoryRecords> {
   ): Promise<RepositoryReadResult<R[K]>>
   commit(request: RepositoryCommit<R>): Promise<RepositoryReceipt>
 }
+
+/** Collection-wide receipt partition; never a readable/writable feature scope.
+ * Single-scope operation IDs and multi-scope IDs have separate namespaces. */
+export const MULTI_SCOPE_RECEIPT_FEATURE = '@repository:multi-scope'
+
+/** A participant with no mutations is a revision guard only. It is checked
+ * in the same transaction but its revision (possibly null) is not changed. */
+export interface RepositoryCommitParticipant<R extends RepositoryRecords> {
+  readonly feature: string
+  readonly expectedRevision: RepositoryRevision
+  readonly mutations: readonly RepositoryMutation<R>[]
+}
+
+/** All participants belong to ONE collection. The caller validates domain
+ * references against revision-pinned reads before submitting this plan.
+ * Participant and mutation array order are part of the replay identity. */
+export interface MultiScopeRepositoryCommit<R extends RepositoryRecords> {
+  readonly collectionId: string
+  readonly operationId: string
+  readonly participants: readonly RepositoryCommitParticipant<R>[]
+}
+
+export interface MultiScopeRepositoryReceipt {
+  readonly operationId: string
+  readonly revisions: readonly { readonly feature: string; readonly revision: RepositoryRevision }[]
+  readonly replayed: boolean
+}
+
+/** Optional extended port; existing single-scope adapters remain compatible.
+ * Atomically check every participant, apply all writes, advance mutated
+ * revisions only, persist a collection-wide receipt, then publish success.
+ * Identical replay returns the original revision vector before checking
+ * current revisions. Never treat its result as a fresh current snapshot. */
+export interface MultiScopeStudyRepository<R extends RepositoryRecords> extends AsyncStudyRepository<R> {
+  commitAcrossScopes(request: MultiScopeRepositoryCommit<R>): Promise<MultiScopeRepositoryReceipt>
+}

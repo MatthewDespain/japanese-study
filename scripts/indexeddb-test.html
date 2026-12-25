@@ -22,7 +22,7 @@
     const output = document.querySelector('#results')
     try {
       const result = await runIndexedDbBrowserTests()
-      const success = result.contract.passed === 64 && result.contract.failed === 0 && result.browser.passed === 27 && result.browser.failed === 0
+      const success = result.contract.passed === 64 && result.contract.failed === 0 && result.multiScope.passed === 46 && result.multiScope.failed === 0 && result.sharedFolders.passed === 62 && result.sharedFolders.failed === 0 && result.browser.passed === 28 && result.browser.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL INDEXEDDB CHECKS PASSED' : 'INDEXEDDB CHECK FAILED'
       output.textContent = JSON.stringify(result, null, 2)

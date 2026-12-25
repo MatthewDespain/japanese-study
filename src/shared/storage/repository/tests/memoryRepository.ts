@@ -1,6 +1,8 @@
 import { RepositoryError } from '../contracts'
-import type { AsyncStudyRepository, RepositoryCommit, RepositoryReadQuery, RepositoryReadResult, RepositoryReceipt, RepositoryRecords, RepositoryRevision, RepositoryScope, RepositoryStore } from '../contracts'
-import { validateRepositoryCommit, validateRepositoryRead } from '../validation'
+import type { MultiScopeStudyRepository, MultiScopeRepositoryCommit, MultiScopeRepositoryReceipt, RepositoryCommit, RepositoryReadQuery, RepositoryReadResult, RepositoryReceipt, RepositoryRecords, RepositoryRevision, RepositoryScope, RepositoryStore } from '../contracts'
+import { canonicalJson } from '../indexeddb/requestDigest'
+import { encodeRecord } from '../indexeddb/records'
+import { validateRepositoryCommit, validateRepositoryRead, validateMultiScopeCommit } from '../validation'
 
 type RecordValue = RepositoryRecords[RepositoryStore]
 type State = {
@@ -14,8 +16,9 @@ const compareId = (a: RecordValue, b: RecordValue) => a.id < b.id ? -1 : a.id > 
 
 /** Deliberately test-only: a synchronous, staged Map behind an async port.
  * Not a production backend, not a durability or performance simulation. */
-export function createMemoryRepository<R extends RepositoryRecords>(): AsyncStudyRepository<R> {
+export function createMemoryRepository<R extends RepositoryRecords>(): MultiScopeStudyRepository<R> {
   const states = new Map<string, State>()
+  const multiReceipts = new Map<string, { request: string; receipt: MultiScopeRepositoryReceipt }>()
   let sequence = 0
   return {
     async read<K extends RepositoryStore>(
@@ -102,6 +105,58 @@ export function createMemoryRepository<R extends RepositoryRecords>(): AsyncStud
       receipts.set(request.operationId, { request: serialized, receipt })
       states.set(key, { records, receipts, revision: receipt.revision })
       return { ...receipt }
+    },
+    async commitAcrossScopes(request: MultiScopeRepositoryCommit<R>): Promise<MultiScopeRepositoryReceipt> {
+      const serialized = canonicalJson(request)
+      const snapshot = JSON.parse(serialized) as MultiScopeRepositoryCommit<R>
+      validateMultiScopeCommit(snapshot)
+      const { collectionId, operationId, participants } = snapshot
+      const receiptKey = JSON.stringify([collectionId, operationId])
+      // Match native validation of records before accessing any committed state.
+      for (const p of participants) for (const mutation of p.mutations) {
+        if (mutation.kind !== 'delete') encodeRecord({ collectionId, feature: p.feature }, mutation.store, mutation.record)
+      }
+      const prior = multiReceipts.get(receiptKey)
+      if (prior) {
+        if (prior.request !== serialized) throw new RepositoryError('operation-id-reused', 'Different multi-scope request with same operation ID')
+        return structuredClone({ ...prior.receipt, replayed: true })
+      }
+      for (const p of participants) {
+        const current = states.get(scopeKey({ collectionId, feature: p.feature })) ?? empty()
+        if (current.revision !== p.expectedRevision) throw new RepositoryError('conflict', 'Commit revision changed')
+      }
+      // Stage all changes before publishing ANY state or receipt.
+      const staged = new Map<string, State>()
+      const revisions: { feature: string; revision: RepositoryRevision }[] = []
+      for (const p of participants) {
+        const key = scopeKey({ collectionId, feature: p.feature })
+        const previous = states.get(key) ?? empty()
+        if (!p.mutations.length) {
+          revisions.push({ feature: p.feature, revision: previous.revision })
+          continue
+        }
+        const records = new Map(previous.records)
+        const touched = new Set<RepositoryStore>()
+        for (const change of p.mutations) {
+          if (!touched.has(change.store)) {
+            records.set(change.store, new Map(records.get(change.store)))
+            touched.add(change.store)
+          }
+          const table = records.get(change.store)!
+          const id = change.kind === 'delete' ? change.id : change.record.id
+          if (change.kind === 'insert' && table.has(id)) throw new RepositoryError('already-exists', 'Record exists')
+          if (change.kind !== 'insert' && !table.has(id)) throw new RepositoryError('not-found', 'Record missing')
+          if (change.kind === 'delete') table.delete(id)
+          else table.set(id, structuredClone(change.record))
+        }
+        const revision = 'revision:' + ++sequence
+        staged.set(key, { ...previous, revision, records })
+        revisions.push({ feature: p.feature, revision })
+      }
+      for (const [key, state] of staged) states.set(key, state)
+      const receipt: MultiScopeRepositoryReceipt = { operationId, revisions, replayed: false }
+      multiReceipts.set(receiptKey, { request: serialized, receipt })
+      return structuredClone(receipt)
     }
   }
 }

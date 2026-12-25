@@ -14,14 +14,18 @@
   <p>Refresh to run again.</p>
   <script type="module">
     import { runMigrationBrowserTests } from '/src/features/vocabulary/storage/migration/tests/migrationBrowserTests.ts'
+    import { runNativeSharedFolderRehearsalTest } from '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderMigrationTests.ts'
+    import { runNativeSharedFolderActivationTests } from '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts'
     const status = document.querySelector('#status')
     const output = document.querySelector('#results')
     try {
       const result = await runMigrationBrowserTests()
-      const success = result.passed === 7 && result.failed === 0
+      const sharedFolders = await runNativeSharedFolderRehearsalTest()
+      const activation = await runNativeSharedFolderActivationTests()
+      const success = result.passed === 7 && result.failed === 0 && sharedFolders.passed === 28 && sharedFolders.failed === 0 && activation.passed === 44 && activation.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL MIGRATION CHECKS PASSED' : 'MIGRATION CHECK FAILED'
-      output.textContent = JSON.stringify(result, null, 2)
+      output.textContent = JSON.stringify({ legacy: result, sharedFolders, activation }, null, 2)
     } catch (error) {
       status.dataset.result = 'fail'
       status.textContent = 'MIGRATION CHECK FAILED'

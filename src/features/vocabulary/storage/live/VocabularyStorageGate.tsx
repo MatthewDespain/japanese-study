@@ -39,6 +39,6 @@ export default function VocabularyStorageGate({ children }: { children: ReactNod
       <button type="button" className="primary-button" onClick={activate}>Activate IndexedDB</button>
       <p><a href="/scripts/vocabulary-recovery.html" target="_blank" rel="noreferrer">Restore a saved vocabulary backup</a></p>
     </>}
-    {state.kind === 'error' && <><p className="error-notice" role="alert">{state.error}</p><p>No legacy fallback will be used. Keep your backup and reload to retry opening the database.</p><p><a href="/scripts/vocabulary-recovery.html" target="_blank" rel="noreferrer">Open Vocabulary recovery utility</a></p><button className="secondary-button" onClick={() => window.location.reload()}>Reload</button></>}
+    {state.kind === 'error' && <><p className="error-notice" role="alert">{state.error}</p><p>No legacy fallback will be used. Keep your backup and reload to retry opening the database.</p><p><a href="/scripts/vocabulary-recovery.html" target="_blank" rel="noreferrer">Open Vocabulary recovery utility</a></p><p><a href="/scripts/shared-folder-migration.html">Open shared folder activation and recovery utility</a></p><button className="secondary-button" onClick={() => window.location.reload()}>Reload</button></>}
   </section></div>
 }

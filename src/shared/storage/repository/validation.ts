@@ -1,5 +1,5 @@
-import { REPOSITORY_STORES, RepositoryError } from './contracts'
-import type { RepositoryCommit, RepositoryReadQuery, RepositoryRecords, RepositoryScope, RepositoryStore } from './contracts'
+import { REPOSITORY_STORES, RepositoryError, MULTI_SCOPE_RECEIPT_FEATURE } from './contracts'
+import type { MultiScopeRepositoryCommit, RepositoryCommit, RepositoryReadQuery, RepositoryRecords, RepositoryScope, RepositoryStore } from './contracts'
 
 export const MAX_REPOSITORY_PAGE_SIZE = 1000
 
@@ -18,6 +18,7 @@ function requireTimestamp(value: number): void {
 export function validateRepositoryScope(scope: RepositoryScope): void {
   requireId(scope.collectionId, 'collection ID')
   requireId(scope.feature, 'feature')
+  if (scope.feature === MULTI_SCOPE_RECEIPT_FEATURE) invalid('Reserved repository feature')
 }
 
 /** JSON tuple encoding avoids delimiter collisions and preserves entry/folder IDs. */
@@ -107,4 +108,32 @@ export function validateRepositoryCommit<R extends RepositoryRecords>(request: R
     if (mutation.kind !== 'delete' && mutation.store === 'folderMemberships' &&
         id !== membershipRecordId(mutation.record.entryId, mutation.record.folderId)) invalid('Invalid membership ID')
   }
+}
+
+/** Only declared participants can be written. At least one must mutate; all
+ * others are checked for dependencies without advancing their revisions. */
+export function validateMultiScopeCommit<R extends RepositoryRecords>(request: MultiScopeRepositoryCommit<R>): void {
+  const object = (value: unknown) => !!value && typeof value === 'object' && !Array.isArray(value)
+  if (!object(request)) invalid('Invalid multi-scope commit')
+  requireId(request.collectionId, 'collection ID')
+  requireId(request.operationId, 'operation ID')
+  if (!Array.isArray(request.participants) || request.participants.length < 2) invalid('At least two participants required')
+  const features = new Set<string>()
+  let writes = false
+  for (const participant of request.participants) {
+    if (!object(participant) || Object.keys(participant).some(key => !['feature','expectedRevision','mutations'].includes(key))) invalid('Invalid participant')
+    const scope = { collectionId: request.collectionId, feature: participant.feature }
+    validateRepositoryScope(scope)
+    if (features.has(participant.feature)) invalid('Duplicate participant')
+    features.add(participant.feature)
+    if (participant.expectedRevision !== null) requireId(participant.expectedRevision, 'revision')
+    if (!Array.isArray(participant.mutations)) invalid('Invalid mutations')
+    if (!participant.mutations.length) continue
+    writes = true
+    for (const mutation of participant.mutations) {
+      if (!object(mutation) || (mutation.kind !== 'delete' && !object(mutation.record))) invalid('Invalid mutation')
+    }
+    validateRepositoryCommit({ scope, operationId: request.operationId, expectedRevision: participant.expectedRevision, mutations: participant.mutations })
+  }
+  if (!writes) invalid('Multi-scope commit must mutate at least one participant')
 }

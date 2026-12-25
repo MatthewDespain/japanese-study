@@ -3,6 +3,8 @@ import type { RepositoryStore } from '../contracts'
 
 export const DATABASE_NAME = 'japanese-study-records'
 export const DATABASE_VERSION = 1
+/** Version-only fence: identical stores/indexes, but old clients request v1. */
+export const SHARED_FOLDER_DATABASE_VERSION = 2
 export const REVISION_STORE = '_revisions'
 export const RECEIPT_STORE = '_receipts'
 export const PRIMARY_KEY = ['c','f','i']
@@ -26,10 +28,10 @@ export function createSchema(db: IDBDatabase, oldVersion: number) {
   db.createObjectStore(RECEIPT_STORE, { keyPath: PRIMARY_KEY })
 }
 
-export function verifySchema(db: IDBDatabase) {
+export function verifySchema(db: IDBDatabase, upgradeTransaction?: IDBTransaction) {
   const names = [...REPOSITORY_STORES, REVISION_STORE, RECEIPT_STORE] as const
   if (db.objectStoreNames.length !== names.length || names.some(name => !db.objectStoreNames.contains(name))) throw new RepositoryError('corrupt', 'Database stores differ from expected schema')
-  const tx = db.transaction([...names], 'readonly')
+  const tx = upgradeTransaction ?? db.transaction([...names], 'readonly')
   for (const name of names) {
     const store = tx.objectStore(name)
     const expected = name === REVISION_STORE ? ['c','f'] : PRIMARY_KEY

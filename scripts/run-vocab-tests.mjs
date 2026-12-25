@@ -2,6 +2,10 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Shared folder live activation', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts', 'runSharedFolderActivationTests', 40],
+  ['Shared folder migration and recovery', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderMigrationTests.ts', 'runSharedFolderMigrationTests', 25],
+  ['Shared folder repository', '/src/shared/folders/repository/tests/sharedFolderRepositoryTests.ts', 'runSharedFolderRepositoryTests', 62],
+  ['Multi-scope repository contracts', '/src/shared/storage/repository/tests/multiScopeRepositoryTests.ts', 'runMultiScopeRepositoryTests', 46],
   ['Shared inline furigana', '/src/shared/japanese/tests/inlineFuriganaTests.tsx', 'runInlineFuriganaTests', 30],
   ['Grammar domain types and validation', '/src/features/grammar/tests/grammarDomainTests.ts', 'runGrammarDomainTests', 60],
   ['Scoped vocabulary hydration', '/src/features/vocabulary/storage/live/tests/vocabularyScopedHydrationTests.ts', 'runVocabularyScopedHydrationTests', 52],

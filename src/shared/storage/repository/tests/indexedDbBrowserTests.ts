@@ -5,6 +5,8 @@ import type { IndexedDbStudyRepository } from '../indexeddb/indexedDbRepository'
 import { canonicalJson } from '../indexeddb/requestDigest'
 import { RECEIPT_STORE } from '../indexeddb/schema'
 import { idbRequest, transact } from '../indexeddb/transactions'
+import { verifySharedFolderRepository } from '../../../folders/repository/tests/sharedFolderRepositoryTests'
+import { verifyMultiScopeRepositoryContract } from './multiScopeRepositoryTests'
 import { verifyRepositoryContract } from './repositoryContractTests'
 import type { TestRecords } from './repositoryContractTests'
 
@@ -110,6 +112,11 @@ export async function runIndexedDbBrowserTests() {
     const missingReceipt = await transact(raw, [RECEIPT_STORE], 'readonly', tx => idbRequest(tx.objectStore(RECEIPT_STORE).get([scope.collectionId, scope.feature, bad.operationId])))
     check('Failed transaction leaves no receipt', missingReceipt === undefined)
     const b = await open()
+    const multiScope = await verifyMultiScopeRepositoryContract(a,b)
+    const folderRepo = await openIndexedDbRepository({name})
+    let sharedFolders
+    try { sharedFolders = await verifySharedFolderRepository(folderRepo) }
+    finally { folderRepo.close() }
     const edit = (operationId: string): RepositoryCommit<TestRecords> => ({ scope, expectedRevision: seed.revision, operationId, mutations: [{ store: 'entries', kind: 'replace', record: { ...entry, label: operationId } }] })
     const race = await Promise.allSettled([a.commit(edit('left')), b.commit(edit('right'))])
     check('Competing native transactions on separate connections have one winner', race.filter(r => r.status === 'fulfilled').length === 1)
@@ -133,8 +140,20 @@ export async function runIndexedDbBrowserTests() {
     await transact(raw, ['reviewHistory'], 'readwrite', tx => idbRequest(tx.objectStore('reviewHistory').put({ ...saved.event, d: missingIndexKey })))
     check('Scope-wide scan detects unindexed corrupted history', await rejects(() => a.read(scope, 'reviewHistory', ordered), 'corrupt'))
 
+    // Reopen the connection and verify a durable multi-scope receipt.
+    const reopen = await open()
+    const crossPlan = { collectionId:'browser-replay', operationId:'reopen', participants:[
+      { feature:'folders', expectedRevision:null, mutations:[{store:'folders' as const,kind:'insert' as const,record:{id:'f',position:0,parentId:null,name:'Test',createdAt:0,updatedAt:0}}] },
+      { feature:'grammar', expectedRevision:null, mutations:[] }
+    ] }
+    const crossReceipt = await reopen.commitAcrossScopes(crossPlan)
+    reopen.close()
+    const again = await open()
+    const crossReplay = await again.commitAcrossScopes(crossPlan)
+    check('Multi-scope durable receipt survives reopening', crossReplay.replayed && canonicalJson(crossReplay.revisions) === canonicalJson(crossReceipt.revisions))
+    again.close()
     raw.close()
-    const upgrade = await rawOpen(name, 2)
+    const upgrade = await rawOpen(name, 3)
     rawConnections.push(upgrade)
     check('Version change closes both active adapter connections', await rejects(() => a.read(scope, 'entries', page(1)), 'unavailable') && await rejects(() => b.read(scope, 'entries', page(1)), 'unavailable'))
     upgrade.close()
@@ -143,7 +162,7 @@ export async function runIndexedDbBrowserTests() {
     rawConnections.push(malformed)
     malformed.close()
     check('Invalid physical schema rejected on open', await rejects(() => openIndexedDbRepository({ name: names[1] }), 'corrupt'))
-    return { contract, browser: { passed, failed }, failures }
+    return { contract, multiScope, sharedFolders, browser: { passed, failed }, failures }
   } finally {
     for (const repo of opened) repo.close()
     for (const db of rawConnections) db.close()

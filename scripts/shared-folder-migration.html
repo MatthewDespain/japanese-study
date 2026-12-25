@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japanese Study — Shared folder migration and activation</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1.2rem;color:#24332b;background:#faf8f3}
+section{border:1px solid #c9cec5;border-radius:10px;padding:1.2rem;margin:1rem 0;background:white}
+h1,h2{line-height:1.25}h2{font-size:1.15rem;margin-top:0}
+button{background:#285b41;color:white;border:0;padding:.65rem 1rem;border-radius:6px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}input{display:block;margin:.6rem 0 1rem;max-width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef1ec;padding:1rem;border-radius:6px} [data-result=fail]{color:#a32828}[data-result=pass]{color:#19683d}
+</style>
+</head>
+<body>
+<h1>Shared folder migration and activation</h1>
+<p>This tool exports the current IndexedDB Vocabulary records, then tests migration and recovery using only a temporary database. Export and rehearsal do not modify your live library. Activation is a separate, explicitly confirmed operation.</p>
+<section>
+<h2>1. Save an exact-record backup</h2>
+<p>Open this page on the same address and port as your normal study website. Close other study tabs and avoid editing until export finishes. Keep the downloaded JSON private; it contains your complete vocabulary and study history.</p>
+<button id="export">Download backup</button>
+</section>
+<section>
+<h2>2. Rehearse using the saved backup</h2>
+<label for="file">Select your downloaded JSON file</label>
+<input id="file" type="file" accept=".json,application/json">
+<button id="rehearse" disabled>Run rehearsal</button>
+</section>
+<section>
+<h2>3. Activate shared folders</h2>
+<p>Close all other Japanese Study tabs before continuing. Rehearse the selected backup first. Activation updates the database version to prevent older website builds from writing to the old architecture. It moves only folder records. Do not downgrade the application after activation.</p>
+<label for="confirm">Type ACTIVATE SHARED FOLDERS to confirm</label>
+<input id="confirm" type="text" autocomplete="off">
+<button id="activate" disabled>Activate shared folders</button>
+</section>
+<section>
+<h2>Recovery</h2>
+<p>Convert a selected exact-record backup into a portable backup compatible with the Vocabulary recovery utility. Keep the original JSON too. Do not restore over shared folders if other study modules are initialized.</p>
+<button id="convert" disabled>Download portable recovery backup</button>
+<p><a href="/scripts/vocabulary-backup.html">Export current Vocabulary</a> · <a href="/scripts/vocabulary-recovery.html">Vocabulary recovery utility</a> · <a href="/">Return to website</a></p>
+</section>
+<h2 id="status" role="status">Ready</h2>
+<pre id="report" aria-live="polite">No operations performed.</pre>
+<script type="module">
+import { exportActiveSharedFolderBackup, rehearseSharedFolderMigration } from '/src/features/vocabulary/storage/migration/sharedFolders/sharedFolderRehearsal.ts'
+import { activateLiveSharedFolders, convertSharedFolderBackupForRecovery, SHARED_FOLDER_CONFIRMATION } from '/src/features/vocabulary/storage/migration/sharedFolders/sharedFolderActivation.ts'
+const activateButton=document.querySelector('#activate'), convertButton=document.querySelector('#convert'), confirm=document.querySelector('#confirm')
+const exportButton=document.querySelector('#export'), runButton=document.querySelector('#rehearse'), file=document.querySelector('#file')
+const status=document.querySelector('#status'), report=document.querySelector('#report')
+let busy=false, rehearsedDigest=null
+function sync(){
+  exportButton.disabled=busy;file.disabled=busy;runButton.disabled=busy||!file.files.length
+  confirm.disabled=busy;convertButton.disabled=busy||!file.files.length
+  activateButton.disabled=busy||!rehearsedDigest||!file.files.length||confirm.value!==SHARED_FOLDER_CONFIRMATION
+}
+file.addEventListener('change',()=>{rehearsedDigest=null;sync()})
+confirm.addEventListener('input',sync)
+function saveJson(value,name){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}))
+  const link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+async function perform(label,fn){
+  if(busy)return
+  busy=true;sync();status.dataset.result='running';status.textContent=label;report.textContent='Working…'
+  try{const result=await fn();status.dataset.result='pass';status.textContent=result.message;report.textContent=JSON.stringify(result.details,null,2)}
+  catch(error){status.dataset.result='fail';status.textContent='Operation blocked';report.textContent=String(error?.message??error)}
+  finally{busy=false;sync()}
+}
+exportButton.addEventListener('click',()=>perform('Exporting backup…',async()=>{
+  const backup=await exportActiveSharedFolderBackup()
+  saveJson(backup,'JapaneseStudy-SharedFolderBackup-'+new Date(backup.createdAt).toISOString().replaceAll(':','-')+'.json')
+  return {message:'Backup download requested',details:{sourceRevision:backup.sourceRevision,sha256:backup.sha256,counts:Object.fromEntries(Object.entries(backup.records).map(([key,rows])=>[key,rows.length]))}}
+}))
+runButton.addEventListener('click',()=>perform('Rehearsing migration and recovery…',async()=>{
+  rehearsedDigest=null
+  const backup=JSON.parse(await file.files[0].text())
+  const result=await rehearseSharedFolderMigration(backup)
+  rehearsedDigest=result.sha256
+  return {message:'ALL SHARED FOLDER REHEARSAL CHECKS PASSED',details:result}
+}))
+activateButton.addEventListener('click',()=>perform('Activating shared folders…',async()=>{
+  const backup=JSON.parse(await file.files[0].text())
+  if(backup.sha256!==rehearsedDigest)throw new Error('Rehearse the selected backup again.')
+  const result=await activateLiveSharedFolders(backup,confirm.value)
+  confirm.value='';rehearsedDigest=null
+  return {message:'SHARED FOLDER ACTIVATION VERIFIED',details:result}
+}))
+convertButton.addEventListener('click',()=>perform('Converting backup…',async()=>{
+  const portable=await convertSharedFolderBackupForRecovery(JSON.parse(await file.files[0].text()))
+  saveJson(portable,'JapaneseStudy-Vocabulary-Recovery-'+new Date(portable.createdAt).toISOString().replaceAll(':','-')+'.json')
+  return {message:'Portable recovery backup download requested',details:{sha256:portable.sha256}}
+}))
+sync()
+</script>
+</body>
+</html>

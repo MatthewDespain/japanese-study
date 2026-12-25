@@ -1,3 +1,5 @@
+import { createSharedVocabularyRepository, readSharedFolderAuthority, validateActiveSharedFolders } from './sharedVocabularyRepository'
+import { SHARED_FOLDER_DATABASE_VERSION } from '../../../../shared/storage/repository/indexeddb/schema'
 import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
 import { exportVocabularyLegacyBackup, VOCABULARY_BACKUP_KEYS } from '../migration/vocabularyMigration'
 import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
@@ -36,7 +38,10 @@ export async function exportCurrentVocabularyBackup() {
     }
     if (marker.state !== 'active') throw new Error('Activation or restore is pending. Current export is blocked.')
     await verifyRetainedVocabulary(localStorage, marker)
-    const result = await exportRepositoryVocabularyBackup(repo)
+    const shared = await readSharedFolderAuthority(repo)
+    if (shared && repo.databaseVersion !== SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder authority without version fence.')
+    if (shared) await validateActiveSharedFolders(repo,shared)
+    const result = await exportRepositoryVocabularyBackup(shared ? createSharedVocabularyRepository(repo) : repo)
     if (JSON.stringify(readAuthority(localStorage)) !== JSON.stringify(marker)) throw new Error('Authority changed during export. Retry after reload.')
     await verifyRetainedVocabulary(localStorage, marker)
     return { ...result, backend: 'indexeddb' as const }
@@ -47,6 +52,10 @@ export async function exportCurrentVocabularyBackup() {
  * verified database can be copied to a different clean origin for recovery. */
 export async function exportReadableVocabularyDatabase() {
   const repo = await openIndexedDbRepository<VocabularyRepositoryRecords>()
-  try { return await exportRepositoryVocabularyBackup(repo) }
+  try {
+    const shared = await readSharedFolderAuthority(repo)
+    if (shared) await validateActiveSharedFolders(repo,shared)
+    return await exportRepositoryVocabularyBackup(shared ? createSharedVocabularyRepository(repo) : repo)
+  }
   finally { repo.close() }
 }

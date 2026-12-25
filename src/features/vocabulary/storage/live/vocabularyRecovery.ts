@@ -1,3 +1,6 @@
+import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
+import { createSharedVocabularyRepository, readSharedFolderAuthority, validateActiveSharedFolders } from './sharedVocabularyRepository'
+import { SHARED_FOLDER_DATABASE_VERSION } from '../../../../shared/storage/repository/indexeddb/schema'
 import type { AsyncStudyRepository, RepositoryRevision } from '../../../../shared/storage/repository/contracts'
 import { assertLegacySnapshotCurrent, verifyLegacyBackup } from '../../../../shared/storage/migration/legacyBackup'
 import type { LegacyBackup } from '../../../../shared/storage/migration/legacyBackup'
@@ -126,14 +129,31 @@ export async function restoreVocabularyBackup(repo: Repo, storage: MarkerStorage
   return { mode: fresh.mode, revision: result.revision, counts: result.counts, sourceDigest: plan.sourceDigest, mutations: result.replayed ? 0 : Object.values(plan.counts).reduce((a,b) => a+b,0) }
 }
 
-async function withRecoveryRepository<T>(work: (repo: Repo) => Promise<T>) {
+async function withRecoveryRepository<T>(source:unknown, work: (repo: Repo) => Promise<T>) {
   if (!navigator.locks) throw new Error('Recovery requires Web Locks on a secure browser origin.')
   return navigator.locks.request('japanese-study-vocabulary-authority', async () => {
     const repo = await openIndexedDbRepository<VocabularyRepositoryRecords>()
-    try { return await work(repo) }
+    try {
+      const shared=await readSharedFolderAuthority(repo)
+      if (shared) {
+        if (repo.databaseVersion!==SHARED_FOLDER_DATABASE_VERSION || readAuthority(localStorage)?.state!=='active') throw new Error('Shared folder authority is inconsistent. Use read-only export and recover on a clean origin.')
+        // Preserve existing F.7 recovery while Vocabulary is the only module.
+        // Once Grammar or Kanji exists, never overwrite shared folder content
+        // using a Vocabulary-only portable backup.
+        for(const feature of ['grammar','kanji']) {
+          const state=await repo.read({collectionId:VOCABULARY_SCOPE.collectionId,feature},'settings',{kind:'keys',ids:[]})
+          if(state.revision!==null) throw new Error('Other study modules are initialized. Vocabulary-only restore cannot replace shared folders. Recover on a clean origin.')
+        }
+        validateSharedFolderTree((await prepareVocabularyMigration(source)).records.folders)
+        await validateActiveSharedFolders(repo,shared)
+        return await work(createSharedVocabularyRepository(repo,true))
+      }
+      if(repo.databaseVersion===SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder activation pending. Resume activation or export readable Vocabulary data; no restore performed.')
+      return await work(repo)
+    }
     finally { repo.close() }
   })
 }
-export const previewLiveVocabularyRestore = (source: unknown) => withRecoveryRepository(repo => prepareVocabularyRestore(repo, localStorage, source))
+export const previewLiveVocabularyRestore = (source: unknown) => withRecoveryRepository(source, repo => prepareVocabularyRestore(repo, localStorage, source))
 export const executeLiveVocabularyRestore = (source: unknown, preview: RestorePreview, savedSafety: unknown, confirmation: string) =>
-  withRecoveryRepository(repo => restoreVocabularyBackup(repo, localStorage, source, preview, savedSafety, confirmation))
+  withRecoveryRepository(source, repo => restoreVocabularyBackup(repo, localStorage, source, preview, savedSafety, confirmation))

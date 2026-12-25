@@ -1,3 +1,4 @@
+import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
 import { REPOSITORY_STORES } from '../../../../shared/storage/repository/contracts'
 import type { AsyncStudyRepository, RepositoryMutation, RepositoryScope, RepositoryStore } from '../../../../shared/storage/repository/contracts'
@@ -101,10 +102,12 @@ export class VocabularyRepositorySession {
   private cache: VocabularyRecordCache
   private assertAuthority: () => void
   private readonly scoped: boolean
-  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}) {
+  private readonly sharedFolders: boolean
+  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false) {
     this.repo = repo
     this.revision = revision
     this.scoped = snapshot.vocabulary.historySummaryTimeZone !== undefined
+    this.sharedFolders = sharedFolders
     this.cache = new VocabularyRecordCache(records, this.scoped)
     this.assertAuthority = assertAuthority
     this.view = { snapshot, pending: false, error: null }
@@ -198,6 +201,8 @@ export class VocabularyRepositorySession {
           }
         }
         this.assertAuthority()
+        // Canonical shared-folder validation also applies to new folder drafts.
+        if (this.sharedFolders && next.folders.folders !== before.folders.folders) validateSharedFolderTree(next.folders.folders.map((folder,position)=>({...folder,position})))
         await this.commit(next, planLibraryMutations(this.cache, before, next, histories))
       }
       return result
