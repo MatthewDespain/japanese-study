@@ -2,6 +2,8 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Shared inline furigana', '/src/shared/japanese/tests/inlineFuriganaTests.tsx', 'runInlineFuriganaTests', 30],
+  ['Grammar domain types and validation', '/src/features/grammar/tests/grammarDomainTests.ts', 'runGrammarDomainTests', 60],
   ['Scoped vocabulary hydration', '/src/features/vocabulary/storage/live/tests/vocabularyScopedHydrationTests.ts', 'runVocabularyScopedHydrationTests', 52],
   ['Stable repository ordering', '/src/features/vocabulary/storage/live/tests/vocabularyStableOrderTests.ts', 'runVocabularyStableOrderTests', 26],
   ['Targeted Vocabulary Library commands', '/src/features/vocabulary/storage/live/tests/vocabularyLibraryCommandTests.ts', 'runVocabularyLibraryCommandTests', 34],
