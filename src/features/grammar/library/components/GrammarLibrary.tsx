@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'react'
-import { BookOpen, ChevronDown, ChevronRight, Download, Plus, Trash2, Pencil, FolderInput, CheckSquare, X } from 'lucide-react'
+import { BookOpen, ChevronDown, ChevronRight, Download, Plus, Trash2, Pencil, FolderInput, CheckSquare, X, Upload } from 'lucide-react'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import LibraryTable from '../../../../shared/library/components/LibraryTable'
 import type { LibraryColumn } from '../../../../shared/library/components/LibraryTable'
@@ -36,6 +36,7 @@ import GrammarOrganizeDialog from './GrammarOrganizeDialog'
 import GrammarFolderDeleteDialog from './GrammarFolderDeleteDialog'
 import { useGrammarDrag } from '../hooks/useGrammarDrag'
 import GrammarEntryDetails from './GrammarEntryDetails'
+import GrammarImportDialog from '../../import/components/GrammarImportDialog'
 
 const expansionStorage = createFolderExpansionStorage({key:'japanese-study-grammar-folder-expansion-v1',defaultIds:ROOT_FOLDER_IDS})
 const sortOptions: {value:GrammarSortField;label:string}[] = [
@@ -44,7 +45,7 @@ const sortOptions: {value:GrammarSortField;label:string}[] = [
 ]
 type Level = JLPTLevel | 'unspecified'
 type Column = GrammarSortField | 'folders'
-type Dialog = {kind:'add'} | {kind:'edit';entry:GrammarEntry} | {kind:'delete';ids:string[]} | {kind:'organize';ids:readonly string[];initial:readonly string[];mode:'add'|'replace'} | null
+type Dialog = {kind:'import';snapshot:GrammarSnapshot;initialFolders:readonly string[]} | {kind:'add'} | {kind:'edit';entry:GrammarEntry} | {kind:'delete';ids:string[]} | {kind:'organize';ids:readonly string[];initial:readonly string[];mode:'add'|'replace'} | null
 export default function GrammarLibrary({ snapshot, controller }: { snapshot:GrammarSnapshot; controller:ReturnType<typeof useGrammarLibrary> }) {
   const {entries,cards,effectiveFolderIds,counts,memberships} = snapshot
   const nodes = useMemo(()=>[...snapshot.nodes],[snapshot.nodes])
@@ -115,6 +116,7 @@ export default function GrammarLibrary({ snapshot, controller }: { snapshot:Gram
   return <section className="card grammar-library">
     <header className="grammar-library-header"><h2>Grammar library</h2><div className="grammar-header-actions">
       <button type="button" className="secondary-button" disabled={locked||exporting} onClick={exportLibrary}><Download size={16}/> Export Grammar</button>
+      <button type="button" className="secondary-button" disabled={locked} onClick={()=>{setError('');setDialog({kind:'import',snapshot,initialFolders})}}><Upload size={16}/> Import Grammar</button>
       <button type="button" className="primary-button" disabled={locked} onClick={()=>{setError('');setDialog({kind:'add'})}}><Plus size={16}/> Add Grammar</button>
     </div></header>
     {controller.blocked && <div className="error-notice" role="alert">Changes are blocked until you reload and inspect the current library. <button className="secondary-button" onClick={()=>location.reload()}>Reload</button></div>}
@@ -161,6 +163,8 @@ export default function GrammarLibrary({ snapshot, controller }: { snapshot:Gram
       {label:'Clear selection',icon:X,onSelect:selection.clearSelection,shortcut:'Esc'},
       {label:'Delete selected',icon:Trash2,disabled:locked,danger:true,divider:true,shortcut:'Del',onSelect:()=>setDialog({kind:'delete',ids:menu.menu!.ids}),matchesShortcut:e=>e.key==='Delete'&&!e.repeat}
     ]}/>}
+    {dialog?.kind==='import'&&<GrammarImportDialog entries={dialog.snapshot.entries} nodes={[...dialog.snapshot.nodes]} initialFolders={dialog.initialFolders} blocked={locked} onClose={()=>setDialog(null)}
+      onImport={async rows=>{await controller.createBatch(dialog.snapshot,rows);selection.clearSelection()}}/>}
     {dialog?.kind==='organize'&&<GrammarOrganizeDialog count={dialog.ids.length} nodes={nodes} initial={dialog.initial} initialMode={dialog.mode} blocked={locked}
        onClose={()=>setDialog(null)} onSave={(destinations,mode)=>organize(dialog.ids,destinations,mode)}/>}
     {(dialog?.kind==='add' ||dialog?.kind==='edit') && <GrammarEntryDialog entry={edit} entries={entries} nodes={nodes} initialFolders={initialFolders} pending={controller.pending} blocked={controller.blocked} onClose={()=>setDialog(null)}

@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Collection backup tests</title></head><body><h1>Collection recovery — native IndexedDB</h1><p>Disposable databases only. No study data is accessed.</p><h2 id="status">Running…</h2><pre id="results"></pre><script type="module">
+import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
+import {runCollectionBackupTests} from '/src/app/collection/collectionBackupTests.ts'
+const databases=[]
+try{
+ const result=await runCollectionBackupTests(async()=>{const name='japanese-study-collection-test-'+crypto.randomUUID();const repo=await openIndexedDbRepository({name});databases.push({name,repo});return repo})
+ document.querySelector('#status').textContent=result.passed===32&&result.failed===0?'ALL COLLECTION BACKUP CHECKS PASSED':'COLLECTION BACKUP CHECK FAILED'
+ document.querySelector('#results').textContent=JSON.stringify(result,null,2)
+}catch(e){document.querySelector('#status').textContent='COLLECTION BACKUP CHECK FAILED';document.querySelector('#results').textContent=String(e)}
+finally{for(const {name,repo} of databases){repo.close();indexedDB.deleteDatabase(name)}}
+</script></body></html>

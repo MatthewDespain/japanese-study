@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Japanese Study — Collection Backup & Recovery</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.55 system-ui,sans-serif;background:#faf8f3;color:#26372e;max-width:56rem;margin:2rem auto;padding:0 1rem}
+section{background:white;border:1px solid #dce0d7;border-radius:10px;padding:1.25rem;margin:1rem 0}h1,h2{line-height:1.25}h2{font-size:1.2rem;margin:0 0 1rem}button,a.download{display:inline-block;background:#285c43;color:white;border:1px solid #285c43;border-radius:6px;padding:.6rem 1rem;font:inherit;cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4ef;padding:.8rem;border-radius:6px;font-size:.9rem}input{max-width:100%;font:inherit}label{display:block;margin:.75rem 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:right;padding:.45rem;border-bottom:1px solid #dce0d7}th:first-child,td:first-child{text-align:left}.warning{color:#8c4917}[hidden]{display:none!important}#restore{background:#a23537;border-color:#a23537}
+</style></head><body>
+<h1>Collection Backup &amp; Recovery</h1>
+<p>Backup Vocabulary, Grammar, study progress and the shared folder hierarchy in one verified JSON file.</p>
+<p class="warning">Close other study tabs and finish pending edits. Use the same origin as your normal study website: <strong id="origin"></strong>. Restore replaces study data in the activated destination; it does not merge libraries. Browser preferences and authority markers are not restored.</p>
+<section><h2>1. Back up the current collection</h2><button id="capture">Prepare backup</button> <a id="backupLink" class="download" hidden>Download collection backup</a><pre id="captureStatus" role="status">No data has been read.</pre></section>
+<section><h2>2. Verify or rehearse a saved file</h2><label for="source">Collection backup JSON</label><input id="source" type="file" accept=".json,application/json">
+<p><button id="verify" disabled>Verify file</button> <button id="rehearse" disabled>Rehearse in isolated database</button></p><pre id="verifyStatus" role="status">Choose a file. Rehearsal does not write to the active collection.</pre></section>
+<section><h2>3. Restore collection</h2><p>On a different origin, initialize an empty Vocabulary and shared folder database first. A verified current safety backup is required even when the destination is empty.</p>
+<button id="preview" disabled>Preview replacement</button><pre id="previewStatus" role="status">No restore planned.</pre>
+<div id="confirmation" hidden><a id="safetyLink" class="download">Download current safety backup</a>
+<label for="safety">Reselect the downloaded safety backup</label><input id="safety" type="file" accept=".json,application/json">
+<label><input id="ack" type="checkbox"> I understand this replaces Vocabulary, Grammar, review history, and shared folders.</label>
+<label for="phrase">Type RESTORE COLLECTION</label><input id="phrase" autocomplete="off" type="text">
+<p><button id="restore" disabled>Restore collection</button></p></div><pre id="restoreStatus" role="status">No data has been changed.</pre></section>
+<p>Keep backups private and outside Git. Version 1 supports the currently implemented Vocabulary and Grammar modules; nonempty or initialized Kanji storage is refused. Legacy Vocabulary backup files require the existing Vocabulary recovery utility.</p>
+<script type="module">
+import {collectionCounts,verifyCollectionBackup,COLLECTION_RESTORE_CONFIRMATION} from '/src/app/collection/collectionBackup.ts'
+import {exportLiveCollection,previewLiveCollectionRestore,executeLiveCollectionRestore,rehearseCollectionBackup} from '/src/app/collection/liveCollectionBackup.ts'
+const $=id=>document.getElementById(id)
+$('origin').textContent=location.origin
+let busy=false,source=null,preview=null,safety=null,blocked=false
+const urls=new Map()
+function link(id,backup,prefix){
+  if(urls.has(id))URL.revokeObjectURL(urls.get(id))
+  const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}))
+  urls.set(id,url);$(id).href=url;$(id).download=prefix+'-'+new Date(backup.createdAt).toISOString().replace(/[:.]/g,'-')+'.json';$(id).hidden=false
+}
+window.addEventListener('pagehide',()=>urls.forEach(url=>URL.revokeObjectURL(url)))
+function refresh(){
+  for(const id of ['capture','source','safety','ack','phrase'])$(id).disabled=busy
+  $('verify').disabled=busy||!$('source').files.length
+  $('rehearse').disabled=busy||!source
+  $('preview').disabled=busy||!source||blocked
+  $('restore').disabled=busy||blocked||!preview||!safety||!$('ack').checked||$('phrase').value!==COLLECTION_RESTORE_CONFIRMATION
+}
+function invalidate(){preview=null;safety=null;$('confirmation').hidden=true;$('safety').value='';$('ack').checked=false;$('phrase').value='';$('previewStatus').textContent='No restore planned.'}
+async function work(status,fn){if(busy)return;busy=true;refresh();$(status).textContent='Working…';try{await fn()}catch(e){$(status).textContent='Stopped: '+String(e)}finally{busy=false;refresh()}}
+const read=async input=>JSON.parse(await input.files[0].text())
+const summary=counts=>Object.entries(counts).map(([f,n])=>f+': '+Object.entries(n).filter(([,v])=>v).map(([k,v])=>k+' '+v).join(', ')).join('\n')
+$('capture').onclick=()=>work('captureStatus',async()=>{ $('backupLink').hidden=true;const {backup}=await exportLiveCollection();link('backupLink',backup,'JapaneseStudy-Collection-Backup');$('captureStatus').textContent=summary(collectionCounts(backup.scopes))+'\nSHA-256: '+backup.sha256 })
+$('source').onchange=()=>{source=null;invalidate();$('verifyStatus').textContent='Verify the selected file first.';refresh()}
+$('verify').onclick=()=>work('verifyStatus',async()=>{source=null;invalidate();source=await verifyCollectionBackup(await read($('source')));$('verifyStatus').textContent='Verified\n'+summary(collectionCounts(source.scopes))+'\nSHA-256: '+source.sha256})
+$('rehearse').onclick=()=>work('verifyStatus',async()=>{await rehearseCollectionBackup(source);$('verifyStatus').textContent='Native IndexedDB rehearsal passed. Exact backup verified and disposable database removed.'})
+$('preview').onclick=()=>work('previewStatus',async()=>{invalidate();preview=await previewLiveCollectionRestore(source);link('safetyLink',preview.safetyBackup,'JapaneseStudy-PreRestore-Safety');$('confirmation').hidden=false;$('previewStatus').textContent='CURRENT\n'+summary(preview.currentCounts)+'\n\nAFTER RESTORE\n'+summary(preview.sourceCounts)+'\n\nChanged records: '+JSON.stringify(preview.changes)})
+$('safety').onchange=()=>work('restoreStatus',async()=>{safety=null;const candidate=await verifyCollectionBackup(await read($('safety')));if(candidate.sha256!==preview.safetyBackup.sha256)throw new Error('Wrong safety backup.');safety=candidate;$('restoreStatus').textContent='Exact safety backup verified.'})
+$('ack').onchange=refresh;$('phrase').oninput=refresh
+$('restore').onclick=()=>work('restoreStatus',async()=>{try{const result=await executeLiveCollectionRestore(source,preview,safety,$('phrase').value);invalidate();$('restoreStatus').textContent='Restore verified. '+result.mutations+' records changed. Reload the study website.\n'+summary(result.counts)}catch(e){blocked=true;invalidate();throw new Error(String(e)+' Reload this page and inspect the current collection before preparing any further restore.')}})
+refresh()
+</script></body></html>

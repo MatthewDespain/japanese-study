@@ -96,6 +96,7 @@ export function useGrammarLibrary() {
     },
     deleteFolders:(preview:FolderDeletionPreview)=>folderCommand(async()=>preview.request),
 
+    createBatch: (revision: GrammarRevision, rows: readonly GrammarCreateInput[]) => run((s,id) => s.prepareCreate(id,revision,rows,Date.now())),
     create: (revision: GrammarRevision, row: GrammarCreateInput) => run((s,id) => s.prepareCreate(id,revision,[row],Date.now())),
     edit: (revision: GrammarRevision, row: GrammarCreateInput) => run((s,id) => s.prepareEdit(id,revision,row,Date.now())),
     remove: (revision: GrammarRevision, ids: readonly string[]) => run((s,id) => s.prepareDelete(id,revision,ids)),

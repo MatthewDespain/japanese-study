@@ -2,8 +2,11 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Cross-module reusable library, importer and record diff', '/src/shared/library/tests/libraryReuseTests.ts', 'runLibraryReuseTests', 21],
+  ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 32],
   ['Grammar repository and transactions', '/src/features/grammar/storage/tests/grammarRepositoryTests.ts', 'runGrammarRepositoryTests', 55],
   ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 30],
+  ['Grammar importer', '/src/features/grammar/import/tests/grammarImportTests.ts', 'runGrammarImportTests', 44],
   ['Grammar management and shared hierarchy', '/src/features/grammar/library/tests/grammarManagementTests.ts', 'runGrammarManagementTests', 24],
   ['Shared folder live activation', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts', 'runSharedFolderActivationTests', 44],
   ['Shared folder migration and recovery', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderMigrationTests.ts', 'runSharedFolderMigrationTests', 25],

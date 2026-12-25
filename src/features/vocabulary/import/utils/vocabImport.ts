@@ -1,3 +1,4 @@
+import { summarizeImportRows, getValidImportInputs } from '../../../../shared/import/validationSummary'
 import type { VocabularyInput, VocabularyWord } from '../../types/vocab'
 import type { ParsedImportDocument } from '../../../../shared/import/types'
 import type { ImportColumnMapping, ImportIssue, ValidatedImportRow, ImportValidationResult } from '../types/vocabImport'
@@ -697,40 +698,7 @@ export function validateImport(
 
     rows,
 
-    summary: {
-
-      total: rows.length,
-
-      valid: rows.filter(
-
-        row => row.status === 'valid'
-
-      ).length,
-
-      duplicate: rows.filter(
-
-        row => row.status === 'duplicate'
-
-      ).length,
-
-      invalid: rows.filter(
-
-        row => row.status === 'invalid'
-
-      ).length,
-
-      warningRows: rows.filter(
-
-        row => row.issues.some(
-
-          issue => issue.severity === 'warning'
-
-        )
-
-      ).length
-
-    }
-
+    summary: summarizeImportRows(rows)
   }
 
 }
@@ -746,10 +714,5 @@ export function getImportableVocabulary(
 
 ): VocabularyInput[] {
 
-  return result.rows
-
-    .filter(row => row.status === 'valid')
-
-    .map(row => row.input)
-
+  return getValidImportInputs(result)
 }

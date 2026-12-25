@@ -15,6 +15,11 @@ function Settings() {
           <p>Additional settings will be available later.</p>
         </div>
       </section>
+      {import.meta.env.DEV && <section className="card">
+        <h2>Data management</h2>
+        <p>Back up, verify and restore Vocabulary, Grammar and shared folders together.</p>
+        <a className="secondary-button" href="/scripts/collection-backup.html">Collection Backup &amp; Recovery</a>
+      </section>}
     </div>
   )
 }

@@ -6,6 +6,7 @@ import type { JLPTLevel } from '../../types/grammar'
 import { JLPT_LEVELS } from '../../data/jlptLevels'
 import { FORMATION_CATEGORIES } from '../../data/formationCategories'
 import type { GrammarFormation } from '../../types/grammar'
+import { filterLibraryEntries } from '../../../../shared/library/view'
 import type { LibrarySort } from '../../../../shared/library/view'
 
 export function formationLabel(row: GrammarFormation) {
@@ -34,8 +35,8 @@ export function compareGrammar(a: GrammarEntry, b: GrammarEntry, field: GrammarS
 
 export function getGrammarLibraryEntries<E extends GrammarEntry>(entries: readonly E[], folders: ReadonlyMap<string, readonly string[]>, selectedIds: readonly string[], query: string, levels: readonly (JLPTLevel | 'unspecified')[], sort: LibrarySort<GrammarSortField>): E[] {
   const selected = new Set(selectedIds), levelSet = new Set(levels), q = normalizeSearch(query)
-  const filtered = entries.filter(e => folders.get(e.id)?.some(id => selected.has(id)) &&
-    (!levelSet.size || levelSet.has(e.jlpt ?? 'unspecified')) && (!q || searchText(e).includes(q)))
+  const filtered = filterLibraryEntries(entries, q, (e, text) => searchText(e).includes(text), e =>
+    !!folders.get(e.id)?.some(id => selected.has(id)) && (!levelSet.size || levelSet.has(e.jlpt ?? 'unspecified')))
   if (sort.field === 'position') return sort.direction === 'asc' ? filtered : filtered.reverse()
   return filtered.sort((a,b) => {
     // Unspecified JLPT stays last in either ordering.

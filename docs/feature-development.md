@@ -7,13 +7,13 @@ Vocabulary is a worked example, not a template to copy wholesale. Define the dom
 | Shared foundation | Reuse | Feature responsibilities |
 | --- | --- | --- |
 | `src/shared/folders` | FolderExplorer, FolderPicker, tree/selection, membership and movement helpers | Defaults, valid roots, assignment validation, scope and transactions |
-| `src/shared/library` | LibraryLayout, LibraryTable, pagination, row selection, toolbar, sort controls | Fields, columns, search index, comparators, accessible row names, edit/selection callbacks |
-| `src/shared/import` | Delimited/Excel parsing, mapping, source/preview steps, navigation | Accepted fields, aliases, validation, duplicate identity, preview and atomic import |
+| `src/shared/library` | LibraryLayout, LibraryTable, pagination, row selection, entry drag gesture, toolbar, sort controls | Fields, columns, search index, comparators, accessible row names, edit/selection callbacks |
+| `src/shared/import` | Delimited/Excel parsing, mapping, source/preview steps, navigation, validation summary and valid-row extraction | Accepted fields, aliases, validation, duplicate identity, preview and atomic import |
 | `src/shared/japanese` | Furigana and Japanese text facilities | Feature input interpretation and reading validation |
 | `src/shared/study` | StudyAdapter, queue, card/window, study clock, quiz engines, retry/completion, keyboard, scheduler | Card directions, prompt/answer slots, accepted variants, distractor policy, eligibility composition |
-| `src/shared/storage/repository` | AsyncStudyRepository, scope/revision, queries, paging, stable order, IndexedDB codec and atomic commit | Domain record types, schema validation/projection, scoped authority, migration, command plans and recovery |
+| `src/shared/storage/repository` | AsyncStudyRepository, scope/revision, queries, paging, stable order, exact complete-record diff, IndexedDB codec and atomic commit | Domain record types, schema validation/projection, scoped authority, migration, command plans and recovery |
 
-The dependency direction is app → feature → shared. Shared files must not import feature code. The architecture guard checks relative imports from shared TS/TSX; it is not a complete cycle or alias detector. Prefer injecting labels, render slots, policies and callbacks to duplicating React components or adding Vocabulary-specific branches to shared code. Extract a repeated feature-independent workflow only once a second concrete implementation demonstrates the need.
+The dependency direction is app → feature → shared. Shared files must not import feature code. The architecture guard checks relative imports from shared and feature TS/TSX. Features may depend only on their own feature and shared; cross-feature composition belongs in app. It is not a complete cycle or alias detector. Prefer injecting labels, render slots, policies and callbacks to duplicating React components or adding Vocabulary-specific branches to shared code. Extract a repeated feature-independent workflow only once a second concrete implementation demonstrates the need.
 
 ## Proposed development order (subject to owner approval)
 

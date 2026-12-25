@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { resolve, join } from 'node:path'
+import { allowsSourceDependency, inspectSourceDependencies } from './architectureRules.mjs'
+
+test('shared dependencies only point to shared', () => {
+  assert.equal(allowsSourceDependency('shared/import/a.ts','shared/storage/b.ts'), true)
+  assert.equal(allowsSourceDependency('shared/import/a.ts','features/grammar/b.ts'), false)
+  assert.equal(allowsSourceDependency('shared/import/a.ts','app/b.ts'), false)
+  assert.equal(allowsSourceDependency('shared/import/a.ts','../outside.ts'), false)
+})
+test('features cannot depend on siblings or app', () => {
+  assert.equal(allowsSourceDependency('features/grammar/a.ts','features/grammar/b.ts'), true)
+  assert.equal(allowsSourceDependency('features/grammar/a.ts','shared/b.ts'), true)
+  assert.equal(allowsSourceDependency('features/grammar/a.ts','features/vocabulary/b.ts'), false)
+  assert.equal(allowsSourceDependency('features/grammar/a.ts','features/kanji/b.ts'), false)
+  assert.equal(allowsSourceDependency('features/vocabulary/a.ts','app/b.ts'), false)
+  assert.equal(allowsSourceDependency('features/vocabulary/a.ts','layouts/b.ts'), false)
+})
+test('application composition can use multiple features', () => {
+  assert.equal(allowsSourceDependency('app/collection/a.ts','features/grammar/b.ts'), true)
+  assert.equal(allowsSourceDependency('app/collection/a.ts','features/vocabulary/b.ts'), true)
+})
+test('scanner catches imports, type imports, reexports and literal lazy imports', () => {
+  const src=resolve('src')
+  const file=join(src,'features','grammar','library','test.ts')
+  const findings=inspectSourceDependencies(src,file,[
+    "import type { A } from '../../vocabulary/a'",
+    "export { b } from '../../kanji/b'",
+    "const c = import('../../../app/c')",
+    "import { d } from '../../../shared/d'",
+    "import { e } from '../e'",
+    "import React from 'react'"
+  ].join('\n'))
+  assert.deepEqual(findings,[
+    'features/grammar/library/test.ts -> ../../vocabulary/a',
+    'features/grammar/library/test.ts -> ../../kanji/b',
+    'features/grammar/library/test.ts -> ../../../app/c'
+  ])
+})

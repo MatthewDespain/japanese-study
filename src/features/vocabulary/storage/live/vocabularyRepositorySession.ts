@@ -1,3 +1,4 @@
+import { diffRepositoryRecords } from '../../../../shared/storage/repository/recordDiff'
 import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
 import { REPOSITORY_STORES } from '../../../../shared/storage/repository/contracts'
@@ -51,7 +52,7 @@ export async function readVocabularyRecords(repo: Repo, scope = VOCABULARY_SCOPE
   return readVocabularyCore(repo, scope, true)
 }
 
-function verifyVocabularyProjection(records: VocabularyMigrationRecords): VocabularySnapshot {
+export function verifyVocabularyProjection(records: VocabularyMigrationRecords): VocabularySnapshot {
   if (records.settings.length !== 1 || records.settings[0].id !== 'study' || typeof records.settings[0].reviewDaysPresent !== 'boolean') throw new Error('Invalid vocabulary settings.')
   const snapshot = reconstructLegacyVocabulary(records)
   validateSnapshot(snapshot)
@@ -72,20 +73,7 @@ function validateSnapshot(snapshot: VocabularySnapshot) {
 }
 
 export function diffVocabularyRecords(before: VocabularyMigrationRecords, after: VocabularyMigrationRecords): RepositoryMutation<VocabularyRepositoryRecords>[] {
-  const mutations: RepositoryMutation<VocabularyRepositoryRecords>[] = []
-  function diff<K extends RepositoryStore>(store: K) {
-    const old = new Map(before[store].map(row => [row.id, row]))
-    for (const record of after[store]) {
-      const prior = old.get(record.id)
-      if (!prior || canonicalJson(prior) !== canonicalJson(record)) {
-        mutations.push({ store, kind: prior ? 'replace' : 'insert', record } as RepositoryMutation<VocabularyRepositoryRecords>)
-      }
-      old.delete(record.id)
-    }
-    for (const id of old.keys()) mutations.push({ store, kind: 'delete', id })
-  }
-  for (const store of REPOSITORY_STORES) diff(store)
-  return mutations
+  return diffRepositoryRecords<VocabularyRepositoryRecords>(before, after)
 }
 
 /** Synchronous domain commands operate on a private draft; only a completed

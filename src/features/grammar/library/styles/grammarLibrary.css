@@ -43,3 +43,9 @@
 .grammar-form-error { white-space:pre-line }
 .study-dialog:has(.grammar-form) { width:min(740px,calc(100% - 32px)) }
 @media(max-width:600px) { .grammar-page-heading .compact-stats-grid { grid-template-columns:1fr } .grammar-formation-details > div { grid-template-columns:1fr; gap:2px } }
+
+/* Grammar import reuses the shared wizard and its responsive tables. */
+.study-dialog:has(.grammar-import-wizard) { width:min(1000px,calc(100% - 32px)) }
+.grammar-import-wizard { min-width:0; }
+.grammar-import-wizard fieldset { border:0; padding:0; margin:0; min-width:0; }
+.grammar-import-multiline { white-space:pre-wrap; }

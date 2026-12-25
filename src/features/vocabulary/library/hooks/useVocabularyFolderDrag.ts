@@ -1,7 +1,6 @@
 import { useVocabularyRepository } from '../../storage/live/useVocabularyRepository'
-import { useRef, useState } from 'react'
-import type { DragEvent } from 'react'
-import type { FolderEntryDrop } from '../../../../shared/folders/folderDrop'
+import { useState } from 'react'
+import { useLibraryEntryDrag } from '../../../../shared/library/useLibraryEntryDrag'
 import type { FolderNotice } from '../../../../shared/folders/useFolderNotice'
 import type { LibraryRowSelection } from '../../../../shared/library/useRowSelection'
 import type { useFolders } from '../../folders/hooks/useFolders'
@@ -28,45 +27,9 @@ export function useVocabularyFolderDrag({
   enabled, selection, folders, getCurrentWords, updateAcademicAssignments, onDragStart, onNotice, onBlocked
 }: VocabularyDragOptions) {
   const { session } = useVocabularyRepository()
-  const dragIds = useRef<readonly string[]>([])
-  const [count, setCount] = useState(0)
-  const [targetId, setTargetId] = useState<string | null>(null)
-
   const [confirmation, setConfirmation] = useState<{ ids: readonly string[]; request: BulkAssignmentRequest; reviewedPlan: BulkAssignmentPlan } | null>(null)
 
-  function finish() {
-    dragIds.current = []
-    setCount(0)
-    setTargetId(null)
-  }
-
-  function start(event: DragEvent<HTMLTableRowElement>, id: string) {
-    if (!enabled || confirmation || (event.target instanceof Element && event.target.closest('button, input, a, summary, select, textarea'))) {
-      event.preventDefault()
-      return
-    }
-    onDragStart()
-    const ids = selection.isSelected(id) ? [...selection.selectedIds] : [id]
-    if (!selection.isSelected(id)) selection.selectRow(id)
-    dragIds.current = ids
-    setCount(ids.length)
-    setTargetId(null)
-    onNotice(null)
-    event.dataTransfer.effectAllowed = 'copyMove'
-    event.dataTransfer.setData(VOCABULARY_DRAG_TYPE, 'vocabulary')
-    // The native drag image is captured synchronously.
-    const preview = document.createElement('div')
-    preview.className = 'drag-preview'
-    preview.textContent = `${ids.length} vocabulary ${ids.length === 1 ? 'word' : 'words'}`
-    document.body.append(preview)
-    event.dataTransfer.setDragImage(preview, 12, 12)
-    window.setTimeout(() => preview.remove(), 0)
-  }
-
-  function drop(folderId: string) {
-    const ids = [...dragIds.current]
-    finish()
-    if (!ids.length || !enabled) return
+  function drop(ids: readonly string[], folderId: string) {
     try {
       const { nodes, memberships } = folders.getCurrentFolderSnapshot()
       const node = nodes.find(item => item.id === folderId)
@@ -108,32 +71,30 @@ export function useVocabularyFolderDrag({
     }
   }
 
-  const entryDrop: FolderEntryDrop = {
-    active: count > 0 && enabled,
+  const drag = useLibraryEntryDrag({
+    enabled: enabled && !confirmation,
+    selection,
     mimeType: VOCABULARY_DRAG_TYPE,
-    targetId,
+    payload: 'vocabulary',
+    previewLabel: count => count + ' vocabulary ' + (count === 1 ? 'word' : 'words'),
+    interactiveSelector: 'button,input,a,summary,select,textarea',
+    beforeStart: onDragStart,
+    afterSelection: () => onNotice(null),
     getDropEffect: node => {
       const request = vocabularyDropRequest(node)
       return request && (request.mode === 'replace' ? 'move' : 'copy')
     },
-    onTargetChange: setTargetId,
     onDrop: drop
-  }
+  })
 
   return {
-    count,
+    ...drag,
     confirmation,
     cancelConfirmation: () => setConfirmation(null),
     confirmAssignment: () => {
       if (!confirmation) return
       setConfirmation(null)
       applyAssignment(confirmation.ids, confirmation.request, confirmation.reviewedPlan)
-    },
-    entryDrop,
-    getRowDragProps: (word: VocabularyWord) => ({
-      draggable: enabled && !confirmation,
-      onDragStart: (event: DragEvent<HTMLTableRowElement>) => start(event, word.id),
-      onDragEnd: finish
-    })
+    }
   }
 }

@@ -1,23 +1,15 @@
 import { readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import ts from 'typescript'
+import { inspectSourceDependencies } from './architectureRules.mjs'
 
 const src = fileURLToPath(new URL('../src/', import.meta.url))
 function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(item => item.isDirectory() ? files(join(dir, item.name)) : [join(dir, item.name)])
 }
-const sources = files(join(src, 'shared')).filter(file => /\.tsx?$/.test(file))
-const errors = []
-for (const file of sources) {
-  const imported = ts.preProcessFile(readFileSync(file, 'utf8'), true, true).importedFiles
-  for (const { fileName } of imported) {
-    if (!fileName.startsWith('.')) continue // External dependencies are allowed; the project uses relative internal imports.
-    const target = relative(src, resolve(dirname(file), fileName)).split(sep)[0]
-    if (target !== 'shared') errors.push(`${relative(src, file)} -> ${fileName}`)
-  }
-}
+const sources = ['shared','features'].flatMap(layer => files(join(src, layer))).filter(file => /\.tsx?$/.test(file))
+const errors = sources.flatMap(file => inspectSourceDependencies(src, file, readFileSync(file, 'utf8')))
 if (errors.length) {
-  console.error('Shared modules must not depend on app or feature modules:\n' + errors.join('\n'))
+  console.error('Shared code must stay in shared; features may only import their own feature and shared code:\n' + errors.join('\n'))
   process.exitCode = 1
-} else console.log(`ARCHITECTURE CHECK PASSED: ${sources.length} shared TypeScript/TSX files; no outward relative imports.`)
+} else console.log('ARCHITECTURE CHECK PASSED: ' + sources.length + ' shared/feature TypeScript/TSX files; no forbidden relative imports.')
