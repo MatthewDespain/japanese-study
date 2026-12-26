@@ -1,20 +1,11 @@
 
-import {
-  Folder,
-  X
-} from 'lucide-react'
-
-import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
-
 import type { FolderNode } from '../../../../shared/folders/types'
 
 import type {
   VocabularyFolderAssignment
 } from '../types/folderAssignment'
 
-import { getFolderPath } from '../../../../shared/folders/tree'
-
-import FolderPicker from '../../../../shared/folders/components/FolderPicker'
+import FolderAssignmentPanel from '../../../../shared/folders/components/FolderAssignmentPanel'
 
 function getAssignmentKind(node: FolderNode): 'single' | 'multiple' | null {
   if (node.type === 'lesson') return 'single'
@@ -95,17 +86,6 @@ export default function VocabularyFolderPicker({
     ...customFolderIds
 
   ]
-
-  const usingDefaultLocation =
-    selectedIds.length === 0
-
-  const destinationIds =
-    usingDefaultLocation
-
-      ? [CUSTOM_CONTENT_FOLDER_ID]
-
-      : selectedIds
-
 
   // ========================================
   // Handle folder selection
@@ -207,133 +187,6 @@ export default function VocabularyFolderPicker({
   // Render component
   // ========================================
 
-  return (
-
-    <section className="vocabulary-folder-assignment">
-
-
-      {/* ========================================
-          Assignment header
-          ======================================== */}
-
-      <div className="vocabulary-assignment-header">
-
-        <span className="vocabulary-assignment-title">
-          Folder assignments
-        </span>
-
-      </div>
-
-      <small className="folder-dialog-hint">
-
-        Choose the folder(s) where this vocabulary will appear.
-
-      </small>
-
-
-      {/* ========================================
-          Unified folder picker
-          ======================================== */}
-
-      <FolderPicker
-        nodes={nodes}
-
-        assignment={{
-          selectedIds: academicFolderId ? [academicFolderId, ...customFolderIds] : customFolderIds,
-          getSelectionKind: getAssignmentKind,
-          defaultFolderId: CUSTOM_CONTENT_FOLDER_ID
-        }}
-
-        onSelect={
-          handleSelect
-        }
-
-        label="Assign vocabulary to folders"
-      />
-
-
-      {/* ========================================
-          Selected destination summary
-          ======================================== */}
-
-      <div className="vocabulary-assignment-summary">
-
-        <div className="vocabulary-assignment-summary-header">
-
-          <strong>
-
-            Selected destinations
-            {' '}
-            ({destinationIds.length})
-
-          </strong>
-
-        </div>
-
-
-        {destinationIds.map(id => (
-
-          <div
-            key={id}
-            className="vocabulary-assignment-destination"
-          >
-
-            <Folder size={16} />
-
-            <div className="vocabulary-assignment-path">
-
-              <span>
-
-                {getFolderPath(nodes, id)}
-
-              </span>
-
-              {usingDefaultLocation && (
-
-                <small>
-                  Default destination
-                </small>
-
-              )}
-
-            </div>
-
-            {!usingDefaultLocation && (
-
-              <button
-                type="button"
-                className="assignment-remove-button"
-
-                aria-label={
-                  `Remove ${getFolderPath(nodes, id)} assignment`
-                }
-
-                onClick={() =>
-                  removeAssignment(id)
-                }
-              >
-
-                <X size={14} />
-
-              </button>
-
-            )}
-
-          </div>
-
-        ))}
-
-      </div>
-
-
-      <small className="folder-dialog-hint">
-
-        Assigning vocabulary to multiple folders
-        does not create duplicate flashcards.
-
-      </small>
-
-    </section>
-
-  )
+  return <FolderAssignmentPanel nodes={nodes} selectedIds={selectedIds} moduleName="vocabulary"
+    getSelectionKind={getAssignmentKind} handleSelect={handleSelect} removeAssignment={removeAssignment}/>
 }

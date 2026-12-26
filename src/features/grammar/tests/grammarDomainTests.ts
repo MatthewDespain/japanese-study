@@ -1,6 +1,6 @@
 import { FORMATION_CATEGORIES } from '../data/formationCategories'
 import { JLPT_LEVELS } from '../data/jlptLevels'
-import { findDuplicateGrammarName, getGrammarJapaneseAnswer, normalizeGrammarName } from '../domain/grammarIdentity'
+import { findDuplicateGrammarName, getGrammarJapaneseAnswer, matchesGrammarJapaneseAnswer, normalizeGrammarName } from '../domain/grammarIdentity'
 import { validateGrammarEntry, validateGrammarInput } from '../domain/grammarValidation'
 import type { GrammarInput } from '../types/grammar'
 
@@ -26,8 +26,8 @@ export function runGrammarDomainTests() {
   check('Blank name', issue({...input,grammar:'  '}, 'grammar','required'))
   check('Wrong name type', issue({...input,grammar:123}, 'grammar','invalid-type'))
   check('Blank meaning', issue({...input,meaning:''}, 'meaning','required'))
-  check('Missing formations', issue({...input,formations:undefined}, 'formations','required'))
-  check('Empty formations', issue({...input,formations:[]}, 'formations','required'))
+  check('Missing formations default empty', (()=>{const r=validateGrammarInput({...input,formations:undefined});return r.ok && r.value.formations.length===0})())
+  check('Empty formations accepted', validateGrammarInput({...input,formations:[]}).ok)
   check('Wrong formation type', issue({...input,formations:{}}, 'formations','invalid-type'))
   check('Sparse formation list rejected', issue({...input,formations:new Array(1)}, 'formations.0','invalid-type'))
   check('Null rule row', issue({...input,formations:[null]}, 'formations.0','invalid-type'))
@@ -73,8 +73,11 @@ export function runGrammarDomainTests() {
   check('Same entry allowed on edit', validateGrammarInput(input,[entry],'g1').ok)
   check('Different entry collision rejected on edit', !validateGrammarInput(input,[entry],'g2').ok)
   check('Recall default', getGrammarJapaneseAnswer(input)==='〜ながら')
-  check('Recall override', getGrammarJapaneseAnswer({...input,japaneseAnswer:'〜そうだ'})==='〜そうだ')
+  check('Legacy override ignored', getGrammarJapaneseAnswer({...input,japaneseAnswer:'〜そうだ'})===input.grammar)
+  check('Recall ignores whitespace and tilde variants', matchesGrammarJapaneseAnswer(' ～ な が ら ~ ',input))
+  check('Recall preserves meaningful text', !matchesGrammarJapaneseAnswer('そうだ',input))
   check('Blank override defaults', getGrammarJapaneseAnswer({...input,japaneseAnswer:' '})===input.grammar)
+  check('Legacy stored recall answer still validates', validateGrammarEntry({...entry,japaneseAnswer:'別'},[entry]).ok)
   check('Valid stored metadata', validateGrammarEntry(entry,[entry]).ok)
   check('Missing entry ID', entryIssue({...entry,id:undefined},'id'))
   check('Invalid created timestamp', entryIssue({...entry,createdAt:-1},'createdAt'))

@@ -19,5 +19,16 @@ export function findDuplicateGrammarName(
 
 /** Retain the annotated source for display; normalization is a study policy. */
 export function getGrammarJapaneseAnswer(input: Pick<GrammarInput, 'grammar' | 'japaneseAnswer'>): string {
-  return input.japaneseAnswer?.trim() || input.grammar
+  return input.grammar
+}
+
+/** Japanese recall ignores furigana annotations, whitespace and tilde variants.
+ * Keep meaningful punctuation and qualifiers; this is not the uniqueness key. */
+export function normalizeGrammarRecallAnswer(answer: string): string {
+  return normalizeGrammarName(answer).replace(/[\s~〜]/gu, '')
+}
+
+export function matchesGrammarJapaneseAnswer(answer: string, input: Pick<GrammarInput, 'grammar'>): boolean {
+  const expected = normalizeGrammarRecallAnswer(input.grammar)
+  return expected.length > 0 && normalizeGrammarRecallAnswer(answer) === expected
 }

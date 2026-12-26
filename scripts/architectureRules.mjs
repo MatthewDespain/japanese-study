@@ -21,3 +21,23 @@ export function inspectSourceDependencies(src, file, content) {
     return allowsSourceDependency(source, target) ? [] : [source + ' -> ' + fileName]
   })
 }
+
+/**
+ * Vite and TypeScript resolve extensionless imports by module basename.
+ * Windows' case-insensitive file systems can conflate e.g. Tabs.tsx and
+ * tabs.ts even though Linux resolves them to different modules.
+ */
+export function inspectPortableModuleNames(src, files) {
+  const groups = new Map()
+  for (const file of files) {
+    const path = portable(relative(src, file))
+    if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(path)) continue
+    const key = path.replace(/\.(?:[cm]?[jt]s|[jt]sx)$/i, '').toLowerCase()
+    if (!groups.has(key)) groups.set(key, new Set())
+    groups.get(key).add(path)
+  }
+  return [...groups.values()]
+    .filter(paths => paths.size > 1)
+    .map(paths => 'Ambiguous portable module basename: ' + [...paths].sort().join(' <-> '))
+    .sort()
+}

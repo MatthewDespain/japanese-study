@@ -1,51 +1,113 @@
-.grammar-page-heading { display:flex; align-items:center; justify-content:space-between; gap:16px 24px; flex-wrap:wrap }
-.grammar-page-heading .compact-stats-grid { flex:1 1 500px; max-width:780px; margin:0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
-.grammar-tabs { border-bottom:1px solid var(--color-border); display:flex }
-.grammar-tabs > span { display:flex; align-items:center; gap:8px; padding:12px 4px 15px; color:var(--color-primary); border-bottom:2px solid var(--color-primary); font-weight:600; font-size:14px }
-.grammar-library { display:flex; flex-direction:column; gap:18px }
-.grammar-library-header,.grammar-header-actions,.grammar-rule-heading,.grammar-detail-footer { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap }
-.grammar-library-header h2 { font-size:18px }
-.grammar-name-cell { display:flex; align-items:center; gap:7px; font-size:20px; font-weight:500; min-width:145px }
-.grammar-expand { flex-shrink:0 }
+.grammar-rule-heading { display:flex; justify-content:space-between; align-items:center; gap:var(--grammar-editor-gap, 10px); flex-wrap:wrap }
+.grammar-name-cell { display:flex; align-items:center; gap:7px; min-width:145px }
+.grammar-library .grammar-expand { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; flex-shrink:0; border:0; border-radius:6px; background:transparent; color:var(--color-text-secondary); cursor:pointer }
+.grammar-library .grammar-expand:hover { background:transparent; color:var(--color-primary) }
+.grammar-library .grammar-expand:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px }
 .grammar-library .library-table td { white-space:normal; overflow-wrap:anywhere; vertical-align:middle }
-.grammar-library .library-table td:nth-child(2) { min-width:125px }
-.grammar-library .library-table td:nth-child(3) { min-width:160px }
-.grammar-formation-summary { display:grid; gap:4px; font-size:13px }
-.grammar-formation-summary > div { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden }
-.grammar-formation-summary small,.grammar-muted { color:var(--color-text-secondary) }
-.grammar-jlpt,.grammar-folder-tags span { display:inline-block; padding:4px 7px; border-radius:5px; font-size:12px; font-weight:600; background:var(--color-primary-light); color:var(--color-primary) }
-.grammar-jlpt.n1,.grammar-jlpt.n2 { background:#f6e0d7;color:#8c452b }
+.grammar-meaning-cell .furigana-text { font-family:var(--font-main); white-space:normal }
+.grammar-muted { color:var(--color-text-secondary) }
+.grammar-jlpt { display:inline-block; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:500; line-height:1.4; background:var(--color-primary-light); color:var(--color-primary) }
+.grammar-jlpt.n5 { background:#dfe8e2;color:#395b50 }
+.grammar-jlpt.n4 { background:#dfeaf5;color:#365b82 }
+.grammar-jlpt.n2 { background:#f6e0d7;color:#8c452b }
+.grammar-jlpt.n1 { background:#f4dce3;color:#8b354e }
+.grammar-jlpt.unspecified { background:var(--color-sidebar); color:var(--color-text-secondary) }
 .grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }
-.grammar-folder-tags { display:flex; gap:4px; flex-wrap:wrap }
-.grammar-folder-tags span { background:#f1ede8;color:#514b44; font-weight:400 }
-.grammar-library .library-expanded-row > td { background:#faf7f2; padding:20px; cursor:default }
+.grammar-library .library-layout[data-resize-rows] .library-table tbody tr.library-expanded-row { height:auto }
+.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { background:#faf7f2; padding:20px; cursor:default }
 .grammar-details { display:grid; gap:16px; line-height:1.75; white-space:normal }
-.grammar-details h3,.grammar-form-section h3,.grammar-filter-panel h3 { font-size:14px; color:var(--color-primary); margin:0 0 8px }
+.grammar-details h3 { font-size:14px; color:var(--color-primary); margin:0 0 8px }
 .grammar-formation-details { display:grid; gap:7px; margin:0 }
 .grammar-formation-details > div { display:grid; grid-template-columns:minmax(85px,140px) 1fr; gap:12px }
 .grammar-formation-details dt { font-weight:600; font-size:13px }
 .grammar-formation-details dd { white-space:pre-wrap; margin:0 }
-.grammar-examples { padding-left:22px; display:grid; gap:8px }
+.grammar-examples { list-style:none; padding:0; margin:0; display:grid; gap:8px }
 .grammar-examples p { color:var(--color-text-secondary) }
 .grammar-explanation { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7 }
 .grammar-explanation ul,.grammar-explanation ol { padding-left:24px; margin:6px 0 }
-.grammar-filter-panel { padding:14px 0; display:grid; gap:12px }
-.grammar-level-filters { display:flex; flex-wrap:wrap; gap:8px 12px }
-.grammar-level-filters label { display:flex; align-items:center; gap:5px; font-size:13px; cursor:pointer }
-.grammar-form { display:grid; gap:14px; border:0; padding:0; min-width:0 }
-.grammar-form-section { display:grid; gap:10px; border-top:1px solid var(--color-border); padding-top:14px }
-.grammar-rule-editor { display:grid; gap:10px; padding:12px; background:var(--color-background); border:1px solid var(--color-border); border-radius:7px }
+.grammar-form-section { display:grid; gap:var(--grammar-section-gap, 10px); border-top:var(--grammar-section-divider, none); padding-top:var(--grammar-divider-padding, 0px) }
+.grammar-rule-editor { display:grid; gap:var(--grammar-editor-gap, 10px); padding:var(--grammar-editor-padding, 12px); background:var(--color-background); border:1px solid var(--color-border); border-radius:7px }
 .grammar-rule-heading .form-field { flex:1 }
 .grammar-form-section > .secondary-button { justify-self:start }
 .grammar-format-toolbar { display:flex; gap:6px }
-.grammar-preview { background:var(--color-background); padding:12px; border:1px solid var(--color-border); border-radius:6px }
-.grammar-preview small { color:var(--color-text-secondary) }
 .grammar-form-error { white-space:pre-line }
-.study-dialog:has(.grammar-form) { width:min(740px,calc(100% - 32px)) }
-@media(max-width:600px) { .grammar-page-heading .compact-stats-grid { grid-template-columns:1fr } .grammar-formation-details > div { grid-template-columns:1fr; gap:2px } }
+@media(max-width:600px) { .grammar-formation-details > div { grid-template-columns:1fr; gap:2px } }
 
 /* Grammar import reuses the shared wizard and its responsive tables. */
-.study-dialog:has(.grammar-import-wizard) { width:min(1000px,calc(100% - 32px)) }
-.grammar-import-wizard { min-width:0; }
-.grammar-import-wizard fieldset { border:0; padding:0; margin:0; min-width:0; }
 .grammar-import-multiline { white-space:pre-wrap; }
+
+/* Compact summary rows; keep the expansion control at the far right. */
+.grammar-library .library-table td:nth-child(2) { min-width:145px }
+.grammar-library .library-table td:nth-child(3) { min-width:0; width:70px }
+.grammar-library .library-table .grammar-expand-cell { width:48px; min-width:48px; padding-inline:5px; text-align:center }
+.grammar-name-cell { min-width:135px }
+.grammar-name-cell .furigana-text { white-space:normal; overflow-wrap:anywhere }
+/* Related row/detail pair, without an enclosing outline. */
+.grammar-library .library-table tbody tr[data-expanded] > td { background:#eaf0eb; border-bottom:0 }
+.grammar-library .library-table tbody tr[data-expanded] > td:first-child,
+.grammar-library .library-table tbody tr.library-expanded-row > td { box-shadow:inset 3px 0 0 var(--color-folder-muted-green, var(--color-primary)) }
+.grammar-library .library-table tbody tr[data-expanded].library-row-selected > td { background:var(--color-primary-light) }
+.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { padding:12px 12px 12px 16px; background:#eaf0eb }
+.grammar-details { gap:10px }
+.grammar-detail-section { background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; padding:13px 16px; min-width:0 }
+.grammar-detail-section .furigana-text { white-space:normal }
+
+
+/* Grammar uses the Vocabulary entry form's geometry and typography. */
+.grammar-form fieldset { border:0; margin:0; padding-block:0; min-width:0 }
+.grammar-form .grammar-form-fields { padding-inline:3px; }
+.grammar-form .grammar-form-folders { padding-inline-end:0; }
+.grammar-form-section h3 { color:var(--color-text); font-size:13px; font-weight:500; margin:0 }
+.study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .form-field .grammar-one-line { box-sizing:border-box; height:36px; min-height:36px; font-size:14px; line-height:20px; padding:7px 9px; resize:none }
+.study-dialog .grammar-form .form-field .grammar-auto-explanation { box-sizing:border-box; min-height:0; line-height:20px; padding:6px 9px; resize:none; overflow:hidden }
+@media(min-width:800px) {
+  .study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) { grid-template-rows:minmax(0,1fr); align-content:stretch; overflow:hidden }
+  .study-dialog .grammar-form .grammar-form-fields,
+  .study-dialog .grammar-form .grammar-form-folders { align-self:stretch; min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain }
+  .study-dialog .grammar-form .grammar-form-fields { padding-inline-end:8px }
+}
+.grammar-import-assignment { border:0; margin:0; padding:0; min-width:0 }
+
+.grammar-description-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--color-text-secondary) }
+.grammar-description-heading .grammar-format-toolbar { justify-content:flex-end; gap:4px; flex-shrink:0 }
+.grammar-description-heading .grammar-format-toolbar button { min-height:26px; width:28px; padding:3px; justify-content:center }
+.grammar-example-number { font-size:12px; font-weight:500 }
+.study-dialog .grammar-form .form-field .grammar-auto-example { box-sizing:border-box; min-height:36px; line-height:20px; padding:7px 9px; resize:none; overflow:hidden; font-size:14px }
+
+/* Grammar-only spacing and separators. These variables do not resize controls.
+   Edit the values below to adjust the left column without affecting Vocabulary. */
+.grammar-form {
+  --grammar-entry-gap: 16px;
+  --grammar-heading-gap: 4px;
+  --grammar-heading-margin: 8px;
+  --grammar-label-gap: 2px;
+  --grammar-section-gap: 6px;
+  --grammar-editor-gap: 6px;
+  --grammar-editor-padding: 8px;
+  --grammar-jlpt-gap: 5px;
+  --grammar-jlpt-option-padding-inline: 12px;
+  /* Set divider to none and padding to 0px to remove the horizontal lines. */
+  --grammar-section-divider: 1px solid var(--color-border);
+  --grammar-divider-padding: 12px;
+}
+.study-dialog .grammar-form .vocab-entry-fields { gap:var(--grammar-entry-gap) }
+.study-dialog .grammar-form .vocab-entry-heading { gap:var(--grammar-heading-gap); margin-bottom:var(--grammar-heading-margin) }
+.study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .form-field,
+.study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .vocab-entry-fields > .form-field { gap:var(--grammar-label-gap) }
+
+/* Same checkbox, label and selected border treatment as Vocabulary's POS picker. */
+.study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .grammar-jlpt-options {
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:var(--grammar-jlpt-gap);
+}
+.study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .grammar-jlpt-options .pos-picker-option {
+  justify-content:space-between;
+  gap:4px;
+  padding-inline:var(--grammar-jlpt-option-padding-inline);
+  white-space:nowrap;
+}
+@media(max-width:420px) {
+  .study-dialog .vocab-form-grid.grammar-form:has(> .vocab-folder-assignment-field) .grammar-jlpt-options {
+    grid-template-columns:repeat(auto-fit,minmax(64px,1fr));
+  }
+}

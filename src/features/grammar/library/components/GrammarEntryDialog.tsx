@@ -1,30 +1,55 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { Plus, Trash2, Bold, Italic, List } from 'lucide-react'
 import ModalDialog from '../../../../shared/components/ModalDialog'
-import FolderPicker from '../../../../shared/folders/components/FolderPicker'
-import { allowsExplicitMembership } from '../../../../shared/folders/repository/sharedFolderDomain'
+import GrammarFolderAssignment from './GrammarFolderAssignment'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
 import type { FolderNode } from '../../../../shared/folders/types'
 import { FORMATION_CATEGORIES } from '../../data/formationCategories'
 import { JLPT_LEVELS } from '../../data/jlptLevels'
 import { validateGrammarInput } from '../../domain/grammarValidation'
-import type { GrammarEntry, GrammarInput, GrammarFormation, GrammarExample, JLPTLevel, FormationCategory } from '../../types/grammar'
-import GrammarExplanation from './GrammarExplanation'
+import type { GrammarEntry, GrammarInput, GrammarFormation, GrammarExample, FormationCategory } from '../../types/grammar'
 
 const formation = (): GrammarFormation => ({id:crypto.randomUUID(),category:'verb',rule:''})
 const example = (): GrammarExample => ({id:crypto.randomUUID(),japanese:'',english:''})
+function useAutoSizeTextarea(ref: RefObject<HTMLTextAreaElement | null>, value: string, extraLines: number) {
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    let width = el.clientWidth
+    const resize = () => {
+      el.style.height = 'auto'
+      const style = getComputedStyle(el)
+      el.style.height = (el.scrollHeight + extraLines * parseFloat(style.lineHeight) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)) + 'px'
+    }
+    resize()
+    const observer = new ResizeObserver(() => {
+      if (width !== el.clientWidth) { width = el.clientWidth; resize() }
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [value, ref, extraLines])
+}
+
+function ExampleTextarea({value, onChange, lang}: {value:string; onChange:(value:string)=>void; lang?:string}) {
+  const ref=useRef<HTMLTextAreaElement>(null)
+  useAutoSizeTextarea(ref,value,0)
+  return <textarea className="grammar-auto-example" ref={ref} rows={1} lang={lang} value={value} onChange={event=>onChange(event.target.value)}/>
+}
+
 export default function GrammarEntryDialog({ entry, entries, nodes, initialFolders, pending, blocked, onSave, onClose }: {
   entry?: GrammarEntry; entries: readonly GrammarEntry[]; nodes: FolderNode[]; initialFolders: readonly string[];
   pending: boolean; blocked: boolean; onSave: (input: GrammarInput, folders: readonly string[]) => Promise<void>; onClose: () => void
 }) {
   const [draft,setDraft] = useState<GrammarInput>(() => entry ? {
     grammar:entry.grammar,meaning:entry.meaning,formations:structuredClone(entry.formations),examples:structuredClone(entry.examples),
-    japaneseAnswer:entry.japaneseAnswer,jlpt:entry.jlpt,explanation:entry.explanation
-  } : {grammar:'',meaning:'',formations:[formation()],examples:[]})
+    jlpt:entry.jlpt,explanation:entry.explanation
+  } : {grammar:'',meaning:'',formations:[],examples:[]})
   const [folders,setFolders] = useState(() => initialFolders.filter(id => id !== CUSTOM_CONTENT_FOLDER_ID))
   const [error,setError] = useState('')
   const [saving,setSaving] = useState(false)
   const explanationRef = useRef<HTMLTextAreaElement>(null)
+  useAutoSizeTextarea(explanationRef, draft.explanation ?? '', 1)
   const locked = pending || blocked || saving
   function update<K extends keyof GrammarInput>(key:K,value:GrammarInput[K]) {setDraft(old => ({...old,[key]:value}))}
   function editRule(id:string, patch:Partial<GrammarFormation>) {
@@ -51,45 +76,61 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
     catch (e) {setError(e instanceof Error ? e.message : String(e));setSaving(false)}
   }
   function close() {if(!pending && !saving) onClose()}
-  return <ModalDialog title={entry ? 'Edit Grammar' : 'Add Grammar'} onClose={close} dismissOnEscape={!pending && !saving}
-    actions={<><button type="button" className="secondary-button" onClick={close} disabled={pending || saving}>Cancel</button><button type="button" className="primary-button" onClick={save} disabled={locked}>{saving ? 'Saving…' : 'Save grammar'}</button></>}>
-    {error && <div className="error-notice grammar-form-error" role="alert">{error}</div>}
-    <fieldset className="grammar-form" disabled={locked}>
-      <label className="form-field"><span>Grammar *</span><input lang="ja" value={draft.grammar} onChange={e=>update('grammar',e.target.value)} /></label>
-      <label className="form-field"><span>Meaning *</span><textarea rows={2} value={draft.meaning} onChange={e=>update('meaning',e.target.value)} /></label>
-      <p className="form-hint">Optional furigana: 余韻[よ][いん] or 今日[きょう].</p>
-      <label className="form-field"><span>JLPT level</span><select value={draft.jlpt ?? ''} onChange={e=>update('jlpt',e.target.value as JLPTLevel || undefined)}><option value="">Unspecified</option>{JLPT_LEVELS.map(l=><option key={l}>{l}</option>)}</select></label>
-      <label className="form-field"><span>Japanese recall answer (optional)</span><input lang="ja" value={draft.japaneseAnswer ?? ''} onChange={e=>update('japaneseAnswer',e.target.value)} placeholder="Defaults to the grammar name" /></label>
-      <section className="grammar-form-section"><h3>Formation *</h3>
+  return <ModalDialog title={entry ? 'Edit grammar' : 'Add grammar'} onClose={close} dismissOnEscape={!pending && !saving}
+    entryForm={{onSubmit:()=>void save(),footerNote:entry ? 'Existing flashcard progress and review history will be preserved.' : 'Two flashcards will be generated automatically.'}}
+    actions={<><button type="button" className="secondary-button" onClick={close} disabled={pending || saving}>Cancel</button><button type="submit" className="primary-button" disabled={locked}>{saving ? 'Saving…' : entry ? 'Save changes' : 'Add grammar'}</button></>}>
+    {error && <div className="error-notice vocab-form-error grammar-form-error" role="alert">{error}</div>}
+    <div className="vocab-form-grid grammar-form">
+      <fieldset className="vocab-entry-details grammar-form-fields" disabled={locked}>
+        <div className="vocab-entry-heading">
+          <div className="vocabulary-assignment-header"><span className="vocabulary-assignment-title" role="heading" aria-level={3}>Grammar details</span></div>
+          <small className="folder-dialog-hint">Enter the grammar point and English meaning.</small>
+        </div>
+        <div className="vocab-entry-fields">
+      <label className="form-field"><span>Grammar *</span><input type="text" className="grammar-one-line" lang="ja" placeholder="〜ながら" value={draft.grammar} onChange={e=>update('grammar',e.target.value)} /></label>
+      <label className="form-field"><span>English meaning *</span><textarea className="grammar-one-line" rows={1} placeholder="While doing" value={draft.meaning} onChange={e=>update('meaning',e.target.value)} /></label>
+      <section className="grammar-form-section"><h3>Formation</h3>
         {draft.formations.map((f,i)=><div className="grammar-rule-editor" key={f.id}>
           <div className="grammar-rule-heading"><label className="form-field"><span>Category {i+1}</span><select value={f.category} onChange={e=>editRule(f.id,{category:e.target.value as FormationCategory,customCategory:undefined})}>{FORMATION_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
-          <button type="button" className="icon-button" aria-label={'Remove formation '+(i+1)} disabled={draft.formations.length===1} onClick={()=>update('formations',draft.formations.filter(r=>r.id!==f.id))}><Trash2 size={17}/></button></div>
+          <button type="button" className="icon-button" aria-label={'Remove formation '+(i+1)} onClick={()=>update('formations',draft.formations.filter(r=>r.id!==f.id))}><Trash2 size={17}/></button></div>
           {f.category==='custom' && <label className="form-field"><span>Custom category *</span><input value={f.customCategory ?? ''} onChange={e=>editRule(f.id,{customCategory:e.target.value})}/></label>}
-          <label className="form-field"><span>Formation rule *</span><textarea value={f.rule} onChange={e=>editRule(f.id,{rule:e.target.value})} rows={2}/></label>
+          <label className="form-field"><span>Formation rule *</span><textarea className="grammar-one-line" placeholder="Verb stem + ながら" value={f.rule} onChange={e=>editRule(f.id,{rule:e.target.value})} rows={1}/></label>
         </div>)}
-        <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add rule</button>
+        <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add Rule</button>
       </section>
-      <section className="grammar-form-section"><h3>Explanation</h3>
+      <section className="grammar-form-section"><h3>Description</h3>
+        <div className="grammar-description-heading"><label htmlFor="grammar-description">Explanation and usage</label>
         <div className="grammar-format-toolbar" aria-label="Explanation formatting">
-          <button type="button" className="secondary-button" aria-label="Bold" onClick={()=>format('**')}><Bold size={16}/></button>
-          <button type="button" className="secondary-button" aria-label="Italic" onClick={()=>format('*')}><Italic size={16}/></button>
-          <button type="button" className="secondary-button" aria-label="Bullet list" onClick={()=>format('- ')}><List size={16}/></button>
+          <button type="button" className="secondary-button" aria-label="Bold" onClick={()=>format('**')}><Bold size={13}/></button>
+          <button type="button" className="secondary-button" aria-label="Italic" onClick={()=>format('*')}><Italic size={13}/></button>
+          <button type="button" className="secondary-button" aria-label="Bullet list" onClick={()=>format('- ')}><List size={13}/></button>
         </div>
-        <label className="form-field"><span>Explanation and usage</span><textarea ref={explanationRef} rows={5} value={draft.explanation ?? ''} onChange={e=>update('explanation',e.target.value)} /></label>
-        {draft.explanation && <div className="grammar-preview"><small>Preview</small><GrammarExplanation text={draft.explanation}/></div>}
+        </div>
+        <div className="form-field"><textarea id="grammar-description" className="grammar-auto-explanation" ref={explanationRef} rows={1} value={draft.explanation ?? ''} onChange={e=>update('explanation',e.target.value)} /></div>
       </section>
       <section className="grammar-form-section"><h3>Example sentences</h3>
         {draft.examples.map((e,i)=><div className="grammar-rule-editor" key={e.id}>
-          <div className="grammar-rule-heading"><strong>Example {i+1}</strong><button type="button" className="icon-button" aria-label={'Remove example '+(i+1)} onClick={()=>update('examples',draft.examples.filter(r=>r.id!==e.id))}><Trash2 size={17}/></button></div>
-          <label className="form-field"><span>Japanese *</span><textarea lang="ja" value={e.japanese} onChange={v=>editExample(e.id,{japanese:v.target.value})}/></label>
-          <label className="form-field"><span>English</span><textarea value={e.english ?? ''} onChange={v=>editExample(e.id,{english:v.target.value})}/></label>
+          <div className="grammar-rule-heading"><strong className="grammar-example-number">Example {i+1}</strong><button type="button" className="icon-button" aria-label={'Remove example '+(i+1)} onClick={()=>update('examples',draft.examples.filter(r=>r.id!==e.id))}><Trash2 size={17}/></button></div>
+          <label className="form-field"><span>Japanese *</span><ExampleTextarea lang="ja" value={e.japanese} onChange={value=>editExample(e.id,{japanese:value})}/></label>
+          <label className="form-field"><span>English</span><ExampleTextarea value={e.english ?? ''} onChange={value=>editExample(e.id,{english:value})}/></label>
         </div>)}
         <button type="button" className="secondary-button" onClick={()=>update('examples',[...draft.examples,example()])}><Plus size={16}/> Add example</button>
       </section>
-      <section className="grammar-form-section"><h3>Folder assignments</h3>
-        <FolderPicker nodes={nodes} label="Grammar folder assignments" assignment={{selectedIds:folders,getSelectionKind:n=>allowsExplicitMembership('grammar',n)?'multiple':null,defaultFolderId:CUSTOM_CONTENT_FOLDER_ID}} onSelect={id=>setFolders(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])}/>
-        <p className="form-hint">Without an explicit assignment, this entry appears in Custom Content.</p>
-      </section>
-    </fieldset>
+      <div className="form-field">
+        <span id="grammar-jlpt-label">JLPT level</span>
+        <div className="pos-picker-inline grammar-jlpt-options" role="group" aria-labelledby="grammar-jlpt-label">
+          {JLPT_LEVELS.map(level=><label key={level} className="pos-picker-option">
+            <input type="checkbox" name="grammar-jlpt" value={level} checked={draft.jlpt===level}
+              onChange={event=>update('jlpt',event.target.checked?level:undefined)}/>
+            <span className={'grammar-jlpt '+level.toLowerCase()}>{level}</span>
+          </label>)}
+        </div>
+      </div>
+        </div>
+      </fieldset>
+      <fieldset className="vocab-folder-assignment-field grammar-form-folders" disabled={locked}>
+        <GrammarFolderAssignment nodes={nodes} selectedIds={folders} onChange={setFolders}/>
+      </fieldset>
+    </div>
   </ModalDialog>
 }

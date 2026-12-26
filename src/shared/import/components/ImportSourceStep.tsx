@@ -15,7 +15,7 @@ interface ImportSourceStepProps {
   label: string
   placeholder?: string
   hint?: string
-  example?: { text: string; hint: string }
+  example?: { text: string; hint: string; label?: string }
   fileMessages?: ImportFileMessages
   inputId?: string
 }
@@ -165,7 +165,7 @@ export default function ImportSourceStep({
         >
           <ClipboardPaste size={22} />
 
-          <strong>Load example</strong>
+          <strong>{example.label ?? 'Load example'}</strong>
 
           <small>{example.hint}</small>
 
@@ -277,7 +277,7 @@ export default function ImportSourceStep({
       <div className="import-source-hint">
 
         <span id={textId + '-hint'}>
-          {hint} Press Tab to insert a column separator; Shift+Tab moves focus out.
+          {hint} Press Tab to insert a column separator.
         </span>
 
         <span>

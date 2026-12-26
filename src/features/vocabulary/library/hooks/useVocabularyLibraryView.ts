@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import { useLibraryPagination } from '../../../../shared/library/useLibraryPagination'
 import { useRowSelection } from '../../../../shared/library/useRowSelection'
-import { sortLibraryEntries } from '../../../../shared/library/view'
+import { nextLibrarySort, sortLibraryEntries } from '../../../../shared/library/view'
 import type { LibrarySort } from '../../../../shared/library/view'
 import type { PartOfSpeech } from '../../data/partsOfSpeech'
 import type { useFolders } from '../../folders/hooks/useFolders'
@@ -74,6 +74,10 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     changeSort(field: VocabularySortField) {
       resetPage()
       setSort({ field, direction: field === 'createdAt' ? 'desc' : 'asc' })
+    },
+    toggleColumnSort(field: VocabularySortField) {
+      resetPage()
+      setSort(previous => nextLibrarySort(previous, field))
     },
     reverseSort() {
       resetPage()

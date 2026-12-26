@@ -1,0 +1,9 @@
+# G.3D.5 — Grammar entry presentation and context menu
+
+Baseline: accepted G.3D.4 archive. No repository, scheduling, folder assignment, import, or migration changes.
+
+- Grammar selection no longer renders the extra selection toolbar. Existing click/range selection, keyboard deletion, context-menu actions, drag/drop and Custom Content organization dialog remain. Context menu uses the same shared action definitions as Vocabulary: Edit grammar, Study progress, Select all displayed, Clear selection, Delete selected. Edit/progress require one selected entry.
+- Study progress reuses the shared modal and shared date/interval formatting and card projection. Grammar cards are identified by entryId and use scheduling.intervalMinutes; the selected entry's two recall directions and existing flags/suspension are shown. Grammar is intentionally read-only until its study/card-management transactions are implemented; Vocabulary still has its existing flag, suspension and reset controls.
+- Expanded entry details retain formations, explanation, example sentences and furigana, removing the duplicate JLPT footer and Edit action. JLPT remains in the main table and dropdown.
+- Shared Japanese text style: 21px, medium weight, Japanese font, 1.2 line-height; Vocabulary retains its existing cell-specific centering. Meanings and formation rules use the common 13px table text, badge/category labels 11px. Grammar JLPT colors: N5 green, N4 blue, N3 gold, N2 orange, N1 rose; Unspecified neutral. All five foreground/background pairs exceed 4.5:1 contrast.
+- 13 additional regression assertions verify context actions, single/multiple selection locks, progress read-only status and card isolation, expanded details and shared typography. The existing Vocabulary management UI assertion also checks its flag control.

@@ -1,177 +1,25 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
+import type { FolderNode } from './types'
+import { getFolderSelectionState } from './tree'
+import { createFolderSelectionStore, selectedFolderIds } from './folderSelectionStore'
+import type { FolderSelectionStore } from './folderSelectionStore'
 
-import type {
-  FolderNode
-} from './types'
-
-import {
-  getDescendantIds,
-  getFolderSelectionState,
-  toggleFolderSelection
-} from './tree'
-
-
-export function useFolderSelection(
-  nodes: FolderNode[]
-) {
-
-  const [selection, setSelection] =
-    useState<string[] | null>(null)
-
-  const [navigatedFolder, setNavigatedFolder] =
-    useState<string | null>(null)
-
-  const validIds = useMemo(() => new Set(nodes.map(node => node.id)), [nodes])
-  const selectedIds = useMemo(() => selection === null
-    ? nodes.map(node => node.id)
-    : selection.filter(id => validIds.has(id)), [nodes, selection, validIds])
-
-  const currentFolderId =
-    navigatedFolder &&
-    validIds.has(navigatedFolder)
-
-      ? navigatedFolder
-
-      : null
-
-
-  // ========================================
-  // Retrieve selection state
-  // ========================================
-
-  function getSelectionState(
-    folderId: string
-  ) {
-
-    return getFolderSelectionState(
-      nodes,
-      folderId,
-      selectedIds
-    )
-  }
-
-
-  // ========================================
-  // Toggle folder checkbox
-  // ========================================
-
-  function toggleFolder(
-    folderId: string
-  ) {
-
-    // Checkbox selection is independent
-    // from direct folder navigation.
-
-    setNavigatedFolder(null)
-
-    setSelection(previous => {
-
-      const current =
-        previous === null
-
-          ? nodes.map(node => node.id)
-
-          : previous.filter(
-              id => validIds.has(id)
-            )
-
-      const updated = toggleFolderSelection(
-        nodes,
-        folderId,
-        current
-      )
-
-      return updated.length === nodes.length
-
-        ? null
-
-        : updated
-    })
-  }
-
-
-  // ========================================
-  // Navigate directly into a folder
-  // ========================================
-
-  function selectOnlyFolder(
-    folderId: string
-  ) {
-
-    if (!validIds.has(folderId)) {
-      return
-    }
-
-    setNavigatedFolder(folderId)
-
-    setSelection(
-      getDescendantIds(
-        nodes,
-        folderId
-      )
-    )
-  }
-
-
-  // Add a search result and its descendants without replacing the filter.
-  function addFolderSelection(folderId: string) {
-    if (!validIds.has(folderId)) return
-
-    // A multi-folder filter is not direct navigation to a single folder.
-    setNavigatedFolder(null)
-    setSelection(previous => {
-      if (previous === null) return null
-      const updated = new Set(previous.filter(id => validIds.has(id)))
-      for (const id of getDescendantIds(nodes, folderId)) updated.add(id)
-      return updated.size === nodes.length ? null : [...updated]
-    })
-  }
-
-
-  // ========================================
-  // Select entire library
-  // ========================================
-
-  function selectAll() {
-
-    setNavigatedFolder(null)
-
-    setSelection(null)
-  }
-
-
-  // ========================================
-  // Clear selection
-  // ========================================
-
-  function clearSelection() {
-
-    setNavigatedFolder(null)
-
-    setSelection([])
-  }
-
-
+/** A local store by default; study pages explicitly share their view store. */
+export function useFolderSelection(nodes: FolderNode[], sharedStore?: FolderSelectionStore) {
+  const [localStore] = useState(createFolderSelectionStore)
+  const store = sharedStore ?? localStore
+  const state = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot)
+  const selectedIds = useMemo(() => selectedFolderIds(nodes, state), [nodes, state])
+  const currentFolderId = state.navigatedFolder && nodes.some(node => node.id === state.navigatedFolder) ? state.navigatedFolder : null
   return {
-
     selectedIds,
-
     currentFolderId,
-
-    getSelectionState,
-
-    toggleFolder,
-
-    selectOnlyFolder,
-
-    addFolderSelection,
-
-    selectAll,
-
-    clearSelection,
-
-    isAllSelected:
-      selectedIds.length === nodes.length
-
+    getSelectionState: (id: string) => getFolderSelectionState(nodes, id, selectedIds),
+    toggleFolder: (id: string) => store.toggle(nodes, id),
+    selectOnlyFolder: (id: string) => store.selectOnly(nodes, id),
+    addFolderSelection: (id: string) => store.add(nodes, id),
+    selectAll: store.selectAll,
+    clearSelection: store.clear,
+    isAllSelected: selectedIds.length === nodes.length
   }
 }

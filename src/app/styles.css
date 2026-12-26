@@ -3,7 +3,6 @@
 @import "../shared/styles/tokens.css";
 @import "../shared/styles/base.css";
 @import "../shared/library/styles/library.css";
-@import "../features/vocabulary/library/styles/vocabularyFolderTags.css";
 @import "../shared/folders/styles/folderDialogs.css";
 @import "../features/vocabulary/folders/styles/vocabularyFolderAssignment.css";
 @import "../shared/styles/bulkDeleteDialog.css";
@@ -21,5 +20,4 @@
 @import "../features/vocabulary/library/styles/library.css";
 @import "../features/vocabulary/library/styles/entryForm.css";
 @import "../features/vocabulary/library/styles/partsOfSpeech.css";
-@import "../features/vocabulary/library/styles/page.css";
 @import "./App.css";

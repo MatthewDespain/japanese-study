@@ -21,6 +21,7 @@ export interface GrammarInput {
   grammar: string
   meaning: string
   formations: GrammarFormation[]
+  /** @deprecated Accepted when reading older records; ignored for recall and omitted on new writes. */
   japaneseAnswer?: string
   jlpt?: JLPTLevel
   explanation?: string

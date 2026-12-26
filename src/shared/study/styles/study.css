@@ -22,8 +22,8 @@
 .study-settings small { color: var(--color-text-secondary); }
 .study-expand-button { flex-shrink: 0; }
 /* Focus mode remains within the main application column; sidebar stays visible. */
-.vocab-page:has(.study-expanded) > .vocab-page-heading,
-.vocab-page:has(.study-expanded) > .vocab-tabs { display: none; }
+.vocab-page:has(.study-expanded) > .study-page-heading,
+.vocab-page:has(.study-expanded) > .study-page-tabs { display: none; }
 .study-expanded .library-layout { grid-template-columns: minmax(0, 1fr); }
 .study-expanded .library-folder-pane { display: none; }
 .study-expanded .study-flashcard, .study-expanded .study-empty { min-height: max(340px, 55vh); }

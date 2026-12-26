@@ -5,9 +5,7 @@ import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
 import {
   Languages,
   Layers,
-  Clock,
-  LibraryBig,
-  RotateCcw
+  Clock
 } from 'lucide-react'
 
 import VocabularyStorageGate from './storage/live/VocabularyStorageGate'
@@ -22,42 +20,9 @@ import VocabularyReview from './study/components/VocabularyReview'
 import VocabularyDueCount from './study/components/VocabularyDueCount'
 
 
-// ========================================
-// Vocabulary tab types
-// ========================================
-
-type VocabTab =
-  | 'library'
-  | 'practice'
-  | 'review'
-
-
-// ========================================
-// Vocabulary tab configuration
-// ========================================
-
-const tabs = [
-
-  {
-    id: 'library' as const,
-    label: 'Library',
-    icon: LibraryBig
-  },
-
-  {
-    id: 'practice' as const,
-    label: 'Practice',
-    icon: Layers
-  },
-
-  {
-    id: 'review' as const,
-    label: 'Review',
-    icon: RotateCcw
-  }
-
-]
-
+import StudyPageTabs from '../../shared/navigation/StudyPageTabs'
+import { STUDY_PAGE_TABS } from '../../shared/navigation/studyPageTabConfig'
+import type { StudyPageTab } from '../../shared/navigation/studyPageTabConfig'
 
 // ========================================
 // Vocabulary page
@@ -86,7 +51,7 @@ function VocabularyContent() {
   // ========================================
 
   const [activeTab, setActiveTab] =
-    usePersistentTab<VocabTab>('japanese-study-vocabulary-active-tab-v1', tabs.map(tab => tab.id), 'library')
+    usePersistentTab<StudyPageTab>('japanese-study-vocabulary-active-tab-v1', STUDY_PAGE_TABS, 'library')
 
 
   // ========================================
@@ -136,8 +101,8 @@ function VocabularyContent() {
           Compact page header
           ======================================== */}
 
-      <div className="vocab-page-heading">
-        <div className="vocab-page-title">
+      <div className="study-page-heading">
+        <div className="study-page-title">
           <PageHeader title="Vocabulary" japanese="単語" />
         </div>
         <div className="stats-grid compact-stats-grid">
@@ -247,52 +212,7 @@ function VocabularyContent() {
           Vocabulary navigation tabs
           ======================================== */}
 
-      <nav
-        className="vocab-tabs"
-        aria-label="Vocabulary sections"
-      >
-
-        {tabs.map(tab => {
-
-          const Icon = tab.icon
-
-          const isActive =
-            activeTab === tab.id
-
-          return (
-
-            <button
-
-              key={tab.id}
-
-              type="button"
-
-              className={
-                `vocab-tab ${isActive ? 'active' : ''}`
-              }
-
-              aria-pressed={isActive}
-
-              disabled={pending}
-              onClick={() =>
-                setActiveTab(tab.id)
-              }
-
-            >
-
-              <Icon size={17} />
-
-              <span>
-                {tab.label}
-              </span>
-
-            </button>
-
-          )
-
-        })}
-
-      </nav>
+      <StudyPageTabs activeTab={activeTab} onChange={setActiveTab} label="Vocabulary sections" disabled={pending} />
 
 
       {/* ========================================

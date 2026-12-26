@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
-import { allowsSourceDependency, inspectSourceDependencies } from './architectureRules.mjs'
+import { allowsSourceDependency, inspectSourceDependencies, inspectPortableModuleNames } from './architectureRules.mjs'
 
 test('shared dependencies only point to shared', () => {
   assert.equal(allowsSourceDependency('shared/import/a.ts','shared/storage/b.ts'), true)
@@ -37,4 +37,24 @@ test('scanner catches imports, type imports, reexports and literal lazy imports'
     'features/grammar/library/test.ts -> ../../kanji/b',
     'features/grammar/library/test.ts -> ../../../app/c'
   ])
+})
+
+test('portable module scanner catches Windows case-insensitive extensionless import collisions', () => {
+  const src=resolve('src')
+  const modulePaths=['shared/navigation/StudyPageTabs.tsx','shared/navigation/studyPageTabs.ts']
+  assert.deepEqual(inspectPortableModuleNames(src,modulePaths.map(p=>join(src,p))),[
+    'Ambiguous portable module basename: shared/navigation/StudyPageTabs.tsx <-> shared/navigation/studyPageTabs.ts'
+  ])
+})
+
+test('portable module scanner catches same-extension case-only collisions and same-case basename collisions', () => {
+  const src=resolve('src')
+  const modulePaths=['shared/A.ts','shared/a.ts','shared/Other.ts','shared/Other.tsx']
+  assert.equal(inspectPortableModuleNames(src,modulePaths.map(p=>join(src,p))).length,2)
+})
+
+test('portable module scanner allows distinct basenames and unrelated module directories', () => {
+  const src=resolve('src')
+  const modulePaths=['shared/navigation/StudyPageTabs.tsx','shared/navigation/studyPageTabConfig.ts','features/grammar/StudyPageTabs.tsx','shared/navigation/StudyPageTabs.css']
+  assert.deepEqual(inspectPortableModuleNames(src,modulePaths.map(p=>join(src,p))),[])
 })

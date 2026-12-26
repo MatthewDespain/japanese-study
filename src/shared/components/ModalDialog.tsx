@@ -9,10 +9,11 @@ interface Props {
   actions: ReactNode
   role?: 'dialog' | 'alertdialog'
   dismissOnEscape?: boolean
+  entryForm?: {onSubmit: () => void; footerNote: ReactNode}
 }
 
 /** Shared app-styled modal. The browser handles focus trapping and restoration. */
-export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true }: Props) {
+export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true, entryForm }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const bodyId = useId()
@@ -46,7 +47,12 @@ export default function ModalDialog({ title, children, onClose, actions, role = 
       <h2 id={titleId}>{title}</h2>
       <button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={20} /></button>
     </header>
-    <div id={bodyId} className="app-modal-body">{children}</div>
-    <footer className="study-dialog-footer"><div className="study-dialog-actions">{actions}</div></footer>
+    {entryForm ? <form id={bodyId} onSubmit={event=>{event.preventDefault();entryForm.onSubmit()}}>
+      {children}
+      <footer className="study-dialog-footer"><small className="vocab-footer-note">{entryForm.footerNote}</small><div className="study-dialog-actions">{actions}</div></footer>
+    </form> : <>
+      <div id={bodyId} className="app-modal-body">{children}</div>
+      <footer className="study-dialog-footer"><div className="study-dialog-actions">{actions}</div></footer>
+    </>}
   </dialog>
 }

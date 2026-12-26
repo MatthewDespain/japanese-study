@@ -1116,9 +1116,9 @@
 
 .import-destination-icon {
   flex-shrink: 0;
-  color: #AB9470;
-  fill: #E4D8C1;
-  stroke-width: 1.5;
+  color: var(--color-folder-muted-green, var(--color-primary));
+  fill: none;
+  stroke-width: 2;
 }
 
 .import-footer-actions {

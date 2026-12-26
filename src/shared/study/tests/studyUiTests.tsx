@@ -59,7 +59,7 @@ export function runStudyUiTests() {
   check('Feature-specific edit label reaches both rotating faces', kanji.split('aria-label="Edit kanji"').length === 3)
   const progress = renderToStaticMarkup(<StudyProgressDialog entry="Example" dateAdded="12/16/26" cards={[{ id: 'a', label: 'Japanese recall', interval: '3 days', suspended: true, flagged: false }]} onClose={noop} onFlag={() => true} onSuspend={() => true} onReset={() => true} />)
   check('Progress dialog shows interval and creation date', ['Study progress', '3 days', '12/16/26'].every(value => progress.includes(value)))
-  check('Suspended card has Resume and reset controls', ['Suspended', 'Resume', 'Reset progress'].every(value => progress.includes(value)))
+  check('Suspended card has Resume and reset controls', ['Suspended', 'Resume', 'Reset progress', 'Flag Japanese recall'].every(value => progress.includes(value)))
   const typedProps = { prompt: 'Prompt', answer: 'Correct spelling', onChange: noop, onSubmit: noop, onNext: noop, actions: { flagged: false, onFlag: noop, onEdit: noop, onProgress: noop } }
   const draft = renderToStaticMarkup(<TypedAnswerCard {...typedProps} response={{ text: 'draft', result: null }} />)
   const customTyped = renderToStaticMarkup(<TypedAnswerCard {...typedProps} inputLabel="Enter the reading" answerLanguage="ja" questionLabel="Recall the reading" response={{ text: '', result: null }} />)

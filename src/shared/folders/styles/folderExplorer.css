@@ -243,10 +243,6 @@
 
 
 /* F.7.11: distinguish folder icons and partial selections from checked boxes. */
-.folder-explorer {
-  --color-folder-muted-green: #547e72;
-}
-
 .folder-explorer .folder-checkbox:indeterminate {
   accent-color: var(--color-folder-muted-green);
 }

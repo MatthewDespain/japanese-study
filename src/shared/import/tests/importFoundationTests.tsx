@@ -98,7 +98,7 @@ export async function runImportFoundationTests() {
   check('The stepper exposes progress and the current step', stepperMarkup.includes('aria-label="Import progress"') && stepperMarkup.includes('aria-current="step"'))
 
   const sourceMarkup = renderToStaticMarkup(<ImportSourceStep text="" options={{}} title="Source" description="Data" label="Vocabulary data" inputId="fixture-data" onTextChange={() => {}} onOptionsChange={() => {}} onLoadingChange={() => {}} />)
-  check('Tab insertion is unconditional, with instructions and no mode checkbox', !sourceMarkup.includes('Tab inserts separators') && !sourceMarkup.includes('type="checkbox"') && sourceMarkup.includes('Press Tab to insert a column separator; Shift+Tab moves focus out.'))
+  check('Tab insertion is unconditional, with instructions and no mode checkbox', !sourceMarkup.includes('Tab inserts separators') && !sourceMarkup.includes('type="checkbox"') && sourceMarkup.includes('Press Tab to insert a column separator.'))
   check('Import source text field references its keyboard instructions', sourceMarkup.includes('aria-describedby="fixture-data-hint"') && sourceMarkup.includes('id="fixture-data-hint"'))
 
   const textFile = await readImportFile(new File(['山\tサン'], 'kanji.TSV'))

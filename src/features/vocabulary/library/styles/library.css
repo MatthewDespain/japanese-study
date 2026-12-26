@@ -1,16 +1,4 @@
 /* Vocabulary library header, columns and storage notices. */
-/* Keep the row density control beside the library actions. */
-.vocab-library .vocab-library-header-actions {
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-.vocab-library-header-actions .library-row-height {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  flex: 0 0 auto;
-  margin-right: 4px;
-}
-
 /* Form a separate compact line box that includes the ruby annotation.
    The table cell centers this entire box, rather than the base text alone. */
 .vocab-library .library-layout .library-table td.vocab-japanese {
@@ -29,11 +17,6 @@
 }
 .vocab-japanese-centered rt { line-height: 1.1; }
 
-@media (max-width: 650px) {
-  .vocab-library .vocab-library-header-actions { justify-content: flex-start; }
-  .vocab-library-header-actions .library-row-height { flex: 1 0 100%; }
-}
-
 .library-table tbody tr[draggable="true"] { cursor: grab; user-select: none; }
 .library-table tbody tr[draggable="true"]:active { cursor: grabbing; }
 
@@ -41,62 +24,13 @@
 
 
 
-.vocab-library {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.vocab-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.vocab-section-header h2 {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 6px;
-}
-
-.vocab-section-header p {
-  color: var(--color-text-secondary);
-  font-size: 13px;
-}
-
-.vocab-library-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .vocab-meaning {
   min-width: 150px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-@media (max-width: 650px) {
-
-  .vocab-section-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .vocab-library-actions {
-    width: 100%;
-  }
-
-  .vocab-library-actions button {
-    flex: 1;
-  }
-}
-
 .library-table .vocab-japanese {
-  font-family: var(--font-japanese);
-  font-size: 21px;
-  font-weight: 500;
   white-space: nowrap;
   line-height: 1.8;
 }

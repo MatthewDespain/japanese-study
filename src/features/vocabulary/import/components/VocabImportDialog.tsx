@@ -819,7 +819,7 @@ export default function VocabImportDialog({
                   className="import-destination-row"
                 >
                   <Folder
-                    size={19}
+                    size={17}
                     className="import-destination-icon"
                     aria-hidden="true"
                   />

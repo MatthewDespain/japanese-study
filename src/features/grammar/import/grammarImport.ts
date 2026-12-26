@@ -8,20 +8,19 @@ import { normalizeGrammarName } from '../domain/grammarIdentity'
 import type { GrammarEntry, GrammarFormation, GrammarInput, JLPTLevel } from '../types/grammar'
 import type { GrammarCreateInput } from '../storage/grammarRepository'
 
-export type GrammarImportField = 'grammar'|'meaning'|'formation'|'jlpt'|'explanation'|'examples'|'japaneseAnswer'
+export type GrammarImportField = 'grammar'|'meaning'|'formation'|'jlpt'|'explanation'|'examples'
 export const GRAMMAR_IMPORT_FIELDS: readonly ImportFieldDefinition<GrammarImportField>[] = [
   {id:'grammar',label:'Grammar',required:true,aliases:['grammar','grammar point','name','文法']},
   {id:'meaning',label:'Meaning',required:true,aliases:['meaning','english','definition','意味']},
-  {id:'formation',label:'Formation',required:true,aliases:['formation','formations','formation rules','接続']},
+  {id:'formation',label:'Formation',required:false,aliases:['formation','formations','formation rules','接続']},
   {id:'jlpt',label:'JLPT',required:false,aliases:['jlpt','jlpt level','level']},
   {id:'explanation',label:'Explanation',required:false,aliases:['explanation','説明']},
-  {id:'examples',label:'Examples',required:false,aliases:['examples','example','example sentences','例文']},
-  {id:'japaneseAnswer',label:'Japanese Answer',required:false,aliases:['japanese answer','japaneseAnswer','recall answer']}
+  {id:'examples',label:'Examples',required:false,aliases:['examples','example','example sentences','例文']}
 ]
 const getHeaderField=createHeaderLookup(GRAMMAR_IMPORT_FIELDS)
 export const emptyGrammarMapping=()=>createEmptyColumnMapping(GRAMMAR_IMPORT_FIELDS)
 export function parseGrammarImport(text:string,options:ImportParseOptions={}) {
-  return parseImportDocument(text,options,{getHeaderField,requiredHeaderFields:['grammar','meaning','formation']})
+  return parseImportDocument(text,options,{getHeaderField,requiredHeaderFields:['grammar','meaning']})
 }
 export function suggestGrammarMapping(document:ParsedImportDocument) {
   const mapping=suggestHeaderMapping(document,GRAMMAR_IMPORT_FIELDS,getHeaderField)
@@ -60,7 +59,7 @@ export function validateGrammarImport(document:ParsedImportDocument,mapping:Colu
     const field=(id:GrammarImportField)=>readMappedField(row,mapping[id])
     const jlpt=field('jlpt').normalize('NFKC').toUpperCase()
     const input:GrammarInput={grammar:field('grammar'),meaning:field('meaning'),formations:formations(field('formation')),examples:examples(field('examples')),
-      ...(jlpt?{jlpt:jlpt as JLPTLevel}:{}),...(field('explanation')?{explanation:field('explanation')}:{}),...(field('japaneseAnswer')?{japaneseAnswer:field('japaneseAnswer')}: {})}
+      ...(jlpt?{jlpt:jlpt as JLPTLevel}:{}),...(field('explanation')?{explanation:field('explanation')}:{})}
     const validated=validateGrammarInput(input)
     const issues=mappingErrors.map(message=>({code:'mapping',message,severity:'error' as const}))
     if(row.cells.length>document.columnCount)issues.push({code:'extra-columns',message:'This row has more cells than the source header. Quote cells containing separators.',severity:'error'})
@@ -79,8 +78,8 @@ export function buildGrammarImportBatch(result:ImportValidationResult<GrammarInp
 }
 
 const sampleRows=[
-  ['Grammar','Meaning','Formation','JLPT','Explanation','Examples','Japanese Answer'],
-  ['〜ながら','While doing','Verb: Verb stem + ながら','N4','Two actions performed at the same time.','音楽[おん][がく]を聞[き]きながら勉強[べん][きょう]する。 | I study while listening to music.',''],
-  ['〜そうだ (appearance)','Looks like','i-adjective: Remove い + そうだ\nna-adjective: Stem + そうだ\nExceptions: いい → よさそうだ','N4','**Appearance**, not hearsay.\n- Based on what you observe.','おいしそうだ。 | It looks delicious.\n雨[あめ]が降[ふ]りそうだ。 | It looks like rain.','〜そうだ']
+  ['Grammar','Meaning','Formation','JLPT','Explanation','Examples'],
+  ['〜ながら','While doing','Verb: Verb stem + ながら','N4','Two actions performed at the same time.','音楽[おん][がく]を聞[き]きながら勉強[べん][きょう]する。 | I study while listening to music.'],
+  ['〜そうだ','Looks like','i-adjective: Remove い + そうだ\nna-adjective: Stem + そうだ\nExceptions: いい → よさそうだ','N4','**Appearance**, not hearsay.\n- Based on what you observe.','おいしそうだ。 | It looks delicious.\n雨[あめ]が降[ふ]りそうだ。 | It looks like rain.']
 ]
 export const GRAMMAR_IMPORT_EXAMPLE=sampleRows.map(row=>row.map(cell=>/[\t\n"]/.test(cell)?'"'+cell.replace(/"/g,'""')+'"':cell).join('\t')).join('\n')

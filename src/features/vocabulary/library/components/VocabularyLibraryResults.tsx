@@ -21,7 +21,7 @@ interface Props {
 export default function VocabularyLibraryResults({
   view, drag, onActivate, onEntryMenu, onDeleteSelection, onPageChange, onOpenImport, onAdd
 }: Props) {
-  const { columns, sort, selection, pagination, totalCount, matchingCount, changeSort, clearFilters } = view
+  const { columns, sort, selection, pagination, totalCount, matchingCount, toggleColumnSort, clearFilters } = view
   const { page, pageCount, pageSize, firstIndex, pageEntries, setPage, setPageSize } = pagination
   const shown = pageEntries.length ? `${firstIndex + 1}–${firstIndex + pageEntries.length}` : '0'
 
@@ -31,9 +31,9 @@ export default function VocabularyLibraryResults({
       table={matchingCount > 0 ? (
         <LibraryTable
           entries={pageEntries}
-          columns={columns.map(column => ({ ...column, compare: undefined }))}
+          columns={columns}
           sort={sort}
-          onSort={changeSort}
+          onSort={toggleColumnSort}
           minWidth={800}
           label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range; Shift F10 for actions; Delete to review deletion."
           selection={selection}
@@ -52,7 +52,7 @@ export default function VocabularyLibraryResults({
             <>
               <h3>Your vocabulary library is empty</h3>
               <p>Add your first word or import a vocabulary list to begin studying.</p>
-              <div className="vocab-library-actions">
+              <div className="library-actions">
                 <button type="button" className="secondary-button" onClick={onOpenImport}>
                   <Upload size={16} />
                   Import vocabulary

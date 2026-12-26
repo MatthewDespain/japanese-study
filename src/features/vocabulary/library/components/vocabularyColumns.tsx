@@ -24,7 +24,7 @@ export function getVocabularyColumns(
       id: 'japanese',
       label: 'Japanese',
       compare: compareVocabularyJapanese,
-      cellProps: { className: 'vocab-japanese' },
+      cellProps: { className: 'vocab-japanese library-entry-japanese' },
       render: word => (
         <div className="vocab-japanese-centered">
           <FuriganaText japanese={word.japanese} furigana={word.furigana} />

@@ -52,21 +52,4 @@ export function buildVocabularyFolderDisplay(
   return result
 }
 
-export function compareVocabularyFolders(a: readonly VocabularyFolderTag[], b: readonly VocabularyFolderTag[]): number {
-  const rank = (tag?: VocabularyFolderTag) => tag?.kind === 'academic' ? 0 : tag?.kind === 'custom' ? 1 : 2
-  const firstA = a[0], firstB = b[0]
-  const order = rank(firstA) - rank(firstB)
-  if (order) return order
-  if (!firstA || !firstB) return Number(!firstA) - Number(!firstB)
-  if (firstA.kind === 'academic') {
-    return firstA.courseOrder - firstB.courseOrder || firstA.lessonOrder - firstB.lessonOrder
-  }
-  if (firstA.kind === 'custom') {
-    for (let i = 0; i < Math.min(a.length, b.length); i++) {
-      const comparison = comparePath(a[i], b[i])
-      if (comparison) return comparison
-    }
-    return a.length - b.length
-  }
-  return 0
-}
+export { compareLibraryFolders as compareVocabularyFolders } from '../../../../shared/library/folderTags'

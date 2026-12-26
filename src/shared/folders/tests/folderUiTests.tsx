@@ -1,4 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { createFolderSelectionStore, selectedFolderIds } from '../folderSelectionStore'
+import { useFolderSelection } from '../useFolderSelection'
+import { createSessionFolderExpansionStorage } from '../useFolderExpansion'
 import FolderExplorer from '../components/FolderExplorer'
 import FolderPicker from '../components/FolderPicker'
 import { buildFolderNodes, getCourseFolderId } from '../tree'
@@ -72,5 +75,37 @@ export function runFolderUiTests() {
   check('The single-folder picker uses the supplied selection',
     singlePicker.includes('aria-pressed="true" title="USF Modern Japanese / Japanese I"') &&
     !singlePicker.includes('assignment-mode'))
+  const store=createFolderSelectionStore()
+  const snapshotIds=()=>selectedFolderIds(nodes,store.getSnapshot())
+  check('Shared selection starts with all folders',snapshotIds().length===nodes.length)
+  let changes=0
+  const unsubscribe=store.subscribe(()=>{changes++})
+  store.selectOnly(nodes,'grammar')
+  check('Navigation selects a folder and descendants',snapshotIds().join(',')==='grammar,examples'&&store.getSnapshot().navigatedFolder==='grammar')
+  function RemountedView({kind}:{kind:string}) {
+    const view=useFolderSelection([...nodes],store)
+    return <span>{kind}:{view.selectedIds.join(',')}:{view.currentFolderId}</span>
+  }
+  const vocab=renderToStaticMarkup(<RemountedView kind="Vocab"/>)
+  const grammar=renderToStaticMarkup(<RemountedView kind="Grammar"/>)
+  check('Route remount sees same shared checked folders and navigation',vocab.includes('Vocab:grammar,examples:grammar')&&grammar.includes('Grammar:grammar,examples:grammar'))
+  check('Loading an empty hierarchy never discards shared selection',selectedFolderIds([],store.getSnapshot()).length===0&&snapshotIds().join(',')==='grammar,examples')
+  store.toggle(nodes,'examples')
+  check('Checkbox action updates shared snapshot and clears direct navigation',snapshotIds().join(',')==='grammar'&&store.getSnapshot().navigatedFolder===null)
+  store.clear()
+  check('Clear persists to next mounted panel',renderToStaticMarkup(<RemountedView kind="Review"/>).includes('Review::')&&snapshotIds().length===0)
+  store.add(nodes,'examples')
+  check('Search result adds folder without replacing other selections',snapshotIds().join(',')==='examples')
+  store.selectAll()
+  check('Select All remains dynamic for newly created folders',selectedFolderIds([...nodes,{id:'new',name:'New',type:'custom',parentId:CUSTOM_CONTENT_FOLDER_ID}],store.getSnapshot()).includes('new'))
+  check('All five actions notify subscribers',changes===5)
+  unsubscribe()
+  store.clear()
+  check('Unsubscribe stops notifications',changes===5)
+  const isolated=createFolderSelectionStore()
+  check('Isolated selectors do not change shared session',selectedFolderIds(nodes,isolated.getSnapshot()).length===nodes.length&&snapshotIds().length===0)
+  const expanded=createSessionFolderExpansionStorage({load:()=>[],save:()=>{throw new Error('storage unavailable')}})
+  try {expanded.save(['grammar'])} catch { /* in-memory expansion survives failed persistence */ }
+  check('Expansion shared across panels even if persistent save fails',expanded.load().join(',')==='grammar')
   return { passed, failed }
 }

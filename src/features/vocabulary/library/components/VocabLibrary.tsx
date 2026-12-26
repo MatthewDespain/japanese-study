@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import type { MouseEvent } from 'react'
-import { Plus, Upload } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useFolderNotice } from '../../../../shared/folders/useFolderNotice'
 import FolderDialog from '../../../../shared/folders/components/FolderDialog'
+import { standardLibrarySortOptions } from '../../../../shared/library/librarySortOptions'
+import LibraryImportButton from '../../../../shared/library/components/LibraryImportButton'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import VocabularyLibraryResults from './VocabularyLibraryResults'
 import LibraryRowHeight from '../../../../shared/library/components/LibraryRowHeight'
@@ -103,18 +105,15 @@ export default function VocabLibrary({
   }
 
   return (
-    <section className="vocab-library">
-      <div className="vocab-section-header">
+    <section className="vocab-library study-library">
+      <div className="library-section-header">
         <div>
           <h2>Vocabulary Library</h2>
           <p>Manage your vocabulary and study materials.</p>
         </div>
-        <div className="vocab-library-actions vocab-library-header-actions">
+        <div className="library-actions library-header-actions">
           <LibraryRowHeight id="vocab-row-height" value={rowHeight} onChange={setRowHeight} />
-          <button type="button" className="secondary-button" disabled={!canRepairMemberships} onClick={entryDialogs.openImport}>
-            <Upload size={16} />
-            Import
-          </button>
+          <LibraryImportButton disabled={!canRepairMemberships} onClick={entryDialogs.openImport}/>
           <button type="button" className="primary-button" disabled={!canRepairMemberships} onClick={entryDialogs.add}>
             <Plus size={17} />
             Add word
@@ -158,20 +157,13 @@ export default function VocabLibrary({
           placeholder="Search Japanese, romaji, or English..."
           onQueryChange={view.changeSearch}
         >
-          <div className="vocab-pos-filter">
+          <div className="library-multi-filter">
             <PartOfSpeechPicker value={view.partFilter} onChange={view.changePartFilter}
               placeholder="All parts of speech" label="Filter by part of speech" />
           </div>
           <LibrarySortControls sort={view.sort} onChange={view.changeSort} onReverse={view.reverseSort}
             flaggedOnly={view.flaggedOnly} onFlaggedOnly={view.changeFlaggedOnly}
-            options={[
-              { value: 'japanese', label: 'Alphabetical (Japanese)' },
-              { value: 'meaning', label: 'Alphabetical (English)' },
-              { value: 'createdAt', label: 'Date added' },
-              { value: 'nextReview', label: 'Next review' },
-              { value: 'interval', label: 'Current interval' },
-              { value: 'folders', label: 'Folders' }
-            ]} />
+            options={view.sort.field === 'partOfSpeech' ? [...standardLibrarySortOptions('japanese'), {value:'partOfSpeech',label:'Part of speech'}] : standardLibrarySortOptions('japanese')} />
           {view.hasFilters && <button type="button" className="secondary-button" onClick={view.clearFilters}>Clear filters</button>}
         </LibraryToolbar>
         <VocabularyLibraryResults

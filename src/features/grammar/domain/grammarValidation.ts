@@ -56,9 +56,8 @@ export function validateGrammarInput(
 
   const formations: GrammarFormation[] = []
   const formationIds = new Set<string>()
-  if (!Array.isArray(input.formations)) issue('formations', input.formations === undefined ? 'required' : 'invalid-type', 'At least one formation rule is required.')
-  else if (!input.formations.length) issue('formations', 'required', 'At least one formation rule is required.')
-  else Array.from(input.formations).forEach((row: unknown, index: number) => {
+  if (input.formations !== undefined && !Array.isArray(input.formations)) issue('formations', 'invalid-type', 'Expected a list of formation rules.')
+  else if (Array.isArray(input.formations)) Array.from(input.formations).forEach((row: unknown, index: number) => {
     const path = 'formations.' + index
     if (!object(row)) { issue(path, 'invalid-type', 'Expected a formation rule.'); return }
     const id = rowId(row.id, path + '.id', formationIds)

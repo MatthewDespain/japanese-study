@@ -136,6 +136,8 @@ export function createGrammarRepository(repo:Repo,collectionId='local-user') {
   function normalized(input:unknown,entries:readonly GrammarEntry[],excludeId?:string) {
     const result=validateGrammarInput(input,entries,excludeId)
     if(!result.ok)return invalid(result.issues.map(i=>i.path+': '+i.message).join('; '))
+    // Legacy records may contain an override; new writes use the grammar name.
+    delete result.value.japaneseAnswer
     return result.value
   }
   async function prepareCreate(operationId:string,expected:GrammarRevision,inputs:readonly GrammarCreateInput[],now:number) {

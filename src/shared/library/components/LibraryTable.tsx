@@ -117,6 +117,7 @@ export default function LibraryTable<Entry, Field extends string>({
                 {...getRowDragProps?.(entry)}
                 key={id}
                 data-entry-id={id}
+                data-expanded={expanded != null ? true : undefined}
                 tabIndex={0}
                 aria-label={getRowLabel(entry, selected)}
                 className={selected ? 'library-row-selected' : undefined}
