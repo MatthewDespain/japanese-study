@@ -16,8 +16,9 @@ interface Props {
   onSubmit: () => void
   onNext: () => void
   actions?: StudyCardActionProps
+  answerFooter?: ReactNode
 }
-export default function TypedAnswerCard({ inputLabel = 'Type your answer', answerLanguage, questionLabel = 'Recall the answer', prompt, answer, response, onChange, onSubmit, onNext, actions }: Props) {
+export default function TypedAnswerCard({ inputLabel = 'Type your answer', answerLanguage, questionLabel = 'Recall the answer', prompt, answer, response, onChange, onSubmit, onNext, actions, answerFooter }: Props) {
   const inputId = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   const composing = useRef(false)
@@ -40,7 +41,7 @@ export default function TypedAnswerCard({ inputLabel = 'Type your answer', answe
     inputRef.current?.blur()
   }
   return <div className="study-typed-answer">
-    <StudyCard prompt={prompt} answer={answer} questionLabel={questionLabel} revealed={submitted} actions={actions} />
+    <StudyCard prompt={prompt} answer={answer} questionLabel={questionLabel} revealed={submitted} actions={actions} answerFooter={submitted ? answerFooter : undefined} />
     <div className="study-typed-input-row">
       <label htmlFor={inputId}>{inputLabel}</label>
       <input ref={inputRef} id={inputId} lang={answerLanguage} autoComplete="off" spellCheck={false} value={response.text} readOnly={submitted}

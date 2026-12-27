@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import { Plus, Trash2, Bold, Italic, List } from 'lucide-react'
+import { Plus, Trash2, Bold, Italic, List, ListOrdered } from 'lucide-react'
 import ModalDialog from '../../../../shared/components/ModalDialog'
 import GrammarFolderAssignment from './GrammarFolderAssignment'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
@@ -8,6 +8,8 @@ import type { FolderNode } from '../../../../shared/folders/types'
 import { FORMATION_CATEGORIES } from '../../data/formationCategories'
 import { JLPT_LEVELS } from '../../data/jlptLevels'
 import { validateGrammarInput } from '../../domain/grammarValidation'
+import { formatGrammarDescription } from '../utils/grammarDescriptionFormatting'
+import type { DescriptionFormat } from '../utils/grammarDescriptionFormatting'
 import type { GrammarEntry, GrammarInput, GrammarFormation, GrammarExample, FormationCategory } from '../../types/grammar'
 
 const formation = (): GrammarFormation => ({id:crypto.randomUUID(),category:'verb',rule:''})
@@ -58,14 +60,12 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
   function editExample(id:string, patch:Partial<GrammarExample>) {
     update('examples',draft.examples.map(e => e.id === id ? {...e,...patch} : e))
   }
-  function format(marker:string) {
+  function format(style: DescriptionFormat) {
     const el = explanationRef.current
     if (!el) return
-    const value = el.value, start = el.selectionStart, end = el.selectionEnd
-    const selected = value.slice(start,end)
-    const replacement = marker === '- ' ? selected.split('\n').map(v=>'- '+v).join('\n') : marker+selected+marker
-    update('explanation',value.slice(0,start)+replacement+value.slice(end))
-    requestAnimationFrame(() => {el.focus(); el.setSelectionRange(start+marker.length,start+replacement.length-(marker === '- ' ? 0 : marker.length))})
+    const result = formatGrammarDescription(el.value,el.selectionStart,el.selectionEnd,style)
+    update('explanation',result.value)
+    requestAnimationFrame(() => {el.focus(); el.setSelectionRange(result.start,result.end)})
   }
   async function save() {
     if (locked) return
@@ -98,15 +98,16 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
         </div>)}
         <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add Rule</button>
       </section>
-      <section className="grammar-form-section"><h3>Description</h3>
-        <div className="grammar-description-heading"><label htmlFor="grammar-description">Explanation and usage</label>
-        <div className="grammar-format-toolbar" aria-label="Explanation formatting">
-          <button type="button" className="secondary-button" aria-label="Bold" onClick={()=>format('**')}><Bold size={13}/></button>
-          <button type="button" className="secondary-button" aria-label="Italic" onClick={()=>format('*')}><Italic size={13}/></button>
-          <button type="button" className="secondary-button" aria-label="Bullet list" onClick={()=>format('- ')}><List size={13}/></button>
+      <section className="grammar-form-section">
+        <div className="grammar-description-heading"><h3 id="grammar-description-label">Description</h3>
+        <div className="grammar-format-toolbar" aria-label="Description formatting" role="group">
+          <button type="button" className="secondary-button" aria-label="Bold" onClick={()=>format('bold')}><Bold size={13}/></button>
+          <button type="button" className="secondary-button" aria-label="Italic" onClick={()=>format('italic')}><Italic size={13}/></button>
+          <button type="button" className="secondary-button" aria-label="Bullet list" onClick={()=>format('bullet')}><List size={13}/></button>
+          <button type="button" className="secondary-button" aria-label="Numbered list" onClick={()=>format('numbered')}><ListOrdered size={13}/></button>
         </div>
         </div>
-        <div className="form-field"><textarea id="grammar-description" className="grammar-auto-explanation" ref={explanationRef} rows={1} value={draft.explanation ?? ''} onChange={e=>update('explanation',e.target.value)} /></div>
+        <div className="form-field"><textarea id="grammar-description" aria-labelledby="grammar-description-label" className="grammar-auto-explanation" ref={explanationRef} rows={1} value={draft.explanation ?? ''} onChange={e=>update('explanation',e.target.value)} /></div>
       </section>
       <section className="grammar-form-section"><h3>Example sentences</h3>
         {draft.examples.map((e,i)=><div className="grammar-rule-editor" key={e.id}>
@@ -116,7 +117,7 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
         </div>)}
         <button type="button" className="secondary-button" onClick={()=>update('examples',[...draft.examples,example()])}><Plus size={16}/> Add example</button>
       </section>
-      <div className="form-field">
+      <div className="form-field grammar-form-section">
         <span id="grammar-jlpt-label">JLPT level</span>
         <div className="pos-picker-inline grammar-jlpt-options" role="group" aria-labelledby="grammar-jlpt-label">
           {JLPT_LEVELS.map(level=><label key={level} className="pos-picker-option">

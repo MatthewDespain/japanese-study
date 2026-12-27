@@ -32,6 +32,58 @@ export function createMultipleChoice(correct: StudyChoice, candidates: readonly 
   return choices.length < 2 ? null : { correctId: correct.id, choices: shuffleStudyItems(choices, random) }
 }
 
+/** Strict four-choice presentation for modules that require exactly four options.
+ * Priority zero is the preferred pool. Search for three compatible distractors,
+ * minimizing out-of-pool choices, rather than abandoning a valid question after
+ * an unlucky greedy choice. Existing Vocabulary 2–4-choice behavior is unchanged. */
+export function createFourChoiceQuestion(correct: StudyChoice, candidates: readonly RankedStudyChoice[], random: () => number = Math.random): MultipleChoiceQuestion | null {
+  if (!correct.label.trim() || !correct.keys.length) return null
+  const correctKeys = new Set(correct.keys)
+  const valid = candidates.filter(c => c.id !== correct.id && c.label.trim() && c.keys.length && !c.keys.some(key => correctKeys.has(key)))
+  const ordered = shuffleStudyItems(valid, random).sort((a, b) => a.priority - b.priority)
+  // Identical key sets are interchangeable for compatibility. Keep the
+  // highest-priority randomized representative to bound redundant searches.
+  const seenKeys = new Set<string>()
+  const unique = ordered.filter(c => {
+    const key = JSON.stringify([...new Set(c.keys)].sort())
+    if (seenKeys.has(key)) return false
+    seenKeys.add(key)
+    return true
+  })
+  if (unique.length < 3) return null
+  const firstFallback = unique.findIndex(c => c.priority > 0)
+  const preferredEnd = firstFallback < 0 ? unique.length : firstFallback
+  const chosen: RankedStudyChoice[] = []
+  const used = new Set(correct.keys)
+  const usedIds = new Set([correct.id])
+  function search(start: number, remaining: number, fallbackBudget: number): boolean {
+    if (!remaining) return true
+    // Avoid exploring quadratic impossible fallback budgets in a large
+    // library when only the active entry (or a very small folder) is selected.
+    if (unique.length - start < remaining || Math.max(0, preferredEnd - start) + fallbackBudget < remaining) return false
+    for (let i = start; i <= unique.length - remaining; i++) {
+      const c = unique[i]
+      const cost = c.priority > 0 ? 1 : 0
+      if (cost > fallbackBudget) {
+        if (c.priority > 0 && fallbackBudget === 0) break
+        continue
+      }
+      if (usedIds.has(c.id) || c.keys.some(key => used.has(key))) continue
+      chosen.push(c); usedIds.add(c.id); c.keys.forEach(key => used.add(key))
+      if (search(i + 1, remaining - 1, fallbackBudget - cost)) return true
+      chosen.pop(); usedIds.delete(c.id); c.keys.forEach(key => used.delete(key))
+    }
+    return false
+  }
+  for (let budget = 0; budget <= 3; budget++) {
+    if (search(0, 3, budget)) return {
+      correctId: correct.id,
+      choices: shuffleStudyItems([correct, ...chosen.map(({ id, label, keys }) => ({ id, label, keys }))], random),
+    }
+  }
+  return null
+}
+
 /** Ignore invalid or repeated submissions. */
 export function submitStudyChoice(question: MultipleChoiceQuestion, previous: string | null, choiceId: string): string | null {
   return previous ?? (question.choices.some(c => c.id === choiceId) ? choiceId : null)

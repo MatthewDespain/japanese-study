@@ -16,10 +16,12 @@ export function changeTypedAnswer(history: TypedHistory, id: string, text: strin
   if (current?.result || current?.text === text) return history
   return new Map(history).set(id, { text, result: null })
 }
-export function submitTypedAnswer(history: TypedHistory, id: string, accepted: readonly string[]): TypedHistory {
+/** Feature-specific matching is supplied by the caller; Vocabulary retains exact normalized matching. */
+export type TypedAnswerMatcher = (value: string, accepted: readonly string[]) => boolean
+export function submitTypedAnswer(history: TypedHistory, id: string, accepted: readonly string[], matches: TypedAnswerMatcher = matchesTypedAnswer): TypedHistory {
   const current = history.get(id)
   if (!current || current.result || !normalizeTypedAnswer(current.text)) return history
-  return new Map(history).set(id, { ...current, result: matchesTypedAnswer(current.text, accepted) ? 'correct' : 'incorrect' })
+  return new Map(history).set(id, { ...current, result: matches(current.text, accepted) ? 'correct' : 'incorrect' })
 }
 export function typedAnswerScore(history: TypedHistory, ids: readonly string[]) {
   let correct = 0, incorrect = 0

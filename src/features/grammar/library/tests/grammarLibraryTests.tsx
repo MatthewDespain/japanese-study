@@ -23,6 +23,7 @@ import GrammarStudyProgress from '../components/GrammarStudyProgress'
 import { studyEntryMenuActions } from '../../../../shared/library/studyEntryMenuActions'
 import GrammarEntryDetails from '../components/GrammarEntryDetails'
 import GrammarExplanation from '../components/GrammarExplanation'
+import { formatGrammarDescription } from '../utils/grammarDescriptionFormatting'
 import GrammarStudyDetails from '../../study/components/GrammarStudyDetails'
 import GrammarEntryDialog from '../components/GrammarEntryDialog'
 import GrammarImportDialog from '../../import/components/GrammarImportDialog'
@@ -107,7 +108,20 @@ export function runGrammarLibraryTests() {
   const newForm=renderToStaticMarkup(<GrammarEntryDialog entries={rows} nodes={nodes} initialFolders={[]} pending={false} blocked={false} onSave={async()=>{}} onClose={()=>{}}/>)
   check('No formation editor on new entry',!newForm.includes('Formation rule *')&&newForm.includes('Add Rule'))
   check('Examples use single-row autosizing inputs', (entryForm.match(/class="grammar-auto-example"/g)||[]).length===2)
-  check('Description label and formatting buttons retained',entryForm.includes('<h3>Description</h3>')&&entryForm.includes('class="grammar-description-heading"')&&entryForm.includes('aria-label="Bold"'))
+  check('Description heading labels textarea and contains toolbar in Add and Edit',[entryForm,newForm].every(form=>form.includes('class="grammar-description-heading"><h3 id="grammar-description-label">Description</h3>')&&form.includes('aria-labelledby="grammar-description-label"')&&!form.includes('Explanation and usage')))
+  check('Toolbar has four accessible controls in requested order',[entryForm,newForm].every(form=>['Bold','Italic','Bullet list','Numbered list'].every((label,i,labels)=>form.includes('aria-label="'+label+'"')&&(i===0||form.indexOf('aria-label="'+labels[i-1]+'"')<form.indexOf('aria-label="'+label+'"')))))
+  check('JLPT divider uses same grammar section class in Add and Edit',[entryForm,newForm].every(form=>form.includes('class="form-field grammar-form-section"><span id="grammar-jlpt-label">JLPT level</span>')))
+  const numbered=formatGrammarDescription('First\nSecond',0,12,'numbered')
+  check('Numbered selection creates sequential Markdown list',numbered.value==='1. First\n2. Second')
+  check('Numbered toolbar inserts initial marker and places caret after it',JSON.stringify(formatGrammarDescription('',0,0,'numbered'))===JSON.stringify({value:'1. ',start:3,end:3}))
+  check('Existing numbered list continues from previous item',formatGrammarDescription('1. First\n',9,9,'numbered').value==='1. First\n2. ')
+  check('Formatting within line preserves full line and caret',JSON.stringify(formatGrammarDescription('First',2,2,'numbered'))===JSON.stringify({value:'1. First',start:5,end:5}))
+  check('Selection ending on next line does not change next line',formatGrammarDescription('First\nSecond',0,6,'numbered').value==='1. First\nSecond')
+  check('List format replaces old markers rather than duplicating',formatGrammarDescription('- First\n- Second',0,16,'numbered').value==='1. First\n2. Second')
+  check('Bullet format still supports selected lines',formatGrammarDescription('1. First\n2. Second',0,18,'bullet').value==='- First\n- Second')
+  check('Bold and italic still wrap selections and preserve caret',formatGrammarDescription('First',0,5,'bold').value==='**First**'&&formatGrammarDescription('First',0,5,'italic').value==='*First*')
+  const orderedMarkup=renderToStaticMarkup(<GrammarExplanation text={numbered.value}/>)
+  check('Numbered source renders as accessible ordered list',orderedMarkup.includes('<ol><li><span class="furigana-text">First</span></li><li><span class="furigana-text">Second</span></li></ol>'))
   check('JLPT choices carry level colors', ['n1','n2','n3','n4','n5'].every(level=>entryForm.includes('class="grammar-jlpt '+level+'"')))
   const jlptInputs=entryForm.match(/<input[^>]*name="grammar-jlpt"[^>]*>/g)??[]
   check('Five ordered JLPT checkboxes',jlptInputs.length===5&&jlptInputs.every((input,index)=>input.includes('type="checkbox"')&&input.includes('value="N'+(5-index)+'"')))

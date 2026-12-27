@@ -12,7 +12,9 @@ interface Props {
   emptyMessage: string
   title?: string
   controls?: ReactNode
-  presentation?: ReactNode
+  /** A custom format can opt into answer details by rendering the supplied footer. */
+  presentation?: ReactNode | ((answerFooter: ReactNode) => ReactNode)
+  presentationRevealed?: boolean
   /** Optional answer-side disclosure; a stable key identifies the current details. */
   answerDetails?: { key: string; label: string; content: ReactNode }
   completion?: ReactNode
@@ -21,12 +23,13 @@ interface Props {
   cardActions?: StudyCardActionProps
 }
 
-export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, answerDetails, completion, canReveal = true, navigationStatus, cardActions }: Props) {
+export default function StudyWindow({ controller, content, emptyMessage, title = 'Practice session', controls, presentation, presentationRevealed = false, answerDetails, completion, canReveal = true, navigationStatus, cardActions }: Props) {
   const { session, index, previous, next, toggleAnswer } = controller
   const total = session.queue.length
   const panelId = useId()
   const [openKey, setOpenKey] = useState<string | null>(null)
-  const detailsKey = content && session.revealed && !controller.finished && !presentation && answerDetails ? answerDetails.key : null
+  const detailsVisible = typeof presentation === 'function' ? presentationRevealed : !presentation && session.revealed
+  const detailsKey = content && detailsVisible && !controller.finished && answerDetails ? answerDetails.key : null
   // Reset synchronously on conceal, navigation or a new study session.
   if (openKey !== null && openKey !== detailsKey) setOpenKey(null)
   const expanded = detailsKey !== null && detailsKey === openKey
@@ -39,7 +42,7 @@ export default function StudyWindow({ controller, content, emptyMessage, title =
         <span role="status">{index + 1} of {total} cards</span>
       </div>
       <progress className="study-progress" aria-label="Current card position" value={index + 1} max={Math.max(total, 1)} />
-      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next'}`}>{presentation ?? <StudyCard {...content} actions={cardActions} answerFooter={footer} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
+      {content ? <div className="study-card-stage"><div key={`${session.currentId}-${controller.motion}`} className={`study-card-entry${controller.direction === -1 ? ' study-enter-previous' : ' study-enter-next'}`}>{typeof presentation === 'function' ? presentation(footer) : presentation ?? <StudyCard {...content} actions={cardActions} answerFooter={footer} revealed={session.revealed} onToggle={toggleAnswer} />}</div></div> : (
         <div className="study-empty" role="status"><strong>No cards available</strong><span>{emptyMessage}</span></div>
       )}
       {detailsKey !== null && answerDetails && <StudyAnswerDetailsPanel id={panelId} expanded={expanded}>{answerDetails.content}</StudyAnswerDetailsPanel>}

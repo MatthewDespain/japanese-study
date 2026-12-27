@@ -2,12 +2,14 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Grammar Typed-Answer Practice', '/src/features/grammar/study/tests/grammarTypedAnswerTests.tsx', 'runGrammarTypedAnswerTests', 50],
+  ['Grammar Multiple-Choice Practice', '/src/features/grammar/study/tests/grammarMultipleChoiceTests.tsx', 'runGrammarMultipleChoiceTests', 45],
   ['Grammar Practice flashcards and shared UI', '/src/features/grammar/study/tests/grammarPracticeTests.tsx', 'runGrammarPracticeTests', 42],
   ['Grammar study adapter, pool and preferences', '/src/features/grammar/study/tests/grammarStudyPoolTests.ts', 'runGrammarStudyPoolTests', 58],
   ['Cross-module reusable library, importer and record diff', '/src/shared/library/tests/libraryReuseTests.ts', 'runLibraryReuseTests', 21],
   ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 32],
   ['Grammar repository and transactions', '/src/features/grammar/storage/tests/grammarRepositoryTests.ts', 'runGrammarRepositoryTests', 57],
-  ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 94],
+  ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 105],
   ['Grammar importer', '/src/features/grammar/import/tests/grammarImportTests.ts', 'runGrammarImportTests', 46],
   ['Grammar management and shared hierarchy', '/src/features/grammar/library/tests/grammarManagementTests.ts', 'runGrammarManagementTests', 24],
   ['Shared folder live activation', '/src/features/vocabulary/storage/migration/sharedFolders/tests/sharedFolderActivationTests.ts', 'runSharedFolderActivationTests', 44],

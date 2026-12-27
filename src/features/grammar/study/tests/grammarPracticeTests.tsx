@@ -9,7 +9,7 @@ import StudyWindow, { StudyAnswerDetailsToggle, StudyAnswerDetailsPanel } from '
 import StudyCompletion from '../../../../shared/study/components/StudyCompletion'
 import StudyCard from '../../../../shared/study/components/StudyCard'
 import GrammarPractice from '../components/GrammarPractice'
-import { normalizeGrammarFlashcardPreferences } from '../adapters/grammarStudyPreferences'
+import { normalizeGrammarAvailablePracticePreferences } from '../adapters/grammarStudyPreferences'
 import GrammarStudyFace from '../components/GrammarStudyFace'
 import GrammarStudyDetails from '../components/GrammarStudyDetails'
 import GrammarStudyProgress from '../../library/components/GrammarStudyProgress'
@@ -74,7 +74,7 @@ export function runGrammarPracticeTests() {
   check('Shared flashcard and animation classes',ui.includes('study-card-rotor')&&ui.includes('study-card-front')&&ui.includes('study-card-back')&&ui.includes('study-enter-next'))
   check('Shared navigation controls with space hint',ui.includes('primary-button study-step-button')&&ui.includes('Previous')&&ui.includes('Show Answer')&&ui.includes('>Space</kbd>')&&ui.includes('Next'))
   check('Shared settings and answer direction options',ui.includes('study-settings-grid')&&ui.includes('Answer in')&&['English','Japanese','Mixed'].every(value=>ui.includes('>'+value+'</option>'))&&ui.includes('value="japanese-recall" selected=""'))
-  check('Only implemented format exposed',ui.includes('>Flashcards</option>')&&!ui.includes('>Multiple choice</option>')&&!ui.includes('>Typed answer</option>'))
+  check('Only implemented formats exposed',ui.includes('>Flashcards</option>')&&ui.includes('>Multiple choice</option>')&&ui.includes('>Typed answer</option>'))
   check('Shared furigana and Shuffle controls',ui.includes('Show furigana')&&ui.includes('>CTRL</kbd>')&&ui.includes('study-shuffle-button'))
   check('No pre-reveal expandable details or explanation leak',!ui.includes('study-answer-details-toggle')&&!ui.includes('Specific description'))
   check('Edit and Progress present but no unimplemented Flag',ui.includes('aria-label="Edit grammar"')&&ui.includes('aria-label="Study progress"')&&!ui.includes('aria-label="Flag flashcard"'))
@@ -88,8 +88,8 @@ export function runGrammarPracticeTests() {
   store.selectAll()
   const blocked=renderToStaticMarkup(<Fixture blocked/>)
   check('Storage block shows reload warning and disables editing',blocked.includes('Changes are blocked until you reload')&&/aria-label="Edit grammar"[^>]*disabled/.test(blocked))
-  const safe=normalizeGrammarFlashcardPreferences({format:'typed',directions:GRAMMAR_RECALL_DIRECTIONS})
-  check('Unavailable persisted format clamped without losing directions',safe.format==='flashcards'&&safe.directions.length===2)
+  const safe=normalizeGrammarAvailablePracticePreferences({format:'typed',directions:GRAMMAR_RECALL_DIRECTIONS})
+  check('Persisted typed format retains saved directions for other formats',safe.format==='typed'&&safe.directions.length===2)
 
   function RevealedFixture({finished=false,hasDetails=true,revealed=true}:{finished?:boolean;hasDetails?:boolean;revealed?:boolean}) {
     const controller=useStudySession(['a'])

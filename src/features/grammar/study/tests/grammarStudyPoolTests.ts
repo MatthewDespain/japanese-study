@@ -136,7 +136,7 @@ export async function runGrammarStudyPoolTests() {
   check('Malformed settings safe default', equal(normalizeGrammarPracticePreferences({ format: 'unknown', directions: ['kanji'], sort: 'due', shuffle: true, alwaysShowReading: 'yes' }), defaults))
   const preferences = normalizeGrammarPracticePreferences({ format: 'mcq', directions: ['japanese-recall', 'english-recall', 'japanese-recall'], sort: 'due', shuffle: true, alwaysShowReading: true })
   check('Valid format and unique canonical mixed directions', preferences.format === 'mcq' && equal(preferences.directions, mixed) && preferences.alwaysShowReading && !preferences.shuffle && preferences.sort === 'default')
-  check('Typed direction policy not prematurely restricted', equal(normalizeGrammarPracticePreferences({ format: 'typed', directions: mixed }).directions, mixed))
+  check('Stored direction preference preserved independently of effective typed direction', equal(normalizeGrammarPracticePreferences({ format: 'typed', directions: mixed }).directions, mixed))
   const saved = new Map<string, string>([['japanese-study-vocabulary-practice-settings-v1', 'untouched']])
   const storage = { getItem: (key: string) => saved.get(key) ?? null, setItem: (key: string, value: string) => { saved.set(key,value) } }
   check('Grammar preferences round trip in separate key', writeStudyPreferences(storage, GRAMMAR_PRACTICE_PREFERENCES_KEY, preferences) && equal(readStudyPreferences(storage, GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarPracticePreferences), preferences) && saved.get('japanese-study-vocabulary-practice-settings-v1') === 'untouched')

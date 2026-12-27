@@ -3,3 +3,6 @@
 .grammar-study-meaning .furigana-text { font-family: inherit; }
 .grammar-study-details { display: grid; gap: 8px; min-width: 0; }
 .grammar-study-details .grammar-details { overflow-wrap: anywhere; }
+
+/* English choices retain Vocabulary's main font; ruby still uses Japanese. */
+.grammar-practice .study-mcq-option > span[lang="en"] .furigana-text { font-family: inherit; }

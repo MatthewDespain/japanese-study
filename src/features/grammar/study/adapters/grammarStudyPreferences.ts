@@ -14,15 +14,19 @@ export const GRAMMAR_PRACTICE_DEFAULTS: GrammarStudyPreferences = {
   alwaysShowReading: false,
 }
 
-/** Persist the desired format/directions; the UI will enable formats as implemented.
- * Typed-answer direction/validation policy is deliberately deferred to G.4E. */
+/** Keep the saved recall direction intact while Typed Answer is active. */
 export function normalizeGrammarPracticePreferences(raw: unknown): GrammarStudyPreferences {
   const normalized = normalizeStudyPreferences(raw, GRAMMAR_PRACTICE_DEFAULTS, GRAMMAR_RECALL_DIRECTIONS, ['default'])
   return { ...normalized, sort: 'default', shuffle: false }
 }
 
-/** Expose only the implemented G.4C format without losing saved directions.
- * G.4D/E will extend this UI policy, not the persisted preference schema. */
-export function normalizeGrammarFlashcardPreferences(raw: unknown): GrammarStudyPreferences {
-  return { ...normalizeGrammarPracticePreferences(raw), format: 'flashcards' }
+/** All three formats are available. Keep the existing public adapter entry point. */
+export function normalizeGrammarAvailablePracticePreferences(raw: unknown): GrammarStudyPreferences {
+  return normalizeGrammarPracticePreferences(raw)
+}
+
+/** Match Vocabulary: Typed Answer uses Japanese recall only, without changing
+ * the user's saved Flashcards/MCQ direction preference. */
+export function grammarPracticeDirections(preferences: Pick<GrammarStudyPreferences, 'format' | 'directions'>): readonly GrammarRecallDirection[] {
+  return preferences.format === 'typed' ? ['japanese-recall'] : preferences.directions
 }
