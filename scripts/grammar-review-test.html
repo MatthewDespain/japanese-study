@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Japanese Study — Grammar Review repository tests</title>
+  <style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;padding:1rem;background:#eee;color:#222;border-radius:.5rem}[data-result=pass]{color:#19683d}[data-result=fail]{color:#aa2727}</style>
+</head>
+<body>
+  <h1>Native IndexedDB Grammar Review repository tests</h1>
+  <p>Uses synthetic fixtures and randomly named rehearsal databases. Does not read your study data. Each temporary database is deleted after verification.</p>
+  <h2 id="status" data-result="running" role="status">Running…</h2>
+  <pre id="results">Waiting for tests.</pre>
+  <p>Refresh to run again.</p>
+  <script type="module">
+    import { runNativeGrammarReviewRepositoryTests } from '/src/features/grammar/storage/tests/grammarReviewRepositoryTests.ts'
+    const status = document.querySelector('#status')
+    const output = document.querySelector('#results')
+    try {
+      const result = await runNativeGrammarReviewRepositoryTests()
+      const success = result.passed === 66 && result.failed === 0
+      status.dataset.result = success ? 'pass' : 'fail'
+      status.textContent = success ? 'ALL GRAMMAR REVIEW REPOSITORY CHECKS PASSED' : 'GRAMMAR REVIEW REPOSITORY CHECK FAILED'
+      output.textContent = JSON.stringify(result, null, 2)
+    } catch (error) {
+      status.dataset.result = 'fail'
+      status.textContent = 'GRAMMAR REVIEW REPOSITORY CHECK FAILED'
+      output.textContent = String(error?.stack ?? error)
+      console.error(error)
+    }
+  </script>
+</body>
+</html>

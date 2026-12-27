@@ -1,6 +1,7 @@
 import { openIndexedDbRepository } from '../../../shared/storage/repository/indexeddb/indexedDbRepository'
 import { SHARED_FOLDER_DATABASE_VERSION } from '../../../shared/storage/repository/indexeddb/schema'
 import { createGrammarRepository } from './grammarRepository'
+import { createGrammarReviewRepository } from './grammarReviewRepository'
 import { createGrammarFolderManagement } from './grammarFolderManagement'
 import type { GrammarRepositoryRecords } from './grammarRecords'
 
@@ -12,6 +13,6 @@ export async function openGrammarRepository() {
     if(repo.databaseVersion!==SHARED_FOLDER_DATABASE_VERSION)throw new Error('Activate shared folders before opening Grammar.')
     const service=createGrammarRepository(repo)
     const snapshot=await service.read()
-    return {service,folderManagement:createGrammarFolderManagement(repo),snapshot,close:()=>repo.close()}
+    return {service,reviewService:createGrammarReviewRepository(repo),folderManagement:createGrammarFolderManagement(repo),snapshot,close:()=>repo.close()}
   } catch(error) {repo.close();throw error}
 }

@@ -2,12 +2,18 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Grammar Review integration and scoped refresh audit', '/src/features/grammar/storage/tests/grammarReviewIntegrationAuditTests.ts', 'runGrammarReviewIntegrationAuditTests', 25],
+  ['Grammar Review UI metadata synchronization', '/src/features/grammar/study/tests/grammarReviewTestSynchronizationTests.ts', 'runGrammarReviewTestSynchronizationTests', 6],
+  ['Grammar Review UI cleanup lifecycle', '/src/features/grammar/study/tests/grammarReviewTestCleanupTests.ts', 'runGrammarReviewTestCleanupTests', 6],
+  ['Grammar Review interface and availability', '/src/features/grammar/study/tests/grammarReviewInterfaceTests.tsx', 'runGrammarReviewInterfaceTests', 47],
+  ['Grammar Review repository transactions', '/src/features/grammar/storage/tests/grammarReviewRepositoryTests.ts', 'runGrammarReviewRepositoryTests', 56],
+  ['Grammar Review foundation', '/src/features/grammar/study/tests/grammarReviewFoundationTests.ts', 'runGrammarReviewFoundationTests', 51],
   ['Grammar Typed-Answer Practice', '/src/features/grammar/study/tests/grammarTypedAnswerTests.tsx', 'runGrammarTypedAnswerTests', 50],
   ['Grammar Multiple-Choice Practice', '/src/features/grammar/study/tests/grammarMultipleChoiceTests.tsx', 'runGrammarMultipleChoiceTests', 45],
   ['Grammar Practice flashcards and shared UI', '/src/features/grammar/study/tests/grammarPracticeTests.tsx', 'runGrammarPracticeTests', 42],
   ['Grammar study adapter, pool and preferences', '/src/features/grammar/study/tests/grammarStudyPoolTests.ts', 'runGrammarStudyPoolTests', 58],
   ['Cross-module reusable library, importer and record diff', '/src/shared/library/tests/libraryReuseTests.ts', 'runLibraryReuseTests', 21],
-  ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 32],
+  ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 36],
   ['Grammar repository and transactions', '/src/features/grammar/storage/tests/grammarRepositoryTests.ts', 'runGrammarRepositoryTests', 57],
   ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 105],
   ['Grammar importer', '/src/features/grammar/import/tests/grammarImportTests.ts', 'runGrammarImportTests', 46],

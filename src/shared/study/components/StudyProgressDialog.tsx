@@ -16,26 +16,29 @@ export interface CardManagementActions {
   onReset: (id: string) => boolean | Promise<boolean>
 }
 
-export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, onFlag, onSuspend, onReset }: (CardManagementActions | { onFlag?: never; onSuspend?: never; onReset?: never }) & { entry: ReactNode; dateAdded: string; cards: readonly ProgressCard[]; onClose: () => void }) {
+export type StudyProgressManagement = Pick<CardManagementActions,'onFlag'|'onSuspend'> & Partial<Pick<CardManagementActions,'onReset'>>
+export default function StudyProgressDialog({ entry, dateAdded, cards, onClose, onFlag, onSuspend, onReset, disabled = false }: Partial<StudyProgressManagement> & { entry: ReactNode; dateAdded: string; cards: readonly ProgressCard[]; onClose: () => void; disabled?: boolean }) {
   const [resetId, setResetId] = useState<string | null>(null)
   const [error, setError] = useState('')
-  const management = onFlag ? { onFlag, onSuspend, onReset } : null
-  const resetting = management && cards.find(card => card.id === resetId)
+  const management = onFlag && onSuspend ? { onFlag, onSuspend, onReset } : null
+  const resetting = management?.onReset && cards.find(card => card.id === resetId)
   async function apply(action: () => boolean | Promise<boolean>) {
-    const saved = await action()
-    setError(saved ? '' : 'Unable to save this change. Check storage and try again.')
-    return saved
+    try {
+      const saved = await action()
+      setError(saved ? '' : 'Unable to save this change. Check storage and try again.')
+      return saved
+    } catch(error) { setError(error instanceof Error ? error.message : String(error)); return false }
   }
   return <><ModalDialog title="Study progress" onClose={onClose} actions={<button type="button" className="primary-button" onClick={onClose}>Close</button>}>
     <div className="study-progress-entry">{entry}<small>Date added: {dateAdded}</small></div>
     {error && <p className="error-notice" role="alert">{error}</p>}
     {cards.length === 0 && <p>No flashcards available for this entry.</p>}
     <div className="study-progress-cards">{cards.map(card => <section key={card.id} className="study-progress-detail">
-      <div className="study-progress-detail-heading"><h3>{card.label}</h3>{card.suspended && <span>Suspended</span>}{management ? <button type="button" className={`secondary-button study-card-action${card.flagged ? ' study-card-flagged' : ''}`} aria-label={`${card.flagged ? 'Unflag' : 'Flag'} ${card.label}`} aria-pressed={card.flagged} onClick={() => apply(() => management.onFlag(card.id, !card.flagged))}><Flag size={16} fill={card.flagged ? 'currentColor' : 'none'} /></button> : card.flagged && <span>Flagged</span>}</div>
+      <div className="study-progress-detail-heading"><h3>{card.label}</h3>{card.suspended && <span>Suspended</span>}{management ? <button type="button" className={`secondary-button study-card-action${card.flagged ? ' study-card-flagged' : ''}`} aria-label={`${card.flagged ? 'Unflag' : 'Flag'} ${card.label}`} aria-pressed={card.flagged} disabled={disabled} onClick={() => apply(() => management.onFlag(card.id, !card.flagged))}><Flag size={16} fill={card.flagged ? 'currentColor' : 'none'} /></button> : card.flagged && <span>Flagged</span>}</div>
       <small>Current interval</small><strong className="study-progress-interval">{card.interval}</strong>
-      {management && <div className="study-progress-detail-actions"><button type="button" className="secondary-button" onClick={() => apply(() => management.onSuspend(card.id, !card.suspended))}>{card.suspended ? <Play size={15} /> : <Pause size={15} />}{card.suspended ? 'Resume' : 'Suspend'}</button><button type="button" className="secondary-button" onClick={() => { setError(''); setResetId(card.id) }}><RotateCcw size={15} /> Reset progress</button></div>}
+      {management && <div className="study-progress-detail-actions"><button type="button" className="secondary-button" disabled={disabled} onClick={() => apply(() => management.onSuspend(card.id, !card.suspended))}>{card.suspended ? <Play size={15} /> : <Pause size={15} />}{card.suspended ? 'Resume' : 'Suspend'}</button>{management.onReset && <button type="button" className="secondary-button" disabled={disabled} onClick={() => { setError(''); setResetId(card.id) }}><RotateCcw size={15} /> Reset progress</button>}</div>}
     </section>)}</div>
   </ModalDialog>
-    {management && resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" onClick={async () => { if (await apply(() => management.onReset(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset learning progress for this card, and the scheduling algorithm will start from the beginning. Historical reviews, flags, and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
+    {management && resetting && <ModalDialog title="Reset scheduling progress?" role="alertdialog" onClose={() => setResetId(null)} actions={<><button type="button" className="secondary-button" autoFocus onClick={() => setResetId(null)}>Cancel</button><button type="button" className="primary-button" disabled={disabled} onClick={async () => { if (await apply(() => management.onReset!(resetting.id))) setResetId(null) }}>Reset progress</button></>}><p>Reset learning progress for this card, and the scheduling algorithm will start from the beginning. Historical reviews, flags, and suspension status will be preserved.</p>{error && <p className="error-notice" role="alert">{error}</p>}</ModalDialog>}
   </>
 }

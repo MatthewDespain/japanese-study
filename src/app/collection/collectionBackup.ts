@@ -14,6 +14,7 @@ import { exportVocabularySnapshotBackup } from '../../features/vocabulary/storag
 import { normalizeVocabularyPositions } from '../../features/vocabulary/storage/migration/vocabularyRecordOrder'
 import { GRAMMAR_SETTINGS, validateStoredGrammarCards, validateStoredGrammarEntry, validateStoredGrammarSettings } from '../../features/grammar/storage/grammarRecords'
 import type { GrammarRepositoryRecords } from '../../features/grammar/storage/grammarRecords'
+import { validateGrammarReviewHistory } from '../../features/grammar/storage/grammarReviewHistory'
 import { normalizeGrammarName } from '../../features/grammar/domain/grammarIdentity'
 
 export const COLLECTION_FEATURES = ['folders','vocabulary','grammar','kanji'] as const
@@ -86,6 +87,7 @@ async function validateCollection(scopes:Collection) {
     g.entries.forEach(validateStoredGrammarEntry)
     assert(new Set(g.entries.map(e=>normalizeGrammarName(e.grammar))).size===g.entries.length,'Duplicate Grammar name.')
     validateStoredGrammarCards(g.entries,g.cards)
+    validateGrammarReviewHistory(g.cards,g.reviewHistory)
     projectModuleFolders('grammar',nodes,g.entries,g.folderMemberships,()=>[])
   }
 }

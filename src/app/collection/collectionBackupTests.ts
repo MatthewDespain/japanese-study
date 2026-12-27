@@ -4,6 +4,8 @@ import { REPOSITORY_STORES, RepositoryError } from '../../shared/storage/reposit
 import { canonicalJson, requestDigest } from '../../shared/storage/repository/indexeddb/requestDigest'
 import { migrationFixture } from '../../features/vocabulary/storage/migration/tests/migrationFixture'
 import { projectVocabularyRecords } from '../../features/vocabulary/storage/migration/vocabularyMigration'
+import { createGrammarReviewRepository } from '../../features/grammar/storage/grammarReviewRepository'
+import { previewGrammarReview } from '../../features/grammar/study/review/grammarReview'
 import { createGrammarRepository } from '../../features/grammar/storage/grammarRepository'
 import type { GrammarRepositoryRecords } from '../../features/grammar/storage/grammarRecords'
 import { exportCollection,prepareCollectionRestore,restoreCollection,verifyCollectionBackup,COLLECTION_RESTORE_CONFIRMATION } from './collectionBackup'
@@ -26,6 +28,10 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
       const service=createGrammarRepository(repo as MultiScopeStudyRepository<GrammarRepositoryRecords>)
       const snapshot=await service.read()
       await service.commit(await service.prepareCreate('g',snapshot,[{id:'grammar-a',input:{grammar:'〜ながら',meaning:'While',formations:[{id:'f',category:'verb',rule:'Stem + ながら'}],examples:[]},folderIds:['folder-z']}],100))
+      const review=createGrammarReviewRepository(repo as MultiScopeStudyRepository<GrammarRepositoryRecords>)
+      const ready=await service.read()
+      const context=await review.readReviewDay(ready,100)
+      await review.commitRating(await review.prepareRating('backup-rating',ready,previewGrammarReview(ready.cards[0],context,100),'good',100))
     }
     return repo
   }
@@ -34,6 +40,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   check('Includes both module entries',source.scopes.vocabulary.entries.length===1&&source.scopes.grammar.entries.length===1)
   check('Complete history and usage',source.scopes.vocabulary.reviewHistory.length===2&&source.scopes.vocabulary.dailyUsage.length===2)
   check('Folders only stored once',source.scopes.folders.folders.length===2&&!source.scopes.vocabulary.folders.length&&!source.scopes.grammar.folders.length)
+  check('Grammar review history and usage included',source.scopes.grammar.reviewHistory.length===1&&source.scopes.grammar.dailyUsage.length===1)
   check('Exact card count',source.scopes.vocabulary.cards.length===2&&source.scopes.grammar.cards.length===2)
   check('Verify JSON roundtrip',eq(await verifyCollectionBackup(JSON.parse(JSON.stringify(source))),source))
   check('Checksum mismatch rejects',await rejects(()=>verifyCollectionBackup({...source,createdAt:101})))
@@ -45,6 +52,12 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   check('Orphaned memberships rejected',await rejects(()=>verifyCollectionBackup(badFolders)))
   const badHistory=await altered(b=>{b.scopes.vocabulary.reviewHistory[0]={...b.scopes.vocabulary.reviewHistory[0],cardId:'missing'}})
   check('Orphan review history rejected',await rejects(()=>verifyCollectionBackup(badHistory)))
+  const missingGrammarEvent=await altered(b=>{b.scopes.grammar.reviewHistory=[]})
+  check('Missing Grammar event rejected despite valid checksum',await rejects(()=>verifyCollectionBackup(missingGrammarEvent)))
+  const wrongGrammarEvent=await altered(b=>{b.scopes.grammar.reviewHistory[0]={...b.scopes.grammar.reviewHistory[0],id:'wrong'}})
+  check('Noncanonical Grammar event rejected despite valid checksum',await rejects(()=>verifyCollectionBackup(wrongGrammarEvent)))
+  const wrongGrammarTail=await altered(b=>{b.scopes.grammar.reviewHistory[0]={...b.scopes.grammar.reviewHistory[0],intervalAfter:123}})
+  check('Grammar history tail mismatch rejected',await rejects(()=>verifyCollectionBackup(wrongGrammarTail)))
   const duplicate=await altered(b=>{b.scopes.vocabulary.entries.push(b.scopes.vocabulary.entries[0])})
   check('Duplicate IDs rejected',await rejects(()=>verifyCollectionBackup(duplicate)))
   const invalidWord=await altered(b=>{Object.assign(b.scopes.vocabulary.entries[0],{meaning:42})})

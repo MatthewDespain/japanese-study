@@ -13,6 +13,8 @@ import { readSharedFolderAuthority } from '../../../shared/folders/repository/sh
 import type { FolderNode } from '../../../shared/folders/types'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../shared/folders/types'
 import { encodeReviewHistory } from '../../../shared/storage/repository/indexeddb/reviewCodec'
+import { createGrammarReviewDay } from '../study/review/grammarReview'
+import { localReviewDay } from '../../../shared/study/scheduling/eligibility/dailyLimits'
 import { createGrammarCard, GRAMMAR_RECALL_DIRECTIONS, GRAMMAR_SETTINGS, validateStoredGrammarCards, validateStoredGrammarEntry, validateStoredGrammarSettings } from './grammarRecords'
 import type { GrammarCardRecord, GrammarEntryRecord, GrammarRepositoryRecords, GrammarSettingsRecord } from './grammarRecords'
 
@@ -99,6 +101,25 @@ export function createGrammarRepository(repo:Repo,collectionId='local-user') {
     const snapshot=await read()
     if(snapshot.grammarRevision!==expected.grammarRevision||snapshot.folderRevision!==expected.folderRevision)throw new RepositoryError('conflict','Grammar or shared folders changed. Reload before editing.')
     return snapshot
+  }
+  /** Fetch only the current local calendar day's counter and settings, pinned
+   * to the already verified snapshot. Never hydrate historical events. */
+  async function readReviewDay(expected:GrammarRevision, now:number) {
+    const revision=pin(expected)
+    if(!validTime(now))invalid('Invalid review timestamp.')
+    const day=localReviewDay(now)
+    const authority=await readSharedFolderAuthority(repo,collectionId)
+    if(!authority||authority.revision!==revision.folderRevision)throw new RepositoryError('conflict','Shared hierarchy changed. Reload Grammar.')
+    const [settings,usage]=await Promise.all([
+      repo.read(scope,'settings',{kind:'keys',ids:['study']},revision.grammarRevision),
+      repo.read(scope,'dailyUsage',{kind:'keys',ids:[day]},revision.grammarRevision),
+    ])
+    if(revision.grammarRevision===null?(settings.records.length!==0||usage.records.length!==0):settings.records.length!==1)corrupt('Invalid Grammar review settings or usage.')
+    if(usage.records.length>1)corrupt('Duplicate Grammar daily usage.')
+    if(settings.records[0])validateStoredGrammarSettings(settings.records[0])
+    await repo.read({collectionId,feature:'folders'},'settings',{kind:'keys',ids:[]},revision.folderRevision)
+    await repo.read(scope,'settings',{kind:'keys',ids:[]},revision.grammarRevision)
+    return createGrammarReviewDay(now,usage.records[0]??null,settings.records[0])
   }
   function operation(operationId:string,now?:number) {
     if(!validId(operationId)||(now!==undefined&&!validTime(now)))invalid('Invalid operation ID or timestamp.')
@@ -216,5 +237,5 @@ export function createGrammarRepository(repo:Repo,collectionId='local-user') {
         (m.store==='settings'&&(m.kind!=='insert'||grammar.expectedRevision!==null))))invalid('Not a Grammar library transaction.')
     return repo.commitAcrossScopes(request)
   }
-  return {read,prepareCreate,prepareEdit,prepareMemberships,prepareDelete,commit}
+  return {read,readReviewDay,prepareCreate,prepareEdit,prepareMemberships,prepareDelete,commit}
 }

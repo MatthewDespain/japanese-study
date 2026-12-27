@@ -22,6 +22,6 @@ export default function ReviewCompletion({ forecast, history, now, hasSelection,
       {forecast.upcoming > 0 && <span>{forecast.upcoming} {forecast.upcoming === 1 ? 'card is' : 'cards are'} scheduled for later.</span>}
     </div>}
     {state === 'selection' && <p>Choose folders in the folder explorer.</p>}
-    {state === 'empty' && <p>Try another folder or answer direction.</p>}
+    {state === 'empty' && <p>Try another folder.</p>}
   </section>
 }

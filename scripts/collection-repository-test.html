@@ -4,7 +4,7 @@ import {runCollectionBackupTests} from '/src/app/collection/collectionBackupTest
 const databases=[]
 try{
  const result=await runCollectionBackupTests(async()=>{const name='japanese-study-collection-test-'+crypto.randomUUID();const repo=await openIndexedDbRepository({name});databases.push({name,repo});return repo})
- document.querySelector('#status').textContent=result.passed===32&&result.failed===0?'ALL COLLECTION BACKUP CHECKS PASSED':'COLLECTION BACKUP CHECK FAILED'
+ document.querySelector('#status').textContent=result.passed===36&&result.failed===0?'ALL COLLECTION BACKUP CHECKS PASSED':'COLLECTION BACKUP CHECK FAILED'
  document.querySelector('#results').textContent=JSON.stringify(result,null,2)
 }catch(e){document.querySelector('#status').textContent='COLLECTION BACKUP CHECK FAILED';document.querySelector('#results').textContent=String(e)}
 finally{for(const {name,repo} of databases){repo.close();indexedDB.deleteDatabase(name)}}

@@ -1,0 +1,180 @@
+import { useMemo } from 'react'
+import { createRoot } from 'react-dom/client'
+import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
+import { createFolderSelectionStore } from '../../../../shared/folders/folderSelectionStore'
+import { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
+import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
+import { createGrammarRepository } from '../../storage/grammarRepository'
+import { createGrammarReviewRepository } from '../../storage/grammarReviewRepository'
+import { createGrammarFolderManagement } from '../../storage/grammarFolderManagement'
+import { seedGrammarFolderFixture } from '../../storage/tests/grammarRepositoryTests'
+import type { GrammarRepositoryRecords } from '../../storage/grammarRecords'
+import { useGrammarLibrary } from '../../library/hooks/useGrammarLibrary'
+import GrammarReview from '../components/GrammarReview'
+import { grammarMetadataTransitionSettled } from './grammarReviewTestSynchronization'
+import { waitForGrammarReviewTestDeletion } from './grammarReviewTestCleanup'
+import { useGrammarReviewAvailability } from '../hooks/useGrammarReviewAvailability'
+
+const scope={collectionId:'local-user',feature:'grammar'}
+const page={kind:'page',filter:{kind:'all'},limit:20} as const
+const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
+const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms))
+
+/** Real browser, real React controller, real IndexedDB. Synthetic fixtures only.
+ * Never read the production database or the persisted shared folder selection. */
+export async function runGrammarReviewBrowserTests(container:HTMLElement){
+  const name='japanese-study-g5c-ui-'+crypto.randomUUID()
+  const repo=await openIndexedDbRepository<GrammarRepositoryRecords>({name})
+  const opened:{close():void}[]=[]
+  const opening:Promise<unknown>[]=[]
+  let closing=false
+  const root=createRoot(container)
+  const store=createFolderSelectionStore()
+  let expanded:string[]=[]
+  const expansionStorage={load:()=>expanded,save:(ids:readonly string[])=>{expanded=[...ids]}}
+  let passed=0
+  const failures:string[]=[]
+  let cleanup:'deleted'|'failed'='failed'
+  function fail(label:string,error:unknown){const message=label+': '+(error instanceof Error?error.message:String(error));failures.push(message);console.error(message,error)}
+  function check(label:string,ok:boolean){if(ok)passed++;else{failures.push(label);console.error(label)}}
+  async function until(predicate:()=>boolean|Promise<boolean>,label:string){
+    for(let i=0;i<400;i++){if(await predicate())return;await delay(25)}
+    throw new Error('Timed out: '+label)
+  }
+  const query=(selector:string)=>container.querySelector<HTMLButtonElement>(selector)
+  function click(selector:string){const button=query(selector);if(!button||button.disabled)throw new Error('Control unavailable: '+selector);button.click()}
+  function key(value:string,ctrlKey=false){
+    window.dispatchEvent(new KeyboardEvent('keydown',{key:value,ctrlKey,bubbles:true,cancelable:true}))
+  }
+  const revealed=()=>!!query('.study-flashcard-revealed')
+  const idle=()=>container.querySelector('.study-window')?.getAttribute('aria-busy')==='false'
+  const statusText=()=>container.querySelector('.study-progress-header [role=status]')?.textContent??''
+  const metadataSettled=(suspended:boolean)=>{
+    const error=container.querySelector('dialog[open] .error-notice, .grammar-review > .error-notice')
+    if(error?.textContent)throw new Error('Metadata command failed: '+error.textContent)
+    const controls=[...container.querySelectorAll<HTMLButtonElement>('dialog[open] .study-progress-detail-actions button')]
+      .map(button=>({label:button.textContent?.trim()??'',disabled:button.disabled}))
+    return grammarMetadataTransitionSettled({idle:idle(),globalDueCount:container.querySelector('[data-test-count]')?.textContent??null,
+      sessionStatus:statusText(),controls},suspended)
+  }
+  const history=async()=>(await repo.read(scope,'reviewHistory',page)).records
+  const usage=async()=>(await repo.read(scope,'dailyUsage',page)).records
+  try{
+    await seedGrammarFolderFixture(repo)
+    const service=createGrammarRepository(repo)
+    const at=Date.now()-1000
+    await service.commit(await service.prepareCreate('fixture',await service.read(),[{id:'grammar',input:{grammar:'間[あいだ]に',meaning:'During',formations:[{id:'formation',category:'verb',rule:'Plain form'}],examples:[{id:'example',japanese:'今日[きょう]',english:'Today'}],explanation:'**Specific description**',jlpt:'N4'},folderIds:[]}],at))
+    const original=await service.read()
+    // Inject a separate connection using the exact same real services; closing
+    // the UI never closes the independent verification connection.
+    function open(){
+      const task=(async()=>{
+        if(closing)throw new Error('Test fixture is closing')
+        const connection=await openIndexedDbRepository<GrammarRepositoryRecords>({name,existingOnly:true})
+        opened.push(connection)
+        try{
+          if(closing)throw new Error('Test fixture is closing')
+          const library=createGrammarRepository(connection)
+          return {service:library,reviewService:createGrammarReviewRepository(connection),folderManagement:createGrammarFolderManagement(connection),snapshot:await library.read(),close:()=>connection.close()}
+        }catch(error){connection.close();throw error}
+      })()
+      opening.push(task)
+      return task
+    }
+    function Fixture(){
+      const library=useGrammarLibrary(open)
+      const snapshot=library.state.kind==='ready'?library.state.snapshot:undefined
+      const nodes=useMemo(()=>snapshot?[...snapshot.nodes]:[],[snapshot])
+      const folders=useFolderSelection(nodes,store)
+      const availability=useGrammarReviewAvailability(snapshot,folders.selectedIds,library.readReviewDay,library.blocked,library.pending)
+      return <div className="grammar-page study-controls">{snapshot?<><h2 data-test-count>{availability.kind==='ready'?availability.pool.eligibleCount:'—'}</h2><GrammarReview snapshot={snapshot} library={library} folders={folders} availability={availability} rowHeight={70} expansionStorage={expansionStorage}/></>:<p>Loading fixture</p>}</div>
+    }
+    // Only a synthetic in-memory folder selection store is used.
+    root.render(<Fixture/>)
+    await until(()=>idle()&&!!query('.study-show-answer')&&statusText().includes('2 eligible cards'),'initial due queue')
+    check('Initial eligible count matches two cards',container.querySelector('[data-test-count]')?.textContent==='2'&&statusText().includes('0 reviewed'))
+    check('No persisted events before rating',!(await history()).length&&!(await usage()).length)
+    key(' ')
+    await until(()=>revealed()&&!!query('.study-review-rating-good'),'keyboard reveal')
+    check('Space reveals and displays all ratings',container.querySelectorAll('.study-review-rating').length===4)
+    click('.study-answer-details-toggle')
+    await until(()=>!!container.querySelector('.study-answer-details-panel:not([hidden])'),'details expand')
+    check('Details expand without flipping',revealed()&&container.textContent!.includes('Specific description'))
+    click('.study-answer-details-toggle')
+    await until(()=>!!container.querySelector('.study-answer-details-panel[hidden]'),'details collapse')
+    check('Details collapse without flipping',revealed())
+    const rateButton=query('.study-review-rating-good')!
+    rateButton.click();rateButton.click()
+    await until(async()=>idle()&&statusText().includes('1 reviewed')&&statusText().includes('1 eligible cards')&&(await history()).length===1,'confirmed rating')
+    const saved=await service.read(),events=await history()
+    check('Double click commits just one review',events.length===1&&(await usage())[0].newCards===1)
+    const reviewed=events[0].cardId
+    check('One direction schedules without touching sibling',saved.cards.find(c=>c.id===reviewed)?.scheduling.reviewCount===1&&eq(saved.cards.find(c=>c.id!==reviewed),original.cards.find(c=>c.id!==reviewed)))
+    check('Next prompt concealed and count updated',!revealed()&&container.querySelector('[data-test-count]')?.textContent==='1')
+    key('z',true)
+    await until(async()=>idle()&&revealed()&&statusText().includes('0 reviewed')&&(await history()).length===0,'undo confirmed')
+    check('Keyboard undo restores card and removes event',eq((await service.read()).cards,original.cards)&&!(await usage()).length)
+    check('Undo restores two due cards and disables repeat undo',statusText().includes('2 eligible cards')&&query('.study-review-undo button')?.disabled===true)
+    // Open the management dialog on the restored card, suspend and resume a
+    // recall direction, then close. Use real controller metadata commands.
+    click('.study-card-action-back [aria-label="Study progress"]')
+    await until(()=>!!query('dialog[open] .study-progress-detail-actions button'),'progress modal')
+    check('Study Progress supports management without reset',!!container.querySelector('dialog[open]')&&!container.querySelector('dialog[open]')!.textContent!.includes('Reset progress'))
+    click('dialog[open] .study-progress-detail-actions button')
+    // A snapshot spans several native transactions. Reading it while Suspend
+    // is committing can legitimately raise a revision conflict. First wait
+    // for the UI's verified snapshot and availability, then verify persistence.
+    await until(()=>metadataSettled(true),'suspend committed')
+    const suspended=await service.read()
+    check('Suspended direction excluded from global due count',suspended.cards.filter(c=>c.suspended).length===1&&container.querySelector('[data-test-count]')?.textContent==='1')
+    const resume=[...container.querySelectorAll<HTMLButtonElement>('dialog[open] button')].find(b=>b.textContent?.includes('Resume'))!
+    resume.click()
+    await until(()=>metadataSettled(false),'resume committed')
+    const resumed=await service.read()
+    check('Resume returns both directions without review history',resumed.cards.every(c=>!c.suspended)&&(await history()).length===0&&container.querySelector('[data-test-count]')?.textContent==='2')
+    click('dialog[open] [aria-label="Close dialog"]')
+    await until(()=>!container.querySelector('dialog[open]'),'close progress')
+    // Selection changes are immediate; count in the header stays global.
+    store.clear()
+    await until(()=>container.textContent!.includes('Select folders to review'),'clear selection')
+    check('Clear folders hides card but leaves global due count',!query('.study-flashcard')&&container.querySelector('[data-test-count]')?.textContent==='2')
+    store.selectAll()
+    await until(()=>idle()&&!!query('.study-flashcard'),'restore selection')
+    check('Restoring folders restores session without writes',statusText().includes('2 eligible cards')&&!(await history()).length)
+    // Complete both encounters. Current exposure can differ after suspension.
+    if(!revealed())click('.study-show-answer')
+    await until(()=>!!query('.study-review-rating-good'),'first reveal')
+    click('.study-review-rating-good')
+    await until(()=>idle()&&statusText().includes('1 reviewed')&&statusText().includes('1 eligible cards'),'first completion')
+    click('.study-show-answer')
+    await until(()=>!!query('.study-review-rating-easy'),'second reveal')
+    click('.study-review-rating-easy')
+    await until(()=>idle()&&container.textContent!.includes('Review complete!'),'session complete')
+    check('Completion persists both recall events',(await history()).length===2&&(await usage())[0].newCards===2)
+    check('Completion reports terms, cards and encounters',container.textContent!.includes('Terms reviewed')&&container.textContent!.includes('Flashcards reviewed')&&container.textContent!.includes('Reviews completed'))
+    check('Header reports zero eligible and undo remains available',container.querySelector('[data-test-count]')?.textContent==='0'&&query('.study-review-undo button')?.disabled===false)
+    // Reopen independently to verify persisted records, not UI projections.
+    const reopened=await openIndexedDbRepository<GrammarRepositoryRecords>({name,existingOnly:true})
+    opened.push(reopened)
+    check('Native reopen retains two scheduled events',(await reopened.read(scope,'reviewHistory',page)).records.length===2&&(await createGrammarRepository(reopened).read()).cards.every(c=>c.scheduling.reviewCount===1))
+  }catch(error){
+    // Preserve earlier assertion results and the precise interrupted step even
+    // if database cleanup independently encounters a problem.
+    fail('Interaction stopped after '+passed+' passed checks',error)
+  }finally{
+    closing=true
+    try{root.unmount()}catch(error){fail('Unmount failed',error)}
+    // The fixture may have been unmounted while its injected opener was
+    // awaiting IndexedDB or a snapshot. Wait for all such opens to settle
+    // before closing every connection and requesting deletion.
+    await Promise.allSettled(opening)
+    for(const connection of [...opened,repo]){
+      try{connection.close()}catch(error){fail('Connection close failed',error)}
+    }
+    try{
+      await waitForGrammarReviewTestDeletion(indexedDB.deleteDatabase(name),name)
+      cleanup='deleted'
+    }catch(error){fail('Cleanup failed',error)}
+  }
+  return {passed,failed:failures.length,failures,cleanup}
+}

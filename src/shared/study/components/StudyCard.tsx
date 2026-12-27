@@ -9,11 +9,12 @@ interface Props {
   questionLabel: string
   revealed: boolean
   onToggle?: () => void
+  disabled?: boolean
   actions?: StudyCardActionProps
   answerFooter?: ReactNode
 }
 
-export default function StudyCard({ prompt, answer, questionLabel, revealed, onToggle, actions, answerFooter }: Props) {
+export default function StudyCard({ prompt, answer, questionLabel, revealed, onToggle, actions, answerFooter, disabled }: Props) {
   const id = useId()
   const frontId = id + '-front'
   const backId = id + '-back'
@@ -22,7 +23,7 @@ export default function StudyCard({ prompt, answer, questionLabel, revealed, onT
   return (
     <div className={`study-flashcard-shell${actions ? ' study-flashcard-with-actions' : ''}${answerFooter ? ' study-flashcard-with-answer-footer' : ''}`}>
     <CardSurface type={onToggle ? 'button' : undefined} className={`study-flashcard${onToggle ? '' : ' study-flashcard-passive'}${revealed ? ' study-flashcard-revealed' : ''}`} aria-pressed={onToggle ? revealed : undefined} aria-labelledby={onToggle ? revealed ? backId : frontId : undefined} aria-describedby={onToggle ? instructionsId : undefined}
-      onClick={onToggle}>
+      disabled={onToggle ? disabled : undefined} onClick={onToggle}>
       <span className="study-card-rotor">
         <span id={frontId} className="study-card-face study-card-front" aria-hidden={revealed}><span className="study-card-content">{prompt}</span></span>
         <span id={backId} className="study-card-face study-card-back" aria-hidden={!revealed}><span className="study-card-content">{answer}</span></span>

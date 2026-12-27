@@ -314,3 +314,6 @@
 .study-flashcard-with-answer-footer:not(.study-flashcard-with-actions) .study-card-back { padding-bottom: 44px; }
 .study-answer-details-panel { min-width: 0; }
 .study-answer-details-panel[hidden] { display: none; }
+
+.study-review-rating:disabled { opacity: .65; cursor: not-allowed; filter: none; }
+.study-flashcard:disabled { cursor: default; }

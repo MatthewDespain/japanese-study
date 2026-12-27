@@ -168,7 +168,10 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
       onSelectAll:selection.selectAllVisible,onClear:selection.clearSelection,
       onDelete:()=>{if(menu.menu){setError('');setDialog({kind:'delete',ids:menu.menu.ids})}}
     })}/>}
-    {progressEntry&&<GrammarStudyProgress entry={progressEntry} cards={cards} onClose={()=>setDialog(null)}/>}
+    {progressEntry&&<GrammarStudyProgress entry={progressEntry} cards={cards} disabled={locked} management={{
+      onFlag:async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'flagged',value);return true},
+      onSuspend:async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'suspended',value);return true},
+    }} onClose={()=>setDialog(null)}/>}
     {dialog?.kind==='import'&&<GrammarImportDialog key={dialog.sessionId} onImportAnother={openImport} entries={dialog.snapshot.entries} nodes={[...dialog.snapshot.nodes]} initialFolders={dialog.initialFolders} blocked={locked} onClose={()=>setDialog(null)}
       onImport={async rows=>{await controller.createBatch(dialog.snapshot,rows);selection.clearSelection()}}/>}
     {dialog?.kind==='organize'&&<GrammarOrganizeDialog count={dialog.ids.length} nodes={nodes} initial={dialog.initial} initialMode={dialog.mode} blocked={locked}
