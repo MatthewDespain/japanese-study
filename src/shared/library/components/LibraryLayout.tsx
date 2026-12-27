@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
+import { libraryRowMetrics } from '../rowDensity'
 
 const DEFAULT_FOLDER_WIDTH = 280
 const MIN_FOLDER_WIDTH = 180
@@ -16,16 +17,21 @@ type LibraryLayoutStyle = CSSProperties & {
   '--library-folder-width': string
   '--library-row-height'?: string
   '--library-row-padding'?: string
+  '--library-row-font-scale'?: number
+  '--library-detail-density'?: number
 }
 
 export default function LibraryLayout({ folderPane, children, folderPaneId, rowHeight }: LibraryLayoutProps) {
   const generatedId = useId()
   const paneId = folderPaneId ?? generatedId
   const [width, setWidth] = useState(DEFAULT_FOLDER_WIDTH)
+  const metrics = rowHeight === undefined ? undefined : libraryRowMetrics(rowHeight)
   const layoutStyle: LibraryLayoutStyle = {
     '--library-folder-width': `${width}px`,
-    '--library-row-height': rowHeight === undefined ? undefined : `${rowHeight}px`,
-    '--library-row-padding': rowHeight === undefined ? undefined : `${Math.round(4 + (rowHeight - 40) / 3)}px`
+    '--library-row-height': rowHeight === undefined ? undefined : `${metrics?.target}px`,
+    '--library-row-padding': rowHeight === undefined ? undefined : `${metrics?.padding}px`,
+    '--library-row-font-scale': metrics?.fontScale,
+    '--library-detail-density': metrics?.detailScale,
   }
 
   function resize(next: number) {
@@ -37,7 +43,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
   }
 
   return (
-    <div className="library-layout" style={layoutStyle} data-resize-rows={rowHeight === undefined ? undefined : ''}>
+    <div className="library-layout" style={layoutStyle} data-resize-rows={rowHeight === undefined ? undefined : ''} data-compact-rows={metrics?.compact ? '' : undefined}>
       <div className="library-folder-pane" id={paneId}>
         {folderPane}
         <div

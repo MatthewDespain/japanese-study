@@ -22,8 +22,8 @@
 .study-settings small { color: var(--color-text-secondary); }
 .study-expand-button { flex-shrink: 0; }
 /* Focus mode remains within the main application column; sidebar stays visible. */
-.vocab-page:has(.study-expanded) > .study-page-heading,
-.vocab-page:has(.study-expanded) > .study-page-tabs { display: none; }
+:is(.vocab-page, .grammar-page):has(.study-expanded) > .study-page-heading,
+:is(.vocab-page, .grammar-page):has(.study-expanded) > .study-page-tabs { display: none; }
 .study-expanded .library-layout { grid-template-columns: minmax(0, 1fr); }
 .study-expanded .library-folder-pane { display: none; }
 .study-expanded .study-flashcard, .study-expanded .study-empty { min-height: max(340px, 55vh); }
@@ -305,3 +305,12 @@
   .study-practice-window .study-typed-answer .study-card-face { height: auto; min-height: inherit; }
   .study-practice-window .study-mcq-option { height: auto; min-height: var(--study-practice-option-height); overflow: visible; }
 }
+
+/* Answer-side disclosure: interactive sibling of the flip button, not nested inside it. */
+.study-card-answer-footer { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); }
+.study-card-action-face:not([inert]) .study-card-answer-footer { pointer-events: auto; }
+.study-answer-details-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 8px; border: 0; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: 13px; white-space: nowrap; }
+.study-answer-details-toggle:hover { color: var(--color-primary); }
+.study-flashcard-with-answer-footer:not(.study-flashcard-with-actions) .study-card-back { padding-bottom: 44px; }
+.study-answer-details-panel { min-width: 0; }
+.study-answer-details-panel[hidden] { display: none; }

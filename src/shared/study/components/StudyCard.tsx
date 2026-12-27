@@ -10,16 +10,17 @@ interface Props {
   revealed: boolean
   onToggle?: () => void
   actions?: StudyCardActionProps
+  answerFooter?: ReactNode
 }
 
-export default function StudyCard({ prompt, answer, questionLabel, revealed, onToggle, actions }: Props) {
+export default function StudyCard({ prompt, answer, questionLabel, revealed, onToggle, actions, answerFooter }: Props) {
   const id = useId()
   const frontId = id + '-front'
   const backId = id + '-back'
   const instructionsId = id + '-instructions'
   const CardSurface = onToggle ? 'button' : 'div'
   return (
-    <div className={`study-flashcard-shell${actions ? ' study-flashcard-with-actions' : ''}`}>
+    <div className={`study-flashcard-shell${actions ? ' study-flashcard-with-actions' : ''}${answerFooter ? ' study-flashcard-with-answer-footer' : ''}`}>
     <CardSurface type={onToggle ? 'button' : undefined} className={`study-flashcard${onToggle ? '' : ' study-flashcard-passive'}${revealed ? ' study-flashcard-revealed' : ''}`} aria-pressed={onToggle ? revealed : undefined} aria-labelledby={onToggle ? revealed ? backId : frontId : undefined} aria-describedby={onToggle ? instructionsId : undefined}
       onClick={onToggle}>
       <span className="study-card-rotor">
@@ -28,10 +29,10 @@ export default function StudyCard({ prompt, answer, questionLabel, revealed, onT
       </span>
     </CardSurface>
     {onToggle && <span id={instructionsId} hidden>{revealed ? 'Show question' : questionLabel + '. Reveal answer'}</span>}
-    {actions && <div className="study-card-action-perspective">
+    {(actions || answerFooter) && <div className="study-card-action-perspective">
       <div className={`study-card-action-rotor${revealed ? ' study-card-action-rotor-revealed' : ''}`}>
-        <div className="study-card-action-face" inert={revealed} aria-hidden={revealed}><StudyCardActions {...actions} /></div>
-        <div className="study-card-action-face study-card-action-back" inert={!revealed} aria-hidden={!revealed}><StudyCardActions {...actions} /></div>
+        <div className="study-card-action-face" inert={revealed} aria-hidden={revealed}>{actions && <StudyCardActions {...actions} />}</div>
+        <div className="study-card-action-face study-card-action-back" inert={!revealed} aria-hidden={!revealed}>{actions && <StudyCardActions {...actions} />}{answerFooter && <div className="study-card-answer-footer">{answerFooter}</div>}</div>
       </div>
     </div>}
     </div>

@@ -15,23 +15,12 @@
 .grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }
 .grammar-library .library-layout[data-resize-rows] .library-table tbody tr.library-expanded-row { height:auto }
 .grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { background:#faf7f2; padding:20px; cursor:default }
-.grammar-details { display:grid; gap:16px; line-height:1.75; white-space:normal }
-.grammar-details h3 { font-size:14px; color:var(--color-primary); margin:0 0 8px }
-.grammar-formation-details { display:grid; gap:7px; margin:0 }
-.grammar-formation-details > div { display:grid; grid-template-columns:minmax(85px,140px) 1fr; gap:12px }
-.grammar-formation-details dt { font-weight:600; font-size:13px }
-.grammar-formation-details dd { white-space:pre-wrap; margin:0 }
-.grammar-examples { list-style:none; padding:0; margin:0; display:grid; gap:8px }
-.grammar-examples p { color:var(--color-text-secondary) }
-.grammar-explanation { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7 }
-.grammar-explanation ul,.grammar-explanation ol { padding-left:24px; margin:6px 0 }
 .grammar-form-section { display:grid; gap:var(--grammar-section-gap, 10px); border-top:var(--grammar-section-divider, none); padding-top:var(--grammar-divider-padding, 0px) }
 .grammar-rule-editor { display:grid; gap:var(--grammar-editor-gap, 10px); padding:var(--grammar-editor-padding, 12px); background:var(--color-background); border:1px solid var(--color-border); border-radius:7px }
 .grammar-rule-heading .form-field { flex:1 }
 .grammar-form-section > .secondary-button { justify-self:start }
 .grammar-format-toolbar { display:flex; gap:6px }
 .grammar-form-error { white-space:pre-line }
-@media(max-width:600px) { .grammar-formation-details > div { grid-template-columns:1fr; gap:2px } }
 
 /* Grammar import reuses the shared wizard and its responsive tables. */
 .grammar-import-multiline { white-space:pre-wrap; }
@@ -47,10 +36,7 @@
 .grammar-library .library-table tbody tr[data-expanded] > td:first-child,
 .grammar-library .library-table tbody tr.library-expanded-row > td { box-shadow:inset 3px 0 0 var(--color-folder-muted-green, var(--color-primary)) }
 .grammar-library .library-table tbody tr[data-expanded].library-row-selected > td { background:var(--color-primary-light) }
-.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { padding:12px 12px 12px 16px; background:#eaf0eb }
-.grammar-details { gap:10px }
-.grammar-detail-section { background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; padding:13px 16px; min-width:0 }
-.grammar-detail-section .furigana-text { white-space:normal }
+.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { padding:calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(16px * var(--library-detail-density, 1)); background:#eaf0eb }
 
 
 /* Grammar uses the Vocabulary entry form's geometry and typography. */
@@ -77,7 +63,7 @@
 /* Grammar-only spacing and separators. These variables do not resize controls.
    Edit the values below to adjust the left column without affecting Vocabulary. */
 .grammar-form {
-  --grammar-entry-gap: 16px;
+  --grammar-entry-gap: 12px;
   --grammar-heading-gap: 4px;
   --grammar-heading-margin: 8px;
   --grammar-label-gap: 2px;

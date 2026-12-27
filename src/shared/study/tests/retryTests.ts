@@ -36,11 +36,11 @@ export function runRetryTests() {
   check('Normal pool deduplicated', retryStudyPool(['a','a','b'], null).join() === 'a,b')
   check('Retry pool intersects selected cards in retry order', retryStudyPool(full, ['b-jp','outside','a-jp','b-jp']).join() === 'b-jp,a-jp')
   check('Empty retry does not silently restore full pool', retryStudyPool(full, []).length === 0)
-  const state = { session: { ...createStudySession(full), currentId: 'd-jp', revealed: true }, finished: true, studied: new Set(full), completed: new Set(full), seen: new Set(full), restartCount: 4, motion: 5, direction: -1 as -1 | 1, retryIds: null as readonly string[] | null, retryRound: 0 }
+  const state = { session: { ...createStudySession(full), currentId: 'd-jp', revealed: true }, finished: true, studied: new Set(full), completed: new Set(full), restartCount: 4, motion: 5, direction: -1 as -1 | 1, retryIds: null as readonly string[] | null, retryRound: 0 }
   const round = startStudyRetry(state, missed)
   check('Starts at first missed card', round.session.currentId === 'a-jp' && round.session.queue.join() === missed.join())
   check('Fresh round state and history epoch', !round.finished && !round.session.revealed && round.restartCount === 5 && !round.studied.size && !round.completed.size)
-  check('Round animation and seen reset', round.motion === 6 && round.direction === 1 && [...round.seen].join() === 'a-jp')
+  check('Round animation and studied reset', round.motion === 6 && round.direction === 1 && round.studied.size === 0)
   check('First retry numbered', round.retryRound === 1)
   check('No retry before completion', startStudyRetry(round, missed) === round)
   check('No retry for no misses', startStudyRetry(state, []) === state)

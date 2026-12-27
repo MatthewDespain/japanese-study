@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../shared/library/rowDensity'
 import { sharedFolderSelection } from '../../shared/folders/sharedFolderViewState'
 import { useFolderSelection } from '../../shared/folders/useFolderSelection'
 import { BookOpen, Clock, Layers } from 'lucide-react'
@@ -7,6 +8,7 @@ import { STUDY_PAGE_TABS } from '../../shared/navigation/studyPageTabConfig'
 import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
 import PageHeader from '../../shared/components/PageHeader'
 import GrammarLibrary from './library/components/GrammarLibrary'
+import GrammarPractice from './study/components/GrammarPractice'
 import { useGrammarLibrary } from './library/hooks/useGrammarLibrary'
 import './library/styles/grammarLibrary.css'
 import { useStudyClock } from '../../shared/study/hooks/useStudyClock'
@@ -18,6 +20,7 @@ function GrammarDueCount({cards}:{cards:GrammarSnapshot['cards']}) {
 }
 
 export default function Grammar() {
+  const [rowHeight, setRowHeight] = useState(DEFAULT_LIBRARY_ROW_HEIGHT)
   const controller = useGrammarLibrary()
   const {state} = controller
   const nodes = useMemo(()=>state.kind==='ready'?[...state.snapshot.nodes]:[],[state])
@@ -35,11 +38,11 @@ export default function Grammar() {
     {state.kind==='loading' && <section className="card"><p role="status">Opening Grammar library…</p></section>}
     {state.kind==='error' && <section className="card"><h2>Grammar storage unavailable</h2><p className="error-notice" role="alert">{state.message}</p><p>Activate the shared folder database before using Grammar. No fallback data was created.</p><button type="button" className="secondary-button" onClick={()=>location.reload()}>Reload</button></section>}
     {state.kind==='ready' && <><StudyPageTabs activeTab={activeTab} onChange={setActiveTab} label="Grammar sections" disabled={controller.pending}/>
-      {activeTab==='library' ? <GrammarLibrary snapshot={state.snapshot} controller={controller} folders={folders}/> :
+      {activeTab==='library' ? <GrammarLibrary snapshot={state.snapshot} controller={controller} folders={folders} rowHeight={rowHeight} onRowHeightChange={setRowHeight}/> : activeTab==='practice' ? <GrammarPractice snapshot={state.snapshot} library={controller} folders={folders} rowHeight={rowHeight}/> :
         <section className="card study-page-placeholder">
-          {activeTab==='practice' ? <Layers size={36}/> : <Clock size={36}/>}
-          <h2>{activeTab==='practice'?'Grammar Practice':'Grammar Review'}</h2>
-          <p>{activeTab==='practice'?'Practice will be available when the Grammar study system is implemented.':'Spaced repetition review will be available when the Grammar review system is implemented.'}</p>
+          <Clock size={36}/>
+          <h2>Grammar Review</h2>
+          <p>Spaced repetition review will be available when the Grammar review system is implemented.</p>
         </section>}</>}
   </div>
 }

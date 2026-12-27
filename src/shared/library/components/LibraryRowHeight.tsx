@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { MIN_LIBRARY_ROW_HEIGHT, MAX_LIBRARY_ROW_HEIGHT, LIBRARY_ROW_HEIGHT_STEP } from '../rowDensity'
 
 interface LibraryRowHeightProps {
   id?: string
@@ -15,9 +16,9 @@ export default function LibraryRowHeight({ id, value, onChange }: LibraryRowHeig
       <input
         id={inputId}
         type="range"
-        min={40}
-        max={100}
-        step={2}
+        min={MIN_LIBRARY_ROW_HEIGHT}
+        max={MAX_LIBRARY_ROW_HEIGHT}
+        step={LIBRARY_ROW_HEIGHT_STEP}
         value={value}
         onChange={event => onChange(Number(event.target.value))}
         aria-valuetext={`${value} pixels target height`}

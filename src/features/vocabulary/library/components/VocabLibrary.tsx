@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../../../shared/library/rowDensity'
 import type { MouseEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { useFolderNotice } from '../../../../shared/folders/useFolderNotice'
@@ -54,7 +55,7 @@ export default function VocabLibrary({
 }: VocabLibraryProps) {
   const [progressId, setProgressId] = useState<string | null>(null)
   const progressWord = words.find(word => word.id === progressId)
-  const [rowHeight, setRowHeight] = useState(72)
+  const [rowHeight, setRowHeight] = useState(DEFAULT_LIBRARY_ROW_HEIGHT)
   const [notice, publishNotice] = useFolderNotice()
   const folders = useFolders()
   const view = useVocabularyLibraryView(words, cards, folders, folderView.selection)

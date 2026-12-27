@@ -428,7 +428,7 @@
   .library-header-actions .library-row-height { flex: 1 0 100%; }
 }
 
-.study-library {
+:is(.study-library, .study-practice, .study-review) {
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -821,3 +821,38 @@ input[type="checkbox"] {
 
 /* Standard Japanese entry typography shared by study libraries. */
 .library-table .library-entry-japanese { font-family:var(--font-japanese); font-size:21px; font-weight:500; line-height:1.2 }
+
+/* Compact summary rows only. Keep the established fonts for 40–100px.
+   The target row height remains flexible when ruby, multiple tags or long text need space. */
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] > td {
+  font-size: calc(13px * var(--library-row-font-scale));
+  line-height: 1.2;
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .library-entry-japanese {
+  font-size: calc(21px * var(--library-row-font-scale));
+  line-height: 1.2;
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.vocab-pos-tag, .grammar-jlpt) {
+  font-size: max(9px, calc(11px * var(--library-row-font-scale)));
+  padding: max(0px, calc(4px * var(--library-row-font-scale) - 2.8px)) 5px;
+  line-height: 1.2;
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tag, .library-folder-overflow-toggle) {
+  font-size: max(9px, calc(10px * var(--library-row-font-scale)));
+  padding: max(0px, calc(3px * var(--library-row-font-scale) - 2.1px)) 4px;
+  line-height: 1.2;
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .library-folder-tag svg {
+  width: calc(12px * var(--library-row-font-scale));
+  height: calc(12px * var(--library-row-font-scale));
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tags, .vocab-pos-tags) { gap: 2px; }
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .vocab-pos-empty { font-size: inherit; }
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand {
+  width: calc(32px * var(--library-row-font-scale));
+  height: max(18px, calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px));
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand svg {
+  width: calc(17px * var(--library-row-font-scale));
+  height: calc(17px * var(--library-row-font-scale));
+}

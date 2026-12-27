@@ -17,7 +17,6 @@ interface RoundState {
   finished: boolean
   studied: ReadonlySet<string>
   completed: ReadonlySet<string>
-  seen: Set<string>
   restartCount: number
   motion: number
   direction: -1 | 1
@@ -26,7 +25,7 @@ interface RoundState {
 }
 
 function freshRound<T extends RoundState>(state: T, session: StudySession): T {
-  return { ...state, session, finished: false, studied: new Set<string>(), completed: new Set<string>(), restartCount: state.restartCount + 1, seen: new Set(session.currentId ? [session.currentId] : []), motion: state.motion + 1, direction: 1 }
+  return { ...state, session, finished: false, studied: new Set<string>(), completed: new Set<string>(), restartCount: state.restartCount + 1, motion: state.motion + 1, direction: 1 }
 }
 
 /** Only completed rounds can start a retry; bump the history epoch for fresh responses. */

@@ -1,0 +1,53 @@
+/* Shared Grammar details typography and density. The default matches the
+   original Library table text rather than inheriting the page's 16px font. */
+.grammar-details {
+  --grammar-detail-density: 1;
+  --grammar-example-column-gap: calc(16px * var(--grammar-detail-density));
+  display: grid;
+  gap: calc(10px * var(--grammar-detail-density));
+  font-size: calc(13px * var(--grammar-detail-density));
+  line-height: 1.75;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.grammar-details h3 {
+  font-size: calc(14px * var(--grammar-detail-density));
+  color: var(--color-primary);
+  margin: 0 0 calc(8px * var(--grammar-detail-density));
+}
+.grammar-detail-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  padding: calc(13px * var(--grammar-detail-density)) calc(16px * var(--grammar-detail-density));
+  min-width: 0;
+}
+.grammar-detail-section .furigana-text { white-space: normal; }
+.grammar-formation-details { display: grid; gap: calc(7px * var(--grammar-detail-density)); margin: 0; }
+.grammar-formation-details > div { display: grid; grid-template-columns: minmax(85px, 140px) minmax(0, 1fr); gap: calc(12px * var(--grammar-detail-density)); }
+.grammar-formation-details dt { font-weight: 600; font-size: inherit; }
+.grammar-formation-details dd { white-space: pre-wrap; margin: 0; }
+.grammar-explanation { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
+.grammar-explanation ul, .grammar-explanation ol { padding-left: calc(24px * var(--grammar-detail-density)); margin: calc(6px * var(--grammar-detail-density)) 0; }
+
+/* Flex line collection uses each example's intrinsic max-content width.
+   Two short examples fit equal half-width slots; an example whose Japanese
+   OR translation exceeds half the available width gets a whole row.
+   No character-count heuristic and no JS layout measurements are needed. */
+.grammar-examples {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--grammar-example-column-gap);
+  row-gap: calc(8px * var(--grammar-detail-density));
+}
+.grammar-examples > li {
+  flex: 1 1 max-content;
+  min-width: min(100%, max(220px, calc((100% - var(--grammar-example-column-gap)) / 2)));
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.grammar-examples p { color: var(--color-text-secondary); }
+@media(max-width:600px) { .grammar-formation-details > div { grid-template-columns:1fr; gap:2px; } }

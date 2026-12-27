@@ -51,11 +51,10 @@ type Level = JLPTLevel | 'unspecified'
 const levelOptions: readonly Level[] = [...JLPT_LEVELS, 'unspecified']
 type Column = GrammarSortField | 'expand'
 type Dialog = {kind:'import';sessionId:string;snapshot:GrammarSnapshot;initialFolders:readonly string[]} | {kind:'add'} | {kind:'edit';entry:GrammarEntry} | {kind:'progress';entryId:string} | {kind:'delete';ids:string[]} | {kind:'organize';ids:readonly string[];initial:readonly string[];mode:'add'|'replace'} | null
-export default function GrammarLibrary({ snapshot, controller, folders }: { snapshot:GrammarSnapshot; controller:ReturnType<typeof useGrammarLibrary>; folders:ReturnType<typeof useFolderSelection> }) {
+export default function GrammarLibrary({ snapshot, controller, folders, rowHeight, onRowHeightChange }: { snapshot:GrammarSnapshot; controller:ReturnType<typeof useGrammarLibrary>; folders:ReturnType<typeof useFolderSelection>; rowHeight:number; onRowHeightChange:(value:number)=>void }) {
   const {entries,cards,effectiveFolderIds,memberships} = snapshot
   const nodes = useMemo(()=>[...snapshot.nodes],[snapshot.nodes])
   const folderTags = useMemo(()=>buildLibraryFolderTags(nodes,effectiveFolderIds),[nodes,effectiveFolderIds])
-  const [rowHeight,setRowHeight] = useState(72)
   const [query,setQuery] = useState('')
   const [levels,setLevels] = useState<Level[]>([])
   const [sort,setSort] = useState<LibrarySort<GrammarSortField>>({field:'createdAt',direction:'desc'})
@@ -121,7 +120,7 @@ export default function GrammarLibrary({ snapshot, controller, folders }: { snap
   }
   return <section className="study-library grammar-library">
     <header className="library-section-header"><div><h2>Grammar Library</h2><p>Manage your grammar and study materials.</p></div><div className="library-actions library-header-actions">
-      <LibraryRowHeight id="grammar-row-height" value={rowHeight} onChange={setRowHeight}/>
+      <LibraryRowHeight id="grammar-row-height" value={rowHeight} onChange={onRowHeightChange}/>
       <LibraryImportButton disabled={locked} onClick={openImport}/>
       <button type="button" className="primary-button" disabled={locked} onClick={()=>{setError('');setDialog({kind:'add'})}}><Plus size={17}/> Add Grammar</button>
     </div></header>
@@ -155,7 +154,7 @@ export default function GrammarLibrary({ snapshot, controller, folders }: { snap
         sort={sort} onSort={field=>{if(field!=='expand')changeSort(field)}} selection={selection}
         getEntryId={e=>e.id} getRowLabel={(e,s)=>getInlineFuriganaPlainText(e.grammar)+', '+getInlineFuriganaPlainText(e.meaning)+(s?', selected':'')}
         minWidth={620} label="Grammar library. Click a row to select, Control or Shift for multiple selection."
-        onEntryMenu={menu.open} getRowDragProps={drag.getRowDragProps} onDeleteSelection={openDelete} renderExpandedRow={e=>expanded.has(e.id)?<GrammarEntryDetails entry={e}/>:null} getExpandedRowId={expandedId}/>:null}
+        onEntryMenu={menu.open} getRowDragProps={drag.getRowDragProps} onDeleteSelection={openDelete} renderExpandedRow={e=>expanded.has(e.id)?<GrammarEntryDetails entry={e} rowHeight={rowHeight}/>:null} getExpandedRowId={expandedId}/>:null}
         emptyState={<><BookOpen size={36}/><h3>{entries.length?'No matching grammar':'Your grammar library is empty'}</h3><p>{entries.length?'Try adjusting your search or filters.':'Add a grammar point to get started.'}</p>
           {hasFilters || entries.length ? <button type="button" className="secondary-button" onClick={clearFilters}>Clear Filters</button> :
             <div className="library-actions"><LibraryImportButton disabled={locked} label="Import grammar" onClick={openImport}/><button type="button" className="primary-button" disabled={locked} onClick={()=>setDialog({kind:'add'})}><Plus size={16}/> Add Grammar</button></div>}</>}

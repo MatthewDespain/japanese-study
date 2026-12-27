@@ -27,13 +27,20 @@ export function toggleStudyAnswer(session: StudySession): StudySession {
   return session.currentId === null ? session : { ...session, revealed: !session.revealed }
 }
 
-// Keep earlier visited cards fixed, but include the active slot in the shuffle.
+/** The active slot participates even if it was previously studied; only other
+ * explicitly studied/traversed cards are fixed. A displayed prompt alone is
+ * not a completed encounter (including prompts exposed by previous shuffles). */
+export function canShuffleActiveStudySession(session: StudySession, studied: ReadonlySet<string>): boolean {
+  return session.currentId !== null && session.queue.includes(session.currentId)
+    && session.queue.some(id => id !== session.currentId && !studied.has(id))
+}
+
+// Keep earlier studied cards fixed, but include the active slot in the shuffle.
 export function shuffleActiveStudySession(session: StudySession, seen: ReadonlySet<string>, random: () => number = Math.random): StudySession {
-  if (session.currentId === null) return session
+  if (session.currentId === null || !canShuffleActiveStudySession(session, seen)) return session
   const fixed = new Set(seen)
   fixed.delete(session.currentId)
   const index = session.queue.indexOf(session.currentId)
-  if (index < 0 || session.queue.filter(id => !fixed.has(id)).length < 2) return session
   let queue = shuffleUnseenCards(session.queue, fixed, random)
   // Guarantee a different active card even if the random permutation leaves it in place.
   if (queue[index] === session.currentId) {
@@ -43,4 +50,23 @@ export function shuffleActiveStudySession(session: StudySession, seen: ReadonlyS
     ;[queue[index], queue[other]] = [queue[other], queue[index]]
   }
   return { queue, currentId: queue[index], revealed: false }
+}
+
+interface ShuffleRound {
+  session: StudySession
+  studied: ReadonlySet<string>
+  finished: boolean
+  shuffled: boolean
+  motion: number
+  direction: -1 | 1
+  shuffleCount: number
+}
+
+/** Shuffle is a presentation action only; don't consume the newly displayed
+ * card or alter completion/quiz history. */
+export function shufflePracticeRound<T extends ShuffleRound>(state: T, random: () => number = Math.random): T {
+  if (state.finished) return state
+  const session = shuffleActiveStudySession(state.session, state.studied, random)
+  if (session === state.session) return state
+  return { ...state, session, shuffled: true, motion: state.motion + 1, direction: 1, shuffleCount: state.shuffleCount + 1 }
 }

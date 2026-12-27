@@ -2,7 +2,7 @@ import { effectiveStudySettings } from '../../../../shared/study/engine/eligibil
 import { normalizeStudyPreferences, readStudyPreferences, writeStudyPreferences } from '../../../../shared/study/engine/preferences'
 import { shuffleUnseenCards } from '../../../../shared/study/engine/queue'
 import { seededStudyOrder } from '../../../../shared/study/engine/ordering'
-import { reconcileStudySession, createStudySession, shuffleActiveStudySession } from '../../../../shared/study/engine/session'
+import { reconcileStudySession, createStudySession, shuffleActiveStudySession, canShuffleActiveStudySession, shufflePracticeRound } from '../../../../shared/study/engine/session'
 import { normalizeVocabularyPreferences, sortVocabularyCards, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
 import type { VocabularyCard, VocabularyWord } from '../../types/vocab'
 export function runStudyPreferencesTests() {
@@ -54,6 +54,29 @@ export function runStudyPreferencesTests() {
   check('Active shuffle guarantees change even with identity permutation', shuffleActiveStudySession(active, seen, () => .999).currentId !== 'c')
   check('Active shuffle with no unseen cards is unchanged', shuffleActiveStudySession(active,new Set(source),()=>0) === active)
   check('Active shuffle with one unseen card swaps it', shuffleActiveStudySession(active,new Set(['a','b','c','d']),()=>0).currentId === 'e')
+  // Exercise the exact state transition used by both Practice screens.
+  const round = {session:createStudySession(['a','b','c']), studied:new Set<string>(), completed:new Set<string>(), finished:false, shuffled:false, motion:0, direction:1 as -1|1, shuffleCount:0}
+  let repeated=round
+  let allChanged=true
+  for(let i=0;i<25;i++) {
+    const next=shufflePracticeRound(repeated,()=>0.999)
+    allChanged &&= next.session.currentId!==repeated.session.currentId && canShuffleActiveStudySession(next.session,next.studied)
+    repeated=next
+  }
+  check('Shuffling far beyond n-1 never consumes the remaining cards',allChanged&&repeated.shuffleCount===25&&repeated.studied.size===0)
+  check('Repeated shuffle retains all cards, position and completion state',repeated.session.queue.slice().sort().join()==='a,b,c'&&repeated.session.queue[0]===repeated.session.currentId&&repeated.completed===round.completed)
+  const progressed={...round,session:{...round.session,currentId:'b'},studied:new Set(['a'])}
+  let partial=progressed
+  let fixed=true
+  for(let i=0;i<12;i++) {
+    const next=shufflePracticeRound(partial,()=>0)
+    fixed &&= next.session.queue[0]==='a'&&next.session.currentId!==partial.session.currentId&&next.studied===progressed.studied
+    partial=next
+  }
+  check('Repeated shuffle protects previously studied slots with two remaining cards',fixed&&partial.shuffleCount===12)
+  check('No shuffle when there is only one eligible slot',!canShuffleActiveStudySession(progressed.session,new Set(['a','c']))&&shufflePracticeRound({...progressed,studied:new Set(['a','c'])}).shuffleCount===0)
+  check('Empty and single-card pools cannot be shuffled',!canShuffleActiveStudySession(createStudySession([]),new Set())&&!canShuffleActiveStudySession(createStudySession(['a']),new Set()))
+  check('Finished round cannot be shuffled',shufflePracticeRound({...round,finished:true}).shuffleCount===0)
   check('Japanese default', normalizeVocabularyPreferences(null).directions.join() === 'japanese-recall')
   check('Existing explicit English preference preserved', normalizeVocabularyPreferences({directions:['english-recall']}).directions.join() === 'english-recall')
   const prefs = normalizeVocabularyPreferences({ format: 'typed', directions: ['english-recall'] })

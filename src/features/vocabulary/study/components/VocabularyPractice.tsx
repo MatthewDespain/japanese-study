@@ -68,7 +68,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
       controller.markStudied()
     }
   }
-  const modifiers = useStudyKeyboard({ toggle:typed || question || controller.finished ? () => {} : controller.toggleAnswer, choose:question && !controller.finished ? index => { const option = question.choices[index]; if (option) choose(option.id) } : undefined, previous:controller.previous, next:controller.next, shuffle:() => { if (controller.canShuffle) controller.shuffle() }, fullscreen:fullscreen.toggle, exitFullscreen:fullscreen.active ? fullscreen.exit : undefined })
+  const modifiers = useStudyKeyboard({ toggle:typed || question || controller.finished || !word || !card ? undefined : controller.toggleAnswer, choose:question && !controller.finished ? index => { const option = question.choices[index]; if (option) choose(option.id) } : undefined, previous:controller.previous, next:controller.next, shuffle:() => { if (controller.canShuffle) controller.shuffle() }, fullscreen:fullscreen.toggle, exitFullscreen:fullscreen.active ? fullscreen.exit : undefined })
   const english = card?.direction === 'english-recall'
   const folderDisplay = memo.display(words, folders.nodes, folders.memberships)
   const location = word ? getVocabularyStudyLocation(folderDisplay.get(word.id) ?? []) : ''

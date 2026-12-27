@@ -8,7 +8,8 @@ import ShowAnswerButton from '../components/ShowAnswerButton'
 import SpacedRepetitionInfoDialog from '../components/SpacedRepetitionInfoDialog'
 import StudyWindow from '../components/StudyWindow'
 import ModalDialog from '../../components/ModalDialog'
-import { blocksStudyKey } from '../hooks/useStudyKeyboard'
+import { shouldReleaseLibrarySpace } from '../../navigation/escapeFocus'
+import { blocksStudyKey, shouldHandleFlashcardSpace } from '../hooks/useStudyKeyboard'
 import { useStudySession } from '../hooks/useStudySession'
 
 export function runStudyUiTests() {
@@ -53,6 +54,13 @@ export function runStudyUiTests() {
   const key = { defaultPrevented: false, repeat: false, isComposing: false, keyCode: 0 }
   check('Open modal blocks global study actions even with body focus', blocksStudyKey(key, true) && !blocksStudyKey(key, false))
   check('Repeated, consumed or IME keys cannot trigger study actions', [{ ...key, repeat: true }, { ...key, defaultPrevented: true }, { ...key, isComposing: true }, { ...key, keyCode: 229 }].every(event => blocksStudyKey(event, false)))
+  const space = { ...key, key: ' ', ctrlKey: false, shiftKey: false, altKey: false, metaKey: false }
+  check('Active flashcard reserves Space independently of focused buttons', shouldHandleFlashcardSpace(space, true, false, false))
+  check('Text entry, modal or inactive flashcard keeps native Space', !shouldHandleFlashcardSpace(space, true, false, true) && !shouldHandleFlashcardSpace(space, true, true, false) && !shouldHandleFlashcardSpace(space, false, false, false))
+  check('Space ignores composition and previously consumed keys', !shouldHandleFlashcardSpace({ ...space, isComposing: true }, true, false, false) && !shouldHandleFlashcardSpace({ ...space, defaultPrevented: true }, true, false, false))
+  check('Library pointer focus releases on Space', shouldReleaseLibrarySpace(space, true, true, false))
+  check('Library Keyboard focus, text input and other pages preserved', !shouldReleaseLibrarySpace(space, false, true, false) && !shouldReleaseLibrarySpace(space, true, true, true) && !shouldReleaseLibrarySpace(space, true, false, false))
+  check('Modified Space not consumed by Library', !shouldReleaseLibrarySpace({ ...space, ctrlKey: true }, true, true, false) && !shouldReleaseLibrarySpace({ ...space, shiftKey: true }, true, true, false))
   const generic = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed={false} actions={{ flagged: false, onFlag: noop, onEdit: noop, onProgress: noop }} />)
   check('Shared card actions default to an entry-neutral label', generic.includes('aria-label="Edit entry"') && !generic.includes('Edit vocabulary'))
   const kanji = renderToStaticMarkup(<StudyCard prompt="Prompt" answer="Answer" questionLabel="Recall" revealed={false} actions={{ editLabel: 'Edit kanji', flagged: false, onFlag: noop, onEdit: noop, onProgress: noop }} />)

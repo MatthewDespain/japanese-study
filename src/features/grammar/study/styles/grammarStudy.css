@@ -1,0 +1,5 @@
+/* Keep English text in the same main font used by VocabularyStudyFace.
+   Embedded Japanese ruby retains the shared reading font. */
+.grammar-study-meaning .furigana-text { font-family: inherit; }
+.grammar-study-details { display: grid; gap: 8px; min-width: 0; }
+.grammar-study-details .grammar-details { overflow-wrap: anywhere; }

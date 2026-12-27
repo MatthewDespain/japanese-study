@@ -145,7 +145,7 @@ export default function VocabularyReview({ folderView, data, storageBlocked, man
       setNow(Date.now())
     } finally { busy.current = false }
   }
-  const modifiers = useStudyKeyboard({ toggle: controller.toggleAnswer, fullscreen: fullscreen.toggle, exitFullscreen: fullscreen.active ? fullscreen.exit : undefined, choose: (index, at) => { const rating = REVIEW_RATINGS[index]; if (rating) rate(rating, at) }, undo })
+  const modifiers = useStudyKeyboard({ toggle: word && card && !storageBlocked && !folders.error && !poolError ? controller.toggleAnswer : undefined, fullscreen: fullscreen.toggle, exitFullscreen: fullscreen.active ? fullscreen.exit : undefined, choose: (index, at) => { const rating = REVIEW_RATINGS[index]; if (rating) rate(rating, at) }, undo })
   const location = word && modifiers.shift ? getVocabularyStudyLocation(memo.display(data.words, folders.nodes, folders.memberships).get(word.id) ?? []) : ''
   const faceProps = word && card ? { word, direction: card.direction, showReading: modifiers.shift || modifiers.control || showFurigana, location } : null
   let forecastError: string | null = null

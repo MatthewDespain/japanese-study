@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import LibraryLayout from '../components/LibraryLayout'
+import LibraryRowHeight from '../components/LibraryRowHeight'
+import { DEFAULT_LIBRARY_ROW_HEIGHT, libraryRowMetrics } from '../rowDensity'
 import LibraryPagination from '../components/LibraryPagination'
 import LibraryTable from '../components/LibraryTable'
 import type { LibraryColumn } from '../components/LibraryTable'
@@ -80,6 +82,16 @@ export function runLibraryFoundationTests() {
     { id: 'expression', label: 'Grammar point', render: entry => entry.expression },
     { id: 'level', label: 'JLPT level', render: entry => `N${entry.level}`, compare: compareLevel }
   ]
+  const heightControl = renderToStaticMarkup(<LibraryRowHeight value={DEFAULT_LIBRARY_ROW_HEIGHT} onChange={noop}/>)
+  check('Shared slider spans 20–100px with 70px default', ['min="20"','max="100"','step="2"','value="70"'].every(v=>heightControl.includes(v)))
+  check('Normal density preserves fonts and previous padding calculation', [40,70,100].every(h=>libraryRowMetrics(h).fontScale===1 && libraryRowMetrics(h).padding===Math.round(4+(h-40)/3)))
+  check('Compact rows reduce fonts smoothly and use nonnegative padding', libraryRowMetrics(20).padding===0 && libraryRowMetrics(20).fontScale<libraryRowMetrics(30).fontScale && libraryRowMetrics(30).fontScale<1)
+  check('Detail density tracks the entire slider range', libraryRowMetrics(20).detailScale<libraryRowMetrics(40).detailScale && libraryRowMetrics(40).detailScale<libraryRowMetrics(70).detailScale && libraryRowMetrics(70).detailScale===1 && libraryRowMetrics(100).detailScale>1)
+  check('Row target clamps or defaults invalid inputs', libraryRowMetrics(-1).target===20 && libraryRowMetrics(200).target===100 && libraryRowMetrics(NaN).target===70)
+  const compact = renderToStaticMarkup(<LibraryLayout rowHeight={20} folderPane={null}><div>Rows</div></LibraryLayout>)
+  check('Compact layout passes all derived values to CSS', ['data-compact-rows=""','--library-row-height:20px','--library-row-padding:0px','--library-row-font-scale:0.7','--library-detail-density:0.75'].every(v=>compact.includes(v)))
+  const normal = renderToStaticMarkup(<LibraryLayout rowHeight={70} folderPane={null}><div>Rows</div></LibraryLayout>)
+  check('Default layout has no compact styling', !normal.includes('data-compact-rows')&&normal.includes('--library-row-font-scale:1'))
   const markup = renderToStaticMarkup(
     <LibraryLayout folderPane={<aside>Grammar folders</aside>}>
       <LibraryToolbar searchLabel="Search grammar" query="" onQueryChange={noop} selection={{
