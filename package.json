@@ -32,7 +32,8 @@
     "storage:transactions:reference": "node scripts/run-transaction-reference.mjs",
     "storage:transactions:browser": "vite --host 127.0.0.1 --port 5181 --strictPort --open /scripts/indexeddb-transactions.html",
     "storage:reads:reference": "node scripts/run-read-reference.mjs",
-    "storage:reads:browser": "vite --host 127.0.0.1 --port 5182 --strictPort --open /scripts/indexeddb-reads.html"
+    "storage:reads:browser": "vite --host 127.0.0.1 --port 5182 --strictPort --open /scripts/indexeddb-reads.html",
+    "bundle:audit": "node scripts/audit-production-bundle.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",

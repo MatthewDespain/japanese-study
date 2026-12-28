@@ -5,14 +5,14 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Sidebar from '../layouts/Sidebar'
 
-import Dashboard from '../features/dashboard/Dashboard'
-import Vocab from '../features/vocabulary/Vocab'
-import Kanji from '../features/kanji/Kanji'
-import Statistics from '../features/statistics/Statistics'
-import Settings from '../features/settings/Settings'
-
+// Each route loads its own feature code on demand. Keep the application shell
+// mounted while the selected page's first chunk is loading.
+const Dashboard = lazy(() => import('../features/dashboard/Dashboard'))
+const Vocab = lazy(() => import('../features/vocabulary/Vocab'))
 const Grammar = lazy(() => import('../features/grammar/Grammar'))
-
+const Kanji = lazy(() => import('../features/kanji/Kanji'))
+const Statistics = lazy(() => import('../features/statistics/Statistics'))
+const Settings = lazy(() => import('../features/settings/Settings'))
 
 function App() {
   useEffect(installEscapeFocusCleanup, [])
@@ -22,14 +22,16 @@ function App() {
         <Sidebar />
 
         <main className="main-content">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/vocab" element={<Vocab />} />
-            <Route path="/grammar" element={<Suspense fallback={<div className="page" role="status">Loading Grammar…</div>}><Grammar /></Suspense>} />
-            <Route path="/kanji" element={<Kanji />} />
-            <Route path="/statistics" element={<Statistics />} />
-            <Route path="/settings" element={<Settings />} />
-          </Routes>
+          <Suspense fallback={<div className="page" role="status">Loading page…</div>}>
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/vocab" element={<Vocab />} />
+              <Route path="/grammar" element={<Grammar />} />
+              <Route path="/kanji" element={<Kanji />} />
+              <Route path="/statistics" element={<Statistics />} />
+              <Route path="/settings" element={<Settings />} />
+            </Routes>
+          </Suspense>
         </main>
       </div>
     </BrowserRouter>

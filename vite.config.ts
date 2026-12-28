@@ -1,7 +1,26 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  build: {
+    // The manifest supports repeatable production bundle audits.
+    manifest: true,
+  },
+  css: {
+    postcss: {
+      plugins: [{
+        postcssPlugin: 'study-font-woff2-only',
+        Declaration(declaration) {
+          if (declaration.prop !== 'src' || declaration.parent?.type !== 'atrule' ||
+              declaration.parent.name !== 'font-face') return
+          // Keep every Fontsource subset and weight. Modern Vite browsers
+          // support WOFF2, so the identical legacy WOFF fallback is redundant.
+          const sources = declaration.value
+          if (!/url\([^)]*(?:inter|noto-sans-jp)-[^)]*\.woff2[^)]*\)\s*format\(['"]woff2['"]\)/i.test(sources)) return
+          declaration.value = sources.replace(/,\s*url\([^)]*(?:inter|noto-sans-jp)-[^)]*\.woff[^)]*\)\s*format\(['"]woff['"]\)/gi, '')
+        },
+      }],
+    },
+  },
 })
