@@ -89,7 +89,7 @@ export function runGrammarTypedAnswerTests() {
   const store=createFolderSelectionStore()
   store.selectOnly(nodes,lesson.id)
   let edits=0
-  const library={pending:false,blocked:false,edit:async()=>{edits++}}
+  const library={pending:false,blocked:false,resetReviewProgress:async()=>{},setReviewMetadata:async()=>{},edit:async()=>{edits++}}
   function Fixture() {
     const folders=useFolderSelection(nodes,store)
     return <GrammarPractice snapshot={snapshot} library={library} folders={folders}/>
@@ -100,6 +100,7 @@ export function runGrammarTypedAnswerTests() {
     Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>key===GRAMMAR_PRACTICE_PREFERENCES_KEY?JSON.stringify(settings):null,setItem:()=>{}}}})
     const ui=renderToStaticMarkup(<Fixture/>)
     check('Actual Grammar Practice mounts shared typed UI',ui.includes('value="typed" selected=""')&&ui.includes('study-typed-answer')&&ui.includes('Type your answer in Japanese')&&ui.includes('lang="ja"'))
+    check('Flag action is present in this Practice format',ui.includes('aria-label="Flag flashcard"'))
     check('No manual flip, Show Answer, or MCQ choices in typed mode',ui.includes('study-flashcard-passive')&&!ui.includes('Show Answer')&&!ui.includes('study-mcq-option'))
     check('No details before submission',!ui.includes('study-answer-details-toggle')&&!ui.includes('Hidden explanation'))
     check('Score positioned between navigation buttons',ui.indexOf('Previous')<ui.indexOf('study-mcq-score')&&ui.indexOf('study-mcq-score')<ui.indexOf('>Finish'))

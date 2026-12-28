@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import TypedAnswerCard from '../../../../shared/study/components/TypedAnswerCard'
 import { useTypedAnswer } from '../../../../shared/study/hooks/useTypedAnswer'
 import { vocabularyAcceptedAnswers } from '../adapters/vocabularyTypedAnswer'
@@ -39,6 +39,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
   const [progressId, setProgressId] = useState<string | null>(null)
   const [editRevision, setEditRevision] = useState(0)
   const [actionError, setActionError] = useState('')
+  const flagBusy = useRef(false)
   const editingWord = words.find(word => word.id === editId)
   const progressWord = words.find(word => word.id === progressId)
   const { selection, expansionStorage } = folderView
@@ -82,7 +83,12 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
   const cardActions = card && word ? {
     editLabel: 'Edit vocabulary',
     flagged: isCardFlagged(card), disabled: storageBlocked || !!folders.error,
-    onFlag: async () => setActionError(await onFlag(card.id, !isCardFlagged(card)) ? '' : 'Unable to save flashcard flag.'),
+    onFlag: async () => {
+      if (flagBusy.current) return
+      flagBusy.current = true
+      try { setActionError(await onFlag(card.id, !isCardFlagged(card)) ? '' : 'Unable to save flashcard flag.') }
+      finally { flagBusy.current = false }
+    },
     onEdit: () => { setActionError(''); setEditId(word.id) },
     onProgress: () => { setActionError(''); setProgressId(word.id) }
   } : undefined

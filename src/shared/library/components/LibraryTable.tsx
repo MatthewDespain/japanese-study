@@ -20,6 +20,7 @@ interface LibraryTableProps<Entry, Field extends string> {
   onSort: (field: Field) => void
   label: string
   minWidth?: number
+  clearFilters?: { column: Field; active: boolean; onClear: () => void }
   selection: LibraryRowSelection
   getEntryId: (entry: Entry) => string
   getRowLabel: (entry: Entry, selected: boolean) => string
@@ -35,7 +36,7 @@ const ROW_SELECTOR = 'tbody tr[data-entry-id]'
 const INTERACTIVE_SELECTOR = 'button, input, a, summary, select, textarea, [role="button"]'
 
 export default function LibraryTable<Entry, Field extends string>({
-  entries, columns, sort, onSort, label, minWidth, selection, getEntryId, getRowLabel,
+  entries, columns, sort, onSort, label, minWidth, clearFilters, selection, getEntryId, getRowLabel,
   getRowDragProps, onEntryActivate, onEntryMenu, onDeleteSelection, renderExpandedRow, getExpandedRowId
 }: LibraryTableProps<Entry, Field>) {
   function handleKeyDown(event: KeyboardEvent<HTMLTableElement>) {
@@ -93,14 +94,15 @@ export default function LibraryTable<Entry, Field extends string>({
             {columns.map(column => {
               const ariaSort = column.compare ? getLibraryAriaSort(sort, column.id) : undefined
               const SortIcon = ariaSort === 'ascending' ? ArrowUp : ariaSort === 'descending' ? ArrowDown : ArrowUpDown
+              const heading = column.compare ? <button type="button" className="table-sort-button" onClick={() => onSort(column.id)}>
+                {column.label}<SortIcon size={13}/>
+              </button> : column.label
               return (
                 <th key={column.id} scope="col" aria-sort={ariaSort}>
-                  {column.compare ? (
-                    <button type="button" className="table-sort-button" onClick={() => onSort(column.id)}>
-                      {column.label}
-                      <SortIcon size={13} />
-                    </button>
-                  ) : column.label}
+                  {clearFilters?.column === column.id ? <div className={'library-column-heading-with-action'+(!column.label?' library-column-action-only':'')}>
+                    {heading}
+                    {clearFilters.active && <button type="button" className="secondary-button library-clear-filters" onClick={clearFilters.onClear}>Clear Filters</button>}
+                  </div> : heading}
                 </th>
               )
             })}

@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { useState } from 'react'
+import { studyTabShortcut } from '../../../../shared/navigation/studyPageTabConfig'
 import StudyPageTabs from '../../../../shared/navigation/StudyPageTabs'
 import { buildLibraryFolderTags } from '../../../../shared/library/folderTags'
 import LibraryFolderTags from '../../../../shared/library/components/LibraryFolderTags'
@@ -65,7 +66,7 @@ export function runGrammarLibraryTests() {
   check('Example list preserves accessible list semantics without visual markers',detail.includes('<ul class="grammar-examples" role="list"><li>'))
   check('Example contains ruby markup',detail.includes('<ruby')&&detail.includes('<rt>きょう</rt>'))
   const compactDetails=renderToStaticMarkup(<GrammarEntryDetails entry={rows[0]} rowHeight={20}/>)
-  check('Detail component applies compact scale without removing content',compactDetails.includes('--grammar-detail-density:0.75')&&compactDetails.includes('Plain form')&&compactDetails.includes('ExampleOnly'))
+  check('Detail component applies compact scale without removing content',compactDetails.includes('--grammar-detail-density:0.85')&&compactDetails.includes('--grammar-detail-font-scale:0.8')&&compactDetails.includes('Plain form')&&compactDetails.includes('ExampleOnly'))
   const studyDetails=renderToStaticMarkup(<GrammarStudyDetails entry={rows[0]} rowHeight={20}/>)
   check('Practice details use exactly the same compact detail markup',studyDetails.includes(compactDetails))
   check('Default Practice shares the exact default Library detail markup',renderToStaticMarkup(<GrammarStudyDetails entry={rows[0]}/>).includes(detail)&&detail.includes('--grammar-detail-density:1'))
@@ -99,15 +100,20 @@ export function runGrammarLibraryTests() {
   check('Shared tag renderer uses folder icons, academic style and overflow toggle',chips.includes('library-folder-tag-academic')&&chips.includes('lucide-folder')&&chips.includes('Show 2 additional folder assignments')&&chips.includes('>+2<'))
   const tabs=renderToStaticMarkup(<StudyPageTabs activeTab="practice" onChange={()=>{}} label="Grammar sections"/>)
   check('Shared navigation renders Library, Practice and Review with one active button',['Library','Practice','Review'].every(label=>tabs.includes('>'+label+'<'))&&(tabs.match(/aria-pressed="true"/g)||[]).length===1)
+  const shortcut={key:'ArrowRight',ctrlKey:true,shiftKey:false,altKey:false,metaKey:false,defaultPrevented:false,repeat:false,isComposing:false,keyCode:39}
+  check('Ctrl+Right advances one tab and stops at end',studyTabShortcut('library',shortcut,false)==='practice'&&studyTabShortcut('practice',shortcut,false)==='review'&&studyTabShortcut('review',shortcut,false)===null)
+  check('Ctrl+Left moves back and does not wrap',studyTabShortcut('review',{...shortcut,key:'ArrowLeft'},false)==='practice'&&studyTabShortcut('library',{...shortcut,key:'ArrowLeft'},false)===null)
+  check('Shortcut ignores typing/modal/write lock, repeat, modifiers and plain arrows',studyTabShortcut('library',shortcut,true)===null&&studyTabShortcut('library',{...shortcut,repeat:true},false)===null&&studyTabShortcut('library',{...shortcut,shiftKey:true},false)===null&&studyTabShortcut('library',{...shortcut,ctrlKey:false},false)===null)
+  check('Navigation advertises keyboard shortcut',tabs.includes('aria-keyshortcuts="Control+ArrowLeft Control+ArrowRight"'))
   const entryForm=renderToStaticMarkup(<GrammarEntryDialog entry={rows[0]} entries={rows} nodes={nodes} initialFolders={[lessons[0].id,lessons[1].id]} pending={false} blocked={false} onSave={async()=>{}} onClose={()=>{}}/>)
   check('Grammar details use the vocabulary entry form layout and typography',entryForm.includes('class="vocab-form-grid grammar-form"')&&entryForm.includes('class="vocab-entry-heading"')&&entryForm.includes('class="vocab-footer-note"'))
   check('Grammar assignments use the common destination panel',entryForm.includes('class="vocab-folder-assignment-field grammar-form-folders"')&&entryForm.includes('class="vocabulary-folder-assignment"')&&entryForm.includes('Selected destinations')&&(entryForm.match(/class="assignment-remove-button"/g)||[]).length===2)
-  check('Grammar and meaning and formation have compact field class', (entryForm.match(/class="grammar-one-line"/g)||[]).length===3&&entryForm.includes('placeholder="While doing"'))
+  check('Grammar and meaning have compact single-line fields', (entryForm.match(/class="grammar-one-line"/g)||[]).length===2&&entryForm.includes('placeholder="While doing"'))
   check('Explanation retains text without preview or separate recall override',entryForm.includes('class="grammar-auto-explanation"')&&entryForm.includes('**ExplanationOnly**')&&!entryForm.includes('grammar-preview')&&!entryForm.includes('Japanese recall answer'))
   check('JLPT level follows examples',entryForm.indexOf('JLPT level')>entryForm.indexOf('Example sentences'))
   const newForm=renderToStaticMarkup(<GrammarEntryDialog entries={rows} nodes={nodes} initialFolders={[]} pending={false} blocked={false} onSave={async()=>{}} onClose={()=>{}}/>)
-  check('No formation editor on new entry',!newForm.includes('Formation rule *')&&newForm.includes('Add Rule'))
-  check('Examples use single-row autosizing inputs', (entryForm.match(/class="grammar-auto-example"/g)||[]).length===2)
+  check('No formation editor on new entry',!newForm.includes('Formation rule *')&&newForm.includes('Add rule'))
+  check('Formation and examples share single-row autosizing inputs and editor headings', (entryForm.match(/<textarea class="grammar-detail-input"/g)||[]).length===3&&(entryForm.match(/class="grammar-editor-title"/g)||[]).length===2)
   check('Description heading labels textarea and contains toolbar in Add and Edit',[entryForm,newForm].every(form=>form.includes('class="grammar-description-heading"><h3 id="grammar-description-label">Description</h3>')&&form.includes('aria-labelledby="grammar-description-label"')&&!form.includes('Explanation and usage')))
   check('Toolbar has four accessible controls in requested order',[entryForm,newForm].every(form=>['Bold','Italic','Bullet list','Numbered list'].every((label,i,labels)=>form.includes('aria-label="'+label+'"')&&(i===0||form.indexOf('aria-label="'+labels[i-1]+'"')<form.indexOf('aria-label="'+label+'"')))))
   check('JLPT divider uses same grammar section class in Add and Edit',[entryForm,newForm].every(form=>form.includes('class="form-field grammar-form-section"><span id="grammar-jlpt-label">JLPT level</span>')))
@@ -144,7 +150,7 @@ export function runGrammarLibraryTests() {
   }
   const library=renderToStaticMarkup(<Library/>)
   check('Grammar Library no longer has outer card surface',library.includes('class="study-library grammar-library"')&&!library.includes('class="card grammar-library"'))
-  check('Grammar header has shared row-height slider and actions',library.includes('id="grammar-row-height"')&&library.includes('value="70"')&&library.includes('>Import</button>')&&!library.includes('> Export<')&&library.includes('Add Grammar'))
+  check('Grammar header has shared row-height slider and actions',library.includes('id="grammar-row-height"')&&library.includes('value="70"')&&library.includes('>Import</button>')&&!library.includes('> Export<')&&library.includes('Add grammar'))
   check('Grammar query, JLPT filter and sort share toolbar',/class="library-toolbar"[\s\S]*aria-label="Search grammar"[\s\S]*aria-label="Filter by JLPT level"[\s\S]*aria-label="Sort by"/.test(library)&&library.includes('All JLPT levels'))
   check('Grammar JLPT checkboxes not visible in folder pane or closed filter',!library.includes('grammar-level-filters')&&!library.includes('pos-picker-inline')&&!library.includes('pos-picker-dropdown'))
   check('Grammar row height is applied via shared layout',library.includes('--library-row-height:70px'))
@@ -158,6 +164,9 @@ export function runGrammarLibraryTests() {
   check('Formation omitted from summary table', !/<thead>[\s\S]*?Formation[\s\S]*?<\/thead>/.test(library))
   check('Expansion control is in trailing cell', /class="grammar-expand-cell"><button[^>]*aria-expanded="false"[\s\S]*?<\/td><\/tr>/.test(library))
   check('Expanded sections are distinct panels', (detail.match(/class="grammar-detail-section"/g)||[]).length===3&&['Formation','Description','Examples'].every(label=>detail.includes('<h3>'+label+'</h3>')))
+  check('Only JLPT and Folders cells are marked for direct editing', (library.match(/data-grammar-edit-cell="true"/g)||[]).length===2*(library.match(/data-entry-id=/g)||[]).length && library.includes('class="grammar-folders-cell"') && !/<td[^>]*grammar-meaning-cell[^>]*data-grammar-edit-cell/.test(library))
+  check('Grammar reserves the trailing action-only header when filters are inactive',library.includes('library-column-heading-with-action library-column-action-only'))
+  check('Grammar library uses the revised description',library.includes('Manage your grammar study materials.'))
   check('Clear filters hidden with default filters',!library.includes('>Clear Filters</button>'))
   viewStore.clear()
   const noFolders=renderToStaticMarkup(<Library/>)

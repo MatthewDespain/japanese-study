@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
 import { createFolderSelectionStore } from '../../../../shared/folders/folderSelectionStore'
@@ -32,6 +32,8 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
   const store=createFolderSelectionStore()
   let expanded:string[]=[]
   const expansionStorage={load:()=>expanded,save:(ids:readonly string[])=>{expanded=[...ids]}}
+  let heldRead: Promise<void>|null=null
+  let releaseRead=()=>{}
   let passed=0
   const failures:string[]=[]
   let cleanup:'deleted'|'failed'='failed'
@@ -53,7 +55,7 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
     const error=container.querySelector('dialog[open] .error-notice, .grammar-review > .error-notice')
     if(error?.textContent)throw new Error('Metadata command failed: '+error.textContent)
     const controls=[...container.querySelectorAll<HTMLButtonElement>('dialog[open] .study-progress-detail-actions button')]
-      .map(button=>({label:button.textContent?.trim()??'',disabled:button.disabled}))
+      .map(button=>({label:button.textContent?.trim()??'',disabled:button.disabled})).filter(control=>control.label==='Suspend'||control.label==='Resume')
     return grammarMetadataTransitionSettled({idle:idle(),globalDueCount:container.querySelector('[data-test-count]')?.textContent??null,
       sessionStatus:statusText(),controls},suspended)
   }
@@ -86,8 +88,14 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
       const snapshot=library.state.kind==='ready'?library.state.snapshot:undefined
       const nodes=useMemo(()=>snapshot?[...snapshot.nodes]:[],[snapshot])
       const folders=useFolderSelection(nodes,store)
-      const availability=useGrammarReviewAvailability(snapshot,folders.selectedIds,library.readReviewDay,library.blocked,library.pending)
-      return <div className="grammar-page study-controls">{snapshot?<><h2 data-test-count>{availability.kind==='ready'?availability.pool.eligibleCount:'—'}</h2><GrammarReview snapshot={snapshot} library={library} folders={folders} availability={availability} rowHeight={70} expansionStorage={expansionStorage}/></>:<p>Loading fixture</p>}</div>
+      const {readReviewDay}=library
+      const readDay=useCallback<typeof readReviewDay>(async (...args)=>{
+        const context=await readReviewDay(...args)
+        if(heldRead)await heldRead
+        return context
+      },[readReviewDay])
+      const availability=useGrammarReviewAvailability(snapshot,folders.selectedIds,readDay,library.blocked,library.pending)
+      return <div className="grammar-page study-controls">{snapshot?<><h2 data-test-count data-test-availability={availability.kind}>{(availability.kind==='ready'||availability.kind==='refreshing')?availability.pool.eligibleCount:'—'}</h2><GrammarReview snapshot={snapshot} library={library} folders={folders} availability={availability} rowHeight={70} expansionStorage={expansionStorage}/></>:<p>Loading fixture</p>}</div>
     }
     // Only a synthetic in-memory folder selection store is used.
     root.render(<Fixture/>)
@@ -100,6 +108,22 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
     click('.study-answer-details-toggle')
     await until(()=>!!container.querySelector('.study-answer-details-panel:not([hidden])'),'details expand')
     check('Details expand without flipping',revealed()&&container.textContent!.includes('Specific description'))
+    // Hold the day result after its native read to verify the actual intermediate
+    // React state, not just the completed flag transaction.
+    const retainedCard=query('.study-flashcard')
+    const retainedRating=query('.study-review-rating-good')
+    heldRead=new Promise<void>(resolve=>{releaseRead=resolve})
+    click('.study-card-action-back [aria-label="Flag flashcard"]')
+    await until(()=>container.querySelector('[data-test-availability]')?.getAttribute('data-test-availability')==='refreshing','flag availability refresh')
+    check('Flag refresh preserves card, reveal, details and rating DOM',query('.study-flashcard')===retainedCard&&query('.study-review-rating-good')===retainedRating&&revealed()&&!!container.querySelector('.study-answer-details-panel:not([hidden])')&&!container.textContent!.includes('Loading review availability'))
+    check('Refresh keeps counts visible while rating remains locked',container.querySelector('[data-test-count]')?.textContent==='2'&&statusText().includes('2 eligible cards')&&retainedRating?.disabled===true)
+    releaseRead();heldRead=null
+    await until(()=>idle()&&!!query('.study-card-action-back [aria-label="Remove flashcard flag"]'),'confirmed flag')
+    const flagged=await service.read()
+    check('Flag persists for only one recall direction without review activity',flagged.cards.filter(c=>c.flagged).length===1&&flagged.cards.every(c=>eq(c.scheduling,original.cards.find(prev=>prev.id===c.id)?.scheduling))&&!(await history()).length&&!(await usage()).length)
+    click('.study-card-action-back [aria-label="Remove flashcard flag"]')
+    await until(()=>idle()&&!!query('.study-card-action-back [aria-label="Flag flashcard"]'),'confirmed unflag')
+    check('Unflag preserves reveal and details and clears persisted flag',revealed()&&!!container.querySelector('.study-answer-details-panel:not([hidden])')&&(await service.read()).cards.every(c=>!c.flagged))
     click('.study-answer-details-toggle')
     await until(()=>!!container.querySelector('.study-answer-details-panel[hidden]'),'details collapse')
     check('Details collapse without flipping',revealed())
@@ -119,7 +143,7 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
     // recall direction, then close. Use real controller metadata commands.
     click('.study-card-action-back [aria-label="Study progress"]')
     await until(()=>!!query('dialog[open] .study-progress-detail-actions button'),'progress modal')
-    check('Study Progress supports management without reset',!!container.querySelector('dialog[open]')&&!container.querySelector('dialog[open]')!.textContent!.includes('Reset progress'))
+    check('Study Progress supports management and reset',!!container.querySelector('dialog[open]')&&container.querySelector('dialog[open]')!.textContent!.includes('Reset progress'))
     click('dialog[open] .study-progress-detail-actions button')
     // A snapshot spans several native transactions. Reading it while Suspend
     // is committing can legitimately raise a revision conflict. First wait
@@ -163,6 +187,7 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
     fail('Interaction stopped after '+passed+' passed checks',error)
   }finally{
     closing=true
+    releaseRead();heldRead=null
     try{root.unmount()}catch(error){fail('Unmount failed',error)}
     // The fixture may have been unmounted while its injected opener was
     // awaiting IndexedDB or a snapshot. Wait for all such opens to settle

@@ -79,3 +79,18 @@
     margin-left: auto;
   }
 }
+
+/* Explicit widths apply at every density; row height never recalculates
+   the column layout based on the Japanese or folder text's intrinsic size. */
+.vocab-library .library-table { table-layout: fixed; }
+.vocab-library .library-table thead th:nth-child(1) { width: 23%; }
+.vocab-library .library-table thead th:nth-child(2) { width: 28%; }
+.vocab-library .library-table thead th:nth-child(3) { width: 18%; }
+.vocab-library .library-table thead th:nth-child(4) { width: 31%; }
+.vocab-library .library-table td.vocab-japanese,
+.vocab-library .library-table .vocab-japanese-centered,
+.vocab-library .library-table .vocab-japanese-centered .furigana-text { white-space: normal; overflow-wrap: anywhere; }
+.vocab-library .library-table .vocab-japanese-centered { width: 100%; min-width: 0; }
+.vocab-library .library-table :is(.vocab-folders-cell,.vocab-meaning) { min-width: 0; max-width: none; }
+.vocab-library .library-table .library-folder-tags { flex-wrap: wrap; min-width: 0; }
+.vocab-library .library-table .library-folder-tag { max-width: 100%; flex-shrink: 1; }

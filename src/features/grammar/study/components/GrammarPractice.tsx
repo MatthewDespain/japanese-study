@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { StudyFormat } from '../../../../shared/study/types/study'
 import TypedAnswerCard from '../../../../shared/study/components/TypedAnswerCard'
@@ -34,7 +34,7 @@ import GrammarStudyFace from './GrammarStudyFace'
 import GrammarStudyDetails from './GrammarStudyDetails'
 import '../styles/grammarStudy.css'
 
-type LibraryController = Pick<ReturnType<typeof useGrammarLibrary>, 'pending' | 'blocked' | 'edit'>
+type LibraryController = Pick<ReturnType<typeof useGrammarLibrary>, 'pending' | 'blocked' | 'edit' | 'setReviewMetadata' | 'resetReviewProgress'>
 
 export default function GrammarPractice({ snapshot, library, folders, rowHeight }: {
   rowHeight?: number
@@ -43,6 +43,8 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
   folders: ReturnType<typeof useFolderSelection>
 }) {
   const [memo] = useState(createGrammarStudyMemo)
+  const flagBusy = useRef(false)
+  const [actionError, setActionError] = useState('')
   const [editing, setEditing] = useState<{ id: string; snapshot: GrammarSnapshot } | null>(null)
   const [progressId, setProgressId] = useState<string | null>(null)
   const nodes = useMemo(() => [...snapshot.nodes], [snapshot.nodes])
@@ -96,6 +98,14 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
     editLabel: 'Edit grammar',
     flagged: isCardFlagged(card),
     disabled: library.pending || library.blocked,
+    onFlag: async () => {
+      if (flagBusy.current || library.pending || library.blocked) return
+      flagBusy.current = true
+      setActionError('')
+      try { await library.setReviewMetadata(snapshot, card.id, 'flagged', !isCardFlagged(card)) }
+      catch (error) { setActionError(error instanceof Error ? error.message : String(error)) }
+      finally { flagBusy.current = false }
+    },
     onEdit: () => setEditing({ id: entry.id, snapshot }),
     onProgress: () => setProgressId(entry.id),
   } : undefined
@@ -147,6 +157,7 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
     {library.blocked && <div className="error-notice" role="alert">Changes are blocked until you reload and inspect the current library. <button className="secondary-button" onClick={() => window.location.reload()}>Reload</button></div>}
     <LibraryLayout folderPaneId="grammar-practice-folder-pane" folderPane={<StudyFolderExplorer nodes={nodes} selection={folders} expansionStorage={sharedFolderExpansion} />}>
       <div className="study-fullscreen-target">
+        {actionError && <div className="error-notice" role="alert">{actionError}</div>}
         <StudyWindow title={controller.retryRound ? `Retry ${controller.retryRound}` : undefined}
           cardActions={cardActions} controller={controller} content={content} canReveal={!typed && !question} presentation={presentation}
           presentationRevealed={typed ? typedQuiz.response.result !== null : question ? selected !== null : controller.session.revealed}
@@ -156,7 +167,11 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
           emptyMessage={!folders.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No grammar cards match the selected folders.'} />
       </div>
     </LibraryLayout>
-    {progressEntry && <GrammarStudyProgress entry={progressEntry} cards={snapshot.cards} onClose={() => setProgressId(null)} />}
+    {progressEntry && <GrammarStudyProgress entry={progressEntry} cards={snapshot.cards} disabled={library.pending||library.blocked} management={{
+      onFlag:async(id,value)=>{await library.setReviewMetadata(snapshot,id,'flagged',value);return true},
+      onSuspend:async(id,value)=>{await library.setReviewMetadata(snapshot,id,'suspended',value);return true},
+      onReset:async(id)=>{await library.resetReviewProgress(snapshot,id);return true},
+    }} onClose={() => setProgressId(null)} />}
     {editing && editingEntry && <GrammarEntryDialog entry={editingEntry} entries={editing.snapshot.entries} nodes={[...editing.snapshot.nodes]}
       initialFolders={editing.snapshot.effectiveFolderIds.get(editingEntry.id) ?? []} pending={library.pending} blocked={library.blocked}
       onClose={() => setEditing(null)} onSave={async (input, folderIds) => {

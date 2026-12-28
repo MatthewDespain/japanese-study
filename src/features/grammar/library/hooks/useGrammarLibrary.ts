@@ -105,7 +105,14 @@ export function useGrammarLibrary(open = openGrammarRepository) {
     if(!current||uncertain||blocked)throw new Error('Reload before reviewing.')
     return current.reviewService.readReviewDay(revision,now)
   },[blocked])
+  const previewEntryDeletion=useCallback(async (revision:GrammarRevision,ids:readonly string[])=>{
+    const current=connection.current
+    if(!current||busy.current||uncertain||blocked)throw new Error('Storage is busy or requires reload.')
+    return current.service.prepareDelete(crypto.randomUUID(),revision,ids)
+  },[blocked])
   return {
+    previewEntryDeletion,
+    commitEntryDeletion:(plan:NonNullable<Plan>)=>run(async()=>plan),
     state, pending, blocked, readReviewDay,
     async rateReview(revision:GrammarRevision,preview:GrammarReviewPreview,rating:ReviewRating,now:number) {
       let token:GrammarUndoToken|undefined
@@ -121,6 +128,9 @@ export function useGrammarLibrary(open = openGrammarRepository) {
       (c,base,plan,receipt)=>c.reviewService.refreshSnapshot(base,plan,receipt)),
     setReviewMetadata:(revision:GrammarRevision,cardId:string,field:'flagged'|'suspended',value:boolean)=>
       execute((c,id)=>c.reviewService.prepareMetadata(id,revision,cardId,field,value),(c,plan)=>c.reviewService.commitMetadata(plan),verifyReviewReceipt,
+        (c,base,plan,receipt)=>c.reviewService.refreshSnapshot(base,plan,receipt)),
+    resetReviewProgress:(revision:GrammarRevision,cardId:string)=>
+      execute((c,id)=>c.reviewService.prepareReset(id,revision,cardId,Date.now()),(c,plan)=>c.reviewService.commitMetadata(plan),verifyReviewReceipt,
         (c,base,plan,receipt)=>c.reviewService.refreshSnapshot(base,plan,receipt)),
     organize:(revision:GrammarRevision,updates:readonly {entryId:string;folderIds:readonly string[]}[])=>run((s,id)=>s.prepareMemberships(id,revision,updates)),
     createFolder:(revision:string,name:string,parent:string)=>folderCommand((c,id)=>c.folderManagement.create(id,revision,crypto.randomUUID(),name,parent,Date.now())),

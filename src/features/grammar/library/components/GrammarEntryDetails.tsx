@@ -7,7 +7,8 @@ import { formationLabel } from '../utils/grammarLibraryView'
 import GrammarExplanation from './GrammarExplanation'
 
 export default function GrammarEntryDetails({ entry, rowHeight = DEFAULT_LIBRARY_ROW_HEIGHT }: { entry: GrammarEntry; rowHeight?: number }) {
-  return <div className="grammar-details" style={{ '--grammar-detail-density': libraryRowMetrics(rowHeight).detailScale } as CSSProperties}>
+  const {detailScale,detailFontScale}=libraryRowMetrics(rowHeight)
+  return <div className="grammar-details" style={{ '--grammar-detail-density': detailScale, '--grammar-detail-font-scale': detailFontScale } as CSSProperties}>
     {!!entry.formations.length && <section className="grammar-detail-section"><h3>Formation</h3><dl className="grammar-formation-details">
       {entry.formations.map(row => <div key={row.id}><dt><InlineFuriganaText text={formationLabel(row)} /></dt><dd><InlineFuriganaText text={row.rule} /></dd></div>)}
     </dl></section>}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grammar module acceptance</title></head>
+<body><h1>Grammar module lifecycle — native IndexedDB</h1>
+<p>Uses disposable synthetic databases. Does not open your study collection.</p><h2 id="status" role="status">Running…</h2><pre id="results"></pre>
+<script type="module">
+import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
+import {runGrammarAcceptanceTests} from '/src/app/collection/grammarAcceptanceTests.ts'
+import {waitForGrammarReviewTestDeletion} from '/src/features/grammar/study/tests/grammarReviewTestCleanup.ts'
+const databases=[]
+const status=document.querySelector('#status'),results=document.querySelector('#results')
+let report, error, cleanup='deleted'
+try{
+ report=await runGrammarAcceptanceTests(async()=>{
+  const name='japanese-study-grammar-acceptance-'+crypto.randomUUID()
+  const repo=await openIndexedDbRepository({name})
+  databases.push({name,repo});return repo
+ })
+}catch(e){error=String(e?.stack??e)}
+finally{
+ for(const {repo} of databases)repo.close()
+ const deletions=await Promise.allSettled(databases.map(({name})=>waitForGrammarReviewTestDeletion(indexedDB.deleteDatabase(name),name)))
+ if(deletions.some(result=>result.status==='rejected'))cleanup='failed'
+}
+const ok=report?.passed===45&&report.failed===0&&!error&&cleanup==='deleted'
+status.dataset.result=ok?'pass':'fail'
+status.textContent=ok?'ALL GRAMMAR MODULE ACCEPTANCE CHECKS PASSED':'GRAMMAR MODULE ACCEPTANCE CHECK FAILED'
+results.textContent=JSON.stringify({...report,error,cleanup},null,2)
+</script></body></html>

@@ -2,7 +2,7 @@
 .study-navigation, .study-progress-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .study-progress-header h3 { font-size: 15px; font-weight: 600; }
 .study-progress-header span, .study-card-label { font-size: 13px; color: var(--color-text-secondary); }
-.study-progress { width: 100%; height: 6px; accent-color: var(--color-primary); }
+.study-progress { width: 100%; height: 6px; accent-color: var(--module-accent, var(--color-primary)); }
 .study-flashcard, .study-empty { width: 100%; min-height: 340px; padding: 28px 20px; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; font: inherit; }
 .study-flashcard { cursor: pointer; }
 .study-flashcard:hover { border-color: var(--color-primary); }
@@ -22,8 +22,7 @@
 .study-settings small { color: var(--color-text-secondary); }
 .study-expand-button { flex-shrink: 0; }
 /* Focus mode remains within the main application column; sidebar stays visible. */
-:is(.vocab-page, .grammar-page):has(.study-expanded) > .study-page-heading,
-:is(.vocab-page, .grammar-page):has(.study-expanded) > .study-page-tabs { display: none; }
+.study-page:has(.study-expanded) > .study-page-header { display: none; }
 .study-expanded .library-layout { grid-template-columns: minmax(0, 1fr); }
 .study-expanded .library-folder-pane { display: none; }
 .study-expanded .study-flashcard, .study-expanded .study-empty { min-height: max(340px, 55vh); }
@@ -44,10 +43,10 @@
 .study-card-rotor { display: grid; width: 100%; min-height: inherit; transform-style: preserve-3d; transition: transform 320ms ease; }
 .study-flashcard-revealed .study-card-rotor { transform: rotateX(180deg); }
 .study-card-face { grid-area: 1 / 1; display: grid; align-items: stretch; min-height: inherit; padding: 28px 20px; border: 1px solid var(--color-border); border-radius: var(--border-radius); backface-visibility: hidden; background: var(--color-sidebar); box-sizing: border-box; min-width: 0; }
-.study-card-front { border-top: 4px solid var(--color-primary); }
-.study-card-back { transform: rotateX(180deg); border-top: 4px solid var(--color-primary); }
+.study-card-front { border-top: 4px solid var(--module-accent, var(--color-primary)); }
+.study-card-back { transform: rotateX(180deg); border-top: 4px solid var(--module-accent, var(--color-primary)); }
 .study-card-back .study-card-content > :not(.study-card-location) { position: relative; top: var(--study-answer-offset); }
-.study-flashcard:hover .study-card-face { border-color: var(--color-primary); }
+.study-flashcard:hover .study-card-face { border-color: var(--module-accent, var(--color-primary)); }
 .study-shuffle-button { background: var(--color-primary-light); color: var(--color-primary); }
 .study-enter-next { animation: study-enter-next 240ms ease-out; }
 .study-enter-previous { animation: study-enter-previous 240ms ease-out; }
@@ -64,7 +63,7 @@
 
 /* F.4 — Practice multiple choice; reuse the existing study palette. */
 .study-mcq { display: grid; gap: 14px; min-width: 0; }
-.study-mcq-prompt { min-height: 190px; padding: 20px; box-sizing: border-box; border: 1px solid var(--color-border); border-top: 4px solid var(--color-primary); border-radius: var(--border-radius); background: var(--color-sidebar); text-align: center; }
+.study-mcq-prompt { min-height: 190px; padding: 20px; box-sizing: border-box; border: 1px solid var(--color-border); border-top: 4px solid var(--module-accent, var(--color-primary)); border-radius: var(--border-radius); background: var(--color-sidebar); text-align: center; }
 .study-mcq-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .study-mcq-option { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 68px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--border-radius); background: var(--color-surface); color: var(--color-text); font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .study-mcq-option > span:nth-child(2) { flex: 1; min-width: 0; }
@@ -89,8 +88,9 @@
 .study-mcq-option .furigana-text { white-space: normal; }
 
 /* F.4.2 — reusable completion view */
-.study-completion { background: var(--color-sidebar); border-top: 4px solid var(--color-primary); color: var(--color-text); }
-.study-completion-icon, .study-completion-correct { color: var(--color-primary); }
+.study-completion { background: var(--color-sidebar); border-top: 4px solid var(--module-accent, var(--color-primary)); color: var(--color-text); }
+.study-completion-icon { color: var(--color-primary); }
+.study-completion-correct { color: var(--color-success); }
 .study-completion-incorrect { color: #bc4749; }
 .study-completion h3 { font-size: 24px; }
 .study-completion-stats, .study-completion-actions { display: flex; justify-content: center; align-items: center; gap: 24px; flex-wrap: wrap; }
@@ -124,7 +124,7 @@
 @media (max-width: 550px) { .study-review-ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* F.6C — Review completion and live waiting states. */
-.study-review-completion { background: var(--color-sidebar); border-top: 4px solid var(--color-primary); color: var(--color-text); gap: 18px; }
+.study-review-completion { background: var(--color-sidebar); border-top: 4px solid var(--module-accent, var(--color-primary)); color: var(--color-text); gap: 18px; }
 .study-review-completion h3 { font-size: 24px; }
 .study-review-completion .study-completion-stats { gap: 18px; }
 .study-review-completion .study-completion-stats strong { font-size: 30px; }
@@ -193,7 +193,7 @@
 /* Typed Answer Practice */
 .study-typed-answer { display: grid; gap: 14px; min-width: 0; }
 .study-flashcard-passive { cursor: default; }
-.study-flashcard-passive:hover .study-card-face { border-color: var(--color-border); border-top-color: var(--color-primary); }
+.study-flashcard-passive:hover .study-card-face { border-color: var(--color-border); border-top-color: var(--module-accent, var(--color-primary)); }
 .study-mcq-prompt.study-mcq-prompt-with-actions { padding-top: 54px; }
 .study-typed-input-row .study-typed-check { background: #fff; color: #222; }
 .study-typed-input-row .study-typed-check:hover:not(:disabled) { background: #f5f5f5; color: #222; }
@@ -317,3 +317,26 @@
 
 .study-review-rating:disabled { opacity: .65; cursor: not-allowed; filter: none; }
 .study-flashcard:disabled { cursor: default; }
+
+/* Verified review writes keep the existing card visible. The actual controls
+   are still disabled, but a short background transaction must not fade the
+   entire card or its displayed rating previews. */
+.study-controls .study-window[data-review-refreshing] :is(.study-flashcard, .study-card-action, .study-review-rating, .study-show-answer):disabled {
+  opacity: 1;
+  cursor: wait;
+}
+
+/* Metadata saves temporarily lock all progress actions, without fading
+   neighbouring controls. The confirmed flag colour still changes normally. */
+.study-dialog .study-progress-cards button:disabled { opacity: 1; }
+.study-dialog .study-progress-cards[aria-busy="true"] button:disabled { cursor: wait; }
+
+/* The alternate-format Restart action on the completion screen stays themed. */
+.study-controls .study-restart-button {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-color: var(--color-primary-light);
+}
+.study-controls .study-restart-button:hover:not(:disabled) {
+  background: var(--color-primary-light-hover);
+}

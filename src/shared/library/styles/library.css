@@ -283,7 +283,7 @@
 
 /* File-explorer-style library row selection. */
 .library-table {
-  --color-library-row-selection: #EFF5F0;
+  --color-library-row-selection: var(--color-primary-soft);
 }
 .library-table tbody tr[data-entry-id] { cursor: pointer; }
 .library-table tbody tr.library-row-selected,
@@ -495,30 +495,38 @@
   justify-content: center;
   gap: 8px;
 
-  padding: 12px 4px 15px;
+  padding: 12px 14px 15px;
+  border-radius: 7px 7px 0 0;
 
   background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
+  border: var(--study-shell-line-width) solid transparent;
 
   color: var(--color-text-secondary);
   font-size: 14px;
   font-weight: 500;
 
   cursor: pointer;
-  transition: color 150ms ease,
-              border-color 150ms ease;
+  transition: color 150ms ease;
 }
 
 .study-page-tab:hover {
   color: var(--color-primary);
 }
 
-.study-page-tab.active {
+.study-controls .study-page-tab.active {
+  background: var(--color-background); /* #fffcfa */
   color: var(--color-primary);
-  border-bottom-color: var(--color-primary);
+  border-color: var(--color-study-shell-line);
+  border-bottom-color: var(--color-background);
+  position: relative;
+  z-index: 1;
   font-weight: 600;
 }
+
+/* Pending repository transactions retain their native navigation lock,
+   but the tab strip does not fade in and out on every confirmed flag. */
+.study-controls .study-page-tab:disabled { opacity: 1; cursor: wait; }
+.study-controls .study-page-tab:disabled:not(.active) { color: var(--color-text-secondary); }
 
 .study-page-placeholder {
   display: flex;
@@ -574,6 +582,38 @@
     font-size: 12px;
   }
 }
+/* Full-width study header; maintain the existing 1200px content alignment.
+   Shared across Vocabulary, Grammar and the future Kanji study experience.
+   The negative margin cancels the responsive main-content gutter only. */
+.page.study-page { max-width: none; }
+.study-page > :not(.study-page-header, .study-saving-status) {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+.study-page-header {
+  background: var(--module-header, var(--color-study-header));
+  margin-inline: calc(-1 * var(--main-content-padding, 48px));
+  margin-block-start: calc(-1 * var(--main-content-padding, 48px));
+  padding-inline: var(--main-content-padding, 48px);
+  padding-block-start: var(--main-content-padding, 48px);
+  border-bottom: var(--study-shell-line-width) solid var(--color-study-shell-line);
+}
+.study-page-header-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1200px;
+  margin-inline: auto;
+}
+/* Extend the tabs over the header's bottom rule by exactly its thickness.
+   Only the active tab masks the rule; its top and side borders continue it. */
+.study-page-header .study-page-tabs {
+  border-bottom: 0;
+  margin-block-end: calc(-1 * var(--study-shell-line-width));
+}
+.study-page-header:not(:has(.study-page-tabs)) { padding-bottom: 18px; }
+
 /* Compact heading for study pages; dashboard is unchanged. */
 .study-page-heading {
   display: flex;
@@ -583,12 +623,26 @@
   gap: 12px 24px;
 }
 .study-page-title { flex: 0 1 auto; min-width: 0; }
+.study-page-title .page-header { min-width: 0; }
+.study-page-header .page-japanese-title,
+.study-page-header .compact-stat-card .stat-card-content h2,
+.study-page-header .stat-icon-container svg {
+  color: var(--module-accent, var(--color-primary));
+}
+.study-page-header .stat-icon-container {
+  background: var(--module-accent-light, var(--color-primary-light));
+  color: var(--module-accent, var(--color-primary));
+}
+.study-page :is(.library-section-header, .vocab-section-header) h2,
+.study-page .study-module-heading {
+  color: var(--color-text);
+}
 /* Adjust study page heading sizes here. */
 .study-page-title .page-header.compact-page-header .page-title-group > h1 {
-  font-size: 32px;
+  font-size: 36px;
 }
 .study-page-title .page-header.compact-page-header .page-title-group > .page-japanese-title {
-  font-size: 24px;
+  font-size: 27px;
 }
 .study-page-heading .compact-stats-grid {
   flex: 1 1 520px;
@@ -609,10 +663,11 @@
   .study-page-heading .compact-stats-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Keep all three tab controls reachable at the minimum supported width. */
+/* Keep the contour connected at narrow widths. Stack the icon and label
+   rather than wrapping the active tab onto a different row. */
 @media (max-width: 420px) {
-  .study-page-tabs { flex-wrap: wrap; gap: 6px; }
-  .study-page-tab { flex: 1 1 auto; }
+  .study-page-tabs { flex-wrap: nowrap; gap: 4px; }
+  .study-page-tab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 4px; padding: 10px 4px 12px; }
 }
 
 /* Shared study/library presentation: multiSelectPicker */
@@ -754,7 +809,7 @@ input[type="checkbox"] {
 }
 
 .pos-picker-done:hover {
-  background: #D0DED4;
+  background: var(--color-primary-light-hover);
 }
 
 .library-multi-filter {
@@ -803,7 +858,7 @@ input[type="checkbox"] {
 }
 
 .pos-picker-option.selected:hover {
-  background: #D0DED4;
+  background: var(--color-primary-light-hover);
 }
 
 .pos-picker-option input[type="checkbox"] {
@@ -823,36 +878,114 @@ input[type="checkbox"] {
 .library-table .library-entry-japanese { font-family:var(--font-japanese); font-size:21px; font-weight:500; line-height:1.2 }
 
 /* Compact summary rows only. Keep the established fonts for 40–100px.
-   The target row height remains flexible when ruby, multiple tags or long text need space. */
+   Compact summaries retain annotation-safe padding. Long content can wrap
+   within stable columns rather than forcing the table to widen. */
 .library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] > td {
-  font-size: calc(13px * var(--library-row-font-scale));
+  font-size: max(10px, calc(13px * var(--library-row-font-scale)));
   line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .library-entry-japanese {
   font-size: calc(21px * var(--library-row-font-scale));
-  line-height: 1.2;
+  line-height: 1.15;
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.vocab-pos-tag, .grammar-jlpt) {
-  font-size: max(9px, calc(11px * var(--library-row-font-scale)));
-  padding: max(0px, calc(4px * var(--library-row-font-scale) - 2.8px)) 5px;
-  line-height: 1.2;
+/* Shared row-only badge sizing; 40–100px uses exactly the normal dimensions.
+   From 40 to 20px, the font/icon scale reaches 0.8 and vertical padding 0.25.
+   Avoid separate compact selectors that jump at the 40px boundary. */
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] {
+  --library-tag-scale: calc(0.5 + 0.5 * var(--library-row-font-scale));
+  --library-tag-padding-scale: calc(0.25 + (var(--library-row-font-scale) - 0.6) * 1.875);
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tag, .library-folder-overflow-toggle) {
-  font-size: max(9px, calc(10px * var(--library-row-font-scale)));
-  padding: max(0px, calc(3px * var(--library-row-font-scale) - 2.1px)) 4px;
-  line-height: 1.2;
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.vocab-pos-tag, .grammar-jlpt) {
+  font-size: max(9px, calc(11px * var(--library-tag-scale)));
+  padding-block: calc(4px * var(--library-tag-padding-scale));
+  line-height: 1.4;
+  border-radius: calc(5px * var(--library-tag-scale));
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .library-folder-tag svg {
-  width: calc(12px * var(--library-row-font-scale));
-  height: calc(12px * var(--library-row-font-scale));
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .vocab-pos-tag {
+  padding-inline: calc(8px * var(--library-tag-scale));
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tags, .vocab-pos-tags) { gap: 2px; }
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .grammar-jlpt {
+  padding-inline: calc(7px * var(--library-tag-scale));
+}
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tag, .library-folder-overflow-toggle) {
+  font-size: max(9px, calc(10px * var(--library-tag-scale)));
+  padding: calc(3px * var(--library-tag-padding-scale)) calc(6px * var(--library-tag-scale));
+  line-height: 1.4;
+  border-radius: calc(5px * var(--library-tag-scale));
+}
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .library-folder-tag {
+  gap: calc(5px * var(--library-tag-scale));
+}
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .library-folder-tag svg {
+  width: calc(12px * var(--library-tag-scale));
+  height: calc(12px * var(--library-tag-scale));
+}
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tags, .vocab-pos-tags) {
+  gap: calc(5px * var(--library-tag-padding-scale));
+  flex-wrap: wrap;
+}
+
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.grammar-name-cell, .grammar-meaning-cell) .furigana-text { white-space: normal; overflow-wrap: anywhere; }
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.vocab-japanese-centered, .grammar-name-cell) {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px);
+  line-height: 1.15;
+}
+.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .furigana-text rt { line-height: 1; }
 .library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .vocab-pos-empty { font-size: inherit; }
 .library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand {
   width: calc(32px * var(--library-row-font-scale));
-  height: max(18px, calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px));
+  height: calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px);
 }
 .library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand svg {
   width: calc(17px * var(--library-row-font-scale));
   height: calc(17px * var(--library-row-font-scale));
+}
+
+/* Meaning text for both libraries. Change this value to customize the
+   regular font size; compact rows scale it down with the same slider. */
+.library-table { --library-meaning-font-size: 14px; }
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] > :is(.vocab-meaning, .grammar-meaning-cell) {
+  font-size: max(10px, calc(var(--library-meaning-font-size) * var(--library-row-font-scale)));
+}
+
+/* Fixed-size heading regardless of whether filters are currently active. */
+.library-column-heading-with-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 24px;
+}
+.library-column-heading-with-action.library-column-action-only {
+  justify-content: flex-end;
+  overflow: visible;
+}
+.study-controls .library-clear-filters.secondary-button {
+  font-size: 11px;
+  line-height: 16px;
+  padding: 3px 6px;
+  gap: 0;
+  flex-shrink: 0;
+}
+/* Save feedback is accessible without inserting a layout row. Pending writes
+   still disable navigation and mutation actions; background buttons do not fade. */
+.study-saving-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.study-controls[data-storage-saving] .library-header-actions button:disabled,
+.study-controls[data-storage-saving] .library-actions button:disabled,
+.study-controls[data-storage-saving] .vocab-storage-warning button:disabled {
+  opacity: 1;
+  cursor: wait;
 }

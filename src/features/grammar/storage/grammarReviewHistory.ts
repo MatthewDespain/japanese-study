@@ -1,6 +1,7 @@
 import { RepositoryError } from '../../../shared/storage/repository/contracts'
 import type { ReviewHistoryRecord } from '../../../shared/storage/repository/contracts'
 import { encodeReviewHistory } from '../../../shared/storage/repository/indexeddb/reviewCodec'
+import { grammarHistoryCount } from './grammarRecords'
 import type { GrammarCardRecord } from './grammarRecords'
 
 export const grammarReviewEventId = (cardId: string, sequence: number) => JSON.stringify([cardId, sequence])
@@ -15,14 +16,18 @@ export function validateGrammarEvent(event: ReviewHistoryRecord, cardId: string,
       event.intervalAfter <= 0 || event.stageAfter === 'new') corrupt()
 }
 export function validateGrammarHistoryTail(card: GrammarCardRecord, event: ReviewHistoryRecord | undefined) {
-  const count = card.scheduling.reviewCount
+  const count = grammarHistoryCount(card)
   if (!count) {
-    if (event || card.scheduling.stage !== 'new') corrupt()
+    if (event || card.scheduling.stage !== 'new' || (card.lastResetAt!==undefined&&card.dueAt!==card.lastResetAt)) corrupt()
     return
   }
   if (!event) return corrupt()
   validateGrammarEvent(event, card.id, count - 1)
-  if (event.stageAfter !== card.scheduling.stage || event.intervalAfter !== card.scheduling.intervalMinutes ||
+  if (card.scheduling.reviewCount===0) {
+    if(card.lastResetAt===undefined||event.timestamp>card.lastResetAt||card.scheduling.stage!=='new'||card.dueAt!==card.lastResetAt)corrupt()
+    return
+  }
+  if ((card.lastResetAt!==undefined&&event.timestamp<card.lastResetAt)||event.stageAfter !== card.scheduling.stage || event.intervalAfter !== card.scheduling.intervalMinutes ||
       event.timestamp + event.intervalAfter * 60000 !== card.dueAt) corrupt()
 }
 
@@ -36,13 +41,21 @@ export function validateGrammarReviewHistory(cards: readonly GrammarCardRecord[]
   }
   for (const card of cards) {
     const list = byCard.get(card.id)!.sort((a,b) => a.sequence - b.sequence)
-    if (list.length !== card.scheduling.reviewCount) corrupt()
+    if (list.length !== grammarHistoryCount(card)) corrupt()
     list.forEach((event, i) => {
       validateGrammarEvent(event, card.id, i)
       const previous = list[i - 1]
-      if (event.stageBefore !== (previous?.stageAfter ?? 'new') ||
+      const offset=card.historySequenceOffset??0
+      const resetBoundary=previous&&event.stageBefore==='new'&&event.intervalBefore===0
+      if(resetBoundary) {
+        if(card.lastResetAt===undefined||i>offset||event.timestamp<previous.timestamp)corrupt()
+      } else if(event.stageBefore !== (previous?.stageAfter ?? 'new') ||
           event.intervalBefore !== (previous?.intervalAfter ?? 0) ||
           (previous && event.timestamp < previous.timestamp + previous.intervalAfter * 60000)) corrupt()
+      if(card.lastResetAt!==undefined) {
+        if(i<offset&&event.timestamp>card.lastResetAt)corrupt()
+        if(i===offset&&(event.stageBefore!=='new'||event.intervalBefore!==0||event.timestamp<card.lastResetAt))corrupt()
+      }
     })
     validateGrammarHistoryTail(card, list.at(-1))
   }

@@ -101,9 +101,13 @@ export default function VocabularyReview({ folderView, data, storageBlocked, man
   const cardActions = card && word ? {
     editLabel: 'Edit vocabulary', flagged: isCardFlagged(card), disabled: storageBlocked || managementBlocked || !!folders.error,
     onFlag: async () => {
-      if (!await onFlag(card.id, !isCardFlagged(card))) { setNotice('Unable to save flashcard flag.'); return }
-      if (history[history.length - 1]?.cardId === card.id) setCanUndo(false)
-      setNotice(null)
+      if (busy.current) return
+      busy.current = true
+      try {
+        if (!await onFlag(card.id, !isCardFlagged(card))) { setNotice('Unable to save flashcard flag.'); return }
+        if (history[history.length - 1]?.cardId === card.id) setCanUndo(false)
+        setNotice(null)
+      } finally { busy.current = false }
     },
     onEdit: () => { setNotice(null); setEditId(word.id) },
     onProgress: () => { setNotice(null); setProgressId(word.id) }

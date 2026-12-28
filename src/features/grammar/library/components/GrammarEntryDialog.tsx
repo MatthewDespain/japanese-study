@@ -33,10 +33,10 @@ function useAutoSizeTextarea(ref: RefObject<HTMLTextAreaElement | null>, value: 
   }, [value, ref, extraLines])
 }
 
-function ExampleTextarea({value, onChange, lang}: {value:string; onChange:(value:string)=>void; lang?:string}) {
+function DetailTextarea({value, onChange, lang, placeholder}: {value:string; onChange:(value:string)=>void; lang?:string; placeholder?:string}) {
   const ref=useRef<HTMLTextAreaElement>(null)
   useAutoSizeTextarea(ref,value,0)
-  return <textarea className="grammar-auto-example" ref={ref} rows={1} lang={lang} value={value} onChange={event=>onChange(event.target.value)}/>
+  return <textarea className="grammar-detail-input" ref={ref} rows={1} lang={lang} placeholder={placeholder} value={value} onChange={event=>onChange(event.target.value)}/>
 }
 
 export default function GrammarEntryDialog({ entry, entries, nodes, initialFolders, pending, blocked, onSave, onClose }: {
@@ -91,12 +91,13 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
       <label className="form-field"><span>English meaning *</span><textarea className="grammar-one-line" rows={1} placeholder="While doing" value={draft.meaning} onChange={e=>update('meaning',e.target.value)} /></label>
       <section className="grammar-form-section"><h3>Formation</h3>
         {draft.formations.map((f,i)=><div className="grammar-rule-editor" key={f.id}>
-          <div className="grammar-rule-heading"><label className="form-field"><span>Category {i+1}</span><select value={f.category} onChange={e=>editRule(f.id,{category:e.target.value as FormationCategory,customCategory:undefined})}>{FORMATION_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+          <div className="grammar-rule-heading"><strong className="grammar-editor-title">Rule {i+1}</strong>
           <button type="button" className="icon-button" aria-label={'Remove formation '+(i+1)} onClick={()=>update('formations',draft.formations.filter(r=>r.id!==f.id))}><Trash2 size={17}/></button></div>
-          {f.category==='custom' && <label className="form-field"><span>Custom category *</span><input value={f.customCategory ?? ''} onChange={e=>editRule(f.id,{customCategory:e.target.value})}/></label>}
-          <label className="form-field"><span>Formation rule *</span><textarea className="grammar-one-line" placeholder="Verb stem + ながら" value={f.rule} onChange={e=>editRule(f.id,{rule:e.target.value})} rows={1}/></label>
+          <label className="form-field"><span>Category</span><select className="grammar-detail-input" value={f.category} onChange={e=>editRule(f.id,{category:e.target.value as FormationCategory,customCategory:undefined})}>{FORMATION_CATEGORIES.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+          {f.category==='custom' && <label className="form-field"><span>Custom category *</span><input className="grammar-detail-input" value={f.customCategory ?? ''} onChange={e=>editRule(f.id,{customCategory:e.target.value})}/></label>}
+          <label className="form-field"><span>Formation rule *</span><DetailTextarea placeholder="Verb stem + ながら" value={f.rule} onChange={value=>editRule(f.id,{rule:value})}/></label>
         </div>)}
-        <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add Rule</button>
+        <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add rule</button>
       </section>
       <section className="grammar-form-section">
         <div className="grammar-description-heading"><h3 id="grammar-description-label">Description</h3>
@@ -111,9 +112,9 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
       </section>
       <section className="grammar-form-section"><h3>Example sentences</h3>
         {draft.examples.map((e,i)=><div className="grammar-rule-editor" key={e.id}>
-          <div className="grammar-rule-heading"><strong className="grammar-example-number">Example {i+1}</strong><button type="button" className="icon-button" aria-label={'Remove example '+(i+1)} onClick={()=>update('examples',draft.examples.filter(r=>r.id!==e.id))}><Trash2 size={17}/></button></div>
-          <label className="form-field"><span>Japanese *</span><ExampleTextarea lang="ja" value={e.japanese} onChange={value=>editExample(e.id,{japanese:value})}/></label>
-          <label className="form-field"><span>English</span><ExampleTextarea value={e.english ?? ''} onChange={value=>editExample(e.id,{english:value})}/></label>
+          <div className="grammar-rule-heading"><strong className="grammar-editor-title">Example {i+1}</strong><button type="button" className="icon-button" aria-label={'Remove example '+(i+1)} onClick={()=>update('examples',draft.examples.filter(r=>r.id!==e.id))}><Trash2 size={17}/></button></div>
+          <label className="form-field"><span>Japanese *</span><DetailTextarea lang="ja" value={e.japanese} onChange={value=>editExample(e.id,{japanese:value})}/></label>
+          <label className="form-field"><span>English</span><DetailTextarea value={e.english ?? ''} onChange={value=>editExample(e.id,{english:value})}/></label>
         </div>)}
         <button type="button" className="secondary-button" onClick={()=>update('examples',[...draft.examples,example()])}><Plus size={16}/> Add example</button>
       </section>

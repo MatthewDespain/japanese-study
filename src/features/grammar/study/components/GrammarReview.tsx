@@ -31,7 +31,7 @@ import { createGrammarStudyMemo } from '../adapters/grammarStudyMemo'
 import GrammarReviewCard from './GrammarReviewCard'
 import '../styles/grammarStudy.css'
 
-type Library = Pick<ReturnType<typeof useGrammarLibrary>,'pending'|'blocked'|'rateReview'|'undoReview'|'setReviewMetadata'|'edit'>
+type Library = Pick<ReturnType<typeof useGrammarLibrary>,'pending'|'blocked'|'rateReview'|'undoReview'|'setReviewMetadata'|'resetReviewProgress'|'edit'>
 
 export default function GrammarReview({ snapshot, library, folders, availability, rowHeight, expansionStorage=sharedFolderExpansion }: {
   snapshot: GrammarSnapshot; library: Library; folders:ReturnType<typeof useFolderSelection>
@@ -50,10 +50,10 @@ export default function GrammarReview({ snapshot, library, folders, availability
   const busy=useRef(false)
   const nodes=useMemo(()=>[...snapshot.nodes],[snapshot.nodes])
   const byEntry=useMemo(()=>new Map(snapshot.entries.map(e=>[e.id,e])),[snapshot.entries])
-  const currentDay=availability.kind==='ready'&&availability.context.day===localReviewDay(now)
-  const pool=currentDay&&availability.kind==='ready'?availability.pool:undefined
+  const currentDay=(availability.kind==='ready'||availability.kind==='refreshing')&&availability.context.day===localReviewDay(now)
+  const pool=currentDay&&(availability.kind==='ready'||availability.kind==='refreshing')?availability.pool:undefined
   // Undefined temporarily pauses reconciliation during asynchronous day reads.
-  const controller=useReviewQueue(pool?.ids)
+  const controller=useReviewQueue(availability.kind==='ready'?pool?.ids:undefined)
   const {history,lastRating}=activity
   const progress=useMemo(()=>getReviewProgress(history,controller.session.queue),[history,controller.session.queue])
   const card=controller.session.currentId===null?undefined:pool?.byId.get(controller.session.currentId)
@@ -61,11 +61,11 @@ export default function GrammarReview({ snapshot, library, folders, availability
   const editingEntry=editing?.snapshot.entries.find(e=>e.id===editing.id)
   const progressEntry=progressId===null?undefined:byEntry.get(progressId)
   const error=library.blocked?'Grammar storage requires reload before reviewing.':availability.kind==='error'?availability.message:null
-  const locked=library.pending||!!error||!pool
+  const locked=library.pending||!!error||!pool||availability.kind!=='ready'
   const modalOpen=helpOpen||editing!==null||progressId!==null
   let preview:GrammarReviewPreview|null=null
   let previewError:string|null=null
-  if(card&&controller.session.revealed&&availability.kind==='ready'&&currentDay&&!error){
+  if(card&&controller.session.revealed&&(availability.kind==='ready'||availability.kind==='refreshing')&&currentDay&&!error){
     try{preview=previewGrammarReview(card,availability.context,now)}
     catch(e){previewError=e instanceof Error?e.message:String(e)}
   }
@@ -100,7 +100,7 @@ export default function GrammarReview({ snapshot, library, folders, availability
     finally{setNow(Date.now());busy.current=false}
   }
   async function manage(id:string,field:'flagged'|'suspended',value:boolean) {
-    if(busy.current||library.pending||library.blocked)return false
+    if(busy.current||locked)return false
     busy.current=true
     try{
       await library.setReviewMetadata(snapshot,id,field,value)
@@ -124,7 +124,7 @@ export default function GrammarReview({ snapshot, library, folders, availability
     <div className="library-section-header"><div><h2>Grammar Review</h2><p>Review grammar due for spaced repetition. <button type="button" className="study-help-button" aria-haspopup="dialog" onClick={()=>setHelpOpen(true)}><CircleHelp size={15} aria-hidden="true"/> What is spaced repetition?</button></p></div><button type="button" className="secondary-button study-expand-button" aria-pressed={fullscreen.active} onClick={fullscreen.toggle}>{fullscreen.active?<Minimize size={17}/>:<Maximize size={17}/>} {fullscreen.active?'Exit fullscreen':'Fullscreen'}</button></div>
     {error&&<div className="error-notice" role="alert">{error} <button className="secondary-button" type="button" onClick={()=>window.location.reload()}>Reload</button></div>}
     <LibraryLayout folderPaneId="grammar-review-folder-pane" folderPane={<StudyFolderExplorer nodes={nodes} selection={folders} expansionStorage={expansionStorage} itemCounts={pool?.counts}/>}>
-      <div className="study-fullscreen-target"><div className="study-window" aria-busy={library.pending||(!pool&&!error)}>
+      <div className="study-fullscreen-target"><div className="study-window" aria-busy={library.pending||availability.kind==='refreshing'||(!pool&&!error)} data-review-refreshing={!error && (library.pending || availability.kind==='refreshing') ? '' : undefined}>
         <div className="study-progress-header"><h3>Review session</h3><span role="status">{history.length} reviewed · {pool?controller.session.queue.length:'—'} eligible cards</span></div>
         <progress className="study-progress" aria-label="Review encounter progress" value={progress.reviewed} max={Math.max(1,progress.total)}/>
         {card&&entry&&!error?<GrammarReviewCard key={JSON.stringify([card.id,card.scheduling.reviewCount,entry.updatedAt])} card={card} entry={entry} revealed={controller.session.revealed} showReading={showReading} location={location} rowHeight={rowHeight} locked={locked} actions={actions} onToggle={toggle}/>:
@@ -139,7 +139,7 @@ export default function GrammarReview({ snapshot, library, folders, availability
         </div></div>
       </div></div>
     </LibraryLayout>
-    {progressEntry&&<GrammarStudyProgress entry={progressEntry} cards={snapshot.cards} disabled={library.pending||library.blocked} management={{onFlag:(id,value)=>manage(id,'flagged',value),onSuspend:(id,value)=>manage(id,'suspended',value)}} onClose={()=>setProgressId(null)}/>}
+    {progressEntry&&<GrammarStudyProgress entry={progressEntry} cards={snapshot.cards} disabled={locked} management={{onFlag:(id,value)=>manage(id,'flagged',value),onSuspend:(id,value)=>manage(id,'suspended',value),onReset:async(id)=>{if(busy.current||locked)return false;busy.current=true;try{await library.resetReviewProgress(snapshot,id);setNotice(null);controller.conceal();return true}finally{setNow(Date.now());busy.current=false}}}} onClose={()=>setProgressId(null)}/>}
     {editing&&editingEntry&&<GrammarEntryDialog entry={editingEntry} entries={editing.snapshot.entries} nodes={[...editing.snapshot.nodes]} initialFolders={editing.snapshot.effectiveFolderIds.get(editingEntry.id)??[]}
       pending={library.pending} blocked={library.blocked} onClose={()=>setEditing(null)} onSave={async(input,folderIds)=>{await library.edit(editing.snapshot,{id:editingEntry.id,input,folderIds});setEditing(null);controller.conceal();setNow(Date.now())}}/>}
     {helpOpen&&<SpacedRepetitionInfoDialog onClose={()=>setHelpOpen(false)}/>}

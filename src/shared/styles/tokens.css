@@ -4,14 +4,34 @@
   /* Color palette */
   --color-background: #FFFCFA;
   --color-sidebar: #F4F1ED;
+  --color-study-header: #F4F1ED; /* fallback for unthemed study pages */
+  --color-study-shell-line: #C9C1BA;
+  --study-shell-line-width: 2px;
   --color-surface: #FFFFFF;
   --color-primary: #46685F;
   --color-folder-muted-green: #547e72;
-  --color-primary-light: #DFE8E2;
+  --color-primary-light: #dfe8e2;
+  --color-primary-hover: #41645B;
+  --color-primary-light-hover: #D0DED4;
+  --color-primary-soft: #EFF5F0;
+  --color-primary-drag: #52796F;
+  --color-success: #46685F; /* Semantic correctness, independent of the module. */
   --color-secondary: #BC4749;
   --color-text: #292929;
   --color-text-secondary: #666666;
   --color-border: #E5E0DB;
+
+  --palette-vocabulary-header: #F6ECE5;
+  --palette-vocabulary-accent: #946345;
+  --palette-vocabulary-light: #EFE1D6;
+
+  --palette-grammar-header: #E7EDF3;
+  --palette-grammar-accent: #476D98;
+  --palette-grammar-light: #DFEAF5;
+
+  --palette-kanji-header: #EEE5EF;
+  --palette-kanji-accent: #785575;
+  --palette-kanji-light: #E6D8E6;
 
   /* Typography */
   --font-main: 'Inter', 'Noto Sans JP', sans-serif;
@@ -20,4 +40,44 @@
   /* Layout */
   --sidebar-width: 220px;
   --border-radius: 10px;
+}
+
+/* Module palettes. Edit these three values per module to recolor the study UI.
+   The body also exposes the active palette to the navigation border and
+   body-mounted menus/drag previews, without changing the global green actions. */
+.vocab-page,
+body:has(.app-layout > .main-content > .vocab-page) {
+  --module-header: var(--palette-vocabulary-header);
+  --module-accent: var(--palette-vocabulary-accent);
+  --module-accent-light: var(--palette-vocabulary-light);
+  --color-study-shell-line: var(--module-accent);
+}
+.grammar-page,
+body:has(.app-layout > .main-content > .grammar-page) {
+  --module-header: var(--palette-grammar-header);
+  --module-accent: var(--palette-grammar-accent);
+  --module-accent-light: var(--palette-grammar-light);
+  --color-study-shell-line: var(--module-accent);
+}
+.kanji-page,
+body:has(.app-layout > .main-content > .kanji-page) {
+  --module-header: var(--palette-kanji-header);
+  --module-accent: var(--palette-kanji-accent);
+  --module-accent-light: var(--palette-kanji-light);
+  --color-study-shell-line: var(--module-accent);
+}
+
+/* Theme interactive controls only inside the study module or its detached UI.
+   Sidebar, Dashboard, Settings and Statistics keep the root green palette.
+   The active tab uses the page background to connect its border to the library. */
+:is(.vocab-page, .grammar-page, .kanji-page),
+body:has(.app-layout > .main-content > :is(.vocab-page, .grammar-page, .kanji-page)) > :is(.context-menu, .drag-preview) {
+  --color-primary: var(--module-accent);
+  --color-primary-light: var(--module-accent-light);
+  --color-folder-muted-green: var(--module-accent);
+  --color-primary-hover: color-mix(in srgb, var(--module-accent) 88%, black);
+  --color-primary-light-hover: color-mix(in srgb, var(--module-accent-light) 86%, var(--module-accent));
+  --color-primary-soft: color-mix(in srgb, var(--module-accent-light) 55%, var(--color-background));
+  --color-primary-drag: var(--module-accent);
+  accent-color: var(--color-primary);
 }

@@ -102,7 +102,7 @@ export function runGrammarMultipleChoiceTests() {
   const store=createFolderSelectionStore()
   store.selectOnly(nodes,lesson.id)
   let edits=0
-  const library={pending:false,blocked:false,edit:async()=>{edits++}}
+  const library={pending:false,blocked:false,resetReviewProgress:async()=>{},setReviewMetadata:async()=>{},edit:async()=>{edits++}}
   function Fixture({small=false}:{small?:boolean}) {
     const folders=useFolderSelection(nodes,store)
     return <GrammarPractice snapshot={small ? {...snapshot,entries:[a,b],cards:cards.filter(x=>x.entryId==='a'||x.entryId==='b')} : snapshot} library={library} folders={folders}/>
@@ -113,6 +113,7 @@ export function runGrammarMultipleChoiceTests() {
     Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>key===GRAMMAR_PRACTICE_PREFERENCES_KEY?JSON.stringify(settings):null,setItem:()=>{}}}})
     const ui=renderToStaticMarkup(<Fixture/>)
     check('Actual Grammar Practice loads saved MCQ and renders four shared choices',ui.includes('value="mcq" selected=""')&&ui.includes('class="study-mcq"')&&(ui.match(/class="study-mcq-option"/g)||[]).length===4)
+    check('Flag action is present in this Practice format',ui.includes('aria-label="Flag flashcard"'))
     check('MCQ has no Show Answer or pre-answer Grammar details',!ui.includes('Show Answer')&&!ui.includes('study-answer-details-toggle')&&!ui.includes('Hidden explanation'))
     check('Selected folder queue does not expand when external distractors used',ui.includes('1 of 1 cards')&&ui.includes('>Finish'))
     check('Score between navigation buttons and choices support 1–4',ui.indexOf('Previous')<ui.indexOf('study-mcq-score')&&ui.indexOf('study-mcq-score')<ui.indexOf('>Finish')&&[1,2,3,4].every(n=>ui.includes('aria-keyshortcuts="'+n+'"')))

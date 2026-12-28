@@ -7,7 +7,7 @@ const name='japanese-study-grammar-management-test-'+crypto.randomUUID()
 let repo
 try {
   const result=await runGrammarManagementTests(async()=>{repo=await openIndexedDbRepository({name});return repo})
-  document.querySelector('#status').textContent=result.passed===24&&result.failed===0?'ALL GRAMMAR MANAGEMENT CHECKS PASSED':'GRAMMAR MANAGEMENT CHECK FAILED'
+  document.querySelector('#status').textContent=result.passed===28&&result.failed===0?'ALL GRAMMAR MANAGEMENT CHECKS PASSED':'GRAMMAR MANAGEMENT CHECK FAILED'
   document.querySelector('#results').textContent=JSON.stringify(result,null,2)
 } catch(error){document.querySelector('#status').textContent='GRAMMAR MANAGEMENT CHECK FAILED';document.querySelector('#results').textContent=String(error)}
 finally{repo?.close();indexedDB.deleteDatabase(name)}

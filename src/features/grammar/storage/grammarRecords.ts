@@ -3,7 +3,7 @@ import { validateGrammarEntry } from '../domain/grammarValidation'
 import type { RepositoryRecords, EntryRecord, StudyCardRecord, StudySettingsRecord } from '../../../shared/storage/repository/contracts'
 import { RepositoryError } from '../../../shared/storage/repository/contracts'
 import { canonicalJson } from '../../../shared/storage/repository/indexeddb/requestDigest'
-import { DEFAULT_SM2_CONFIG, getScheduler } from '../../../shared/study/scheduling'
+import { DEFAULT_SM2_CONFIG, DAY_MINUTES, getScheduler } from '../../../shared/study/scheduling'
 import type { Sm2State } from '../../../shared/study/scheduling'
 import { validateCardMetadata } from '../../../shared/study/metadata/cardMetadata'
 import { validateDailyLimits } from '../../../shared/study/scheduling/eligibility/dailyLimits'
@@ -18,6 +18,8 @@ export interface GrammarCardRecord extends StudyCardRecord {
   schedulerVersion: 1
   /** Indexed dueAt is stored at the top level, not twice. */
   scheduling: Omit<Sm2State,'dueAt'>
+  /** Lifetime events before the current learning cycle; missing on legacy cards. */
+  historySequenceOffset?: number
 }
 export interface GrammarSettingsRecord extends StudySettingsRecord {
   grammarVersion: 1
@@ -31,6 +33,7 @@ const int=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&
 export function grammarCardId(entryId:string,direction:GrammarRecallDirection) {
   return JSON.stringify([entryId,direction])
 }
+export function grammarHistoryCount(card:GrammarCardRecord) { return (card.historySequenceOffset??0)+card.scheduling.reviewCount }
 export function createGrammarCard(entryId:string,direction:GrammarRecallDirection,now:number,position:number):GrammarCardRecord {
   const scheduler=getScheduler('sm2')
   const {dueAt,...scheduling}=scheduler.initialize(now,DEFAULT_SM2_CONFIG)
@@ -53,21 +56,31 @@ export function validateStoredGrammarSettings(settings:GrammarSettingsRecord) {
   }
 }
 
+/** Version-1 Grammar cards use the approved fixed SM-2 configuration and
+ * retain a lifetime history offset after manual resets. Future scheduler/configuration versions
+ * must register their own state invariants rather than reinterpret v1 data. */
 export function validateStoredGrammarCards(entries:readonly GrammarEntryRecord[],cards:readonly GrammarCardRecord[]) {
   const byEntry=new Map(entries.map(e=>[e.id,new Set<GrammarRecallDirection>()]))
   for(const card of orderByPosition(cards)) {
     const dirs=byEntry.get(card.entryId), s=card.scheduling
     if(!dirs||!GRAMMAR_RECALL_DIRECTIONS.includes(card.direction)||dirs.has(card.direction)||
       card.id!==grammarCardId(card.entryId,card.direction)||card.schedulerId!=='sm2'||card.schedulerVersion!==1||
-      !int(card.dueAt)||!s||typeof s!=='object'||
-      Object.keys(card).some(k=>!['id','entryId','position','direction','dueAt','schedulerId','schedulerVersion','scheduling','flagged','suspended','lastResetAt'].includes(k))||
+      !int(card.dueAt)||!Number.isFinite(new Date(card.dueAt).getTime())||!s||typeof s!=='object'||
+      Object.keys(card).some(k=>!['id','entryId','position','direction','dueAt','schedulerId','schedulerVersion','scheduling','flagged','suspended','lastResetAt','historySequenceOffset'].includes(k))||
       Object.keys(s).sort().join()!==['easeFactor','intervalMinutes','isLeech','lapses','learningStep','recoveryDays','reviewCount','stage'].join()||
-      !int(s.intervalMinutes)||!int(s.reviewCount)||!int(s.lapses)||s.lapses>s.reviewCount||typeof s.isLeech!=='boolean'||
+      !int(s.intervalMinutes)||!int(s.reviewCount)||
+      (card.historySequenceOffset!==undefined&&(!int(card.historySequenceOffset)||!int(card.lastResetAt)))||
+      (card.lastResetAt!==undefined&&(card.historySequenceOffset===undefined||(s.stage==='new'&&card.dueAt!==card.lastResetAt)))||!int(grammarHistoryCount(card))||!int(s.lapses)||s.lapses>s.reviewCount||
+      s.isLeech!==(s.lapses>=DEFAULT_SM2_CONFIG.leechThreshold)||
+      s.intervalMinutes>DEFAULT_SM2_CONFIG.maximumDays*DAY_MINUTES||
       !Number.isFinite(s.easeFactor)||s.easeFactor<DEFAULT_SM2_CONFIG.minimumEase||s.easeFactor>DEFAULT_SM2_CONFIG.maximumEase||
       !['new','learning','review','relearning'].includes(s.stage)||
-      (s.stage==='new'?(s.intervalMinutes!==0||s.reviewCount!==0||s.lapses!==0):s.intervalMinutes<=0)||
+      (s.stage==='new'?(s.intervalMinutes!==0||s.reviewCount!==0||s.lapses!==0||s.easeFactor!==DEFAULT_SM2_CONFIG.initialEase):(s.intervalMinutes<=0||s.reviewCount===0))||
+      (s.stage==='learning'&&(s.lapses!==0||s.easeFactor!==DEFAULT_SM2_CONFIG.initialEase))||
+      (s.stage==='review'&&s.intervalMinutes%DAY_MINUTES!==0)||
+      (s.stage==='relearning'&&s.lapses===0)||
       (s.stage==='learning'?(s.learningStep!==0&&s.learningStep!==1):s.learningStep!==null)||
-      (s.stage==='relearning'?(!int(s.recoveryDays)||s.recoveryDays<1):s.recoveryDays!==null))corrupt('Invalid Grammar flashcard: '+card.id)
+      (s.stage==='relearning'?(!int(s.recoveryDays)||s.recoveryDays<1||s.recoveryDays>DEFAULT_SM2_CONFIG.maximumDays):s.recoveryDays!==null))corrupt('Invalid Grammar flashcard: '+card.id)
     try{validateCardMetadata(card)}catch{corrupt('Invalid Grammar card metadata.')}
     dirs!.add(card.direction)
   }

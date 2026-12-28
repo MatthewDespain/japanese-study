@@ -6,7 +6,7 @@ import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigrati
 import { stagePlan } from '../migration/stageVocabularyMigration'
 import { assertUninitializedVocabulary, readVocabularyRecords, VOCABULARY_SCOPE, VocabularyRepositorySession } from './vocabularyRepositorySession'
 import { readScopedVocabulary } from './vocabularyScopedHydration'
-import type { AsyncStudyRepository } from '../../../../shared/storage/repository/contracts'
+import type { AsyncStudyRepository, MultiScopeStudyRepository } from '../../../../shared/storage/repository/contracts'
 
 import { VOCABULARY_AUTHORITY_KEY } from './authorityKey'
 export { VOCABULARY_AUTHORITY_KEY } from './authorityKey'
@@ -32,7 +32,7 @@ export async function verifyRetainedVocabulary(storage: Pick<Storage, 'getItem'>
   return retained
 }
 
-export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean, hydration: 'scoped' | 'full' = 'scoped', sharedFolders = false) {
+export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerStorage, activate: boolean, hydration: 'scoped' | 'full' = 'scoped', sharedFolders = false, sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>) {
   let marker = readAuthority(storage)
   const initial = await repo.read(VOCABULARY_SCOPE, 'settings', { kind: 'keys', ids: ['study'] })
   if (!marker) {
@@ -70,7 +70,7 @@ export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerS
     for (const value of retained.values) if (storage.getItem(value.key) !== value.raw) throw new Error('Retained legacy data changed. Close older tabs and recover before saving.')
   }
   assertAuthority()
-  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority, sharedFolders, hydration === 'scoped' ? readScopedVocabulary : readVocabularyRecords)
+  return new VocabularyRepositorySession(repo, loaded.revision, loaded.snapshot, loaded.records, assertAuthority, sharedFolders, hydration === 'scoped' ? readScopedVocabulary : readVocabularyRecords, sharedRepository)
 }
 
 /** Serialize initialization across updated tabs. Old code cannot participate:
@@ -87,7 +87,7 @@ export async function openVocabularySession(activate: boolean) {
         if (readAuthority(localStorage)?.state !== 'active') throw new Error('Shared folder authority requires active Vocabulary storage.')
         await validateActiveSharedFolders(repo, shared)
       }
-      const session = await initializeVocabularyAuthority(shared ? createSharedVocabularyRepository(repo) : repo, localStorage, activate, 'scoped', !!shared)
+      const session = await initializeVocabularyAuthority(shared ? createSharedVocabularyRepository(repo) : repo, localStorage, activate, 'scoped', !!shared, shared ? repo : undefined)
       if (!session) repo.close()
       return session
     } catch (error) { repo.close(); throw error }

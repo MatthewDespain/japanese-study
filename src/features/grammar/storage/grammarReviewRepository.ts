@@ -3,13 +3,14 @@ import type { MultiScopeStudyRepository, MultiScopeRepositoryCommit, RepositoryM
 import { canonicalJson } from '../../../shared/storage/repository/indexeddb/requestDigest'
 import { validateMultiScopeCommit } from '../../../shared/storage/repository/validation'
 import { readSharedFolderAuthority } from '../../../shared/folders/repository/sharedFolderAuthority'
+import { DEFAULT_SM2_CONFIG, getScheduler } from '../../../shared/study/scheduling'
 import { setCardFlag, setCardSuspension } from '../../../shared/study/metadata/cardMetadata'
 import type { ReviewRating } from '../../../shared/study/scheduling'
 import { applyGrammarReview, undoGrammarReview, validateGrammarDailyUsage, validateGrammarReviewChange } from '../study/review/grammarReview'
 import type { GrammarReviewChange, GrammarReviewPreview } from '../study/review/grammarReview'
 import { createGrammarRepository } from './grammarRepository'
 import type { GrammarRevision } from './grammarRepository'
-import { validateStoredGrammarCards, validateStoredGrammarEntry } from './grammarRecords'
+import { grammarHistoryCount, validateStoredGrammarCards, validateStoredGrammarEntry } from './grammarRecords'
 import type { GrammarRepositoryRecords, GrammarCardRecord } from './grammarRecords'
 import { grammarReviewEventId, validateGrammarHistoryTail } from './grammarReviewHistory'
 
@@ -59,7 +60,7 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
     const siblings=await repo.read(scope,'cards',{kind:'page',filter:{kind:'byEntry',entryId:entry.id},limit:3},expected.grammarRevision)
     if(siblings.nextCursor!==null||!siblings.records.some(c=>equal(c,card)))return corrupt('Invalid Grammar card pair.')
     validateStoredGrammarCards([entry],siblings.records)
-    const count=card.scheduling.reviewCount
+    const count=grammarHistoryCount(card)
     const tail=count?await readKey('reviewHistory',grammarReviewEventId(id,count-1),expected):undefined
     validateGrammarHistoryTail(card,tail)
     if(await readKey('reviewHistory',grammarReviewEventId(id,count),expected))corrupt('Grammar history sequence already exists.')
@@ -87,7 +88,7 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
   async function prepareRating(operationId:string,expected:GrammarRevision,preview:GrammarReviewPreview,rating:ReviewRating,now:number):Promise<GrammarRatingPlan> {
     const {card}=await target(expected,preview.cardId)
     const day=await readReviewDay(expected,now)
-    const change=applyGrammarReview(card,day,preview,rating,now,grammarReviewEventId(card.id,card.scheduling.reviewCount))
+    const change=applyGrammarReview(card,day,preview,rating,now,grammarReviewEventId(card.id,grammarHistoryCount(card)))
     validateGrammarHistoryTail(change.after,change.event)
     return {request:plan('rate',operationId,expected,ratingMutations(change)),change}
   }
@@ -111,7 +112,7 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
     if(!tail)return invalid('No committed review to undo.')
     const usage=await readKey('dailyUsage',change.day,token)??null
     if(usage)validateGrammarDailyUsage(usage,change.day)
-    const previousCount=change.before.scheduling.reviewCount
+    const previousCount=grammarHistoryCount(change.before)
     const previous=previousCount?await readKey('reviewHistory',grammarReviewEventId(card.id,previousCount-1),token):undefined
     validateGrammarHistoryTail(change.before,previous)
     const inverse=undoGrammarReview(card,usage,tail,change)
@@ -122,7 +123,7 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
     const m=validate(request,'undo')
     const [card,event,usage]=m
     if(m.length<2||m.length>3||card.store!=='cards'||card.kind!=='replace'||event.store!=='reviewHistory'||event.kind!=='delete'||
-      event.id!==grammarReviewEventId(card.record.id,card.record.scheduling.reviewCount)||
+      event.id!==grammarReviewEventId(card.record.id,grammarHistoryCount(card.record))||
       (usage&&(usage.store!=='dailyUsage'||usage.kind==='insert')))invalid('Invalid undo plan.')
     return repo.commitAcrossScopes(request)
   }
@@ -131,6 +132,13 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
     if(field!=='flagged'&&field!=='suspended')return invalid('Invalid card metadata command.')
     const updated:GrammarCardRecord=field==='flagged'?setCardFlag(card,value):setCardSuspension(card,value)
     return updated===card?null:plan('metadata',operationId,expected,[{store:'cards',kind:'replace',record:updated}])
+  }
+  async function prepareReset(operationId:string,expected:GrammarRevision,cardId:string,now:number) {
+    const {card,tail}=await target(expected,cardId)
+    if(!Number.isSafeInteger(now)||now<0||!Number.isFinite(new Date(now).getTime())||now<(card.lastResetAt??0)||now<(tail?.timestamp??0))invalid('Invalid reset timestamp or timestamp precedes card history.')
+    const {dueAt,...scheduling}=getScheduler('sm2').initialize(now,DEFAULT_SM2_CONFIG)
+    const updated:GrammarCardRecord={...card,dueAt,scheduling,lastResetAt:now,historySequenceOffset:grammarHistoryCount(card)}
+    return equal(updated,card)?null:plan('metadata',operationId,expected,[{store:'cards',kind:'replace',record:updated}])
   }
   async function commitMetadata(request:Request) {
     const mutations=validate(request,'metadata')
@@ -170,5 +178,5 @@ export function createGrammarReviewRepository(repo:Repo,collectionId='local-user
     cards[index]=verified
     return {...base,cards,revision:grammarRevision,grammarRevision,folderRevision}
   }
-  return {readReviewDay,prepareRating,commitRating,prepareUndo,commitUndo,prepareMetadata,commitMetadata,refreshSnapshot}
+  return {readReviewDay,prepareRating,commitRating,prepareUndo,commitUndo,prepareMetadata,prepareReset,commitMetadata,refreshSnapshot}
 }

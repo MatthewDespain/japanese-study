@@ -35,7 +35,7 @@ export type GrammarEditInput = GrammarCreateInput
 const invalid=(message:string):never=>{throw new RepositoryError('invalid-request',message)}
 const corrupt=(message:string):never=>{throw new RepositoryError('corrupt',message)}
 const validId=(v:unknown):v is string=>typeof v==='string'&&!!v.trim()&&v===v.trim()
-const validTime=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0
+const validTime=(v:unknown):v is number=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0&&Number.isFinite(new Date(v).getTime())
 const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 const pin=(expected:GrammarRevision):GrammarRevision=>({grammarRevision:expected.grammarRevision,folderRevision:expected.folderRevision})
 
@@ -141,6 +141,7 @@ export function createGrammarRepository(repo:Repo,collectionId='local-user') {
       return []
     }
     if(ids.some(id=>!allowsExplicitMembership('grammar',nodes.get(id))))invalid('Invalid Grammar folder destination.')
+    if(ids.filter(id=>nodes.get(id)?.type==='lesson').length>1)invalid('Choose only one academic lesson per grammar entry.')
     return [...ids]
   }
   function replaceMemberships(snapshot:Snapshot,replacements:ReadonlyMap<string,readonly string[]>) {

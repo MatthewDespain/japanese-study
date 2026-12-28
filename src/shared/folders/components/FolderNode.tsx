@@ -138,7 +138,7 @@ export default function FolderNode(
             : ''
         ].join(' ')}
 
-        onContextMenu={event => props.onFolderContextMenu?.(event, node.id)}
+        onContextMenuCapture={event => props.onFolderContextMenu?.(event, node.id)}
         onDragOver={event => {
           if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
             event.stopPropagation()

@@ -60,7 +60,7 @@ export function runGrammarPracticeTests() {
   const snapshot:GrammarSnapshot={...projection,module:'grammar',revision:'r',grammarRevision:'r',folderRevision:'f',nodes,cards,settings:undefined}
   const store=createFolderSelectionStore()
   let edits=0
-  const library={pending:false,blocked:false,edit:async()=>{edits++}}
+  const library={pending:false,blocked:false,resetReviewProgress:async()=>{},setReviewMetadata:async()=>{},edit:async()=>{edits++}}
   function Fixture({blocked=false}:{blocked?:boolean}) {
     const folders=useFolderSelection(nodes,store)
     return <GrammarPractice snapshot={snapshot} library={{...library,blocked}} folders={folders}/>
@@ -77,7 +77,7 @@ export function runGrammarPracticeTests() {
   check('Only implemented formats exposed',ui.includes('>Flashcards</option>')&&ui.includes('>Multiple choice</option>')&&ui.includes('>Typed answer</option>'))
   check('Shared furigana and Shuffle controls',ui.includes('Show furigana')&&ui.includes('>CTRL</kbd>')&&ui.includes('study-shuffle-button'))
   check('No pre-reveal expandable details or explanation leak',!ui.includes('study-answer-details-toggle')&&!ui.includes('Specific description'))
-  check('Edit and Progress present but no unimplemented Flag',ui.includes('aria-label="Edit grammar"')&&ui.includes('aria-label="Study progress"')&&!ui.includes('aria-label="Flag flashcard"'))
+  check('Edit, Progress and Flag available',ui.includes('aria-label="Edit grammar"')&&ui.includes('aria-label="Study progress"')&&ui.includes('aria-label="Flag flashcard"'))
   check('No implicit storage edit on render',edits===0)
   store.selectOnly(nodes,lesson.id)
   const single=renderToStaticMarkup(<Fixture/>)

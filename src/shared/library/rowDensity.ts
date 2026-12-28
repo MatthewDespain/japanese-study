@@ -10,11 +10,14 @@ export function libraryRowMetrics(height: number) {
     : DEFAULT_LIBRARY_ROW_HEIGHT
   return {
     target,
-    padding: Math.max(0, Math.round(4 + (target - 40) / 3)),
+    // A 20px physical row cannot fit readable Japanese and ruby with breathing room.
+    rowHeight: target < 40 ? Math.round(30 + (target - 20) * 0.45) : target,
+    padding: target < 40 ? 3 : Math.round(4 + (target - 40) / 3),
     // Preserve the existing type sizes at 40px and above.
-    fontScale: Math.min(1, 0.7 + (target - 20) * 0.015),
-    // Expanded rows use their own free-flowing density and always fit their content.
-    detailScale: (target + 130) / 200,
+    fontScale: target < 40 ? 0.6 + (target - 20) * 0.02 : 1,
+    // Above 40px only spacing changes; below 40px only text size changes.
+    detailScale: (Math.max(target, 40) + 130) / 200,
+    detailFontScale: target < 40 ? 0.8 + (target - 20) * 0.01 : 1,
     compact: target < 40,
   }
 }

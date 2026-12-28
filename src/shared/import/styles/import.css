@@ -1386,7 +1386,7 @@
 /* Valid vocabulary card */
 
 .import-folder-summary-card.ready {
-  background: #F1F6F3;
+  background: var(--color-primary-soft);
   border-color: var(--color-primary-light);
 }
 

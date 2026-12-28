@@ -12,7 +12,7 @@ import VocabularyStorageGate from './storage/live/VocabularyStorageGate'
 import { useVocabulary } from './hooks/useVocabulary'
 import { useVocabularyFolderView } from './folders/hooks/useVocabularyFolderView'
 
-import PageHeader from '../../shared/components/PageHeader'
+import StudyPageHeader from '../../shared/navigation/StudyPageHeader'
 
 import VocabLibrary from './library/components/VocabLibrary'
 import VocabularyPractice from './study/components/VocabularyPractice'
@@ -93,19 +93,17 @@ function VocabularyContent() {
 
   return (
 
-    <div className="page vocab-page study-controls">
-      {pending && <p role="status">Saving vocabulary…</p>}
+    <div className="page study-page vocab-page study-controls" data-storage-saving={pending&&!storageError?'':undefined}>
+      <span className="study-saving-status" role="status">{pending?'Saving vocabulary…':''}</span>
 
 
       {/* ========================================
           Compact page header
           ======================================== */}
 
-      <div className="study-page-heading">
-        <div className="study-page-title">
-          <PageHeader title="Vocabulary" japanese="単語" />
-        </div>
-        <div className="stats-grid compact-stats-grid">
+      <StudyPageHeader title="Vocabulary" japanese="単語"
+        tabs={<StudyPageTabs activeTab={activeTab} onChange={setActiveTab} label="Vocabulary sections" disabled={pending} />}
+        statistics={<div className="stats-grid compact-stats-grid">
 
 
           {/* Total vocabulary words */}
@@ -180,8 +178,8 @@ function VocabularyContent() {
 
           </div>
 
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* ========================================
           Storage errors
@@ -207,13 +205,6 @@ function VocabularyContent() {
           flashcards, and folder assignments before retrying.
         </div>
       )}
-
-      {/* ========================================
-          Vocabulary navigation tabs
-          ======================================== */}
-
-      <StudyPageTabs activeTab={activeTab} onChange={setActiveTab} label="Vocabulary sections" disabled={pending} />
-
 
       {/* ========================================
           Vocabulary library

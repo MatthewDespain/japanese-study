@@ -11,7 +11,7 @@ import {runGrammarReviewBrowserTests} from '/src/features/grammar/study/tests/gr
 const status=document.querySelector('#status'),results=document.querySelector('#results')
 try{
  const report=await runGrammarReviewBrowserTests(document.querySelector('#fixture'))
- const ok=report.failed===0&&report.passed===19&&report.cleanup==='deleted'
+ const ok=report.failed===0&&report.passed===23&&report.cleanup==='deleted'
  status.dataset.result=ok?'pass':'fail'
  status.textContent=ok?'ALL GRAMMAR REVIEW INTERACTION CHECKS PASSED':'GRAMMAR REVIEW INTERACTION CHECK FAILED'
  results.textContent=JSON.stringify(report,null,2)

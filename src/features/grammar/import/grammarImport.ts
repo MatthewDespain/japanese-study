@@ -10,11 +10,11 @@ import type { GrammarCreateInput } from '../storage/grammarRepository'
 
 export type GrammarImportField = 'grammar'|'meaning'|'formation'|'jlpt'|'explanation'|'examples'
 export const GRAMMAR_IMPORT_FIELDS: readonly ImportFieldDefinition<GrammarImportField>[] = [
-  {id:'grammar',label:'Grammar',required:true,aliases:['grammar','grammar point','name','文法']},
-  {id:'meaning',label:'Meaning',required:true,aliases:['meaning','english','definition','意味']},
+  {id:'grammar',label:'Grammar',required:true,aliases:['grammar','grammar point','name','japanese','japanese grammar','文法']},
+  {id:'meaning',label:'Meaning',required:true,aliases:['meaning','english','english meaning','definition','意味']},
   {id:'formation',label:'Formation',required:false,aliases:['formation','formations','formation rules','接続']},
   {id:'jlpt',label:'JLPT',required:false,aliases:['jlpt','jlpt level','level']},
-  {id:'explanation',label:'Explanation',required:false,aliases:['explanation','説明']},
+  {id:'explanation',label:'Explanation',required:false,aliases:['explanation','description','説明']},
   {id:'examples',label:'Examples',required:false,aliases:['examples','example','example sentences','例文']}
 ]
 const getHeaderField=createHeaderLookup(GRAMMAR_IMPORT_FIELDS)

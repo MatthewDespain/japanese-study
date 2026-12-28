@@ -15,7 +15,7 @@ import type { GrammarSnapshot } from '../../library/hooks/useGrammarLibrary'
 import { getGrammarReviewPool, createGrammarReviewPoolCache } from '../adapters/grammarReviewPool'
 import { canUndoGrammarRating, grammarRatingPreviewMatches } from '../adapters/grammarReviewSession'
 import { previewGrammarReview, createGrammarReviewDay, applyGrammarReview } from '../review/grammarReview'
-import { grammarReviewDayKey } from '../hooks/useGrammarReviewAvailability'
+import { grammarReviewDayKey, resolveGrammarReviewAvailability } from '../hooks/useGrammarReviewAvailability'
 import type { GrammarReviewAvailability } from '../hooks/useGrammarReviewAvailability'
 import GrammarReview from '../components/GrammarReview'
 import GrammarReviewCard from '../components/GrammarReviewCard'
@@ -36,7 +36,7 @@ export function runGrammarReviewInterfaceTests() {
   const context=createGrammarReviewDay(now,null),store=createFolderSelectionStore()
   const noop=()=>{}
   let writes=0
-  const library={pending:false,blocked:false,rateReview:async()=>{writes++;throw new Error('Not implemented in static rendering')},undoReview:async()=>{writes++},setReviewMetadata:async()=>{writes++},edit:async()=>{writes++}}
+  const library={pending:false,blocked:false,rateReview:async()=>{writes++;throw new Error('Not implemented in static rendering')},undoReview:async()=>{writes++},resetReviewProgress:async()=>{},setReviewMetadata:async()=>{writes++},edit:async()=>{writes++}}
   function Fixture({loading=false,error=false,pending=false,limited=false,future=false}:{loading?:boolean;error?:boolean;pending?:boolean;limited?:boolean;future?:boolean}){
     const folders=useFolderSelection(nodes,store)
     const source=future?{...snapshot,cards:cards.map(c=>({...c,dueAt:now+60_000}))}:snapshot
@@ -87,11 +87,11 @@ export function runGrammarReviewInterfaceTests() {
   check('All four rating names and approved first intervals',['Again','Hard','Good','Easy','1m','10m','1d','3d'].every(s=>ratingHtml.includes('>'+s+'<')))
   check('Rating controls disabled during pending', (renderToStaticMarkup(<ReviewRatingControls previews={preview.ratings} onRate={noop} disabled/>).match(/disabled=""/g)||[]).length===4)
   check('Keyboard rating numbering', [1,2,3,4].every(i=>ratingHtml.includes('aria-keyshortcuts="'+i+'"')))
-  const management=renderToStaticMarkup(<GrammarStudyProgress entry={entry} cards={[cards[0],{...cards[1],suspended:true}]} management={{onFlag:()=>true,onSuspend:()=>true}} onClose={noop}/>)
+  const management=renderToStaticMarkup(<GrammarStudyProgress entry={entry} cards={[cards[0],{...cards[1],suspended:true}]} management={{onFlag:()=>true,onSuspend:()=>true,onReset:()=>true}} onClose={noop}/>)
   check('Study progress can flag/suspend and resume both directions',management.includes('Flag English recall')&&management.includes('Flag Japanese recall')&&management.includes('Suspend')&&management.includes('Resume'))
-  check('Study progress does not expose unapproved reset',!management.includes('Reset progress'))
-  const locked=renderToStaticMarkup(<GrammarStudyProgress entry={entry} cards={cards} management={{onFlag:()=>true,onSuspend:()=>true}} disabled onClose={noop}/>)
-  check('Study progress disables metadata while writing',(locked.match(/disabled=""/g)||[]).length===4)
+  check('Study progress offers reset per recall direction',(management.match(/Reset progress/g)||[]).length===2)
+  const locked=renderToStaticMarkup(<GrammarStudyProgress entry={entry} cards={cards} management={{onFlag:()=>true,onSuspend:()=>true,onReset:()=>true}} disabled onClose={noop}/>)
+  check('Study progress disables metadata while writing',(locked.match(/disabled=""/g)||[]).length===6)
   const cache=createGrammarReviewPoolCache(),selection=[lesson.id],futureSource={...snapshot,cards:[cards[0],{...cards[1],dueAt:now+50},...cards.slice(2)]}
   const p0=cache(futureSource,selection,context,now)
   check('Memo returns same projection until deadline',cache(futureSource,selection,context,now+49)===p0)
@@ -102,6 +102,16 @@ export function runGrammarReviewInterfaceTests() {
   const exhausted=createGrammarReviewDay(now,{id:context.day,newCards:1,reviewCards:0},{...GRAMMAR_SETTINGS,dailyLimits:{newCards:1,reviewCards:1}})
   check('Day context change invalidates cached eligibility',cache(snapshot,selection,exhausted,now).eligibleCount===0)
   check('Read key guards revision, day and focus generation',new Set([grammarReviewDayKey('r','f','d',0),grammarReviewDayKey('r2','f','d',0),grammarReviewDayKey('r','f2','d',0),grammarReviewDayKey('r','f','d2',0),grammarReviewDayKey('r','f','d',1)]).size===5)
+  const verifiedKey=grammarReviewDayKey(snapshot.grammarRevision,snapshot.folderRevision,context.day,0)
+  const verifiedRead={key:verifiedKey,context,snapshot}
+  const flaggedSnapshot={...snapshot,grammarRevision:'flagged-revision',cards:snapshot.cards.map((card,index)=>index===0?{...card,flagged:true}:card)}
+  const flaggedKey=grammarReviewDayKey(flaggedSnapshot.grammarRevision,flaggedSnapshot.folderRevision,context.day,0)
+  const refreshing=resolveGrammarReviewAvailability(flaggedSnapshot,selection,now,flaggedKey,verifiedRead,false,cache)
+  check('Same-day revision refresh retains previous verified presentation',refreshing.kind==='refreshing'&&refreshing.pool.cards.some(card=>card.id===cards[0].id&&!card.flagged)&&refreshing.pool.eligibleCount===4)
+  const confirmed=resolveGrammarReviewAvailability(flaggedSnapshot,selection,now,flaggedKey,{key:flaggedKey,context,snapshot:flaggedSnapshot},false,cache)
+  check('New verified snapshot exposes committed flag',confirmed.kind==='ready'&&confirmed.pool.cards.some(card=>card.id===cards[0].id&&card.flagged))
+  check('No stale presentation on folder revision change or next day',resolveGrammarReviewAvailability({...snapshot,folderRevision:'different'},selection,now,'different',verifiedRead,false,cache).kind==='loading'&&resolveGrammarReviewAvailability(snapshot,selection,now+86400000,'tomorrow',verifiedRead,false,cache).kind==='loading')
+  check('Blocked storage and failed revision reads remain fail-closed',resolveGrammarReviewAvailability(flaggedSnapshot,selection,now,flaggedKey,verifiedRead,true,cache).kind==='error'&&resolveGrammarReviewAvailability(flaggedSnapshot,selection,now,flaggedKey,{key:flaggedKey,message:'failed'},false,cache).kind==='error')
   check('Valid preview submission can proceed',grammarRatingPreviewMatches(cards[0],context,preview,'good',now))
   check('Old day/corrupt identity cannot proceed',!grammarRatingPreviewMatches(cards[0],context,{...preview,day:'past'},'good',now)&&!grammarRatingPreviewMatches(cards[1],context,preview,'good',now))
   check('Stale displayed interval cannot proceed',!grammarRatingPreviewMatches(cards[0],context,{...preview,ratings:{...preview.ratings,good:{...preview.ratings.good,state:{...preview.ratings.good.state,intervalMinutes:42}}}},'good',now))

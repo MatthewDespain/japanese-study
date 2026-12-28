@@ -4,7 +4,7 @@ import { useFolderDragAssist } from '../useFolderDragAssist'
 import { planBulkFolderMove } from '../movement'
 import { useFolderMoveSelection } from '../useFolderMoveSelection'
 
-import { useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { DragEvent, MouseEvent, KeyboardEvent, ReactNode } from 'react'
 import { FOLDER_DRAG_TYPE } from '../folderDrop'
 import type { FolderEntryDrop } from '../folderDrop'
@@ -149,15 +149,30 @@ export default function FolderExplorer({
   })).filter(({ node }) => node.name.normalize('NFKC').toLowerCase().includes(searchQuery)) : []
 
   const moveSelection = useFolderMoveSelection(nodes)
-  const [menu, setMenu] = useState<{ id: string; ids: string[]; x: number; y: number } | null>(null)
+  const [menu, setMenu] = useState<{ id: string; ids: string[]; x: number; y: number; anchor: HTMLButtonElement } | null>(null)
   const menuOrigin = useRef<HTMLButtonElement | null>(null)
   const explorerRef = useRef<HTMLElement>(null)
 
-  function closeMenu(restoreFocus: boolean) {
+  const closeMenu = useCallback((restoreFocus: boolean) => {
     setMenu(null)
     if (restoreFocus && menuOrigin.current?.isConnected) menuOrigin.current.focus({ preventScroll: true })
     menuOrigin.current = null
-  }
+  }, [])
+
+  // Escape clears transient folder selections even when focus is outside the
+  // explorer or inside the body-mounted context menu. Checked study folders
+  // are a separate persistent filter and must not be cleared here.
+  useEffect(() => {
+    if (readOnly) return
+    function escape(event: globalThis.KeyboardEvent) {
+      if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229 ||
+          dialog || document.querySelector('dialog[open], [aria-modal="true"]')) return
+      if (moveSelection.selectedIds.length) moveSelection.clear()
+      if (menu) closeMenu(false)
+    }
+    window.addEventListener('keydown', escape, true)
+    return () => window.removeEventListener('keydown', escape, true)
+  }, [readOnly, dialog, menu, closeMenu, moveSelection])
 
   function openMenu(id: string, origin: HTMLButtonElement, x: number, y: number) {
     if (readOnly || dialog || entryDragActive || folderSourceIds.length) return
@@ -166,7 +181,7 @@ export default function FolderExplorer({
     const ids = node.type === 'custom' && moveSelection.selectedIds.includes(id) ? [...moveSelection.selectedIds] : [id]
     if (!moveSelection.selectedIds.includes(id)) moveSelection.select(id, false)
     menuOrigin.current = origin
-    setMenu({ id, ids, x, y })
+    setMenu({ id, ids, x, y, anchor: origin })
   }
 
   function handleFolderContext(event: MouseEvent<HTMLDivElement>, id: string) {
@@ -555,7 +570,7 @@ export default function FolderExplorer({
       {!readOnly && menu && (
         <FolderActionsMenu
           key={menu.id}
-          x={menu.x} y={menu.y} count={menu.ids.length}
+          x={menu.x} y={menu.y} anchor={menu.anchor} count={menu.ids.length}
           custom={menu.ids.every(id => nodes.find(node => node.id === id)?.type === 'custom')}
           onClose={closeMenu}
           onCreate={() => handleCreate(menu.id)}

@@ -28,7 +28,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
   const metrics = rowHeight === undefined ? undefined : libraryRowMetrics(rowHeight)
   const layoutStyle: LibraryLayoutStyle = {
     '--library-folder-width': `${width}px`,
-    '--library-row-height': rowHeight === undefined ? undefined : `${metrics?.target}px`,
+    '--library-row-height': rowHeight === undefined ? undefined : `${metrics?.rowHeight}px`,
     '--library-row-padding': rowHeight === undefined ? undefined : `${metrics?.padding}px`,
     '--library-row-font-scale': metrics?.fontScale,
     '--library-detail-density': metrics?.detailScale,

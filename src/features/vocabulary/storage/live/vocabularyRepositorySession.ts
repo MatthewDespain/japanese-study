@@ -1,8 +1,10 @@
 import { diffRepositoryRecords } from '../../../../shared/storage/repository/recordDiff'
 import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
-import { REPOSITORY_STORES } from '../../../../shared/storage/repository/contracts'
-import type { AsyncStudyRepository, RepositoryMutation, RepositoryScope, RepositoryStore } from '../../../../shared/storage/repository/contracts'
+import { createSharedFolderRepository } from '../../../../shared/folders/repository/sharedFolderRepository'
+import type { SharedFolderDeletion } from '../../../../shared/folders/repository/sharedFolderRepository'
+import { RepositoryError, REPOSITORY_STORES } from '../../../../shared/storage/repository/contracts'
+import type { AsyncStudyRepository, MultiScopeStudyRepository, RepositoryMutation, RepositoryScope, RepositoryStore } from '../../../../shared/storage/repository/contracts'
 import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
 import { inspectVocabularyIntegrity } from '../../diagnostics/vocabularyDiagnostics'
 import { normalizeVocabularyPositions } from '../migration/vocabularyRecordOrder'
@@ -91,12 +93,14 @@ export class VocabularyRepositorySession {
   private assertAuthority: () => void
   private readonly scoped: boolean
   private readonly sharedFolders: boolean
+  private readonly sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>
   private readonly reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords>
-  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false, reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords> = readVocabularyRecords) {
+  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false, reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords> = readVocabularyRecords, sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>) {
     this.repo = repo
     this.revision = revision
     this.scoped = snapshot.vocabulary.historySummaryTimeZone !== undefined
     this.sharedFolders = sharedFolders
+    this.sharedRepository = sharedRepository
     this.reloadSnapshot = reloadSnapshot
     this.cache = new VocabularyRecordCache(records, this.scoped)
     this.assertAuthority = assertAuthority
@@ -167,6 +171,49 @@ export class VocabularyRepositorySession {
       if(head.revision===this.revision)return
       const loaded=await this.reloadSnapshot(this.repo)
       this.assertAuthority()
+      this.revision=loaded.revision
+      this.cache=new VocabularyRecordCache(loaded.records,this.scoped)
+      this.publish({snapshot:loaded.snapshot,pending:true,error:null})
+    })
+  }
+  /** A shared-folder deletion is the same cross-module transaction used by
+   * Grammar. Keep the legacy Vocabulary-only mutation guard in place. */
+  hasSharedFolderDeletion = () => this.sharedFolders
+  private assertFolderDeletionRevision(preview: SharedFolderDeletion<VocabularyRepositoryRecords>) {
+    const expected=preview.request.participants
+    const vocabulary=expected.find(p=>p.feature==='vocabulary')?.expectedRevision
+    const folders=expected.find(p=>p.feature==='folders')?.expectedRevision
+    if(!vocabulary||!folders||JSON.stringify([vocabulary,folders])!==this.revision)
+      throw new RepositoryError('conflict','The vocabulary or folders changed. Reload and review the deletion.')
+  }
+  async previewSharedFolderDeletion(ids: readonly string[]) {
+    this.assertWritable()
+    this.assertAuthority()
+    const raw=this.sharedRepository
+    if(!this.sharedFolders||!raw)throw new Error('Shared folder deletion requires an active shared repository.')
+    // Only explicit custom assignments are counted. Academic locations are
+    // unaffected, just as in the Grammar shared deletion service.
+    const preview=await createSharedFolderRepository(raw,'local-user',()=>[]).prepareDelete('vocabulary-folders:'+crypto.randomUUID(),ids)
+    this.assertFolderDeletionRevision(preview)
+    return preview
+  }
+  async commitSharedFolderDeletion(preview: SharedFolderDeletion<VocabularyRepositoryRecords>) {
+    const raw=this.sharedRepository
+    if(!this.sharedFolders||!raw)throw new Error('Shared folder deletion requires an active shared repository.')
+    this.assertFolderDeletionRevision(preview)
+    await this.write(async()=>{
+      let receipt
+      try {receipt=await raw.commitAcrossScopes(preview.request)}
+      catch(error) {
+        if(!(error instanceof RepositoryError)||error.code!=='unknown-outcome')throw error
+        receipt=await raw.commitAcrossScopes(preview.request)
+      }
+      const loaded=await this.reloadSnapshot(this.repo)
+      this.assertAuthority()
+      const vocabulary=receipt.revisions.find(r=>r.feature==='vocabulary')?.revision
+      const folders=receipt.revisions.find(r=>r.feature==='folders')?.revision
+      if(!vocabulary||!folders||loaded.revision!==JSON.stringify([vocabulary,folders]))
+        throw new Error('Shared deletion receipt no longer matches the library. Reload before saving.')
       this.revision=loaded.revision
       this.cache=new VocabularyRecordCache(loaded.records,this.scoped)
       this.publish({snapshot:loaded.snapshot,pending:true,error:null})

@@ -110,7 +110,7 @@ export default function VocabLibrary({
       <div className="library-section-header">
         <div>
           <h2>Vocabulary Library</h2>
-          <p>Manage your vocabulary and study materials.</p>
+          <p>Manage your vocabulary study materials.</p>
         </div>
         <div className="library-actions library-header-actions">
           <LibraryRowHeight id="vocab-row-height" value={rowHeight} onChange={setRowHeight} />
@@ -165,7 +165,6 @@ export default function VocabLibrary({
           <LibrarySortControls sort={view.sort} onChange={view.changeSort} onReverse={view.reverseSort}
             flaggedOnly={view.flaggedOnly} onFlaggedOnly={view.changeFlaggedOnly}
             options={view.sort.field === 'partOfSpeech' ? [...standardLibrarySortOptions('japanese'), {value:'partOfSpeech',label:'Part of speech'}] : standardLibrarySortOptions('japanese')} />
-          {view.hasFilters && <button type="button" className="secondary-button" onClick={view.clearFilters}>Clear filters</button>}
         </LibraryToolbar>
         <VocabularyLibraryResults
           view={view}

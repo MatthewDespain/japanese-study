@@ -25,7 +25,7 @@ export default function StudyCompletion({ format, terms, cardsStudied, onBack, c
     {retryRound > 0 && incorrect === 0 && unanswered === 0 && <p role="status">All cards in this retry round answered correctly!</p>}
     <div className="study-completion-actions">
       <button type="button" className="primary-button" onClick={onRestart}><RotateCcw size={16} /> {retryRound ? 'Restart full session' : 'Restart'}</button>
-      {onSwitch && <button type="button" className="secondary-button" onClick={onSwitch}>Restart with {format === 'flashcards' ? 'MCQ' : 'flashcards'}</button>}
+      {onSwitch && <button type="button" className="secondary-button study-restart-button" onClick={onSwitch}>Restart with {format === 'flashcards' ? 'MCQ' : 'flashcards'}</button>}
     </div>
     <div className="study-completion-back"><button type="button" className="secondary-button" onClick={onBack}><ChevronLeft size={16} /> Go back</button></div>
   </section>

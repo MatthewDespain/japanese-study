@@ -5,7 +5,7 @@ import { seedGrammarFolderFixture } from '../../storage/tests/grammarRepositoryT
 import type { GrammarRepositoryRecords } from '../../storage/grammarRecords'
 import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
 import { membershipRecordId } from '../../../../shared/storage/repository/validation'
-import { planGrammarOrganization,grammarDropEffect } from '../utils/grammarOrganization'
+import { planGrammarOrganization,grammarDropEffect,selectGrammarFolder } from '../utils/grammarOrganization'
 import { CUSTOM_CONTENT_FOLDER_ID as root } from '../../../../shared/folders/types'
 import type { MultiScopeStudyRepository } from '../../../../shared/storage/repository/contracts'
 
@@ -43,6 +43,11 @@ export async function runGrammarManagementTests(makeRepo:()=>Promise<MultiScopeS
   check('Drop supports lesson/custom/root only',grammarDropEffect(data.nodes.find(n=>n.id===lesson))==='copy'&&grammarDropEffect(data.nodes.find(n=>n.id===root))==='move'&&grammarDropEffect(data.nodes.find(n=>n.type==='course'))===null)
   const add=planGrammarOrganization(['g'],data.effectiveFolderIds,data.nodes,['child'],'add')
   check('Add preserves memberships',eq(add[0].folderIds,[original,lesson,'child']))
+  const otherLesson=data.nodes.find(n=>n.type==='lesson'&&n.id!==lesson)!.id
+  check('Picker replaces selected lesson while preserving custom folders',eq(selectGrammarFolder(data.nodes,[lesson,original,'child'],otherLesson),[otherLesson,original,'child']))
+  check('Picker toggles selected lesson off and leaves custom folders',eq(selectGrammarFolder(data.nodes,[lesson,original],lesson),[original]))
+  check('Dragging to another lesson replaces only academic membership',eq(planGrammarOrganization(['g'],data.effectiveFolderIds,data.nodes,[otherLesson],'add')[0].folderIds,[original,otherLesson]))
+  check('Bulk assignment cannot select two academic lessons',await rejects(()=>planGrammarOrganization(['g'],data.effectiveFolderIds,data.nodes,[lesson,otherLesson],'add')))
   check('Replace clears memberships',eq(planGrammarOrganization(['g'],data.effectiveFolderIds,data.nodes,[],'replace')[0].folderIds,[]))
   check('Duplicate selection rejected',await rejects(()=>planGrammarOrganization(['g','g'],data.effectiveFolderIds,data.nodes,['child'],'add')))
   check('Root cannot be stored as membership',await rejects(()=>planGrammarOrganization(['g'],data.effectiveFolderIds,data.nodes,[root],'add')))

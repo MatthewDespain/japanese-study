@@ -4,3 +4,37 @@
 .folder-management-dialog .folder-management-list li { padding: 10px 12px; font-size: 13px; overflow-wrap: anywhere; }
 .folder-management-dialog .folder-management-list li + li { border-top: 1px solid var(--color-border); }
 .folder-management-dialog section p { font-size: 13px; color: var(--color-text-secondary); margin: 8px 0 0; }
+
+/* Shared-folder impact review. Uses the same warning/action language as entry deletion. */
+.study-dialog.shared-folder-delete-dialog { width:min(620px,calc(100vw - 32px)); box-sizing:border-box; padding:0; overflow:hidden; }
+.shared-folder-delete-dialog[open] { display:flex; flex-direction:column; }
+.shared-folder-delete-dialog .study-dialog-header { flex-shrink:0; padding:20px 24px 16px; margin:0; border-bottom:1px solid var(--color-border); }
+.shared-folder-delete-dialog .app-modal-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:20px 24px; }
+.shared-folder-delete-details { display:grid; gap:16px; }
+.shared-folder-delete-details h3 { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; margin:0 0 8px; }
+.shared-folder-delete-count { background:var(--color-primary-light); color:var(--color-primary); padding:1px 8px; border-radius:12px; font-size:12px; }
+.shared-folder-delete-list { list-style:none; padding:0; margin:0; border:1px solid var(--color-border); border-radius:8px; max-height:160px; overflow:auto; }
+.shared-folder-delete-list li { display:flex; align-items:center; gap:10px; padding:9px 12px; font-size:13px; overflow-wrap:anywhere; }
+.shared-folder-delete-list li+li { border-top:1px solid var(--color-border); }
+.shared-folder-delete-list svg { flex-shrink:0; color:var(--color-primary); }
+.shared-folder-delete-total { display:flex; align-items:center; gap:10px; padding:12px; border:1px solid var(--color-border); border-radius:8px; color:var(--color-text-secondary); font-size:13px; }
+.shared-folder-delete-total svg,.shared-folder-delete-total strong { color:var(--color-secondary); flex-shrink:0; }
+.shared-folder-delete-total strong { font-size:24px; font-variant-numeric:tabular-nums; }
+.shared-folder-delete-details h4 { font-size:12px; font-weight:600; margin:12px 0 8px; }
+.shared-folder-delete-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.shared-folder-delete-stats > div { display:grid; gap:2px; border-radius:8px; padding:10px 12px; }
+.shared-folder-delete-stats strong { font-size:23px; line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.shared-folder-delete-stats span { font-size:12px; overflow-wrap:anywhere; }
+.shared-folder-impact-vocabulary { background:var(--palette-vocabulary-header); color:var(--palette-vocabulary-accent); }
+.shared-folder-impact-grammar { background:var(--palette-grammar-header); color:var(--palette-grammar-accent); }
+.shared-folder-impact-kanji { background:var(--palette-kanji-header); color:var(--palette-kanji-accent); }
+.shared-folder-delete-preserved { border:1px solid var(--color-border); background:var(--color-background); padding:12px; border-radius:8px; font-size:13px; }
+.shared-folder-delete-preserved strong { color:var(--color-primary); }
+.shared-folder-delete-preserved p { margin:4px 0 0; color:var(--color-text-secondary); }
+.shared-folder-delete-hint { color:var(--color-text-secondary); font-size:13px; margin:0; }
+.shared-folder-delete-dialog .study-dialog-footer { flex-shrink:0; margin:0; padding:14px 24px; }
+@media (max-width:480px) {
+  .shared-folder-delete-dialog .study-dialog-header,.shared-folder-delete-dialog .app-modal-body,.shared-folder-delete-dialog .study-dialog-footer { padding:14px; }
+  .shared-folder-delete-stats > div { padding:8px; }
+  .shared-folder-delete-dialog .study-dialog-actions { flex-wrap:wrap; }
+}

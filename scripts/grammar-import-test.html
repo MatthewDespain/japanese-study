@@ -3,12 +3,18 @@
 <script type="module">
 import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
 import {runGrammarImportTests} from '/src/features/grammar/import/tests/grammarImportTests.ts'
+import {waitForGrammarReviewTestDeletion} from '/src/features/grammar/study/tests/grammarReviewTestCleanup.ts'
 const name='japanese-study-grammar-import-test-'+crypto.randomUUID()
-let repo
+let repo, result, error, cleanup='deleted'
 try {
-  const result=await runGrammarImportTests(async()=>{repo=await openIndexedDbRepository({name});return repo})
-  document.querySelector('#status').textContent=result.passed===44&&result.failed===0?'ALL GRAMMAR IMPORT CHECKS PASSED':'GRAMMAR IMPORT CHECK FAILED'
-  document.querySelector('#results').textContent=JSON.stringify(result,null,2)
-} catch(error){document.querySelector('#status').textContent='GRAMMAR IMPORT CHECK FAILED';document.querySelector('#results').textContent=String(error)}
-finally{repo?.close();indexedDB.deleteDatabase(name)}
+  result=await runGrammarImportTests(async()=>{repo=await openIndexedDbRepository({name});return repo})
+} catch(e){error=String(e?.stack??e)}
+finally{
+  repo?.close()
+  try{await waitForGrammarReviewTestDeletion(indexedDB.deleteDatabase(name),name)}
+  catch(e){cleanup='failed';error=error??String(e)}
+}
+const ok=result?.passed===46&&result.failed===0&&!error&&cleanup==='deleted'
+document.querySelector('#status').textContent=ok?'ALL GRAMMAR IMPORT CHECKS PASSED':'GRAMMAR IMPORT CHECK FAILED'
+document.querySelector('#results').textContent=JSON.stringify({...result,error,cleanup},null,2)
 </script></body></html>

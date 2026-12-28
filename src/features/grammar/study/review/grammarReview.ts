@@ -5,6 +5,7 @@ import { canUseDailyLimit, dailyBucket, localReviewDay, validateDailyLimits } fr
 import type { DailyUsage } from '../../../../shared/study/scheduling/eligibility/dailyLimits'
 import type { DailyUsageRecord, ReviewHistoryRecord } from '../../../../shared/storage/repository/contracts'
 import { canonicalJson } from '../../../../shared/storage/repository/indexeddb/requestDigest'
+import { grammarHistoryCount } from '../../storage/grammarRecords'
 import type { GrammarCardRecord, GrammarSettingsRecord } from '../../storage/grammarRecords'
 
 const scheduler = getScheduler('sm2')
@@ -91,11 +92,11 @@ export function applyGrammarReview(card: GrammarCardRecord, context: GrammarRevi
   const before = structuredClone(card)
   const state = grammarSchedulingState(before)
   const next = scheduler.rate(state, rating, { now, seed: before.id }, config).state
-  if (!validInteger(next.reviewCount)) throw new Error('Invalid review sequence.')
+  if (!validInteger(next.reviewCount)||!validInteger(grammarHistoryCount(before)+1)) throw new Error('Invalid review sequence.')
   const { dueAt, ...scheduling } = next
   const after = { ...before, dueAt, scheduling }
   const event: ReviewHistoryRecord = {
-    id: eventId, cardId: before.id, sequence: state.reviewCount, timestamp: now,
+    id: eventId, cardId: before.id, sequence: grammarHistoryCount(before), timestamp: now,
     rating, mode: 'scheduled', intervalBefore: state.intervalMinutes, intervalAfter: next.intervalMinutes,
     stageBefore: state.stage, stageAfter: next.stage, schedulerId: scheduler.id, schedulerVersion: scheduler.version,
   }
@@ -113,7 +114,7 @@ export function applyGrammarReview(card: GrammarCardRecord, context: GrammarRevi
  * independent of the current time zone: undo restores the recorded day key. */
 export function validateGrammarReviewChange(change: GrammarReviewChange): void {
   const {before,after,event,day,usageBefore,usageAfter}=change
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||event.cardId!==before.id||event.sequence!==before.scheduling.reviewCount||
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||event.cardId!==before.id||event.sequence!==grammarHistoryCount(before)||
       event.mode!=='scheduled'||event.schedulerId!==scheduler.id||event.schedulerVersion!==scheduler.version||
       event.stageBefore!==before.scheduling.stage||event.intervalBefore!==before.scheduling.intervalMinutes||
       !REVIEW_RATINGS.includes(event.rating)||isCardSuspended(before))throw new Error('Invalid Grammar review transition.')

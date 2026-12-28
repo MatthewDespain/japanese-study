@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 
 interface Props {
   title: string
+  className?: string
   children: ReactNode
   onClose: () => void
   actions: ReactNode
@@ -13,7 +14,7 @@ interface Props {
 }
 
 /** Shared app-styled modal. The browser handles focus trapping and restoration. */
-export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true, entryForm }: Props) {
+export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true, entryForm, className }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const bodyId = useId()
@@ -27,7 +28,7 @@ export default function ModalDialog({ title, children, onClose, actions, role = 
     }
   }, [])
 
-  return <dialog ref={ref} className="study-dialog" role={role} aria-labelledby={titleId} aria-describedby={bodyId}
+  return <dialog ref={ref} className={className ? "study-dialog "+className : "study-dialog"} role={role} aria-labelledby={titleId} aria-describedby={bodyId}
     onKeyDownCapture={event => {
       if (event.key !== 'Escape') return
       event.preventDefault()

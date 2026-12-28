@@ -6,7 +6,6 @@
 @import "../shared/folders/styles/folderDialogs.css";
 @import "../features/vocabulary/folders/styles/vocabularyFolderAssignment.css";
 @import "../shared/styles/bulkDeleteDialog.css";
-@import "../features/vocabulary/library/styles/vocabBulkDelete.css";
 @import "../shared/folders/styles/folderDrag.css";
 @import "../shared/styles/contextMenu.css";
 @import "../shared/folders/styles/folderManagementDialog.css";

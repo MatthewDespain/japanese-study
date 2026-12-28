@@ -1,6 +1,6 @@
 .grammar-rule-heading { display:flex; justify-content:space-between; align-items:center; gap:var(--grammar-editor-gap, 10px); flex-wrap:wrap }
 .grammar-name-cell { display:flex; align-items:center; gap:7px; min-width:145px }
-.grammar-library .grammar-expand { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; padding:0; flex-shrink:0; border:0; border-radius:6px; background:transparent; color:var(--color-text-secondary); cursor:pointer }
+.grammar-library .grammar-expand { display:inline-flex; align-items:center; justify-content:center; width:32px; max-width:100%; height:32px; padding:0; flex-shrink:0; border:0; border-radius:6px; background:transparent; color:var(--color-text-secondary); cursor:pointer }
 .grammar-library .grammar-expand:hover { background:transparent; color:var(--color-primary) }
 .grammar-library .grammar-expand:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px }
 .grammar-library .library-table td { white-space:normal; overflow-wrap:anywhere; vertical-align:middle }
@@ -17,7 +17,7 @@
 .grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { background:#faf7f2; padding:20px; cursor:default }
 .grammar-form-section { display:grid; gap:var(--grammar-section-gap, 10px); border-top:var(--grammar-section-divider, none); padding-top:var(--grammar-divider-padding, 0px) }
 .grammar-rule-editor { display:grid; gap:var(--grammar-editor-gap, 10px); padding:var(--grammar-editor-padding, 12px); background:var(--color-background); border:1px solid var(--color-border); border-radius:7px }
-.grammar-rule-heading .form-field { flex:1 }
+
 .grammar-form-section > .secondary-button { justify-self:start }
 .grammar-format-toolbar { display:flex; gap:6px }
 .grammar-form-error { white-space:pre-line }
@@ -26,17 +26,28 @@
 .grammar-import-multiline { white-space:pre-wrap; }
 
 /* Compact summary rows; keep the expansion control at the far right. */
-.grammar-library .library-table td:nth-child(2) { min-width:145px }
-.grammar-library .library-table td:nth-child(3) { min-width:0; width:70px }
-.grammar-library .library-table .grammar-expand-cell { width:48px; min-width:48px; padding-inline:5px; text-align:center }
-.grammar-name-cell { min-width:135px }
+/* Fixed column proportions, independent of the density slider. */
+.grammar-library .library-table { table-layout: fixed; }
+.grammar-library .library-table thead th:nth-child(1) { width: 25%; }
+.grammar-library .library-table thead th:nth-child(2) { width: 31%; }
+.grammar-library .library-table thead th:nth-child(3) { width: 11%; padding-inline: 10px; }
+.grammar-library .library-table thead th:nth-child(4) { width: 28%; padding-inline: 12px; }
+.grammar-library .library-table thead th:nth-child(5) { width: 5%; padding-inline: 5px; }
+/* Align the filter action with Vocabulary’s right table inset. It may
+   extend left into the otherwise unused end of the Folders header. */
+.grammar-library .library-column-action-only { margin-inline-end: 11px; }
+.grammar-library .library-table .grammar-expand-cell { min-width:0; padding-inline:5px; text-align:center }
+.grammar-library .library-table .grammar-folders-cell { min-width:0; max-width:none; }
+.grammar-library .library-table .library-folder-tags { flex-wrap:wrap; min-width:0; }
+.grammar-library .library-table .library-folder-tag { max-width:100%; flex-shrink:1; }
+.grammar-name-cell { min-width:0 }
 .grammar-name-cell .furigana-text { white-space:normal; overflow-wrap:anywhere }
 /* Related row/detail pair, without an enclosing outline. */
-.grammar-library .library-table tbody tr[data-expanded] > td { background:#eaf0eb; border-bottom:0 }
+.grammar-library .library-table tbody tr[data-expanded] > td { background:var(--color-primary-soft); border-bottom:0 }
 .grammar-library .library-table tbody tr[data-expanded] > td:first-child,
 .grammar-library .library-table tbody tr.library-expanded-row > td { box-shadow:inset 3px 0 0 var(--color-folder-muted-green, var(--color-primary)) }
 .grammar-library .library-table tbody tr[data-expanded].library-row-selected > td { background:var(--color-primary-light) }
-.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { padding:calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(16px * var(--library-detail-density, 1)); background:#eaf0eb }
+.grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { padding:calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(12px * var(--library-detail-density, 1)) calc(16px * var(--library-detail-density, 1)); background:var(--color-primary-soft) }
 
 
 /* Grammar uses the Vocabulary entry form's geometry and typography. */
@@ -57,8 +68,10 @@
 .grammar-description-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--color-text-secondary) }
 .grammar-description-heading .grammar-format-toolbar { justify-content:flex-end; gap:4px; flex-shrink:0 }
 .grammar-description-heading .grammar-format-toolbar button { min-height:26px; width:28px; padding:3px; justify-content:center }
-.grammar-example-number { font-size:12px; font-weight:500 }
-.study-dialog .grammar-form .form-field .grammar-auto-example { box-sizing:border-box; min-height:36px; line-height:20px; padding:7px 9px; resize:none; overflow:hidden; font-size:14px }
+.grammar-editor-title { font-size:12px; font-weight:500 }
+.study-dialog .grammar-form .form-field .grammar-detail-input { box-sizing:border-box; min-height:36px; line-height:20px; padding:7px 9px; font-size:14px; font-family:inherit; }
+.study-dialog .grammar-form .form-field textarea.grammar-detail-input { resize:none; overflow:hidden; }
+.study-dialog .grammar-form .form-field :is(input,select).grammar-detail-input { height:36px; }
 
 /* Grammar-only spacing and separators. These variables do not resize controls.
    Edit the values below to adjust the left column without affecting Vocabulary. */

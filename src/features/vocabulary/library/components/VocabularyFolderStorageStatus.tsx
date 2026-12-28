@@ -41,7 +41,7 @@ export default function VocabularyFolderStorageStatus({ words, getCurrentWords, 
   return (
     <>
       {folders.error && <div className="error-notice" role="alert">{folders.error}</div>}
-      {canRepairMemberships && orphanedCount > 0 && (
+      {orphanedCount > 0 && (
         <div className="vocab-storage-warning">
           <AlertTriangle size={20} aria-hidden="true" />
           <div className="vocab-storage-warning-text" role="status">

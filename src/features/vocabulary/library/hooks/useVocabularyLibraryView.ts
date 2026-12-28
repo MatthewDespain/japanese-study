@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { useLibraryPreferences } from '../../../../shared/library/useLibraryPreferences'
+import { PARTS_OF_SPEECH } from '../../data/partsOfSpeech'
 import type { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import { useLibraryPagination } from '../../../../shared/library/useLibraryPagination'
 import { useRowSelection } from '../../../../shared/library/useRowSelection'
 import { nextLibrarySort, sortLibraryEntries } from '../../../../shared/library/view'
-import type { LibrarySort } from '../../../../shared/library/view'
 import type { PartOfSpeech } from '../../data/partsOfSpeech'
 import type { useFolders } from '../../folders/hooks/useFolders'
 import { getSelectedFolderWords } from '../../folders/utils/vocabularyFolderMembership'
@@ -17,10 +18,11 @@ import { filterVocabularyWords } from '../utils/filterVocabularyWords'
 type ViewFolders = Pick<ReturnType<typeof useFolders>, 'nodes' | 'memberships'>
 
 export function useVocabularyLibraryView(words: VocabularyWord[], cards: VocabularyCard[], folders: ViewFolders, folderSelection: ReturnType<typeof useFolderSelection>) {
-  const [flaggedOnly, setFlaggedOnly] = useState(false)
-  const [search, setSearch] = useState('')
-  const [partFilter, setPartFilter] = useState<PartOfSpeech[]>([])
-  const [sort, setSort] = useState<LibrarySort<VocabularySortField>>({ field: 'createdAt', direction: 'desc' })
+  const {preferences,update} = useLibraryPreferences<VocabularySortField,PartOfSpeech>(
+    'japanese-study-vocabulary-library-preferences-v1',
+    ['japanese','meaning','partOfSpeech','folders','createdAt','nextReview','interval','flagged'],
+    PARTS_OF_SPEECH,{field:'createdAt',direction:'desc'})
+  const {query:search,categories:partFilter,sort,flaggedOnly} = preferences
   const { nodes, memberships } = folders
   const { selectedIds } = folderSelection
   const selectedWordIds = useMemo(() => new Set(getSelectedFolderWords(selectedIds, nodes, words, memberships).map(word => word.id)), [selectedIds, nodes, words, memberships])
@@ -57,35 +59,33 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     hasFilters: Boolean(flaggedOnly || search || partFilter.length || !folderSelection.isAllSelected),
     resetPage,
     changeSearch(value: string) {
-      setSearch(value)
+      update({query:value})
       resetPage()
     },
     changePartFilter(parts: PartOfSpeech[]) {
-      setPartFilter(parts)
+      update({categories:parts})
       resetPage()
     },
     clearFilters() {
       resetPage()
-      setFlaggedOnly(false)
-      setSearch('')
-      setPartFilter([])
+      update({flaggedOnly:false,query:'',categories:[]})
       folderSelection.selectAll()
     },
     changeSort(field: VocabularySortField) {
       resetPage()
-      setSort({ field, direction: field === 'createdAt' ? 'desc' : 'asc' })
+      update({sort:{ field, direction: field === 'createdAt' ? 'desc' : 'asc' }})
     },
     toggleColumnSort(field: VocabularySortField) {
       resetPage()
-      setSort(previous => nextLibrarySort(previous, field))
+      update({sort:nextLibrarySort(sort,field)})
     },
     reverseSort() {
       resetPage()
-      setSort(previous => ({ ...previous, direction: previous.direction === 'asc' ? 'desc' : 'asc' }))
+      update({sort:{...sort,direction:sort.direction === 'asc' ? 'desc' : 'asc'}})
     },
     changeFlaggedOnly(value: boolean) {
       resetPage()
-      setFlaggedOnly(value)
+      update({flaggedOnly:value})
     }
   }
 }

@@ -1,4 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import BulkDeleteDialog from '../components/BulkDeleteDialog'
+import StudyPageHeader from '../../navigation/StudyPageHeader'
+import StudyPageTabs from '../../navigation/StudyPageTabs'
 import LibraryLayout from '../components/LibraryLayout'
 import LibraryRowHeight from '../components/LibraryRowHeight'
 import { DEFAULT_LIBRARY_ROW_HEIGHT, libraryRowMetrics } from '../rowDensity'
@@ -85,11 +88,14 @@ export function runLibraryFoundationTests() {
   const heightControl = renderToStaticMarkup(<LibraryRowHeight value={DEFAULT_LIBRARY_ROW_HEIGHT} onChange={noop}/>)
   check('Shared slider spans 20–100px with 70px default', ['min="20"','max="100"','step="2"','value="70"'].every(v=>heightControl.includes(v)))
   check('Normal density preserves fonts and previous padding calculation', [40,70,100].every(h=>libraryRowMetrics(h).fontScale===1 && libraryRowMetrics(h).padding===Math.round(4+(h-40)/3)))
-  check('Compact rows reduce fonts smoothly and use nonnegative padding', libraryRowMetrics(20).padding===0 && libraryRowMetrics(20).fontScale<libraryRowMetrics(30).fontScale && libraryRowMetrics(30).fontScale<1)
-  check('Detail density tracks the entire slider range', libraryRowMetrics(20).detailScale<libraryRowMetrics(40).detailScale && libraryRowMetrics(40).detailScale<libraryRowMetrics(70).detailScale && libraryRowMetrics(70).detailScale===1 && libraryRowMetrics(100).detailScale>1)
+  check('Compact rows reduce fonts smoothly and use nonnegative padding', libraryRowMetrics(20).padding===3 && libraryRowMetrics(20).fontScale<libraryRowMetrics(30).fontScale && libraryRowMetrics(30).fontScale<1)
+  check('Detail spacing only changes between 40 and 100', libraryRowMetrics(20).detailScale===libraryRowMetrics(40).detailScale && libraryRowMetrics(40).detailScale<libraryRowMetrics(70).detailScale && libraryRowMetrics(70).detailScale===1 && libraryRowMetrics(100).detailScale>1)
+  check('Detail font size only changes between 20 and 40', libraryRowMetrics(20).detailFontScale===0.8 && libraryRowMetrics(20).detailFontScale<libraryRowMetrics(30).detailFontScale && [40,70,100].every(h=>libraryRowMetrics(h).detailFontScale===1))
+  check('Summary font scale reaches 1 continuously at 40', Array.from({length:10},(_,i)=>20+2*i).every(h=>Math.abs(libraryRowMetrics(h+2).fontScale-libraryRowMetrics(h).fontScale-0.04)<1e-9))
+  check('Detail spacing and font size are clamped to slider bounds', libraryRowMetrics(-1).detailScale===libraryRowMetrics(20).detailScale && libraryRowMetrics(200).detailFontScale===1)
   check('Row target clamps or defaults invalid inputs', libraryRowMetrics(-1).target===20 && libraryRowMetrics(200).target===100 && libraryRowMetrics(NaN).target===70)
   const compact = renderToStaticMarkup(<LibraryLayout rowHeight={20} folderPane={null}><div>Rows</div></LibraryLayout>)
-  check('Compact layout passes all derived values to CSS', ['data-compact-rows=""','--library-row-height:20px','--library-row-padding:0px','--library-row-font-scale:0.7','--library-detail-density:0.75'].every(v=>compact.includes(v)))
+  check('Compact layout passes all derived values to CSS', ['data-compact-rows=""','--library-row-height:30px','--library-row-padding:3px','--library-row-font-scale:0.6','--library-detail-density:0.85'].every(v=>compact.includes(v)))
   const normal = renderToStaticMarkup(<LibraryLayout rowHeight={70} folderPane={null}><div>Rows</div></LibraryLayout>)
   check('Default layout has no compact styling', !normal.includes('data-compact-rows')&&normal.includes('--library-row-font-scale:1'))
   const markup = renderToStaticMarkup(
@@ -121,5 +127,35 @@ export function runLibraryFoundationTests() {
     markup.includes('aria-label="Search grammar"') && markup.includes('aria-label="Grammar points per page"'))
   check('The toolbar shows selection-dependent actions when entries are selected',
     markup.includes('3 selected') && markup.includes('Practice selected'))
+  const filteredTable=(active:boolean)=>renderToStaticMarkup(<LibraryTable entries={ascending} columns={columns}
+    sort={sort} onSort={noop} label="Grammar entries" selection={selection} getEntryId={e=>e.key}
+    getRowLabel={e=>e.expression} clearFilters={{column:'level',active,onClear:noop}}/>)
+  const filtered=filteredTable(true),unfiltered=filteredTable(false)
+  check('Clear Filters is in the column header beside the sortable label', /<th[^>]*aria-sort="ascending"[^>]*>.*?library-column-heading-with-action.*?JLPT level.*?Clear Filters<\/button><\/div><\/th>/.test(filtered))
+  check('Inactive header retains its layout wrapper without the clear control',unfiltered.includes('library-column-heading-with-action')&&!unfiltered.includes('Clear Filters'))
+  const trailing=renderToStaticMarkup(<LibraryTable entries={ascending} columns={[...columns,{id:'expand',label:'',render:()=>null}]}
+    sort={sort} onSort={noop} label="Grammar entries" selection={selection} getEntryId={e=>e.key}
+    getRowLabel={e=>e.expression} clearFilters={{column:'expand',active:true,onClear:noop}}/>)
+  check('A trailing empty heading can host the right-aligned control without altering other columns', /<th scope="col"><div class="library-column-heading-with-action library-column-action-only"><button[^>]*>Clear Filters<\/button><\/div><\/th>/.test(trailing))
+  const deletion=(busy:boolean,canDelete:boolean)=>renderToStaticMarkup(<BulkDeleteDialog contentName="grammar" countLabel="Grammar entries" singular="entry" plural="entries"
+    summary={{entries:21,flashcards:42,memberships:22,reviewRecords:5}} items={Array.from({length:21},(_,i)=>({id:String(i),primary:'Point '+i,secondary:'Meaning '+i}))}
+    hidden={1} busy={busy} canDelete={canDelete} onConfirm={noop} onClose={noop}/>)
+  const preview=deletion(false,true)
+  check('Shared delete dialog provides all four actual summary labels', ['Grammar entries','Flashcards','Folder memberships','Review records'].every(label=>preview.includes(label)))
+  check('Shared deletion preview paginates and discloses hidden selections',preview.includes('outside the current view')&&preview.includes('Point 19')&&!preview.includes('Point 20')&&preview.includes('bulk-delete-pagination'))
+  check('Shared deletion confirmation is locked during a commit or invalid preview', [deletion(true,true),deletion(false,false)].every(value=>value.includes('class="bulk-delete-confirm" disabled=""')))
+  const studyHeader=renderToStaticMarkup(<StudyPageHeader title="Vocabulary" japanese="単語"
+    statistics={<div className="compact-stats-grid">Statistics fixture</div>}
+    tabs={<StudyPageTabs activeTab="review" onChange={noop} label="Vocabulary sections" disabled/>}/>)
+  check('Study header contains title, statistics and tabs in their original order',studyHeader.includes('class="study-page-header"')&&studyHeader.indexOf('>Vocabulary</h1>')<studyHeader.indexOf('Statistics fixture')&&studyHeader.indexOf('Statistics fixture')<studyHeader.indexOf('class="study-page-tabs"'))
+  check('Header preserves active selection, pending lock and accessible navigation',studyHeader.includes('aria-keyshortcuts="Control+ArrowLeft Control+ArrowRight"')&&studyHeader.includes('class="study-page-tab active" aria-pressed="true" disabled=""')&&studyHeader.includes('aria-label="Vocabulary sections"'))
+  const kanjiHeader=renderToStaticMarkup(<StudyPageHeader title="Kanji" japanese="漢字"/>)
+  check('Header supports unimplemented study modules without fake tabs or stats',kanjiHeader.includes('>Kanji</h1>')&&kanjiHeader.includes('漢字')&&!kanjiHeader.includes('study-page-tabs')&&!kanjiHeader.includes('compact-stats-grid'))
+  const grammarHeader=renderToStaticMarkup(<StudyPageHeader title="Grammar" japanese="文法"/>)
+  check('All module titles are icon-free', [studyHeader,grammarHeader,kanjiHeader].every(markup=>!markup.includes('study-page-module-icon')&&!markup.split('</header>')[0].includes('<svg')))
+  check('The same tab navigation has exactly one selected contour target in every format',(['library','practice','review'] as const).every(activeTab=>{
+    const rendered=renderToStaticMarkup(<StudyPageTabs activeTab={activeTab} onChange={noop} label="Study sections"/>)
+    return (rendered.match(/study-page-tab active/g)||[]).length===1&&(rendered.match(/aria-pressed="true"/g)||[]).length===1
+  }))
   return { passed, failed }
 }

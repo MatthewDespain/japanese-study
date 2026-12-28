@@ -35,6 +35,7 @@ export default function VocabularyLibraryResults({
           sort={sort}
           onSort={toggleColumnSort}
           minWidth={800}
+          clearFilters={{column:'folders',active:view.hasFilters,onClear:clearFilters}}
           label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range; Shift F10 for actions; Delete to review deletion."
           selection={selection}
           getEntryId={word => word.id}
@@ -67,7 +68,7 @@ export default function VocabularyLibraryResults({
             <>
               <h3>No matching vocabulary</h3>
               <p>Try adjusting your search or filters.</p>
-              <button type="button" className="secondary-button" onClick={clearFilters}>Clear filters</button>
+              <button type="button" className="secondary-button" onClick={clearFilters}>Clear Filters</button>
             </>
           )}
         </>
