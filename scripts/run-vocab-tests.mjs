@@ -2,6 +2,9 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Kanji record models and history integrity', '/src/features/kanji/storage/tests/kanjiRecordTests.ts', 'runKanjiRecordTests', 34],
+  ['Kanji repository and transactions', '/src/features/kanji/storage/tests/kanjiRepositoryTests.ts', 'runKanjiRepositoryTests', 62],
+  ['Kanji domain types and validation', '/src/features/kanji/tests/kanjiDomainTests.ts', 'runKanjiDomainTests', 114],
   ['Vocabulary shared folder deletion', '/src/app/collection/vocabularySharedFolderDeletionTests.ts', 'runVocabularySharedFolderDeletionTests', 7],
   ['Library preferences persistence', '/src/shared/library/tests/libraryPreferencesTests.ts', 'runLibraryPreferencesTests', 8],
   ['Shared folder delete presentation', '/src/features/grammar/library/tests/sharedFolderDeletePresentationTests.tsx', 'runSharedFolderDeletePresentationTests', 4],

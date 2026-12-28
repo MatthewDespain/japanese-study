@@ -22,6 +22,7 @@
     "storage:grammar-management:test": "vite --host 127.0.0.1 --port 5184 --strictPort --open /scripts/grammar-management-test.html",
     "storage:grammar-review-ui:test": "vite --host 127.0.0.1 --port 5188 --strictPort --open /scripts/grammar-review-ui-test.html",
     "storage:grammar-review:test": "vite --host 127.0.0.1 --port 5187 --strictPort --open /scripts/grammar-review-test.html",
+    "storage:kanji:test": "vite --host 127.0.0.1 --port 5190 --strictPort --open /scripts/kanji-repository-test.html",
     "storage:grammar:test": "vite --host 127.0.0.1 --port 5183 --strictPort --open /scripts/grammar-repository-test.html",
     "storage:migration:test": "vite --host 127.0.0.1 --port 5175 --strictPort --open /scripts/migration-test.html",
     "storage:library:test": "vite --host 127.0.0.1 --port 5176 --strictPort --open /scripts/library-repository-test.html",
