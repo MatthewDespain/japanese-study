@@ -16,12 +16,18 @@ import { GRAMMAR_SETTINGS, validateStoredGrammarCards, validateStoredGrammarEntr
 import type { GrammarRepositoryRecords } from '../../features/grammar/storage/grammarRecords'
 import { validateGrammarReviewHistory } from '../../features/grammar/storage/grammarReviewHistory'
 import { normalizeGrammarName } from '../../features/grammar/domain/grammarIdentity'
+import { KANJI_SETTINGS, validateStoredKanjiCards, validateStoredKanjiEntry, validateStoredKanjiSettings, validateKanjiAcademicMemberships } from '../../features/kanji/storage/kanjiRecords'
+import type { KanjiRepositoryRecords } from '../../features/kanji/storage/kanjiRecords'
+import { validateKanjiReviewHistory } from '../../features/kanji/storage/kanjiReviewHistory'
+import { DEFAULT_SM2_CONFIG, DAY_MINUTES } from '../../shared/study/scheduling'
 
 export const COLLECTION_FEATURES = ['folders','vocabulary','grammar','kanji'] as const
 type Feature = typeof COLLECTION_FEATURES[number]
 type Tables = { [K in RepositoryStore]: RepositoryRecords[K][] }
 type Collection = Record<Feature,Tables>
 type Revisions = Record<Feature,RepositoryRevision>
+export const COLLECTION_BACKUP_VERSION = 2 as const
+export type CollectionBackupVersion = 1 | typeof COLLECTION_BACKUP_VERSION
 type Repo = MultiScopeStudyRepository<RepositoryRecords>
 export const COLLECTION_RESTORE_CONFIRMATION = 'RESTORE COLLECTION'
 const collectionId = 'local-user'
@@ -29,19 +35,19 @@ const scope = (feature:Feature)=>({collectionId,feature})
 const eq = (a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 const empty = ():Tables=>({entries:[],cards:[],reviewHistory:[],folders:[],folderMemberships:[],dailyUsage:[],settings:[]})
 const rowCount = (t:Tables)=>REPOSITORY_STORES.reduce((n,s)=>n+t[s].length,0)
-const keys = (v:unknown,expected:readonly string[])=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===[...expected].sort().join('|')
+const keys = (v:unknown,expected:readonly string[])=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===expected.length&&expected.every(key=>Object.hasOwn(v,key))
 const assert = (test:unknown,message:string)=>{if(!test)throw new Error(message)}
 const diff = diffRepositoryRecords<RepositoryRecords>
 
 /** Full logical records, not IndexedDB implementation bytes or a UI projection. */
 export interface CollectionBackup {
   format:'japanese-study-collection'
-  version:1
+  version:CollectionBackupVersion
   createdAt:number
   scopes:Collection
   sha256:string
 }
-async function validateCollection(scopes:Collection) {
+async function validateCollection(scopes:Collection,version:CollectionBackupVersion) {
   assert(keys(scopes,COLLECTION_FEATURES),'Invalid collection scopes.')
   for(const feature of COLLECTION_FEATURES){
     const t=scopes[feature]
@@ -64,12 +70,12 @@ async function validateCollection(scopes:Collection) {
     for(const usage of t.dailyUsage)assert(keys(usage,['id','newCards','reviewCards'])&&/^\d{4}-\d{2}-\d{2}$/.test(usage.id)&&[usage.newCards,usage.reviewCards].every(n=>Number.isSafeInteger(n)&&n>=0),'Invalid daily usage.')
   }
   const {folders,vocabulary,grammar,kanji}=scopes
-  assert(rowCount(kanji)===0,'Kanji storage is not supported in collection format v1.')
+  if(version===1)assert(rowCount(kanji)===0,'Kanji storage is not supported in collection format v1.')
   assert(REPOSITORY_STORES.filter(s=>s!=='folders'&&s!=='settings').every(s=>!folders[s].length),'Unexpected study records in shared folder scope.')
   const marker=folders.settings[0] as RepositoryRecords['settings'] & {sharedFolderVersion?:number;reviewDaysPresent?:boolean;sourceDigest?:string}
   assert(folders.settings.length===1&&keys(marker,['id','sharedFolderVersion','reviewDaysPresent','sourceDigest'])&&marker.id==='study'&&marker.sharedFolderVersion===1&&marker.reviewDaysPresent===false&&/^[a-f0-9]{64}$/.test(marker.sourceDigest??''),'Invalid shared folder marker.')
   const nodes=validateSharedFolderTree(folders.folders)
-  assert(!vocabulary.folders.length&&!grammar.folders.length,'Private folders are not supported after shared activation.')
+  assert(!vocabulary.folders.length&&!grammar.folders.length&&!kanji.folders.length,'Private folders are not supported after shared activation.')
   const records={...vocabulary,folders:folders.folders} as VocabularyMigrationRecords
   const snapshot=verifyVocabularyProjection(records)
   // Reuse the stricter portable migration validator too, checking losslessness
@@ -90,17 +96,41 @@ async function validateCollection(scopes:Collection) {
     validateGrammarReviewHistory(g.cards,g.reviewHistory)
     projectModuleFolders('grammar',nodes,g.entries,g.folderMemberships,()=>[])
   }
+  // Kanji is new in v2. No reinterpretation of v1 or existing module records.
+  const k=kanji as unknown as {[K in RepositoryStore]:KanjiRepositoryRecords[K][]}
+  if(rowCount(kanji)){
+    assert(k.settings.length===1,'Invalid Kanji settings.')
+    validateStoredKanjiSettings(k.settings[0])
+    k.entries.forEach(validateStoredKanjiEntry)
+    assert(new Set(k.entries.map(e=>e.character)).size===k.entries.length,'Duplicate Kanji character.')
+    validateStoredKanjiCards(k.entries,k.cards)
+    validateKanjiReviewHistory(k.cards,k.reviewHistory)
+    projectModuleFolders('kanji',nodes,k.entries,k.folderMemberships,()=>[])
+    validateKanjiAcademicMemberships(nodes,k.folderMemberships)
+    for(const membership of k.folderMemberships)
+      assert(keys(membership,['id','entryId','folderId','position']),'Invalid Kanji membership fields.')
+    for(const usage of k.dailyUsage){
+      const date=new Date(usage.id+'T00:00:00Z')
+      assert(Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===usage.id,'Invalid Kanji daily usage date.')
+    }
+    for(const card of k.cards)if(card.lastResetAt!==undefined)
+      assert(Number.isFinite(new Date(card.lastResetAt).getTime()),'Invalid Kanji reset timestamp.')
+    const maxMinutes=DEFAULT_SM2_CONFIG.maximumDays*DAY_MINUTES
+    for(const event of k.reviewHistory)
+      assert(Number.isFinite(new Date(event.timestamp).getTime())&&event.intervalBefore<=maxMinutes&&event.intervalAfter<=maxMinutes,'Invalid Kanji review event time or interval.')
+  }
 }
-async function seal(scopes:Collection,createdAt:number):Promise<CollectionBackup>{
-  const payload={format:'japanese-study-collection' as const,version:1 as const,createdAt,scopes}
+async function seal(scopes:Collection,createdAt:number,version:CollectionBackupVersion=COLLECTION_BACKUP_VERSION):Promise<CollectionBackup>{
+  const payload={format:'japanese-study-collection' as const,version,createdAt,scopes}
   return {...payload,sha256:await requestDigest(canonicalJson(payload))}
 }
 export async function verifyCollectionBackup(input:unknown):Promise<CollectionBackup>{
   assert(keys(input,['format','version','createdAt','scopes','sha256']),'Invalid backup format.')
   const b=structuredClone(input) as CollectionBackup
-  assert(b.format==='japanese-study-collection'&&b.version===1&&Number.isSafeInteger(b.createdAt)&&b.createdAt>=0,'Unsupported backup version.')
-  assert((await seal(b.scopes,b.createdAt)).sha256===b.sha256,'Backup checksum does not match.')
-  await validateCollection(b.scopes)
+  assert(b.format==='japanese-study-collection'&&(b.version===1||b.version===COLLECTION_BACKUP_VERSION)&&Number.isSafeInteger(b.createdAt)&&b.createdAt>=0,'Unsupported backup version.')
+  if(b.version===COLLECTION_BACKUP_VERSION)assert(Number.isFinite(new Date(b.createdAt).getTime()),'Invalid backup creation timestamp.')
+  assert((await seal(b.scopes,b.createdAt,b.version)).sha256===b.sha256,'Backup checksum does not match.')
+  await validateCollection(b.scopes,b.version)
   for(const f of COLLECTION_FEATURES)for(const store of REPOSITORY_STORES)assert(b.scopes[f][store].every((row,i,rows)=>i===0||rows[i-1].id<row.id),'Backup records must be in ID order.')
   return b
 }
@@ -120,19 +150,19 @@ async function capture(repo:Repo){
       }else for await(const page of readRepositoryPages(repo,scope(feature),store,{kind:'all'},rev)) (t[store] as RepositoryRecords[RepositoryStore][]).push(...page)
     }
     assert(rev!==null||!rowCount(t),'Uninitialized scope contains data.')
-    if(feature==='kanji')assert(rev===null,'Kanji scope initialized; this version cannot safely restore it.')
     if(feature==='folders'||feature==='vocabulary')assert(rev!==null,'Activate Vocabulary and shared folders first.')
-    if(feature==='grammar'&&rev!==null)assert(t.settings.length===1,'Missing Grammar settings.')
+    if((feature==='grammar'||feature==='kanji')&&rev!==null)assert(t.settings.length===1,'Missing '+feature+' settings.')
     scopes[feature]=t
   }
   // All captured partitions must still have their original revisions, including absent Kanji.
   for(const f of COLLECTION_FEATURES)await repo.read(scope(f),'settings',{kind:'keys',ids:[]},revisions[f])
-  await validateCollection(scopes)
+  await validateCollection(scopes,COLLECTION_BACKUP_VERSION)
   // Recheck after asynchronous domain validation.
   for(const f of COLLECTION_FEATURES)await repo.read(scope(f),'settings',{kind:'keys',ids:[]},revisions[f])
   return {scopes,revisions}
 }
 export async function exportCollection(repo:Repo,now=Date.now()){
+  assert(Number.isSafeInteger(now)&&now>=0&&Number.isFinite(new Date(now).getTime()),'Invalid backup creation timestamp.')
   const current=await capture(repo)
   return {backup:await seal(current.scopes,now),revisions:current.revisions}
 }
@@ -145,12 +175,15 @@ export async function prepareCollectionRestore(repo:Repo,input:unknown){
 }
 export type CollectionRestorePreview=Awaited<ReturnType<typeof prepareCollectionRestore>>
 async function restoreTarget(source:CollectionBackup,current:CollectionBackup,revisions:Revisions){
+  // V1 cannot express a Kanji collection. Do not interpret absence as permission to erase it.
+  assert(source.version!==1||revisions.kanji===null,'Version 1 backup cannot replace an initialized Kanji collection. Use a Version 2 backup.')
   const target=structuredClone(source.scopes)
   // Destination authority/provenance is installation-specific, never copied from another origin.
   target.folders.settings=structuredClone(current.scopes.folders.settings)
   // The port cannot uninitialize a scope. Empty initialized Grammar is equivalent to an empty library.
   if(revisions.grammar!==null&&!target.grammar.settings.length)target.grammar.settings=[{...GRAMMAR_SETTINGS}]
-  await validateCollection(target)
+  if(revisions.kanji!==null&&!target.kanji.settings.length)target.kanji.settings=[{...KANJI_SETTINGS}]
+  await validateCollection(target,COLLECTION_BACKUP_VERSION)
   return target
 }
 export async function restoreCollection(repo:Repo,input:unknown,preview:CollectionRestorePreview,savedSafety:unknown,confirmation:string,assertAuthority:()=>Promise<void>=async()=>{}){
@@ -176,4 +209,17 @@ export async function restoreCollection(repo:Repo,input:unknown,preview:Collecti
   assert(eq(verified.scopes,target),'Post-restore verification failed. Inspect current collection; do not blindly retry.')
   await assertAuthority()
   return {mutations:count,counts:collectionCounts(verified.scopes)}
+}
+
+/** Rehearse a verified file on a supplied, wholly uninitialized repository.
+ * Always compare the original backup version and checksum, not a v1 envelope
+ * to the current v2 export format. The caller owns disposable DB cleanup. */
+export async function rehearseCollectionInEmptyRepository(repo:Repo,input:unknown){
+  const backup=await verifyCollectionBackup(input)
+  const participants=COLLECTION_FEATURES.map(feature=>({feature,expectedRevision:null,mutations:diff(empty(),backup.scopes[feature])}))
+  await repo.commitAcrossScopes({collectionId,operationId:'collection-rehearsal:'+crypto.randomUUID(),participants})
+  const verified=await capture(repo)
+  const readback=await seal(verified.scopes,backup.createdAt,backup.version)
+  assert(eq(readback,backup),'Rehearsal did not reproduce the original backup exactly.')
+  return {version:backup.version,sha256:backup.sha256}
 }

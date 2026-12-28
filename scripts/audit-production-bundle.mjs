@@ -11,7 +11,7 @@ const routes = [
   'src/features/dashboard/Dashboard.tsx',
   'src/features/vocabulary/Vocab.tsx',
   'src/features/grammar/Grammar.tsx',
-  'src/features/kanji/Kanji.tsx',
+  'src/app/KanjiRoute.tsx',
   'src/features/statistics/Statistics.tsx',
   'src/features/settings/Settings.tsx',
 ]

@@ -145,6 +145,7 @@ export function createSharedFolderRepository<R extends RepositoryRecords>(
       if (!entries.has(update.entryId) || targets.has(update.entryId)) folderInvalid('Invalid or repeated membership entry.')
       const ids = new Set(update.folderIds)
       if (ids.size!==update.folderIds.length || [...ids].some(id=>!allowsExplicitMembership(module,nodes.get(id)))) folderInvalid('Invalid or repeated folder destination.')
+      if(module==='kanji' && [...ids].filter(id=>nodes.get(id)?.type==='lesson').length>1) folderInvalid('Choose only one academic lesson per Kanji entry.')
       targets.set(update.entryId,ids)
     }
     const existing = new Map(m.memberships.map(r=>[r.id,r]))

@@ -14,11 +14,14 @@
   <p>Refresh to run again.</p>
   <script type="module">
     import { runNativeKanjiRepositoryTests } from '/src/features/kanji/storage/tests/kanjiRepositoryTests.ts'
+    import { runNativeKanjiActivationTests } from '/src/app/collection/kanjiActivationTests.ts'
     const status = document.querySelector('#status')
     const output = document.querySelector('#results')
     try {
-      const result = await runNativeKanjiRepositoryTests()
-      const success = result.passed === 65 && result.failed === 0
+      const repository = await runNativeKanjiRepositoryTests()
+      const activation = await runNativeKanjiActivationTests()
+      const result = {passed:repository.passed+activation.passed,failed:repository.failed+activation.failed,failures:[...repository.failures,...activation.failures],repository,activation}
+      const success = repository.passed === 65 && activation.passed === 22 && result.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL KANJI REPOSITORY CHECKS PASSED' : 'KANJI REPOSITORY CHECK FAILED'
       output.textContent = JSON.stringify(result, null, 2)

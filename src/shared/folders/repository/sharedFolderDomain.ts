@@ -91,6 +91,8 @@ export function projectModuleFolders<E extends EntryRecord>(
     if (!ids || !validFolderId(m.folderId) || !validFolderId(m.entryId) ||
         m.id !== membershipRecordId(m.entryId,m.folderId) ||
         !allowsExplicitMembership(module,byId.get(m.folderId)) || ids.includes(m.folderId)) return corrupt('Invalid folder membership: ' + m.id)
+    if(module==='kanji' && byId.get(m.folderId)?.type==='lesson' && ids.some(id=>byId.get(id)?.type==='lesson'))
+      corrupt('Kanji entry has multiple academic lessons.')
     ids.push(m.folderId)
   }
   for (const ids of effective.values()) if (!ids.length) ids.push(CUSTOM_CONTENT_FOLDER_ID)

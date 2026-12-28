@@ -3,7 +3,7 @@ import type { RepositoryCommit, RepositoryErrorCode, ReviewHistoryRecord } from 
 import { openIndexedDbRepository } from '../indexeddb/indexedDbRepository'
 import type { IndexedDbStudyRepository } from '../indexeddb/indexedDbRepository'
 import { canonicalJson } from '../indexeddb/requestDigest'
-import { RECEIPT_STORE } from '../indexeddb/schema'
+import { DATABASE_VERSION, RECEIPT_STORE, SHARED_FOLDER_DATABASE_VERSION } from '../indexeddb/schema'
 import { idbRequest, transact } from '../indexeddb/transactions'
 import { verifySharedFolderRepository } from '../../../folders/repository/tests/sharedFolderRepositoryTests'
 import { verifyMultiScopeRepositoryContract } from './multiScopeRepositoryTests'
@@ -162,6 +162,22 @@ export async function runIndexedDbBrowserTests() {
     rawConnections.push(malformed)
     malformed.close()
     check('Invalid physical schema rejected on open', await rejects(() => openIndexedDbRepository({ name: names[1] }), 'corrupt'))
+    // Match collection rehearsal's immediate open -> close -> fence -> close
+    // -> delete sequence, without arbitrary sleeps or retries. Repeat on
+    // distinct disposable databases to exercise native connection timing.
+    for (let i = 0; i < 8; i++) {
+      const lifecycleName = name + '-lifecycle-' + i
+      names.push(lifecycleName)
+      const initial = await openIndexedDbRepository<TestRecords>({ name: lifecycleName })
+      const initialVersion = initial.databaseVersion
+      initial.close()
+      const fenced = await openIndexedDbRepository<TestRecords>({ name: lifecycleName, existingOnly: true, fenceSharedFolders: true })
+      const fencedVersion = fenced.databaseVersion
+      fenced.close()
+      await removeTestDatabase(lifecycleName)
+      names.pop()
+      check('Immediate close, fence and delete succeeds: ' + (i + 1), initialVersion === DATABASE_VERSION && fencedVersion === SHARED_FOLDER_DATABASE_VERSION)
+    }
     return { contract, multiScope, sharedFolders, browser: { passed, failed }, failures }
   } finally {
     for (const repo of opened) repo.close()

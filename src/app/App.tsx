@@ -10,7 +10,7 @@ import Sidebar from '../layouts/Sidebar'
 const Dashboard = lazy(() => import('../features/dashboard/Dashboard'))
 const Vocab = lazy(() => import('../features/vocabulary/Vocab'))
 const Grammar = lazy(() => import('../features/grammar/Grammar'))
-const Kanji = lazy(() => import('../features/kanji/Kanji'))
+const Kanji = lazy(() => import('./KanjiRoute'))
 const Statistics = lazy(() => import('../features/statistics/Statistics'))
 const Settings = lazy(() => import('../features/settings/Settings'))
 

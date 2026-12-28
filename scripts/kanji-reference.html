@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji reference preview</title>
+<style>
+  :root{font-family:system-ui,sans-serif;color:#2f2935;background:#fffcfa}
+  body{max-width:780px;margin:2rem auto;padding:0 1rem}
+  h1{font-size:1.65rem} h2{font-size:1.15rem}
+  form,.controls{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+  input,button{font:inherit;border:1px solid #b4a4c6;border-radius:6px;padding:.5rem .8rem;background:white;color:inherit}
+  button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+  #character{width:7rem} #layout{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0}
+  section{border:1px solid #ded6e7;border-radius:10px;padding:1rem;background:#fff}
+  #diagram{display:block;width:100%;max-width:270px;margin:auto;color:#39313e}
+  #diagram path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+  #diagram path.highlight{stroke:#8758a7}
+  dl{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:0}dd{margin:0;color:#624b78;font-weight:600}
+  a{color:#79559e}small{color:#655b70}
+  @media(max-width:580px){#layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>Kanji reference preview</h1>
+<p>Inspect installed reference data without opening or changing your study collection.</p>
+<form id="lookup"><label for="character">Kanji</label><input id="character" value="山" required><button>Look up</button></form>
+<p id="status" role="status">Loading catalog…</p>
+<div id="layout">
+  <section><h2>Reference metadata</h2><dl id="metadata"></dl><p id="metadataMessage"></p>
+    <small>School grade data does not assign a JLPT level.</small>
+  </section>
+  <section><h2>Stroke order</h2>
+    <svg id="diagram" viewBox="0 0 109 109" role="img" aria-label="Stroke order diagram"></svg>
+    <p id="diagramMessage"></p><div class="controls"><button type="button" id="replay" disabled>Replay strokes</button><label><input id="radical" type="checkbox" disabled> Highlight radical</label></div>
+    <p id="components"></p>
+  </section>
+</div>
+<section><h2>Sources</h2>
+  <p id="versions"></p>
+  <p><a href="https://www.edrdg.org/wiki/KANJIDIC_Project.html">KANJIDIC2</a> — James William Breen and EDRDG, <a href="https://www.edrdg.org/edrdg/licence.html">CC BY-SA 4.0</a>.</p>
+  <p><a href="https://kanjivg.tagaini.net/">KanjiVG</a> — Ulrich Apel and contributors, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>.</p>
+  <a href="/kanji-reference/ATTRIBUTION.md">Dataset attribution and adaptation notes</a>
+</section>
+<script type="module">
+import {createLocalKanjiReferenceProvider,lookupKanjiMetadata,lookupKanjiDiagram,kanjiCodepoint} from '/src/features/kanji/reference/kanjiReferenceProvider.ts'
+import {classicalRadicalSymbol,gradeLabel} from '/src/features/kanji/reference/kanjiGradeOrder.ts'
+const get=id=>document.getElementById(id)
+const provider=createLocalKanjiReferenceProvider()
+const svg=get('diagram'),meta=get('metadata'),replay=get('replay'),toggle=get('radical')
+let current=null,serial=0,animations=[]
+function stopAnimations(){for(const animation of animations)animation.cancel();animations=[]}
+function animate(){
+  stopAnimations()
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  const paths=[...svg.querySelectorAll('path')]
+  for(const [index,path] of paths.entries()){
+    path.setAttribute('pathLength','1')
+    animations.push(path.animate([{strokeDasharray:'1 1',strokeDashoffset:'1',opacity:0},{strokeDasharray:'1 1',strokeDashoffset:'1',opacity:1},{strokeDasharray:'1 1',strokeDashoffset:'0',opacity:1}],{duration:400,delay:index*390,fill:'both',easing:'linear'}))
+  }
+}
+function highlight(){
+  const parts=current?.radicals??[]
+  const general=parts.filter(p=>p.classification==='general')
+  const preferred=general.length?general:parts.filter(p=>p.classification==='jis')
+  const selected=preferred.length?preferred:parts.filter(p=>p.classification==='tradit')
+  const indices=new Set(selected.flatMap(p=>p.strokes))
+  for(const [i,path] of [...svg.querySelectorAll('path')].entries())path.classList.toggle('highlight',toggle.checked&&indices.has(i+1))
+}
+function message(result){return result.kind==='missing'?'No reference data for this character.':result.kind==='unavailable'?result.message:''}
+function row(label,value){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;meta.append(dt,dd)}
+async function lookup(){
+  const ticket=++serial,character=get('character').value.trim()
+  stopAnimations();svg.replaceChildren();meta.replaceChildren();current=null;toggle.checked=false;toggle.disabled=true;replay.disabled=true
+  for(const id of ['metadataMessage','diagramMessage','components'])get(id).textContent=''
+  try{kanjiCodepoint(character)}catch(error){get('status').textContent=error.message;return}
+  get('status').textContent='Looking up '+character+'…'
+  const [m,d]=await Promise.all([lookupKanjiMetadata(provider,character),lookupKanjiDiagram(provider,character)])
+  if(ticket!==serial)return
+  if(m.kind==='ready'){
+    const data=m.value;row('Character',data.character);row('School group',gradeLabel(data));row('Stroke count',data.strokeCount);row('Classical radical',classicalRadicalSymbol(data.radicalNumber)+' (#'+data.radicalNumber+')')
+  }else get('metadataMessage').textContent=message(m)
+  if(d.kind==='ready'){
+    current=d.value
+    svg.setAttribute('viewBox',current.viewBox.join(' '));svg.setAttribute('aria-label','Stroke order for '+character)
+    for(const text of current.paths){const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',text);svg.append(path)}
+    replay.disabled=false;toggle.disabled=!current.radicals.some(p=>['general','jis','tradit'].includes(p.classification))
+    get('components').textContent=current.radicals.map(p=>(p.element??'Unlabelled radical')+' ('+p.classification+': '+p.strokes.join(', ')+')').join(' · ')
+    get('diagramMessage').textContent=current.paths.length+' diagram strokes'+(m.kind==='ready'&&m.value.strokeCount!==current.paths.length?' — differs from the dictionary count.':'')
+    animate()
+  }else get('diagramMessage').textContent=message(d)
+  get('status').textContent=(m.kind==='unavailable'&&d.kind==='unavailable')?'Reference dataset unavailable. Follow the installation instructions.':'Lookup complete.'
+  try{const manifest=await provider.manifest();if(ticket===serial)get('versions').textContent='KANJIDIC2 '+manifest.metadata.version+' · '+manifest.metadata.count+' records; KanjiVG '+manifest.diagrams.version+' · '+manifest.diagrams.count+' diagrams.'}catch{/* Status shown above. */}
+}
+get('lookup').addEventListener('submit',event=>{event.preventDefault();void lookup()})
+replay.addEventListener('click',animate);toggle.addEventListener('change',highlight)
+void lookup()
+</script>
+</body></html>

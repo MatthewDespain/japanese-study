@@ -1,11 +1,37 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Collection backup tests</title></head><body><h1>Collection recovery — native IndexedDB</h1><p>Disposable databases only. No study data is accessed.</p><h2 id="status">Running…</h2><pre id="results"></pre><script type="module">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Collection backup tests</title></head><body><h1>Collection recovery — native IndexedDB</h1><p>Disposable databases only. No study data is accessed. Tests verify Version 1 compatibility, Version 2 recovery, and cleanup.</p><h2 id="status" role="status">Running…</h2><pre id="results"></pre><script type="module">
 import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
 import {runCollectionBackupTests} from '/src/app/collection/collectionBackupTests.ts'
-const databases=[]
+const names=[],connections=[]
+const status=document.querySelector('#status'),output=document.querySelector('#results')
+let result,error,cleanupError,openingStage
 try{
- const result=await runCollectionBackupTests(async()=>{const name='japanese-study-collection-test-'+crypto.randomUUID();const repo=await openIndexedDbRepository({name});databases.push({name,repo});return repo})
- document.querySelector('#status').textContent=result.passed===36&&result.failed===0?'ALL COLLECTION BACKUP CHECKS PASSED':'COLLECTION BACKUP CHECK FAILED'
- document.querySelector('#results').textContent=JSON.stringify(result,null,2)
-}catch(e){document.querySelector('#status').textContent='COLLECTION BACKUP CHECK FAILED';document.querySelector('#results').textContent=String(e)}
-finally{for(const {name,repo} of databases){repo.close();indexedDB.deleteDatabase(name)}}
+ result=await runCollectionBackupTests(async()=>{
+   const name='japanese-study-collection-test-'+crypto.randomUUID()
+   names.push(name)
+   openingStage='Fixture '+names.length+': create database'
+   const initial=await openIndexedDbRepository({name})
+   connections.push(initial)
+   initial.close()
+   openingStage='Fixture '+names.length+': upgrade to shared-folder version'
+   const repo=await openIndexedDbRepository({name,existingOnly:true,fenceSharedFolders:true})
+   connections.push(repo)
+   openingStage=undefined
+   return repo
+ })
+}catch(e){error=String(e?.stack??e)}
+finally{
+ for(const repo of connections)repo.close()
+ try{
+   const removals=await Promise.allSettled(names.map(name=>new Promise((resolve,reject)=>{
+     const req=indexedDB.deleteDatabase(name)
+     req.onsuccess=()=>resolve()
+     req.onerror=()=>reject(new Error('Disposable database removal failed.'))
+     req.onblocked=()=>reject(new Error('Disposable database removal blocked.'))
+   })))
+   const failures=removals.filter(r=>r.status==='rejected')
+   if(failures.length)throw new Error(failures.map(r=>String(r.reason)).join('; '))
+ }catch(e){cleanupError=String(e)}
+}
+status.textContent=!error&&!cleanupError&&result?.passed===92&&result.failed===0?'ALL COLLECTION BACKUP CHECKS PASSED':'COLLECTION BACKUP CHECK FAILED'
+output.textContent=JSON.stringify({...result,cleanup:cleanupError?'failed':'deleted',...(error?{error,...(openingStage?{openingStage}:{})}:{}),...(cleanupError?{cleanupError}:{})},null,2)
 </script></body></html>

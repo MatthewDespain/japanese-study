@@ -2,6 +2,9 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Kanji reference data contracts', '/src/features/kanji/reference/tests/kanjiReferenceTests.ts', 'runKanjiReferenceTests', 50],
+  ['IndexedDB schema opening lifecycle', '/src/shared/storage/repository/tests/schemaLifecycleTests.ts', 'runSchemaLifecycleTests', 5],
+  ['Kanji storage activation and shared hierarchy', '/src/app/collection/kanjiActivationTests.ts', 'runKanjiActivationTests', 22],
   ['Kanji record models and history integrity', '/src/features/kanji/storage/tests/kanjiRecordTests.ts', 'runKanjiRecordTests', 34],
   ['Kanji repository and transactions', '/src/features/kanji/storage/tests/kanjiRepositoryTests.ts', 'runKanjiRepositoryTests', 62],
   ['Kanji domain types and validation', '/src/features/kanji/tests/kanjiDomainTests.ts', 'runKanjiDomainTests', 114],
@@ -20,7 +23,7 @@ const suites = [
   ['Grammar Practice flashcards and shared UI', '/src/features/grammar/study/tests/grammarPracticeTests.tsx', 'runGrammarPracticeTests', 42],
   ['Grammar study adapter, pool and preferences', '/src/features/grammar/study/tests/grammarStudyPoolTests.ts', 'runGrammarStudyPoolTests', 58],
   ['Cross-module reusable library, importer and record diff', '/src/shared/library/tests/libraryReuseTests.ts', 'runLibraryReuseTests', 21],
-  ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 36],
+  ['Full collection backup and recovery', '/src/app/collection/collectionBackupTests.ts', 'runCollectionBackupTests', 92],
   ['Grammar repository and transactions', '/src/features/grammar/storage/tests/grammarRepositoryTests.ts', 'runGrammarRepositoryTests', 58],
   ['Grammar Library filtering and rendering', '/src/features/grammar/library/tests/grammarLibraryTests.tsx', 'runGrammarLibraryTests', 112],
   ['Grammar importer', '/src/features/grammar/import/tests/grammarImportTests.ts', 'runGrammarImportTests', 46],

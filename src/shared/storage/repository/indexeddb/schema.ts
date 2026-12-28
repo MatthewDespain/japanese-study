@@ -1,5 +1,6 @@
 import { REPOSITORY_STORES, RepositoryError } from '../contracts'
 import type { RepositoryStore } from '../contracts'
+import { transact } from './transactions'
 
 export const DATABASE_NAME = 'japanese-study-records'
 export const DATABASE_VERSION = 1
@@ -28,10 +29,14 @@ export function createSchema(db: IDBDatabase, oldVersion: number) {
   db.createObjectStore(RECEIPT_STORE, { keyPath: PRIMARY_KEY })
 }
 
-export function verifySchema(db: IDBDatabase, upgradeTransaction?: IDBTransaction) {
-  const names = [...REPOSITORY_STORES, REVISION_STORE, RECEIPT_STORE] as const
+const names = [...REPOSITORY_STORES, REVISION_STORE, RECEIPT_STORE] as const
+function verifyStoreNames(db: IDBDatabase) {
   if (db.objectStoreNames.length !== names.length || names.some(name => !db.objectStoreNames.contains(name))) throw new RepositoryError('corrupt', 'Database stores differ from expected schema')
-  const tx = upgradeTransaction ?? db.transaction([...names], 'readonly')
+}
+
+/** Synchronous validation inside the caller-owned transaction. */
+export function verifySchema(db: IDBDatabase, tx: IDBTransaction) {
+  verifyStoreNames(db)
   for (const name of names) {
     const store = tx.objectStore(name)
     const expected = name === REVISION_STORE ? ['c','f'] : PRIMARY_KEY
@@ -44,4 +49,12 @@ export function verifySchema(db: IDBDatabase, upgradeTransaction?: IDBTransactio
       if (JSON.stringify(index.keyPath) !== JSON.stringify(keyPath) || !index.unique || index.multiEntry) throw new RepositoryError('corrupt', 'Invalid index: ' + indexName)
     }
   }
+}
+
+/** Wait for the schema-validation transaction itself to finish before the
+ * repository is published. Otherwise immediate close + upgrade/delete can
+ * find its connection still close-pending and emit a false blocked failure. */
+export async function verifyOpenedSchema(db: IDBDatabase): Promise<void> {
+  verifyStoreNames(db)
+  await transact(db, [...names], 'readonly', async tx => verifySchema(db, tx))
 }

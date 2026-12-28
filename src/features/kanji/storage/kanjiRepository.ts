@@ -13,8 +13,7 @@ export interface KanjiRevision { kanjiRevision:RepositoryRevision; folderRevisio
 export type KanjiCreateInput=StructuredStudyCreateInput<KanjiInput>
 export type KanjiEditInput=KanjiCreateInput
 
-/** Not mounted by the application. A supplied test or future activated
- * repository owns its connection and collection authority. No live opener. */
+/** Content service. The browser connection owns collection authority and lifetime. */
 export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiRepositoryRecords>,collectionId='local-user') {
   return createStructuredStudyRepository<KanjiRepositoryRecords,KanjiInput,'kanjiRevision'>(repo,collectionId,{
     feature:'kanji',label:'Kanji',revisionKey:'kanjiRevision',identityLabel:'character',initialSettings:KANJI_SETTINGS,

@@ -1,7 +1,7 @@
 import { RepositoryError, MULTI_SCOPE_RECEIPT_FEATURE } from '../contracts'
 import type { MultiScopeStudyRepository, MultiScopeRepositoryCommit, MultiScopeRepositoryReceipt, RepositoryCommit, RepositoryReadQuery, RepositoryReadResult, RepositoryReceipt, RepositoryRecords, RepositoryRevision, RepositoryScope, RepositoryStore } from '../contracts'
 import { validateRepositoryCommit, validateRepositoryRead, validateMultiScopeCommit } from '../validation'
-import { DATABASE_NAME, DATABASE_VERSION, SHARED_FOLDER_DATABASE_VERSION, RECEIPT_STORE, REVISION_STORE, createSchema, verifySchema } from './schema'
+import { DATABASE_NAME, DATABASE_VERSION, SHARED_FOLDER_DATABASE_VERSION, RECEIPT_STORE, REVISION_STORE, createSchema, verifySchema, verifyOpenedSchema } from './schema'
 import { canonicalJson, requestDigest } from './requestDigest'
 import { decodeRecord, encodeRecord, recordKey, scopeKey } from './records'
 import { readPage } from './queries'
@@ -50,13 +50,21 @@ function openDatabase(name: string, existingOnly: boolean, fenceSharedFolders: b
       reject(new RepositoryError('unavailable', 'Database upgrade blocked; close other connections and retry'))
     }
     request.onerror = () => reject(storageError(upgradeError ?? request.error))
-    request.onsuccess = () => {
-      if (abandoned) { request.result.close(); return }
+    request.onsuccess = async () => {
+      const db = request.result
+      if (abandoned) { db.close(); return }
+      let versionChanged = false
+      // Cooperate with concurrent upgrades even before the connection is
+      // handed to the repository. Never publish an invalidated connection.
+      db.onversionchange = () => { versionChanged = true; db.close() }
+      db.onclose = () => { versionChanged = true }
       try {
-        if (![DATABASE_VERSION, SHARED_FOLDER_DATABASE_VERSION].includes(request.result.version)) throw new RepositoryError('corrupt', 'Unsupported database version')
-        verifySchema(request.result); resolve(request.result)
+        if (![DATABASE_VERSION, SHARED_FOLDER_DATABASE_VERSION].includes(db.version)) throw new RepositoryError('corrupt', 'Unsupported database version')
+        await verifyOpenedSchema(db)
+        if (versionChanged) throw new RepositoryError('unavailable', 'Database changed during opening; reopen before retrying')
+        resolve(db)
       }
-      catch (error) { request.result.close(); reject(storageError(error)) }
+      catch (error) { db.close(); reject(storageError(error)) }
     }
   })
 }
