@@ -76,6 +76,11 @@ export function runVocabularyStorageTests() {
       values.get(key) === JSON.stringify(edited) && JSON.stringify(loadVocabulary()) === JSON.stringify(edited))
     check('Editing vocabulary does not change folder storage or create another key',
       values.size === 2 && values.get(folderKey) === folderState)
+    const withNotes={...edited,words:[{...edited.words[0],notes:'**Usage**\n- 地[ち]理[り]'}]}
+    saveVocabulary(withNotes)
+    check('Formatted notes survive legacy storage reload',loadVocabulary().words[0].notes===withNotes.words[0].notes&&JSON.stringify(loadVocabulary().cards)===JSON.stringify(edited.cards))
+    saveVocabulary({...withNotes,words:[{...withNotes.words[0],notes:''}]})
+    check('Notes can be cleared without touching flashcards',loadVocabulary().words[0].notes===''&&JSON.stringify(loadVocabulary().cards)===JSON.stringify(edited.cards))
     const scheduled = { ...edited, dailyLimits: { newCards: 20, reviewCards: 100 }, reviewDays: { '2026-12-14': { newCards: 2, reviewCards: 3 } } }
     saveVocabulary(scheduled)
     check('Daily limits and usage survive actual storage reload', JSON.stringify(loadVocabulary()) === JSON.stringify(scheduled))

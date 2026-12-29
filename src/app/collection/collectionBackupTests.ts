@@ -25,7 +25,9 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
   const rejects=async(fn:()=>unknown)=>{try{await fn();return false}catch{return true}}
   const scope=(feature:string,collectionId='local-user')=>({feature,collectionId})
-  const fixture=migrationFixture(),data=projectVocabularyRecords(fixture.vocabulary,fixture.folders)
+  const fixture=migrationFixture()
+  fixture.vocabulary.words[0].notes='**Vocabulary note**\n- 地[ち]理[り]'
+  const data=projectVocabularyRecords(fixture.vocabulary,fixture.folders)
   async function seed(full:boolean){
     const repo=await makeRepo()
     const marker={id:'study' as const,reviewDaysPresent:false,sharedFolderVersion:1,sourceDigest:(full?'a':'b').repeat(64)}
@@ -34,7 +36,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
     if(full){
       const service=createGrammarRepository(repo as MultiScopeStudyRepository<GrammarRepositoryRecords>)
       const snapshot=await service.read()
-      await service.commit(await service.prepareCreate('g',snapshot,[{id:'grammar-a',input:{grammar:'〜ながら',meaning:'While',formations:[{id:'f',category:'verb',rule:'Stem + ながら'}],examples:[]},folderIds:['folder-z']}],100))
+      await service.commit(await service.prepareCreate('g',snapshot,[{id:'grammar-a',input:{grammar:'〜ながら',meaning:'While',explanation:'**Grammar note**',formations:[{id:'f',category:'verb',rule:'Stem + ながら'}],examples:[]},folderIds:['folder-z']}],100))
       const review=createGrammarReviewRepository(repo as MultiScopeStudyRepository<GrammarRepositoryRecords>)
       const ready=await service.read()
       const context=await review.readReviewDay(ready,100)
@@ -44,7 +46,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   }
   const sourceRepo=await seed(true),targetRepo=await seed(false)
   const source=(await exportCollection(sourceRepo,100)).backup
-  check('Includes both module entries',source.scopes.vocabulary.entries.length===1&&source.scopes.grammar.entries.length===1)
+  check('Includes both module entries',source.scopes.vocabulary.entries.length===1&&source.scopes.grammar.entries.length===1&&('notes' in source.scopes.vocabulary.entries[0]&&source.scopes.vocabulary.entries[0].notes===fixture.vocabulary.words[0].notes)&&('explanation' in source.scopes.grammar.entries[0]&&source.scopes.grammar.entries[0].explanation==='**Grammar note**'))
   check('Complete history and usage',source.scopes.vocabulary.reviewHistory.length===2&&source.scopes.vocabulary.dailyUsage.length===2)
   check('Folders only stored once',source.scopes.folders.folders.length===2&&!source.scopes.vocabulary.folders.length&&!source.scopes.grammar.folders.length)
   check('Grammar review history and usage included',source.scopes.grammar.reviewHistory.length===1&&source.scopes.grammar.dailyUsage.length===1)
@@ -141,7 +143,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   const lessons=k0.nodes.filter(n=>n.type==='lesson')
   const time=1798000000000
   await ks.commit(await ks.prepareCreate('kanji-fixture',k0,[
-    {id:'word-z',input:{character:'生',meaning:'Life',onyomi:['セイ','ショウ'],kunyomi:['い','なま'],jlpt:'N5'},folderIds:[lessons[0].id,'folder-z','folder-a']},
+    {id:'word-z',input:{character:'生',meaning:'Life',notes:'**Kanji note**',onyomi:['セイ','ショウ'],kunyomi:['い','なま'],jlpt:'N5'},folderIds:[lessons[0].id,'folder-z','folder-a']},
     {id:'kanji-b',input:{character:'𠮷',meaning:'Good fortune',onyomi:['キチ'],kunyomi:[]},folderIds:[]}
   ],time))
   const k1=await ks.read()
@@ -163,7 +165,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   ]})
   const v2=(await exportCollection(sourceRepo,time+5)).backup
   const k=v2.scopes.kanji
-  check('V2 contains all three modules',v2.version===2&&v2.scopes.vocabulary.entries.length===1&&v2.scopes.grammar.entries.length===1&&k.entries.length===2)
+  check('V2 contains all three modules',v2.version===2&&v2.scopes.vocabulary.entries.length===1&&v2.scopes.grammar.entries.length===1&&k.entries.length===2&&k.entries.some(row=>'notes' in row&&row.notes==='**Kanji note**'))
   check('Kanji cards, history, usage, assignments and settings included',k.cards.length===4&&k.reviewHistory.length===2&&k.dailyUsage.length===1&&k.folderMemberships.length===3&&k.settings.length===1)
   check('Shared folder records stored once',k.folders.length===0&&eq(v2.scopes.folders,source.scopes.folders))
   check('Kanji addition does not modify other module records',eq(v2.scopes.vocabulary,source.scopes.vocabulary)&&eq(v2.scopes.grammar,source.scopes.grammar))
@@ -232,7 +234,7 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   const staleDest=await seed(false)
   const stale=await prepareCollectionRestore(staleDest,legacy)
   const emptyService=createKanjiRepository(staleDest as MultiScopeStudyRepository<KanjiRepositoryRecords>)
-  await emptyService.commit(await emptyService.prepareCreate('concurrent-init',await emptyService.read(),[{id:'concurrent',input:{character:'山',meaning:'Mountain',onyomi:[],kunyomi:[]},folderIds:[]}],time))
+  await emptyService.commit(await emptyService.prepareCreate('concurrent-init',await emptyService.read(),[{id:'concurrent',input:{character:'山',meaning:'Mountain',notes:'**Kanji note**',onyomi:[],kunyomi:[]},folderIds:[]}],time))
   const concurrent=await exportCollection(staleDest,time)
   check('Concurrent Kanji initialization invalidates old V1 preview',await rejects(()=>restoreCollection(staleDest,legacy,stale,stale.safetyBackup,COLLECTION_RESTORE_CONFIRMATION))&&eq(await exportCollection(staleDest,time),concurrent))
   check('Source collection unchanged throughout recovery trials',eq((await exportCollection(sourceRepo,v2.createdAt)).backup,v2))

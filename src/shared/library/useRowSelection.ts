@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { emptyRowSelection, getValidSelection, selectAllVisibleRows, selectLibraryRow } from './rowSelection'
+import { addSweptRows, emptyRowSelection, getValidSelection, selectAllVisibleRows, selectLibraryRow } from './rowSelection'
 
 export function useRowSelection({ allIds, visibleIds }: {
   allIds: readonly string[]
@@ -28,6 +28,7 @@ export function useRowSelection({ allIds, visibleIds }: {
     hiddenSelectedCount: selectedIds.size - visibleSelectedCount,
     isSelected: (id: string) => selectedIds.has(id),
     selectRow,
+    sweepRows: (from:string,to:string)=>setState(previous=>addSweptRows(previous,valid,visibleIds,from,to)),
     clearSelection,
     selectAllVisible
   }

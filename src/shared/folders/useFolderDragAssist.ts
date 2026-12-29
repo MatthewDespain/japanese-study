@@ -29,19 +29,35 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
     let opened: string[] = []
     let remainder = 0
     let lastScroller: HTMLElement | null = null
+    let finishTimer: number | undefined
 
-    function stop() {
+    function stopTracking() {
       if (frame) cancelAnimationFrame(frame)
       frame = 0
       pointer = null
       lastFrame = 0
       hoveredId = null
+      remainder = 0
+      lastScroller = null
+    }
+
+    function stop() {
+      if (finishTimer !== undefined) window.clearTimeout(finishTimer)
+      finishTimer = undefined
+      stopTracking()
       if (opened.length) {
         opened = []
         setTemporaryIds([])
       }
-      remainder = 0
-      lastScroller = null
+    }
+
+    function onDrop() {
+      // This capture listener runs before React's destination handler.
+      // Pause scrolling immediately, but keep hover-opened descendants
+      // mounted until the native drop has reached the destination row.
+      stopTracking()
+      if (finishTimer !== undefined) window.clearTimeout(finishTimer)
+      finishTimer = window.setTimeout(stop, 0)
     }
 
     function tick(now: number) {
@@ -114,6 +130,9 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
     function onDragLeave(event: DragEvent) {
       // Moving between descendants is not leaving the explorer.
       if (event.relatedTarget instanceof Node && tree?.contains(event.relatedTarget)) return
+      // Some browsers report an empty coordinate on the final dragleave,
+      // immediately before drop. Wait for a real outside dragover or dragend.
+      if (event.clientX === 0 && event.clientY === 0) return
       if (event.target instanceof Node && tree?.contains(event.target)) {
         const hit = document.elementFromPoint(event.clientX, event.clientY)
         if (!hit || !tree.contains(hit)) stop()
@@ -123,13 +142,13 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
 
     document.addEventListener('dragover', onDragOver, true)
     document.addEventListener('dragleave', onDragLeave, true)
-    document.addEventListener('drop', stop, true)
+    document.addEventListener('drop', onDrop, true)
     document.addEventListener('dragend', stop, true)
     return () => {
       stop()
       document.removeEventListener('dragover', onDragOver, true)
       document.removeEventListener('dragleave', onDragLeave, true)
-      document.removeEventListener('drop', stop, true)
+      document.removeEventListener('drop', onDrop, true)
       document.removeEventListener('dragend', stop, true)
     }
   }, [treeRef, active, entryDragType])

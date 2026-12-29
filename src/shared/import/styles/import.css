@@ -1461,3 +1461,6 @@
   padding: 28px;
 }
 
+
+/* Shared Grammar and Kanji folder-assignment step. */
+.structured-import-assignment { border:0; margin:0; padding:0; min-width:0; }

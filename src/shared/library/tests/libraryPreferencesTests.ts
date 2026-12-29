@@ -1,4 +1,4 @@
-import { createLibraryPreferenceStore, normalizeLibraryPreferences } from '../libraryPreferences'
+import { createLibraryPreferenceStore, normalizeLibraryPreferences, clearedLibraryPreferences, hasLibraryPreferences } from '../libraryPreferences'
 
 export function runLibraryPreferencesTests() {
   let passed=0,failed=0
@@ -17,9 +17,11 @@ export function runLibraryPreferencesTests() {
   check('Grammar and Vocabulary remain independent',store.read('vocab',vocab,storage).flaggedOnly&&store.read('grammar',grammar,storage).categories.join()==='N1'&&store.read('vocab',vocab,storage).query==='地理')
   const reloaded=createLibraryPreferenceStore()
   check('Fresh session reads both saved values',JSON.stringify(reloaded.read('vocab',vocab,storage))===JSON.stringify(v)&&JSON.stringify(reloaded.read('grammar',grammar,storage))===JSON.stringify(g))
-  const cleared=vocab({...v,query:'',categories:[],flaggedOnly:false})
+  const defaultSort={field:'createdAt',direction:'desc'} as const
+  const cleared=vocab(clearedLibraryPreferences(defaultSort))
   store.write('vocab',cleared,storage)
-  check('Clear Filters persists without resetting sort',store.read('vocab',vocab,storage).sort.field==='nextReview'&&!store.read('vocab',vocab,storage).flaggedOnly&&store.read('vocab',vocab,storage).categories.length===0)
+  check('Clear Filters persists and restores date added descending',store.read('vocab',vocab,storage).sort.field==='createdAt'&&store.read('vocab',vocab,storage).sort.direction==='desc'&&!store.read('vocab',vocab,storage).flaggedOnly&&store.read('vocab',vocab,storage).categories.length===0)
+  check('Sort alone makes clear filters available',hasLibraryPreferences(vocab({sort:{field:'createdAt',direction:'asc'}}),defaultSort)&&hasLibraryPreferences(vocab({sort:{field:'japanese',direction:'desc'}}),defaultSort)&&!hasLibraryPreferences(cleared,defaultSort))
   raw.set('invalid','{invalid json')
   check('Corrupt JSON falls back to defaults',store.read('invalid',vocab,storage).sort.field==='createdAt')
   const invalid=vocab({query:1,categories:['N5'],sort:{field:'grammar',direction:'asc'},flaggedOnly:'true'})

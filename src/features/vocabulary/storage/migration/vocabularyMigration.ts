@@ -75,8 +75,8 @@ export async function prepareVocabularyMigration(input: unknown): Promise<Vocabu
   const notes: string[] = []
   for (const [i, w] of rawWords.entries()) {
     const label = 'Word ' + (i + 1)
-    fields(w, ['id','japanese','furigana','meaning','partOfSpeech','course','lesson','unit','chapter','createdAt','updatedAt'], label)
-    if (!id(w.id) || !id(w.japanese) || !id(w.meaning) || typeof w.course !== 'string' ||
+    fields(w, ['id','japanese','furigana','meaning','notes','partOfSpeech','course','lesson','unit','chapter','createdAt','updatedAt'], label)
+    if ((w.notes !== undefined && typeof w.notes !== 'string') || !id(w.id) || !id(w.japanese) || !id(w.meaning) || typeof w.course !== 'string' ||
         ['furigana','partOfSpeech','lesson'].some(key => w[key] !== undefined && w[key] !== null && typeof w[key] !== 'string')) fail(label + ': invalid fields')
     timestamps(w, label)
     if ('unit' in w || 'chapter' in w) notes.push(label + ': obsolete unit/chapter fields retained only in original backup')

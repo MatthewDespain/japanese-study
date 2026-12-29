@@ -47,7 +47,7 @@ export function runGrammarPracticeTests() {
   const closed=renderToStaticMarkup(<><StudyAnswerDetailsToggle label="Grammar details" panelId="details" expanded={false} onToggle={noop}/><StudyAnswerDetailsPanel id="details" expanded={false}><GrammarStudyDetails entry={entry}/></StudyAnswerDetailsPanel></>)
   check('Details default collapsed and expensive content not rendered',closed.includes('Grammar details')&&closed.includes('aria-expanded="false"')&&closed.includes('hidden=""')&&!closed.includes('Specific description'))
   const open=renderToStaticMarkup(<><StudyAnswerDetailsToggle label="Grammar details" panelId="details" expanded onToggle={noop}/><StudyAnswerDetailsPanel id="details" expanded><GrammarStudyDetails entry={entry}/></StudyAnswerDetailsPanel></>)
-  check('Expanded details reuse all three Library sections',open.includes('aria-expanded="true"')&&['Formation','Description','Examples','Plain form','Specific description','Example translation'].every(v=>open.includes(v)))
+  check('Expanded details reuse all three Library sections',open.includes('aria-expanded="true"')&&['Formation','Notes','Examples','Plain form','Specific description','Example translation'].every(v=>open.includes(v)))
   check('Expanded examples retain annotated ruby and no marker class',open.includes('<rt>きょう</rt>')&&open.includes('class="grammar-examples" role="list"'))
   check('Disclosure button references panel',open.includes('aria-controls="details"')&&open.includes('id="details"'))
   check('Disclosure arrow sits after its text and changes direction',closed.indexOf('Grammar details')<closed.indexOf('lucide-chevron-down')&&open.includes('lucide-chevron-up'))

@@ -1,8 +1,11 @@
-import { Languages, Plus, Upload } from 'lucide-react'
+import { Languages, Plus, Upload, ChevronDown, ChevronRight } from 'lucide-react'
 import LibraryPagination from '../../../../shared/library/components/LibraryPagination'
 import LibraryResults from '../../../../shared/library/components/LibraryResults'
 import LibraryTable from '../../../../shared/library/components/LibraryTable'
+import { useId, useState } from 'react'
 import type { MouseEvent } from 'react'
+import type { VocabularySortField } from './vocabularyColumns'
+import NotesPanel from '../../../../shared/library/notes/NotesPanel'
 import type { VocabularyWord } from '../../types/vocab'
 import type { useVocabularyFolderDrag } from '../hooks/useVocabularyFolderDrag'
 import type { useVocabularyLibraryView } from '../hooks/useVocabularyLibraryView'
@@ -23,19 +26,22 @@ export default function VocabularyLibraryResults({
 }: Props) {
   const { columns, sort, selection, pagination, totalCount, matchingCount, toggleColumnSort, clearFilters } = view
   const { page, pageCount, pageSize, firstIndex, pageEntries, setPage, setPageSize } = pagination
+  const [expanded,setExpanded]=useState<ReadonlySet<string>>(()=>new Set())
+  const prefix=useId()
+  const expandedId=(word:VocabularyWord)=>prefix+'-notes-'+word.id
   const shown = pageEntries.length ? `${firstIndex + 1}–${firstIndex + pageEntries.length}` : '0'
 
   return (
     <LibraryResults
       onClearSelection={selection.clearSelection}
       table={matchingCount > 0 ? (
-        <LibraryTable
+        <LibraryTable<VocabularyWord,VocabularySortField|'expand'>
           entries={pageEntries}
-          columns={columns}
+          columns={[...columns,{id:'expand',label:'',cellProps:{className:'vocab-expand-cell'},render:word=><button type="button" className="icon-button vocab-expand" aria-expanded={expanded.has(word.id)} aria-controls={expanded.has(word.id)?expandedId(word):undefined} aria-label={(expanded.has(word.id)?'Collapse ':'Expand ')+word.japanese} onClick={()=>setExpanded(old=>{const next=new Set(old);if(next.has(word.id))next.delete(word.id);else next.add(word.id);return next})}>{expanded.has(word.id)?<ChevronDown size={17}/>:<ChevronRight size={17}/>}</button>}]}
           sort={sort}
-          onSort={toggleColumnSort}
+          onSort={field=>{if(field!=='expand')toggleColumnSort(field)}}
           minWidth={800}
-          clearFilters={{column:'folders',active:view.hasFilters,onClear:clearFilters}}
+          clearFilters={{column:'expand',active:view.hasFilters,onClear:clearFilters}}
           label="Vocabulary. Click a row to select; Control or Command to toggle; Shift for a range; Shift F10 for actions; Delete to review deletion."
           selection={selection}
           getEntryId={word => word.id}
@@ -44,6 +50,8 @@ export default function VocabularyLibraryResults({
           onEntryActivate={onActivate}
           onEntryMenu={onEntryMenu}
           onDeleteSelection={onDeleteSelection}
+          renderExpandedRow={word=>expanded.has(word.id)?<NotesPanel notes={word.notes}/>:null}
+          getExpandedRowId={expandedId}
         />
       ) : null}
       emptyState={(
@@ -54,6 +62,7 @@ export default function VocabularyLibraryResults({
               <h3>Your vocabulary library is empty</h3>
               <p>Add your first word or import a vocabulary list to begin studying.</p>
               <div className="library-actions">
+                {view.hasFilters&&<button type="button" className="secondary-button" onClick={clearFilters}>Clear Filters</button>}
                 <button type="button" className="secondary-button" onClick={onOpenImport}>
                   <Upload size={16} />
                   Import vocabulary

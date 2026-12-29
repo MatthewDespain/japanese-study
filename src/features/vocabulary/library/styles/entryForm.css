@@ -102,6 +102,20 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* Vocabulary Part of Speech: three columns, two rows; keep the existing
+   narrow-screen fallback and leave Grammar/Kanji JLPT choices unchanged. */
+@media (min-width: 421px) {
+  .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option {
+    gap: 5px;
+    padding-inline: 5px;
+  }
+  .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline .vocab-pos-tag {
+    padding-inline: 5px;
+  }
+}
 /* Compact spacing in the add/edit dialog only. */
 .study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) {
   padding: clamp(12px, 2vw, 20px);
@@ -200,7 +214,7 @@
 .study-dialog .vocab-entry-fields {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 14px;
   min-width: 0;
 }
 .study-dialog .vocab-form-grid > .error-notice {

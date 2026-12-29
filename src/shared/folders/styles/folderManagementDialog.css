@@ -38,3 +38,7 @@
   .shared-folder-delete-stats > div { padding:8px; }
   .shared-folder-delete-dialog .study-dialog-actions { flex-wrap:wrap; }
 }
+/* Keep the impact layout present throughout preparation, including narrow
+   dialogs. Real counts replace dashes without changing the modal geometry. */
+.shared-folder-delete-total strong { min-width:4ch; white-space:nowrap; }
+.shared-folder-delete-hint { min-height:1.5em; }

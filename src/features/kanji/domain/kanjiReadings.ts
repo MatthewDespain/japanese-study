@@ -25,8 +25,8 @@ export function normalizeKanjiReading(raw: string, kind: KanjiReadingKind): stri
     ? converted : null
 }
 
-/** Each user text field accepts comma-separated or newline-separated readings.
+/** Each user text field accepts comma-, slash- or newline-separated readings.
  * Do not split on dots or hyphens: these may denote forbidden okurigana. */
 export function splitKanjiReadingText(text: string): string[] {
-  return text.split(/[,、，\r\n]+/u).map(value => value.trim()).filter(Boolean)
+  return text.split(/[,、，/／\r\n]+/u).map(value => value.trim()).filter(Boolean)
 }

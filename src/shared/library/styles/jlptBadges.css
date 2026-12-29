@@ -1,0 +1,7 @@
+.grammar-jlpt { display:inline-block; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:500; line-height:1.4; background:var(--color-primary-light); color:var(--color-primary) }
+.grammar-jlpt.n5 { background:#dfe8e2;color:#395b50 }
+.grammar-jlpt.n4 { background:#dfeaf5;color:#365b82 }
+.grammar-jlpt.n2 { background:#f6e0d7;color:#8c452b }
+.grammar-jlpt.n1 { background:#f4dce3;color:#8b354e }
+.grammar-jlpt.unspecified { background:var(--color-sidebar); color:var(--color-text-secondary) }
+.grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }

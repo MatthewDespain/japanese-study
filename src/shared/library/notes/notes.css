@@ -1,0 +1,47 @@
+/* Shared Add/Edit Notes styling; module-specific overrides can set these variables. */
+.vocab-form-grid {
+  --notes-label-size: 13px;
+  --notes-input-size: 14px;
+  --notes-line-height: 20px;
+  --notes-field-gap: 8px;
+  --notes-section-divider: 1px solid var(--color-border);
+  --notes-divider-padding: 12px;
+  --notes-toolbar-height: 26px;
+  --notes-toolbar-width: 28px;
+  --notes-icon-size: 13px;
+}
+.vocab-form-grid.grammar-form {
+  --notes-field-gap: var(--grammar-section-gap, 6px);
+  --notes-section-divider: var(--grammar-section-divider, 1px solid var(--color-border));
+  --notes-divider-padding: var(--grammar-divider-padding, 12px);
+}
+.vocab-form-grid.kanji-form {
+  --notes-section-divider: var(--kanji-section-divider, 1px solid var(--color-border));
+  --notes-divider-padding: var(--kanji-divider-padding, 12px);
+}
+.entry-notes-editor {
+  display:grid; gap:var(--notes-field-gap); border-top:var(--notes-section-divider); padding-top:var(--notes-divider-padding); min-width:0;
+}
+.entry-notes-editor h3 { color:var(--color-text); font-size:var(--notes-label-size); font-weight:500; margin:0; }
+.entry-notes-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.entry-notes-toolbar { display:flex; justify-content:flex-end; gap:4px; flex-shrink:0; }
+.study-dialog .entry-notes-toolbar > button.secondary-button {
+  box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center;
+  flex:0 0 var(--notes-toolbar-width); width:var(--notes-toolbar-width); height:var(--notes-toolbar-height);
+  min-height:var(--notes-toolbar-height); padding:0; gap:0;
+}
+.study-dialog .entry-notes-toolbar > button.secondary-button > svg {
+  display:block; width:var(--notes-icon-size); height:var(--notes-icon-size); flex:none;
+}
+.study-dialog .vocab-form-grid .entry-notes-editor .form-field textarea.entry-notes-input {
+  box-sizing:border-box; height:auto; min-height:0; font-size:var(--notes-input-size);
+  line-height:var(--notes-line-height); padding:6px 9px; resize:none; overflow:hidden;
+}
+.entry-notes-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:max(1.35,calc(1.7 * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1))))); }
+.entry-notes-text ul,.entry-notes-text ol { padding-left:calc(24px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))); margin:calc(6px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))) 0; }
+.entry-notes-panel { background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; padding:calc(13px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))) calc(16px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))); font-size:calc(13px * var(--library-detail-font-scale,1)); line-height:1.65; min-width:0; }
+.entry-notes-panel h3 { margin:0 0 8px; color:var(--color-primary); font-size:calc(14px * var(--library-detail-font-scale,1)); }
+.entry-notes-empty { color:var(--color-text-secondary); margin:0; }
+.entry-notes-editor + .form-field { border-top:var(--notes-section-divider); padding-top:var(--notes-divider-padding); }
+
+.entry-notes-text .furigana-text { white-space:normal; overflow-wrap:anywhere; }

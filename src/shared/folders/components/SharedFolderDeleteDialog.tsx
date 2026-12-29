@@ -18,14 +18,15 @@ export function SharedFolderDeleteDetails({names,preview,unavailable=false}:{nam
       <h3>Selected folders <span className="shared-folder-delete-count">{names.length}</span></h3>
       <ul className="shared-folder-delete-list">{names.map((name,i)=><li key={i}><Folder size={17} aria-hidden="true"/><span>{name}</span></li>)}</ul>
     </section>
-    {preview ? <section aria-live="polite">
+    <section aria-live="polite">
       <h3>Deletion impact</h3>
-      <div className="shared-folder-delete-total"><FolderX size={23} aria-hidden="true"/><strong>{preview.folderIds.length}</strong><span>Folders to delete, including subfolders</span></div>
+      <div className="shared-folder-delete-total"><FolderX size={23} aria-hidden="true"/><strong>{preview?.folderIds.length??'—'}</strong><span>Folders to delete, including subfolders</span></div>
       <h4>Entries with affected folder assignments</h4>
       <div className="shared-folder-delete-stats">
-        {(['vocabulary','grammar','kanji'] as const).map(module=><div key={module} className={'shared-folder-impact-'+module}><strong>{preview.affectedEntries[module]}</strong><span>{module==='vocabulary'?'Vocabulary':module==='grammar'?'Grammar':'Kanji'}</span></div>)}
+        {(['vocabulary','grammar','kanji'] as const).map(module=><div key={module} className={'shared-folder-impact-'+module}><strong>{preview?.affectedEntries[module]??'—'}</strong><span>{module==='vocabulary'?'Vocabulary':module==='grammar'?'Grammar':'Kanji'}</span></div>)}
       </div>
-    </section> : <p className="shared-folder-delete-hint">{unavailable?'Deletion impact unavailable.':'Calculating deletion impact…'}</p>}
+      <p className="shared-folder-delete-hint" style={{visibility:preview?'hidden':undefined}}>{unavailable?'Deletion impact unavailable.':'Calculating deletion impact…'}</p>
+    </section>
     <div className="shared-folder-delete-preserved"><strong>Study materials are preserved.</strong><p>Entries, flashcards and review history will not be deleted. Entries without remaining assignments appear in Custom Content or retain their academic location.</p></div>
   </div>
 }

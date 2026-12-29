@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve, join } from 'node:path'
-import { allowsSourceDependency, inspectSourceDependencies, inspectPortableModuleNames } from './architectureRules.mjs'
+import { allowsSourceDependency, inspectSourceDependencies, inspectPortableModuleNames, inspectLocalCssImports } from './architectureRules.mjs'
 
 test('shared dependencies only point to shared', () => {
   assert.equal(allowsSourceDependency('shared/import/a.ts','shared/storage/b.ts'), true)
@@ -57,4 +57,18 @@ test('portable module scanner allows distinct basenames and unrelated module dir
   const src=resolve('src')
   const modulePaths=['shared/navigation/StudyPageTabs.tsx','shared/navigation/studyPageTabConfig.ts','features/grammar/StudyPageTabs.tsx','shared/navigation/StudyPageTabs.css']
   assert.deepEqual(inspectPortableModuleNames(src,modulePaths.map(p=>join(src,p))),[])
+})
+
+test('local CSS imports resolve relative to the stylesheet and ignore package imports or comments', () => {
+  const src=resolve('src'), file=join(src,'app','styles.css')
+  const css='@import "../shared/library/styles/library.css";\n@import url("./App.css");\n@import "@fontsource/inter/400.css";\n/* @import "./removed.css"; */'
+  assert.deepEqual(inspectLocalCssImports(src,file,css,[join(src,'shared','library','styles','library.css'),join(src,'app','App.css')]),[])
+})
+test('local CSS scanner detects missing dependencies and wrong filename casing', () => {
+  const src=resolve('src'), file=join(src,'app','styles.css')
+  const css='@import "../shared/library/styles/jlptBadges.css";\n@import url(./app.css);'
+  assert.deepEqual(inspectLocalCssImports(src,file,css,[join(src,'app','App.css')]),[
+    'app/styles.css -> ../shared/library/styles/jlptBadges.css (missing or case-mismatched stylesheet)',
+    'app/styles.css -> ./app.css (missing or case-mismatched stylesheet)'
+  ])
 })

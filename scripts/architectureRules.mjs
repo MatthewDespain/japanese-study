@@ -41,3 +41,18 @@ export function inspectPortableModuleNames(src, files) {
     .map(paths => 'Ambiguous portable module basename: ' + [...paths].sort().join(' <-> '))
     .sort()
 }
+
+/** Local CSS imports must resolve relative to the importing stylesheet, with
+ * exact on-disk casing. Package imports are resolved by Vite separately. */
+export function inspectLocalCssImports(src, file, content, availableFiles) {
+  const source=portable(relative(src,file))
+  const available=new Set(availableFiles.map(path=>portable(relative(src,path))))
+  const stripped=content.replace(/\/\*[\s\S]*?\*\//g,'')
+  const imports=stripped.matchAll(/@import\s+(?:url\(\s*)?(?:"([^"]+)"|'([^']+)'|([^\s;)]+))/gi)
+  return [...imports].flatMap(match=>{
+    const specifier=match[1]??match[2]??match[3]
+    if(!specifier.startsWith('./')&&!specifier.startsWith('../'))return []
+    const target=portable(relative(src,resolve(dirname(file),specifier)))
+    return available.has(target)?[]:[source+' -> '+specifier+' (missing or case-mismatched stylesheet)']
+  })
+}

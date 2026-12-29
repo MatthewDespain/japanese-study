@@ -166,6 +166,8 @@ export function decodeVocabulary(saved: string): VocabularyData {
 
         meaning: word.meaning,
 
+        ...(typeof word.notes === 'string' ? { notes: word.notes } : {}),
+
         partOfSpeech:
           normalizePartsOfSpeech(
             word.partOfSpeech ?? ''

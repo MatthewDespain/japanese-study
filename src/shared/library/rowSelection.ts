@@ -48,3 +48,13 @@ export function selectAllVisibleRows(
     order: [...visibleIds]
   }
 }
+
+/** A Ctrl-drag adds the swept visible range without toggling entries already
+ * selected (including selections from other pages). */
+export function addSweptRows(previous:RowSelectionState,valid:ReadonlySet<string>,visibleIds:readonly string[],from:string,to:string):RowSelectionState {
+  const a=visibleIds.indexOf(from),b=visibleIds.indexOf(to)
+  if(a<0||b<0)return previous
+  const ids=getValidSelection(previous.ids,valid)
+  for(const id of visibleIds.slice(Math.min(a,b),Math.max(a,b)+1))if(valid.has(id))ids.add(id)
+  return {ids,anchor:to,order:[...visibleIds]}
+}

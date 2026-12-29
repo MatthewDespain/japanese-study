@@ -71,13 +71,15 @@ export function validateKanjiInput(
     return [...unique]
   }
 
+  const notes = typeof input.notes === 'string' && input.notes.trim() ? input.notes : undefined
+  if (input.notes !== undefined && typeof input.notes !== 'string') issue('notes', 'invalid-type', 'Expected text.')
   const onyomi = readings('onyomi', input.onyomi)
   const kunyomi = readings('kunyomi', input.kunyomi)
   const jlpt = typeof input.jlpt === 'string' ? input.jlpt.trim() || undefined : input.jlpt
   if (jlpt !== undefined && !isJLPTLevel(jlpt)) issue('jlpt', 'invalid-value', 'Select N5–N1 or leave unspecified.')
 
   if (issues.length) return { ok: false, issues }
-  return { ok: true, value: { character, meaning, onyomi, kunyomi, ...(isJLPTLevel(jlpt) ? { jlpt } : {}) } }
+  return { ok: true, value: { character, meaning, onyomi, kunyomi, ...(notes !== undefined ? { notes } : {}), ...(isJLPTLevel(jlpt) ? { jlpt } : {}) } }
 }
 
 /** Stored/transported domain fields must already be canonical. Unlike the
@@ -104,6 +106,7 @@ export function validateKanjiEntry(
     }
     canonical('character', entry.character === value.character)
     canonical('meaning', entry.meaning === value.meaning)
+    canonical('notes', entry.notes === value.notes)
     canonical('jlpt', entry.jlpt === value.jlpt)
     for (const kind of ['onyomi', 'kunyomi'] as const) {
       const readings = entry[kind]

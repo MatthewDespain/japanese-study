@@ -14,5 +14,7 @@ export function runSharedFolderDeletePresentationTests() {
   const reviewed=renderToStaticMarkup(<SharedFolderDeleteDetails names={names} preview={preview}/>)
   check('Preview shows total including subfolders',reviewed.includes('<strong>3</strong>')&&reviewed.includes('including subfolders'))
   check('All module-specific counts include zero',reviewed.includes('<strong>12</strong><span>Vocabulary')&&reviewed.includes('<strong>5</strong><span>Grammar')&&reviewed.includes('<strong>0</strong><span>Kanji'))
+  check('Loading keeps the impact grid and all count placeholders mounted',initial.includes('Deletion impact')&&initial.includes('shared-folder-delete-stats')&&(initial.match(/<strong>—<\/strong>/g)||[]).length===4)
+  check('Ready retains reserved status line',reviewed.includes('visibility:hidden')&&reviewed.includes('shared-folder-delete-hint'))
   return {passed,failed}
 }

@@ -9,6 +9,8 @@ import { createKanjiRepository } from '../kanjiRepository'
 import { createKanjiCard, kanjiCardId } from '../kanjiRecords'
 import type { KanjiRepositoryRecords } from '../kanjiRecords'
 import { kanjiReviewEventId, validateKanjiReviewHistory } from '../kanjiReviewHistory'
+import { planStructuredEntryOrganization, structuredEntryDropEffect } from '../../../../shared/folders/structuredEntryFolderSelection'
+import { summarizeEntryDeletion } from '../../../../shared/library/entryDeletionSummary'
 import type { KanjiInput } from '../../types/kanji'
 import { DEFAULT_SM2_CONFIG, getScheduler } from '../../../../shared/study/scheduling'
 
@@ -17,7 +19,7 @@ const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 const scope=(feature:string,collectionId='local-user')=>({collectionId,feature})
 const q={kind:'page',filter:{kind:'all'},limit:100} as const
 const now=1798000000000
-const form:KanjiInput={character:'生',meaning:'Life, birth',onyomi:['セイ','ショウ'],kunyomi:['い','う','なま'],jlpt:'N5'}
+const form:KanjiInput={character:'生',meaning:'Life, birth',notes:'**Usage**\n- 生[せい]',onyomi:['セイ','ショウ'],kunyomi:['い','う','なま'],jlpt:'N5'}
 const another:KanjiInput={character:'山',meaning:'Mountain',onyomi:[],kunyomi:[]}
 const custom={id:'shared-custom',name:'Shared custom',parentId:CUSTOM_CONTENT_FOLDER_ID,createdAt:1,updatedAt:1,position:10}
 export async function seedKanjiFolderFixture(repo:Repo,collectionId='local-user') {
@@ -79,11 +81,11 @@ export async function verifyKanjiRepository(makeRepo:()=>Promise<Repo>=async()=>
   check('Whitespace-normalized duplicate character rejected',await rejects(()=>service.prepareCreate('duplicate',first,[{id:'g3',input:{...form,character:' 生 '},folderIds:[]}],now),'exists'))
   check('Duplicate character in edit rejected',await rejects(()=>service.prepareEdit('duplicate-edit',first,{id:'g1',input:another,folderIds:[]},now),'exists'))
   check('Unchanged edit does not produce a plan',await service.prepareEdit('noop',first,{id:'g1',input:form,folderIds:[lesson,custom.id]},now+1)===null)
-  const rename=await service.prepareEdit('edit',first,{id:'g1',input:{...form,meaning:'Life, existence'},folderIds:[custom.id]},now+5)
+  const rename=await service.prepareEdit('edit',first,{id:'g1',input:{...form,meaning:'Life, existence',notes:'Updated note'},folderIds:[custom.id]},now+5)
   await service.commit(rename!)
   const edited=await service.read()
   check('Edit preserves ID creation timestamp and order',edited.entries[0].id==='g1'&&edited.entries[0].createdAt===now&&edited.entries[0].updatedAt===now+5&&edited.entries[0].position===first.entries[0].position)
-  check('Edit retains both card records',eq(edited.cards,first.cards))
+  check('Edit retains both card records',eq(edited.cards,first.cards)&&edited.entries[0].notes==='Updated note')
   check('Edit changes only requested assignments',eq(edited.effectiveFolderIds.get('g1'),[custom.id])&&eq(edited.effectiveFolderIds.get('g2'),[CUSTOM_CONTENT_FOLDER_ID]))
   check('No-op membership update returns null',await service.prepareMemberships('noop-assign',edited,[{entryId:'g1',folderIds:[custom.id]}])===null)
   const assign=await service.prepareMemberships('bulk-assign',edited,[{entryId:'g1',folderIds:[]},{entryId:'g2',folderIds:[lesson,custom.id]}])
@@ -126,12 +128,45 @@ export async function verifyKanjiRepository(makeRepo:()=>Promise<Repo>=async()=>
   check('Coherent lifetime history validates',events.length===501)
   check('Missing history fails full validation',await rejects(()=>validateKanjiReviewHistory(studied.cards,events.slice(1)),'history'))
   check('Nonnew scheduler state reloads',studied.cards.find(c=>c.id===card.id)?.scheduling.stage==='learning')
-  const studiedEdit=await service.prepareEdit('studied-edit',studied,{id:'g1',input:{...form,meaning:'Edited after study'},folderIds:[lesson]},now+20)
+  const flag=await service.prepareMetadata('flag',studied,card.id,'flagged',true)
+  check('Flag preparation is read-only and targets exactly one card',!!flag&&flag.participants[0].mutations.length===1&&flag.participants[0].mutations[0].store==='cards'&&eq((await service.read()).cards,studied.cards))
+  check('Metadata namespace rejects non-card commands',await rejects(()=>service.commit({...flag!,operationId:'kanji:metadata:forged',participants:[{...flag!.participants[0],mutations:[{store:'entries',kind:'delete',id:'g1'}]},flag!.participants[1]]}),'card-management'))
+  const flagReceipt=await service.commit(flag!)
+  const flagged=await service.refreshCardSnapshot(studied,flag!,flagReceipt)
+  check('Scoped refresh preserves unchanged collection references',flagged.entries===studied.entries&&flagged.nodes===studied.nodes&&flagged.memberships===studied.memberships&&flagged.cards.filter(c=>c.id!==card.id).every(c=>studied.cards.includes(c)))
+  check('Flag is persisted on one direction only',flagged.cards.find(c=>c.id===card.id)?.flagged===true&&flagged.cards.filter(c=>c.id!==card.id).every(c=>!c.flagged)&&eq(flagged.cards,(await service.read()).cards))
+  check('Same flag is a no-op',await service.prepareMetadata('flag-noop',flagged,card.id,'flagged',true)===null)
+  check('Exact metadata replay remains idempotent',(await service.commit(flag!)).replayed)
+  check('Stale card preparation rejected',await rejects(()=>service.prepareMetadata('stale',studied,card.id,'suspended',true),'revision'))
+  check('Stale folder revision rejected',await rejects(()=>service.prepareMetadata('stale-folder',{...flagged,folderRevision:'stale'},card.id,'flagged',false),'folders'))
+  const suspend=await service.prepareMetadata('suspend',flagged,card.id,'suspended',true)
+  const suspended=await service.refreshCardSnapshot(flagged,suspend!,await service.commit(suspend!))
+  check('Suspension persists independently',suspended.cards.find(c=>c.id===card.id)?.suspended===true&&suspended.cards.find(c=>c.id===card.id)?.flagged===true)
+  check('Old receipt cannot refresh a later snapshot',await rejects(()=>service.refreshCardSnapshot(suspended,flag!,flagReceipt)))
+  check('Reset before history tail is rejected',await rejects(()=>service.prepareReset('bad-reset',suspended,card.id,events.at(-1)!.timestamp-1),'timestamp'))
+  const resetTime=events.at(-1)!.timestamp+1
+  const reset=await service.prepareReset('reset',suspended,card.id,resetTime)
+  const managed=await service.refreshCardSnapshot(suspended,reset!,await service.commit(reset!))
+  const resetCard=managed.cards.find(c=>c.id===card.id)!
+  check('Reset preserves flag, suspension, lifetime history count',resetCard.flagged===true&&resetCard.suspended===true&&resetCard.historySequenceOffset===501&&resetCard.scheduling.reviewCount===0)
+  check('Reset initializes new schedule at exact timestamp',resetCard.scheduling.stage==='new'&&resetCard.dueAt===resetTime&&resetCard.lastResetAt===resetTime)
+  validateKanjiReviewHistory(managed.cards,events)
+  check('Reset history remains valid and persisted',eq(managed.cards,(await service.read()).cards)&&(await repo.read(scope('kanji'),'reviewHistory',q)).records.length===100)
+  check('Reset changes no usage or history records',reset!.participants[0].mutations.length===1&&reset!.participants[0].mutations[0].store==='cards')
+  check('Drop supports academic lesson, custom root, custom folder only',structuredEntryDropEffect('kanji',managed.nodes.find(n=>n.id===lesson))==='copy'&&structuredEntryDropEffect('kanji',managed.nodes.find(n=>n.id===CUSTOM_CONTENT_FOLDER_ID))==='move'&&structuredEntryDropEffect('kanji',managed.nodes.find(n=>n.type==='course'))===null)
+  const otherLesson=managed.nodes.find(n=>n.type==='lesson'&&n.id!==lesson)!.id
+  const org=planStructuredEntryOrganization('kanji',['g1'],managed.effectiveFolderIds,managed.nodes,[otherLesson],'add')
+  check('Academic drop replaces only academic membership',org[0].folderIds.includes(otherLesson)&&!org[0].folderIds.includes(lesson)&&managed.effectiveFolderIds.get('g1')!.filter(id=>id!==lesson&&id!==CUSTOM_CONTENT_FOLDER_ID).every(id=>org[0].folderIds.includes(id)))
+  check('Root replace removes all explicit assignments',planStructuredEntryOrganization('kanji',['g1'],managed.effectiveFolderIds,managed.nodes,[],'replace')[0].folderIds.length===0)
+  check('Reject two academic destinations',await rejects(()=>planStructuredEntryOrganization('kanji',['g1'],managed.effectiveFolderIds,managed.nodes,[lesson,otherLesson],'add')))
+  const studiedEdit=await service.prepareEdit('studied-edit',managed,{id:'g1',input:{...form,meaning:'Edited after study'},folderIds:[lesson]},now+20)
   await service.commit(studiedEdit!)
   const editedStudy=await service.read()
-  check('Studied edit preserves actual scheduling and all history',eq(editedStudy.cards,studied.cards)&&(await repo.read(scope('kanji'),'reviewHistory',q)).records.length===100)
+  check('Studied edit preserves actual scheduling and all history',eq(editedStudy.cards,managed.cards)&&(await repo.read(scope('kanji'),'reviewHistory',q)).records.length===100)
   const deletion=await service.prepareDelete('delete',editedStudy,['g1','g3'])
   check('Deletion plans every history page and both directions',deletion.participants[0].mutations.filter(m=>m.store==='reviewHistory').length===501&&deletion.participants[0].mutations.filter(m=>m.store==='cards').length===4)
+  const summary=summarizeEntryDeletion(deletion,'kanji')
+  check('Deletion dialog summary counts exact planned records',summary?.entries===2&&summary.flashcards===4&&summary.reviewRecords===501&&summary.memberships===deletion.participants[0].mutations.filter(m=>m.store==='folderMemberships'&&m.kind==='delete').length)
   const poisoned={...structuredClone(deletion),operationId:'kanji:failed-delete'}
   const poisonedMutations=[...poisoned.participants[0].mutations,{store:'entries' as const,kind:'delete' as const,id:'missing'}]
   check('Failed cascade leaves all records intact',await rejects(()=>service.commit({...poisoned,participants:[{...poisoned.participants[0],mutations:poisonedMutations},poisoned.participants[1]]}))&&eq((await service.read()).entries,editedStudy.entries)&&eq((await service.read()).cards,editedStudy.cards)&&(await repo.read(scope('kanji'),'reviewHistory',q)).records.length===100)

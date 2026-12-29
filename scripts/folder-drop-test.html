@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japanese Study — Folder drop interaction test</title>
+<style>body{font-family:system-ui,sans-serif;padding:1rem}#fixture{max-width:900px;min-height:360px}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+<h1>Shared academic folder drop interaction</h1>
+<p>Uses temporary in-memory UI fixtures. No personal study data is accessed or modified. Keep this tab in the foreground while it runs.</p>
+<h2 id="status" role="status">Running…</h2>
+<div id="fixture"></div>
+<pre id="output"></pre>
+<script type="module">
+  import '/src/app/styles.css'
+  import { runFolderDropBrowserTests } from '/src/app/collection/folderDropBrowserTests.tsx'
+  const status = document.querySelector('#status')
+  try {
+    const result = await runFolderDropBrowserTests(document.querySelector('#fixture'))
+    const success = result.passed === 39 && result.failed === 0
+    status.textContent = success ? 'ALL FOLDER DROP CHECKS PASSED' : 'FOLDER DROP CHECK FAILED'
+    document.querySelector('#output').textContent = JSON.stringify(result, null, 2)
+  } catch (error) {
+    status.textContent = 'FOLDER DROP CHECK FAILED'
+    document.querySelector('#output').textContent = String(error?.stack ?? error)
+  }
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ export const GRAMMAR_IMPORT_FIELDS: readonly ImportFieldDefinition<GrammarImport
   {id:'meaning',label:'Meaning',required:true,aliases:['meaning','english','english meaning','definition','意味']},
   {id:'formation',label:'Formation',required:false,aliases:['formation','formations','formation rules','接続']},
   {id:'jlpt',label:'JLPT',required:false,aliases:['jlpt','jlpt level','level']},
-  {id:'explanation',label:'Explanation',required:false,aliases:['explanation','description','説明']},
+  {id:'explanation',label:'Notes',required:false,aliases:['notes','explanation','description','説明']},
   {id:'examples',label:'Examples',required:false,aliases:['examples','example','example sentences','例文']}
 ]
 const getHeaderField=createHeaderLookup(GRAMMAR_IMPORT_FIELDS)

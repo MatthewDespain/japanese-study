@@ -1,0 +1,90 @@
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { flushSync } from 'react-dom'
+import FolderExplorer from '../../shared/folders/components/FolderExplorer'
+import { createBuiltInFolders } from '../../shared/folders/tree'
+import { CUSTOM_CONTENT_FOLDER_ID, USF_FOLDER_ID } from '../../shared/folders/types'
+import { structuredEntryDropEffect } from '../../shared/folders/structuredEntryFolderSelection'
+import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../features/vocabulary/folders/utils/vocabularyDrop'
+import { grammarDropEffect } from '../../features/grammar/library/utils/grammarOrganization'
+import { useLibraryEntryDrag } from '../../shared/library/useLibraryEntryDrag'
+import { useRowSelection } from '../../shared/library/useRowSelection'
+
+const nodes=createBuiltInFolders()
+const lesson=nodes.find(n=>n.type==='lesson')!
+const course=nodes.find(n=>n.id===lesson.parentId)!
+const noop=()=>{}
+const save=()=>true
+const modules=['vocabulary','grammar','kanji'] as const
+type Module=typeof modules[number]
+function mime(module:Module){return module==='vocabulary'?VOCABULARY_DRAG_TYPE:'application/x-japanese-study-'+module}
+const wait=(ms:number)=>new Promise<void>(resolve=>window.setTimeout(resolve,ms))
+
+/** Browser-only integration test: real shared React components, DOM delivery,
+ * synthetic drag events, no production repository or localStorage access. */
+export async function runFolderDropBrowserTests(host:HTMLElement) {
+  let passed=0
+  const failures:string[]=[]
+  const check=(label:string,ok:boolean)=>{if(ok)passed++;else failures.push(label)}
+  const roots:string[]=[USF_FOLDER_ID,CUSTOM_CONTENT_FOLDER_ID]
+  for(const module of modules){
+    for(const hover of [false,true]){
+      const name=module+(hover?' hover-opened':' already open')
+      const calls:{ids:readonly string[];target:string}[]=[]
+      const root=createRoot(host)
+      function Harness(){
+        const [expansion]=useState(()=>({load:()=>hover?roots:[...roots,course.id],save:noop}))
+        const selection=useRowSelection({allIds:['one','two'],visibleIds:['one','two']})
+        const drag=useLibraryEntryDrag({
+          enabled:true,selection,mimeType:mime(module),payload:module,previewLabel:()=>module,
+          getDropEffect:n=>module==='vocabulary'?(vocabularyDropRequest(n)?'copy':null):module==='grammar'?grammarDropEffect(n):structuredEntryDropEffect('kanji',n),
+          onDrop:(ids,target)=>calls.push({ids,target})
+        })
+        return <div style={{display:'grid',gridTemplateColumns:'320px 1fr',gap:'20px'}}>
+          <FolderExplorer nodes={nodes} memberships={[]} expansionStorage={expansion} entryDrop={drag.entryDrop}
+            getSelectionState={()=> 'unchecked'} onToggleSelection={noop} onNavigate={noop} onSelectSearchResult={noop}
+            onCreate={save} onRename={save} onDeleteFolders={save}/>
+          <table><tbody>{['one','two'].map(id=><tr key={id} data-test-entry={id} {...drag.getRowDragProps({id})}><td>{id}</td></tr>)}</tbody></table>
+        </div>
+      }
+      try {
+        flushSync(()=>root.render(<Harness/>))
+        const source=host.querySelector<HTMLElement>('[data-test-entry="one"]')!
+        const dataTransfer=new DataTransfer()
+        function row(id:string){return Array.from(host.querySelectorAll<HTMLElement>('[data-folder-id]')).find(el=>el.dataset.folderId===id)?.closest<HTMLElement>('.explorer-row')}
+        function send(el:HTMLElement,type:string,transfer=dataTransfer,x?:number,y?:number){
+          const rect=el.getBoundingClientRect()
+          const event=new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer:transfer,clientX:x??rect.left+rect.width/2,clientY:y??rect.top+rect.height/2})
+          flushSync(()=>el.dispatchEvent(event))
+          return event.defaultPrevented
+        }
+        send(source,'dragstart')
+        check(name+' marks drag payload',dataTransfer.types.includes(mime(module)))
+        if(hover){
+          const target=row(course.id)!
+          target.scrollIntoView({block:'nearest'})
+          send(target,'dragover')
+          // Hover expansion uses RAF and elementFromPoint in the real DOM.
+          for(let i=0;i<40&&!row(lesson.id);i++)await wait(50)
+        }
+        const destination=row(lesson.id)
+        check(name+' exposes academic lesson',Boolean(destination))
+        if(!destination)continue
+        destination.scrollIntoView({block:'nearest'})
+        const foreign=new DataTransfer()
+        foreign.setData('text/plain','unrelated')
+        check(name+' rejects unrelated drag',!send(destination,'dragover',foreign))
+        check(name+' accepts lesson dragenter and dragover',send(destination,'dragenter')&&send(destination,'dragover'))
+        // Emulate the final coordinate-less dragleave observed in native DnD.
+        send(destination,'dragleave',dataTransfer,0,0)
+        check(name+' retains destination before drop',Boolean(row(lesson.id)))
+        send(destination,'drop')
+        await wait(30)
+        check(name+' dispatches exactly one assignment',calls.length===1&&calls[0].ids.join()==='one'&&calls[0].target===lesson.id)
+        if(hover)check(name+' resets temporary expansion after drop',!row(lesson.id))
+      }catch(error){failures.push(name+': '+String(error))}
+      finally{root.unmount()}
+    }
+  }
+  return {passed,failed:failures.length,failures}
+}

@@ -19,6 +19,7 @@ type LibraryLayoutStyle = CSSProperties & {
   '--library-row-padding'?: string
   '--library-row-font-scale'?: number
   '--library-detail-density'?: number
+  '--library-detail-font-scale'?: number
 }
 
 export default function LibraryLayout({ folderPane, children, folderPaneId, rowHeight }: LibraryLayoutProps) {
@@ -32,6 +33,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
     '--library-row-padding': rowHeight === undefined ? undefined : `${metrics?.padding}px`,
     '--library-row-font-scale': metrics?.fontScale,
     '--library-detail-density': metrics?.detailScale,
+    '--library-detail-font-scale': metrics?.detailFontScale,
   }
 
   function resize(next: number) {

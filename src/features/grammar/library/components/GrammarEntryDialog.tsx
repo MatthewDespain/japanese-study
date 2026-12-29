@@ -1,6 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import type { RefObject } from 'react'
-import { Plus, Trash2, Bold, Italic, List, ListOrdered } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Plus, Trash2 } from 'lucide-react'
 import ModalDialog from '../../../../shared/components/ModalDialog'
 import GrammarFolderAssignment from './GrammarFolderAssignment'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
@@ -8,30 +7,12 @@ import type { FolderNode } from '../../../../shared/folders/types'
 import { FORMATION_CATEGORIES } from '../../data/formationCategories'
 import { JLPT_LEVELS } from '../../data/jlptLevels'
 import { validateGrammarInput } from '../../domain/grammarValidation'
-import { formatGrammarDescription } from '../utils/grammarDescriptionFormatting'
-import type { DescriptionFormat } from '../utils/grammarDescriptionFormatting'
+import NotesEditor from '../../../../shared/library/notes/NotesEditor'
+import { useAutoSizeTextarea } from '../../../../shared/library/notes/useAutoSizeTextarea'
 import type { GrammarEntry, GrammarInput, GrammarFormation, GrammarExample, FormationCategory } from '../../types/grammar'
 
 const formation = (): GrammarFormation => ({id:crypto.randomUUID(),category:'verb',rule:''})
 const example = (): GrammarExample => ({id:crypto.randomUUID(),japanese:'',english:''})
-function useAutoSizeTextarea(ref: RefObject<HTMLTextAreaElement | null>, value: string, extraLines: number) {
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    let width = el.clientWidth
-    const resize = () => {
-      el.style.height = 'auto'
-      const style = getComputedStyle(el)
-      el.style.height = (el.scrollHeight + extraLines * parseFloat(style.lineHeight) + parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth)) + 'px'
-    }
-    resize()
-    const observer = new ResizeObserver(() => {
-      if (width !== el.clientWidth) { width = el.clientWidth; resize() }
-    })
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [value, ref, extraLines])
-}
 
 function DetailTextarea({value, onChange, lang, placeholder}: {value:string; onChange:(value:string)=>void; lang?:string; placeholder?:string}) {
   const ref=useRef<HTMLTextAreaElement>(null)
@@ -50,8 +31,6 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
   const [folders,setFolders] = useState(() => initialFolders.filter(id => id !== CUSTOM_CONTENT_FOLDER_ID))
   const [error,setError] = useState('')
   const [saving,setSaving] = useState(false)
-  const explanationRef = useRef<HTMLTextAreaElement>(null)
-  useAutoSizeTextarea(explanationRef, draft.explanation ?? '', 1)
   const locked = pending || blocked || saving
   function update<K extends keyof GrammarInput>(key:K,value:GrammarInput[K]) {setDraft(old => ({...old,[key]:value}))}
   function editRule(id:string, patch:Partial<GrammarFormation>) {
@@ -59,13 +38,6 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
   }
   function editExample(id:string, patch:Partial<GrammarExample>) {
     update('examples',draft.examples.map(e => e.id === id ? {...e,...patch} : e))
-  }
-  function format(style: DescriptionFormat) {
-    const el = explanationRef.current
-    if (!el) return
-    const result = formatGrammarDescription(el.value,el.selectionStart,el.selectionEnd,style)
-    update('explanation',result.value)
-    requestAnimationFrame(() => {el.focus(); el.setSelectionRange(result.start,result.end)})
   }
   async function save() {
     if (locked) return
@@ -99,17 +71,7 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
         </div>)}
         <button type="button" className="secondary-button" onClick={()=>update('formations',[...draft.formations,formation()])}><Plus size={16}/> Add rule</button>
       </section>
-      <section className="grammar-form-section">
-        <div className="grammar-description-heading"><h3 id="grammar-description-label">Description</h3>
-        <div className="grammar-format-toolbar" aria-label="Description formatting" role="group">
-          <button type="button" className="secondary-button" aria-label="Bold" onClick={()=>format('bold')}><Bold size={13}/></button>
-          <button type="button" className="secondary-button" aria-label="Italic" onClick={()=>format('italic')}><Italic size={13}/></button>
-          <button type="button" className="secondary-button" aria-label="Bullet list" onClick={()=>format('bullet')}><List size={13}/></button>
-          <button type="button" className="secondary-button" aria-label="Numbered list" onClick={()=>format('numbered')}><ListOrdered size={13}/></button>
-        </div>
-        </div>
-        <div className="form-field"><textarea id="grammar-description" aria-labelledby="grammar-description-label" className="grammar-auto-explanation" ref={explanationRef} rows={1} value={draft.explanation ?? ''} onChange={e=>update('explanation',e.target.value)} /></div>
-      </section>
+      <NotesEditor value={draft.explanation ?? ''} onChange={value=>update('explanation',value)} className="grammar-form-section" />
       <section className="grammar-form-section"><h3>Example sentences</h3>
         {draft.examples.map((e,i)=><div className="grammar-rule-editor" key={e.id}>
           <div className="grammar-rule-heading"><strong className="grammar-editor-title">Example {i+1}</strong><button type="button" className="icon-button" aria-label={'Remove example '+(i+1)} onClick={()=>update('examples',draft.examples.filter(r=>r.id!==e.id))}><Trash2 size={17}/></button></div>

@@ -6,6 +6,7 @@ import { canonicalJson } from '../../../shared/storage/repository/indexeddb/requ
 import { createStructuredStudyRepository } from '../../../shared/storage/repository/structuredStudyRepository'
 import type { StructuredStudyCreateInput } from '../../../shared/storage/repository/structuredStudyRepository'
 import { createKanjiCard, KANJI_RECALL_DIRECTIONS, KANJI_SETTINGS, validateStoredKanjiCards, validateStoredKanjiEntry, validateStoredKanjiSettings, validateKanjiAcademicMemberships } from './kanjiRecords'
+import { createSm2CardManagement } from '../../../shared/storage/repository/sm2CardManagement'
 import type { KanjiRepositoryRecords } from './kanjiRecords'
 import { validateKanjiReviewHistory } from './kanjiReviewHistory'
 
@@ -15,7 +16,7 @@ export type KanjiEditInput=KanjiCreateInput
 
 /** Content service. The browser connection owns collection authority and lifetime. */
 export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiRepositoryRecords>,collectionId='local-user') {
-  return createStructuredStudyRepository<KanjiRepositoryRecords,KanjiInput,'kanjiRevision'>(repo,collectionId,{
+  const library=createStructuredStudyRepository<KanjiRepositoryRecords,KanjiInput,'kanjiRevision'>(repo,collectionId,{
     feature:'kanji',label:'Kanji',revisionKey:'kanjiRevision',identityLabel:'character',initialSettings:KANJI_SETTINGS,
     validateEntry:validateStoredKanjiEntry,validateCards:validateStoredKanjiCards,validateSettings:validateStoredKanjiSettings,
     validateMemberships:validateKanjiAcademicMemberships,
@@ -34,4 +35,22 @@ export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiReposi
     updatedAt:entry=>entry.updatedAt,
     createCards:(id,now)=>KANJI_RECALL_DIRECTIONS.map(direction=>createKanjiCard(id,direction,now,0))
   })
+  const management=createSm2CardManagement<KanjiRepositoryRecords>(repo,'kanji',collectionId,validateStoredKanjiEntry,validateStoredKanjiCards)
+  return {...library,
+    commit(request:Parameters<typeof library.commit>[0]){
+      if(request.operationId.startsWith('kanji:metadata:')){
+        const module=request.participants[0],mutation=module?.mutations[0]
+        if(module?.expectedRevision===null||module?.mutations.length!==1||mutation?.store!=='cards'||mutation.kind!=='replace')
+          throw new RepositoryError('invalid-request','Invalid Kanji card-management transaction.')
+      }
+      return library.commit(request)
+    },
+    prepareMetadata:(id:string,expected:KanjiRevision,cardId:string,field:'flagged'|'suspended',value:boolean)=>management.prepareMetadata(id,{revision:expected.kanjiRevision,folderRevision:expected.folderRevision},cardId,field,value),
+    prepareReset:(id:string,expected:KanjiRevision,cardId:string,now:number)=>management.prepareReset(id,{revision:expected.kanjiRevision,folderRevision:expected.folderRevision},cardId,now),
+    async refreshCardSnapshot(base:Awaited<ReturnType<typeof library.read>>,request:Parameters<typeof management.refreshSnapshot>[1],receipt:Parameters<typeof management.refreshSnapshot>[2]){
+      if(base.kanjiRevision!==base.revision)throw new RepositoryError('conflict','Kanji snapshot revision mismatch.')
+      const next=await management.refreshSnapshot(base,request,receipt)
+      return {...next,kanjiRevision:next.revision}
+    }
+  }
 }

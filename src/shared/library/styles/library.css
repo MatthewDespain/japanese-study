@@ -294,6 +294,7 @@
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
+.library-table tbody tr[data-sweep-focus]:focus-visible { outline: none; }
 .library-table:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
@@ -890,6 +891,15 @@ input[type="checkbox"] {
   font-size: calc(21px * var(--library-row-font-scale));
   line-height: 1.15;
 }
+/* JLPT badges shared by Grammar and Kanji. Keep these in the already-loaded library stylesheet. */
+.grammar-jlpt { display:inline-block; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:500; line-height:1.4; background:var(--color-primary-light); color:var(--color-primary) }
+.grammar-jlpt.n5 { background:#dfe8e2;color:#395b50 }
+.grammar-jlpt.n4 { background:#dfeaf5;color:#365b82 }
+.grammar-jlpt.n2 { background:#f6e0d7;color:#8c452b }
+.grammar-jlpt.n1 { background:#f4dce3;color:#8b354e }
+.grammar-jlpt.unspecified { background:var(--color-sidebar); color:var(--color-text-secondary) }
+.grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }
+
 /* Shared row-only badge sizing; 40–100px uses exactly the normal dimensions.
    From 40 to 20px, the font/icon scale reaches 0.8 and vertical padding 0.25.
    Avoid separate compact selectors that jump at the 40px boundary. */

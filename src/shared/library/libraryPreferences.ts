@@ -38,3 +38,12 @@ export function createLibraryPreferenceStore() {
     }
   }
 }
+
+
+/** Clear all narrowing filters and restore the default sort, including direction. */
+export function clearedLibraryPreferences<F extends string,C extends string>(defaultSort:LibrarySort<F>):LibraryPreferences<F,C> {
+  return {query:'',categories:[],flaggedOnly:false,sort:{...defaultSort}}
+}
+export function hasLibraryPreferences<F extends string,C extends string>(value:LibraryPreferences<F,C>,defaultSort:LibrarySort<F>):boolean {
+  return Boolean(value.query||value.categories.length||value.flaggedOnly||value.sort.field!==defaultSort.field||value.sort.direction!==defaultSort.direction)
+}

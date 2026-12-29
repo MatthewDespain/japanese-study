@@ -112,6 +112,27 @@ export default function FolderNode(
         : Folder
 
 
+  function acceptDrag(event: DragEvent<HTMLDivElement>) {
+    if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
+      event.stopPropagation()
+      props.onFolderTargetChange?.(node.id)
+      if (folderValid) {
+        event.preventDefault()
+        event.dataTransfer.dropEffect = 'move'
+      } else event.dataTransfer.dropEffect = 'none'
+      return
+    }
+    if (!entryDrop?.active || !event.dataTransfer.types.includes(entryDrop.mimeType)) return
+    event.stopPropagation()
+    entryDrop.onTargetChange(node.id)
+    if (dropEffect) {
+      event.preventDefault()
+      event.dataTransfer.dropEffect = dropEffect
+    } else {
+      event.dataTransfer.dropEffect = 'none'
+    }
+  }
+
   // ========================================
   // Render folder
   // ========================================
@@ -139,26 +160,8 @@ export default function FolderNode(
         ].join(' ')}
 
         onContextMenuCapture={event => props.onFolderContextMenu?.(event, node.id)}
-        onDragOver={event => {
-          if (folderActive && event.dataTransfer.types.includes(FOLDER_DRAG_TYPE)) {
-            event.stopPropagation()
-            props.onFolderTargetChange?.(node.id)
-            if (folderValid) {
-              event.preventDefault()
-              event.dataTransfer.dropEffect = 'move'
-            } else event.dataTransfer.dropEffect = 'none'
-            return
-          }
-          if (!entryDrop?.active || !event.dataTransfer.types.includes(entryDrop.mimeType)) return
-          event.stopPropagation()
-          entryDrop.onTargetChange(node.id)
-          if (dropEffect) {
-            event.preventDefault()
-            event.dataTransfer.dropEffect = dropEffect
-          } else {
-            event.dataTransfer.dropEffect = 'none'
-          }
-        }}
+        onDragEnter={acceptDrag}
+        onDragOver={acceptDrag}
         onDragLeave={event => {
           if (folderHovered && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) props.onFolderTargetChange?.(null)
           if (hovered && (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget))) entryDrop?.onTargetChange(null)
@@ -175,7 +178,10 @@ export default function FolderNode(
           event.preventDefault()
           event.stopPropagation()
           entryDrop.onTargetChange(null)
-          if (dropEffect) entryDrop.onDrop(node.id)
+          if (dropEffect) {
+            event.dataTransfer.dropEffect = dropEffect
+            entryDrop.onDrop(node.id)
+          }
         }}
         style={{
           paddingLeft: `${8 + depth * 16}px`

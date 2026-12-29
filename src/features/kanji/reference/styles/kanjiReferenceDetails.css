@@ -1,0 +1,65 @@
+/* Match Grammar details density, typography and section surfaces. The
+   illustration size stays independent of row height for legibility. */
+.kanji-reference-details {
+  --kanji-detail-density:1;
+  --kanji-detail-font-scale:1;
+  --kanji-stroke-diagram-size:190px;
+  display:grid;
+  gap:calc(10px * var(--kanji-detail-density));
+  font-size:calc(13px * var(--kanji-detail-font-scale));
+  line-height:max(1.35,calc(1.75 * var(--kanji-detail-density)));
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.kanji-reference-grid {
+  display:grid;
+  grid-template-columns:minmax(190px,0.85fr) minmax(0,1.6fr);
+  gap:calc(10px * var(--kanji-detail-density));
+}
+.kanji-reference-facts { display:grid; align-content:start; gap:calc(10px * var(--kanji-detail-density)); min-width:0; }
+.kanji-reference-section {
+  background:var(--color-surface);
+  border:1px solid var(--color-border);
+  border-radius:9px;
+  padding:calc(13px * var(--kanji-detail-density)) calc(16px * var(--kanji-detail-density));
+  min-width:0;
+}
+.kanji-reference-section h3 {
+  margin:0 0 calc(8px * var(--kanji-detail-density));
+  font-size:calc(14px * var(--kanji-detail-font-scale));
+  color:var(--color-primary);
+}
+.kanji-reference-metadata { display:grid; gap:calc(7px * var(--kanji-detail-density)); margin:0; }
+.kanji-reference-metadata > div { display:grid; grid-template-columns:minmax(95px,140px) minmax(0,1fr); gap:calc(12px * var(--kanji-detail-density)); align-items:center; }
+.kanji-reference-metadata dt { font-weight:600; }
+.kanji-reference-metadata dd { margin:0; }
+.kanji-reference-radical { font-family:var(--font-japanese); font-size:1.5em; vertical-align:middle; }
+.kanji-reference-status { margin:0; color:var(--color-text-secondary); }
+.kanji-reference-retry { justify-self:start; }
+.kanji-reference-attribution { display:flex; flex-wrap:wrap; gap:3px 14px; font-size:11px; color:var(--color-text-secondary); }
+.kanji-reference-attribution a { color:inherit; text-decoration:underline; }
+.kanji-stroke-explorer { display:flex; flex-direction:column; align-items:center; gap:10px; }
+.kanji-stroke-svg { width:100%; max-width:var(--kanji-stroke-diagram-size); height:auto; display:block; }
+.kanji-stroke-guide { stroke:var(--color-border); stroke-width:0.6; stroke-dasharray:2 3; }
+.kanji-stroke-ghost,.kanji-stroke-ink { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-width:3; }
+.kanji-stroke-ghost { stroke:var(--color-border); }
+.kanji-stroke-ink { stroke:var(--color-text); }
+.kanji-stroke-ink [data-highlighted] { stroke:var(--color-primary); }
+.kanji-stroke-ink [data-dimmed] { opacity:0.18; }
+.kanji-stroke-animated .kanji-stroke-ink path {
+  stroke-dasharray:1 1;
+  stroke-dashoffset:1;
+  animation:kanji-stroke-draw var(--stroke-duration) linear var(--stroke-delay) forwards;
+}
+@keyframes kanji-stroke-draw { to { stroke-dashoffset:0; } }
+@media(prefers-reduced-motion:reduce) {
+  .kanji-stroke-animated .kanji-stroke-ink path { animation:none; stroke-dashoffset:0; }
+}
+.kanji-stroke-replay { display:inline-flex; align-items:center; gap:6px; }
+.kanji-radical-previews { display:flex; flex-wrap:wrap; gap:calc(9px * var(--kanji-detail-density)); list-style:none; padding:0; margin:0; }
+.kanji-radical-preview { display:flex; align-items:center; gap:8px; border:1px solid var(--color-border); border-radius:7px; padding:6px; min-width:0; }
+.kanji-radical-preview .kanji-stroke-svg { width:62px; flex-shrink:0; }
+.kanji-radical-preview > div { display:grid; gap:2px; }
+.kanji-radical-preview strong { font-size:1.2em; }
+.kanji-radical-preview span { color:var(--color-text-secondary); font-size:0.9em; }
+@media(max-width:800px) { .kanji-reference-grid { grid-template-columns:1fr; } }

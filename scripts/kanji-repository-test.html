@@ -21,7 +21,7 @@
       const repository = await runNativeKanjiRepositoryTests()
       const activation = await runNativeKanjiActivationTests()
       const result = {passed:repository.passed+activation.passed,failed:repository.failed+activation.failed,failures:[...repository.failures,...activation.failures],repository,activation}
-      const success = repository.passed === 65 && activation.passed === 22 && result.failed === 0
+      const success = repository.passed === 85 && activation.passed === 22 && result.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL KANJI REPOSITORY CHECKS PASSED' : 'KANJI REPOSITORY CHECK FAILED'
       output.textContent = JSON.stringify(result, null, 2)

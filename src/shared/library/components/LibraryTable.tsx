@@ -1,9 +1,10 @@
-import { Fragment } from 'react'
-import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, ReactNode } from 'react'
+import { Fragment, useEffect, useRef } from 'react'
+import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { getLibraryAriaSort } from '../view'
 import type { LibrarySort } from '../view'
 import type { LibraryRowSelection } from '../useRowSelection'
+import { clippedDragEdgeSpeed } from '../../folders/folderDragAssist'
 
 export interface LibraryColumn<Entry, Field extends string> {
   id: Field
@@ -39,11 +40,104 @@ export default function LibraryTable<Entry, Field extends string>({
   entries, columns, sort, onSort, label, minWidth, clearFilters, selection, getEntryId, getRowLabel,
   getRowDragProps, onEntryActivate, onEntryMenu, onDeleteSelection, renderExpandedRow, getExpandedRowId
 }: LibraryTableProps<Entry, Field>) {
+  // A captured pointer prevents native HTML drag-and-drop from competing
+  // with Ctrl-drag selection. A short click retains normal Ctrl-toggle.
+  const sweep=useRef<{pointer:number;x:number;y:number;start:string;last:string;moved:boolean;row:HTMLTableRowElement;frame:number;lastFrame:number;remainder:number;scroller:HTMLElement|null}|null>(null)
+  const suppressClick=useRef(false)
+  useEffect(()=>{
+    const cancel=()=>{
+      const active=sweep.current
+      sweep.current=null
+      if(!active)return
+      cancelAnimationFrame(active.frame)
+      if(active.row.hasPointerCapture(active.pointer))active.row.releasePointerCapture(active.pointer)
+    }
+    window.addEventListener('blur',cancel)
+    return ()=>{ window.removeEventListener('blur',cancel);cancel() }
+  },[])
+  function startSweep(event:PointerEvent<HTMLTableRowElement>,id:string){
+    suppressClick.current=false
+    if(event.pointerType!=='mouse'||event.button!==0||(!event.ctrlKey&&!event.metaKey)||event.shiftKey||
+      (event.target instanceof Element&&event.target.closest(INTERACTIVE_SELECTOR)))return
+    event.preventDefault()
+    const row=event.currentTarget
+    // Pointer selection must not show the keyboard-focus outline.
+    row.setAttribute('data-sweep-focus','')
+    row.focus({preventScroll:true})
+    sweep.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,start:id,last:id,moved:false,row,frame:0,lastFrame:0,remainder:0,scroller:null}
+    row.setPointerCapture(event.pointerId)
+  }
+  function selectAtPointer(active:NonNullable<typeof sweep.current>,x:number,y:number){
+    const row=document.elementFromPoint(x,y)?.closest<HTMLTableRowElement>(ROW_SELECTOR)
+    const id=row?.dataset.entryId
+    if(row?.closest('table')===active.row.closest('table')&&id&&id!==active.last){
+      selection.sweepRows(active.last,id)
+      active.last=id
+    }
+  }
+  function scrollSweep(now:number){
+    const active=sweep.current
+    if(!active?.moved)return
+    const table=active.row.closest('table')
+    if(!table?.isConnected)return
+    const containers:HTMLElement[]=[]
+    const page=document.scrollingElement
+    for(let el:HTMLElement|null=table.parentElement;el&&el!==page;el=el.parentElement){
+      if(/(auto|scroll|overlay)/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight)containers.push(el)
+    }
+    if(page instanceof HTMLElement)containers.push(page)
+    const rect=table.getBoundingClientRect()
+    const top=Math.max(0,rect.top,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+el.clientTop))
+    const bottom=Math.min(window.innerHeight,rect.bottom,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+el.clientTop+el.clientHeight))
+    const x=active.x
+    const inside=x>=Math.max(0,rect.left)&&x<Math.min(window.innerWidth,rect.right)
+    // Unlike native folder dragging, captured pointers may report coordinates
+    // outside the viewport. Clamp them to the edge for continuous scrolling.
+    const y=Math.max(top,Math.min(bottom,active.y))
+    const speed=inside?clippedDragEdgeSpeed(y,top,bottom,rect.top,rect.bottom):0
+    const dt=active.lastFrame?Math.min(now-active.lastFrame,50)/1000:0
+    active.lastFrame=now
+    const scroller=speed===0?null:containers.find(el=>speed<0?el.scrollTop>0:el.scrollTop<el.scrollHeight-el.clientHeight-1)??null
+    if(scroller!==active.scroller||speed*active.remainder<0)active.remainder=0
+    active.scroller=scroller
+    if(scroller){
+      active.remainder+=speed*dt
+      const pixels=Math.trunc(active.remainder)
+      active.remainder-=pixels
+      if(pixels)scroller.scrollTop+=pixels
+    }
+    if(inside&&bottom>top)selectAtPointer(active,x,Math.max(top+1,Math.min(bottom-1,active.y)))
+    active.frame=requestAnimationFrame(scrollSweep)
+  }
+  function moveSweep(event:PointerEvent<HTMLTableRowElement>){
+    const active=sweep.current
+    if(!active||active.pointer!==event.pointerId)return
+    if(!active.moved){
+      if(Math.hypot(event.clientX-active.x,event.clientY-active.y)<4)return
+      active.moved=true
+      selection.sweepRows(active.start,active.start)
+      active.frame=requestAnimationFrame(scrollSweep)
+    }
+    active.x=event.clientX
+    active.y=event.clientY
+    selectAtPointer(active,active.x,active.y)
+  }
+  function finishSweep(event:PointerEvent<HTMLTableRowElement>,cancelled=false){
+    const active=sweep.current
+    if(!active||active.pointer!==event.pointerId)return
+    sweep.current=null
+    cancelAnimationFrame(active.frame)
+    if(!cancelled&&!active.moved)selection.selectRow(active.start,true,false)
+    suppressClick.current=true
+    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId)
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLTableElement>) {
     if (event.defaultPrevented) return
     const target = event.target
     if (!(target instanceof HTMLElement)) return
     if (target !== event.currentTarget && !target.matches(ROW_SELECTOR)) return
+    target.removeAttribute('data-sweep-focus')
     const id = target.dataset.entryId
     const additive = event.ctrlKey || event.metaKey
 
@@ -117,6 +211,14 @@ export default function LibraryTable<Entry, Field extends string>({
               <Fragment key={id}>
               <tr
                 {...getRowDragProps?.(entry)}
+                onPointerDown={event=>startSweep(event,id)}
+                onBlur={event=>event.currentTarget.removeAttribute('data-sweep-focus')}
+                onPointerMove={moveSweep}
+                onPointerUp={event=>{moveSweep(event);finishSweep(event)}}
+                onPointerCancel={event=>finishSweep(event,true)}
+                onLostPointerCapture={event=>finishSweep(event,true)}
+                onDragStart={event=>{if(sweep.current){event.preventDefault();return}getRowDragProps?.(entry)?.onDragStart?.(event)}}
+                onClickCapture={event=>{if(suppressClick.current&&event.detail>0){suppressClick.current=false;event.preventDefault();event.stopPropagation()}}}
                 key={id}
                 data-entry-id={id}
                 data-expanded={expanded != null ? true : undefined}

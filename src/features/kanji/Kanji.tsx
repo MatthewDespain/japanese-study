@@ -1,34 +1,47 @@
-import { useEffect, useState } from 'react'
+import { useMemo, useState } from 'react'
+import { BookOpen, Clock, Layers } from 'lucide-react'
 import StudyPageHeader from '../../shared/navigation/StudyPageHeader'
+import StudyPageTabs from '../../shared/navigation/StudyPageTabs'
+import { STUDY_PAGE_TABS } from '../../shared/navigation/studyPageTabConfig'
+import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
+import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../shared/library/rowDensity'
+import { sharedFolderSelection } from '../../shared/folders/sharedFolderViewState'
+import { useFolderSelection } from '../../shared/folders/useFolderSelection'
+import { useStudyClock } from '../../shared/study/hooks/useStudyClock'
+import type { KanjiCardRecord } from './storage/kanjiRecords'
 import type { KanjiStorageConnection } from './storage/openKanjiRepository'
+import { useKanjiLibrary } from './library/hooks/useKanjiLibrary'
+import KanjiLibrary from './library/components/KanjiLibrary'
+import './library/styles/kanjiLibrary.css'
 
-type StorageStatus={kind:'loading'}|{kind:'ready';count:number}|{kind:'error';message:string}
-function Kanji({openStorage}:{openStorage:()=>Promise<KanjiStorageConnection>}) {
-  const [status,setStatus]=useState<StorageStatus>({kind:'loading'})
-  useEffect(()=>{
-    let disposed=false
-    let connection:KanjiStorageConnection|undefined
-    void openStorage().then(opened=>{
-      if(disposed){opened.close();return}
-      connection=opened
-      setStatus({kind:'ready',count:opened.snapshot.entries.length})
-    }).catch((error:unknown)=>{
-      if(!disposed)setStatus({kind:'error',message:error instanceof Error?error.message:String(error)})
-    })
-    return ()=>{disposed=true;connection?.close()}
-  },[openStorage])
-  return (
-    <div className="page study-page kanji-page study-controls">
-      <StudyPageHeader title="Kanji" japanese="漢字"/>
-      <section className="card">
-        <h2 className="study-module-heading">Kanji library</h2>
-        <div className="empty-state">
-          {status.kind==='loading'?<p role="status">Opening Kanji storage…</p>:
-            status.kind==='error'?<><p role="alert">{status.message}</p><button type="button" onClick={()=>window.location.reload()}>Reload</button></>:
-            <><p>{status.count===0?'No kanji added yet.':status.count+' kanji stored.'}</p><p>Shared storage is ready.</p></>}
-        </div>
-      </section>
-    </div>
-  )
+export default function Kanji({openStorage}:{openStorage:()=>Promise<KanjiStorageConnection>}) {
+  const controller=useKanjiLibrary(openStorage)
+  const {state}=controller
+  const hierarchy=state.kind==='ready'?state.snapshot.nodes:undefined
+  const nodes=useMemo(()=>hierarchy?[...hierarchy]:[],[hierarchy])
+  const folders=useFolderSelection(nodes,sharedFolderSelection)
+  const [rowHeight,setRowHeight]=useState(DEFAULT_LIBRARY_ROW_HEIGHT)
+  const [activeTab,setActiveTab]=usePersistentTab('japanese-study-kanji-active-tab-v1',STUDY_PAGE_TABS,'library')
+  return <div className="page study-page kanji-page study-controls" data-storage-saving={controller.pending&&!controller.blocked?'':undefined}>
+    <span className="study-saving-status" role="status">{controller.pending?'Saving kanji…':''}</span>
+    <StudyPageHeader title="Kanji" japanese="漢字"
+      tabs={state.kind==='ready'&&<StudyPageTabs activeTab={activeTab} onChange={setActiveTab} label="Kanji sections" disabled={controller.pending}/>}
+      statistics={state.kind==='ready'&&<div className="stats-grid compact-stats-grid">
+        <div className="card stat-card compact-stat-card"><div className="stat-icon-container"><BookOpen size={20}/></div><div className="stat-card-content"><h2>{state.snapshot.entries.length}</h2><p>Kanji</p></div></div>
+        <div className="card stat-card compact-stat-card"><div className="stat-icon-container"><Layers size={20}/></div><div className="stat-card-content"><h2>{state.snapshot.cards.length}</h2><p>Total flashcards</p></div></div>
+        <KanjiDueStat cards={state.snapshot.cards}/>
+      </div>}/>
+    {state.kind==='loading'&&<section className="card"><p role="status">Opening Kanji library…</p></section>}
+    {state.kind==='error'&&<section className="card"><h2>Kanji storage unavailable</h2><p role="alert" className="error-notice">{state.message}</p><button type="button" className="secondary-button" onClick={()=>location.reload()}>Reload</button></section>}
+    {state.kind==='ready'&&(activeTab==='library'?<KanjiLibrary snapshot={state.snapshot} controller={controller} folders={folders} rowHeight={rowHeight} onRowHeightChange={setRowHeight}/>:
+      <section className="card"><h2>Kanji {activeTab==='practice'?'Practice':'Review'}</h2><p className="kanji-muted">This study format will be available in a later development checkpoint.</p><button type="button" className="secondary-button" onClick={()=>setActiveTab('library')}>Back to library</button></section>)}
+  </div>
 }
-export default Kanji
+
+/** Isolate the ticking clock from the library table. Full queue eligibility
+ * and daily limits arrive with the Kanji review integration. */
+function KanjiDueStat({cards}:{cards:readonly KanjiCardRecord[]}) {
+  const [now]=useStudyClock()
+  const due=cards.filter(c=>!c.suspended&&c.dueAt<=now).length
+  return <div className="card stat-card compact-stat-card"><div className="stat-icon-container"><Clock size={20}/></div><div className="stat-card-content"><h2>{due}</h2><p>Due for review</p></div></div>
+}

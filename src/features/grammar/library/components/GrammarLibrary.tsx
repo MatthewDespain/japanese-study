@@ -56,7 +56,7 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
   const {entries,cards,effectiveFolderIds,memberships} = snapshot
   const nodes = useMemo(()=>[...snapshot.nodes],[snapshot.nodes])
   const folderTags = useMemo(()=>buildLibraryFolderTags(nodes,effectiveFolderIds),[nodes,effectiveFolderIds])
-  const {preferences,update} = useLibraryPreferences<GrammarSortField,Level>(
+  const {preferences,update,reset,hasPreferences} = useLibraryPreferences<GrammarSortField,Level>(
     'japanese-study-grammar-library-preferences-v1',
     ['grammar','meaning','formation','jlpt','createdAt','position','nextReview','interval','folders'],
     levelOptions,{field:'createdAt',direction:'desc'})
@@ -86,8 +86,8 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
   const expandedId = (entry:GrammarEntry) => idPrefix+'-details-'+entry.id
   function resetPage() { pagination.setPage(1);selection.clearSelection() }
   function changeSort(field:GrammarSortField) {update({sort:nextLibrarySort(sort,field)});resetPage()}
-  const hasFilters = Boolean(query || levels.length || flaggedOnly || !folders.isAllSelected)
-  function clearFilters() {update({query:'',categories:[],flaggedOnly:false});folders.selectAll();resetPage()}
+  const hasFilters = hasPreferences || !folders.isAllSelected
+  function clearFilters() {reset();folders.selectAll();resetPage()}
   function openImport() {setError('');setDialog({kind:'import',sessionId:crypto.randomUUID(),snapshot,initialFolders})}
   function openEdit(entry:GrammarEntry) {if(!locked){setError('');setDialog({kind:'edit',entry})}}
   function editFromTableCell(entry:GrammarEntry,event:MouseEvent<HTMLTableRowElement>) {

@@ -43,6 +43,7 @@ export function inspectVocabularyIntegrity(vocabulary: unknown, folderData: unkn
   for (const [label, data] of [['Vocabulary', vocabulary], ['Folder', folderData]] as const) {
     if (!isRecord(data) || ![1, 2, 3].includes(data.version as number)) shapeIssues.push(`${label}: unsupported storage version`)
   }
+  words.forEach((word,i)=>{if(word.notes!==undefined&&typeof word.notes!=='string')shapeIssues.push('words['+i+']: invalid notes')})
   check('Valid storage structure and supported versions', shapeIssues)
   function uniqueIds(rows: RecordData[], reserved: readonly string[] = []) {
     const seen = new Set(reserved)

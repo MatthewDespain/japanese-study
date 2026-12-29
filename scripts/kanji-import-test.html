@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Japanese Study — Kanji import tests</title>
+<style>body{font:16px system-ui;max-width:55rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap}</style></head>
+<body><h1>Kanji import — native IndexedDB</h1><p>Uses an isolated disposable database. Never opens your personal study data.</p>
+<h2 id="status" role="status">Running…</h2><pre id="results"></pre>
+<script type="module">
+import {openIndexedDbRepository} from '/src/shared/storage/repository/indexeddb/indexedDbRepository.ts'
+import {runKanjiImportTests} from '/src/features/kanji/import/tests/kanjiImportTests.ts'
+const name='japanese-study-kanji-import-test-'+crypto.randomUUID()
+let repo, result, error, cleanup='deleted'
+try{
+  result=await runKanjiImportTests(async()=>{repo=await openIndexedDbRepository({name});return repo})
+}catch(e){error=String(e?.stack??e)}
+finally{
+  repo?.close()
+  try{
+    await new Promise((resolve,reject)=>{
+      const request=indexedDB.deleteDatabase(name)
+      const timer=setTimeout(()=>reject(new Error('Timed out deleting isolated Kanji import database')),10000)
+      request.onsuccess=()=>{clearTimeout(timer);resolve()}
+      request.onerror=()=>{clearTimeout(timer);reject(request.error)}
+      // Closing the connection can complete asynchronously. Wait for success
+      // rather than failing immediately on a temporary blocked notification.
+      request.onblocked=()=>{}
+    })
+  }catch(e){cleanup='failed';error=error??String(e)}
+}
+const ok=result?.passed===72&&result.failed===0&&!error&&cleanup==='deleted'
+document.querySelector('#status').textContent=ok?'ALL KANJI IMPORT CHECKS PASSED':'KANJI IMPORT CHECK FAILED'
+document.querySelector('#results').textContent=JSON.stringify({...result,error,cleanup},null,2)
+</script></body></html>

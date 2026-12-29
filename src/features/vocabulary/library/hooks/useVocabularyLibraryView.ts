@@ -18,7 +18,7 @@ import { filterVocabularyWords } from '../utils/filterVocabularyWords'
 type ViewFolders = Pick<ReturnType<typeof useFolders>, 'nodes' | 'memberships'>
 
 export function useVocabularyLibraryView(words: VocabularyWord[], cards: VocabularyCard[], folders: ViewFolders, folderSelection: ReturnType<typeof useFolderSelection>) {
-  const {preferences,update} = useLibraryPreferences<VocabularySortField,PartOfSpeech>(
+  const {preferences,update,reset,hasPreferences} = useLibraryPreferences<VocabularySortField,PartOfSpeech>(
     'japanese-study-vocabulary-library-preferences-v1',
     ['japanese','meaning','partOfSpeech','folders','createdAt','nextReview','interval','flagged'],
     PARTS_OF_SPEECH,{field:'createdAt',direction:'desc'})
@@ -56,7 +56,7 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     search, partFilter, sort, flaggedOnly, columns, pagination, selection, folderSelection,
     totalCount: words.length,
     matchingCount: sortedWords.length,
-    hasFilters: Boolean(flaggedOnly || search || partFilter.length || !folderSelection.isAllSelected),
+    hasFilters: hasPreferences || !folderSelection.isAllSelected,
     resetPage,
     changeSearch(value: string) {
       update({query:value})
@@ -68,7 +68,8 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     },
     clearFilters() {
       resetPage()
-      update({flaggedOnly:false,query:'',categories:[]})
+      reset()
+      selection.clearSelection()
       folderSelection.selectAll()
     },
     changeSort(field: VocabularySortField) {

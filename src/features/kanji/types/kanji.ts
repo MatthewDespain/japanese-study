@@ -6,6 +6,7 @@ export type { JLPTLevel }
 export interface KanjiInput {
   character: string
   meaning: string
+  notes?: string
   onyomi: string[]
   kunyomi: string[]
   jlpt?: JLPTLevel

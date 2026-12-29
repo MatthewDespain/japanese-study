@@ -8,6 +8,7 @@ import {
 import type { FormEvent } from 'react'
 
 import { X } from 'lucide-react'
+import NotesEditor from '../../../../shared/library/notes/NotesEditor'
 
 import type {
   VocabularyInput,
@@ -143,6 +144,7 @@ export default function VocabForm({
           furigana: word.furigana,
 
           meaning: word.meaning,
+          notes: word.notes ?? '',
 
           partOfSpeech:
             normalizePartsOfSpeech(
@@ -282,6 +284,8 @@ export default function VocabForm({
 
       meaning:
         input.meaning.trim(),
+
+      notes: input.notes?.trim() ? input.notes : '',
 
       partOfSpeech:
         normalizePartsOfSpeech(
@@ -751,6 +755,8 @@ export default function VocabForm({
 
               </label>
 
+
+              <NotesEditor value={input.notes ?? ''} onChange={value=>updateField('notes',value)} />
 
               {/* ========================================
                   Part of speech — Optional

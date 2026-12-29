@@ -10,7 +10,7 @@ import LibraryTable from '../components/LibraryTable'
 import type { LibraryColumn } from '../components/LibraryTable'
 import LibraryToolbar from '../components/LibraryToolbar'
 import { getLibraryPage, parsePageNumber } from '../pagination'
-import { emptyRowSelection, getValidSelection, selectAllVisibleRows, selectLibraryRow } from '../rowSelection'
+import { addSweptRows, emptyRowSelection, getValidSelection, selectAllVisibleRows, selectLibraryRow } from '../rowSelection'
 import { filterLibraryEntries, getLibraryAriaSort, nextLibrarySort, sortLibraryEntries } from '../view'
 import type { LibraryRowSelection } from '../useRowSelection'
 
@@ -73,13 +73,19 @@ export function runLibraryFoundationTests() {
   check('Entries removed from storage disappear from the effective selection', [...getValidSelection(bothPages.ids, new Set(['c', 'e']))].join() === 'c,e')
   check('Clicking an entry outside the current page does not change selection', selectLibraryRow(range, valid, page, 'd') === range)
 
+  const swept=addSweptRows(bothPages,valid,page,'c','a')
+  check('Sweep adds crossed rows and preserves off-page selections',swept.ids.size===5&&swept.ids.has('d')&&swept.anchor==='a')
+  const freshSweep=addSweptRows(emptyRowSelection(),valid,page,'c','a')
+  check('Fast reverse sweep includes every intermediate row',freshSweep.ids.size===3&&freshSweep.ids.has('b'))
+  check('Repeated sweep never toggles selected rows',addSweptRows(freshSweep,valid,page,'a','c').ids.size===3)
+  check('Invalid off-page sweep does not change selection',addSweptRows(freshSweep,valid,page,'a','d')===freshSweep)
   const noop = () => {}
   const selection: LibraryRowSelection = {
     selectedIds: new Set(range.ids),
     selectedCount: range.ids.size,
     hiddenSelectedCount: 0,
     isSelected: id => range.ids.has(id),
-    selectRow: noop, clearSelection: noop, selectAllVisible: noop
+    selectRow: noop, sweepRows: noop, clearSelection: noop, selectAllVisible: noop
   }
   const columns: LibraryColumn<Entry, Field>[] = [
     { id: 'expression', label: 'Grammar point', render: entry => entry.expression },

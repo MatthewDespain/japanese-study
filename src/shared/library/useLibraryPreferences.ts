@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { createLibraryPreferenceStore, normalizeLibraryPreferences } from './libraryPreferences'
+import { createLibraryPreferenceStore, normalizeLibraryPreferences, clearedLibraryPreferences, hasLibraryPreferences } from './libraryPreferences'
 import type { LibraryPreferences } from './libraryPreferences'
 import type { LibrarySort } from './view'
 
@@ -19,5 +19,5 @@ export function useLibraryPreferences<F extends string,C extends string>(key:str
     setPreferences(next)
     store.write(key,next,browserStorage())
   }
-  return {preferences,update}
+  return {preferences,update,reset:()=>update(clearedLibraryPreferences<F,C>(fallback)),hasPreferences:hasLibraryPreferences(preferences,fallback)}
 }

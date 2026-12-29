@@ -33,7 +33,8 @@ export async function connectKanjiRepository(repo:Connection,authority:KanjiAuth
     const hierarchy=createModuleFolderManagement(repo,'kanji')
     const service={
       read:readOnly(raw.read),prepareCreate:readOnly(raw.prepareCreate),prepareEdit:readOnly(raw.prepareEdit),
-      prepareMemberships:readOnly(raw.prepareMemberships),prepareDelete:readOnly(raw.prepareDelete),commit:write(raw.commit)
+      prepareMemberships:readOnly(raw.prepareMemberships),prepareDelete:readOnly(raw.prepareDelete),
+      prepareMetadata:readOnly(raw.prepareMetadata),prepareReset:readOnly(raw.prepareReset),refreshCardSnapshot:readOnly(raw.refreshCardSnapshot),commit:write(raw.commit)
     }
     const folderManagement={
       create:readOnly(hierarchy.create),rename:readOnly(hierarchy.rename),move:readOnly(hierarchy.move),

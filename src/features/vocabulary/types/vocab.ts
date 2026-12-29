@@ -7,6 +7,7 @@ export interface VocabularyWord {
   japanese: string
   furigana: string
   meaning: string
+  notes?: string
   partOfSpeech: string
 
   course: string

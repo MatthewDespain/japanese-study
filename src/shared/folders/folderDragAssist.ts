@@ -1,6 +1,6 @@
 export const FOLDER_HOVER_DELAY_MS = 600
 export const DRAG_EDGE_SIZE = 60
-export const MAX_DRAG_SCROLL_SPEED = 500 // CSS pixels per second
+export const MAX_DRAG_SCROLL_SPEED = 1300 // CSS pixels per second
 
 // Scale speed by proximity to an edge. Never scroll outside the visible area.
 export function dragEdgeSpeed(y: number, top: number, bottom: number): number {

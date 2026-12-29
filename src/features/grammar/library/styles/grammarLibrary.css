@@ -6,13 +6,6 @@
 .grammar-library .library-table td { white-space:normal; overflow-wrap:anywhere; vertical-align:middle }
 .grammar-meaning-cell .furigana-text { font-family:var(--font-main); white-space:normal }
 .grammar-muted { color:var(--color-text-secondary) }
-.grammar-jlpt { display:inline-block; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:500; line-height:1.4; background:var(--color-primary-light); color:var(--color-primary) }
-.grammar-jlpt.n5 { background:#dfe8e2;color:#395b50 }
-.grammar-jlpt.n4 { background:#dfeaf5;color:#365b82 }
-.grammar-jlpt.n2 { background:#f6e0d7;color:#8c452b }
-.grammar-jlpt.n1 { background:#f4dce3;color:#8b354e }
-.grammar-jlpt.unspecified { background:var(--color-sidebar); color:var(--color-text-secondary) }
-.grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }
 .grammar-library .library-layout[data-resize-rows] .library-table tbody tr.library-expanded-row { height:auto }
 .grammar-library .library-layout[data-resize-rows] .library-expanded-row > td { background:#faf7f2; padding:20px; cursor:default }
 .grammar-form-section { display:grid; gap:var(--grammar-section-gap, 10px); border-top:var(--grammar-section-divider, none); padding-top:var(--grammar-divider-padding, 0px) }
@@ -76,7 +69,7 @@
 /* Grammar-only spacing and separators. These variables do not resize controls.
    Edit the values below to adjust the left column without affecting Vocabulary. */
 .grammar-form {
-  --grammar-entry-gap: 12px;
+  --grammar-entry-gap: 14px;
   --grammar-heading-gap: 4px;
   --grammar-heading-margin: 8px;
   --grammar-label-gap: 2px;
