@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../../../shared/library/rowDensity'
+import { usePersistentLibraryRowHeight } from '../../../../shared/library/useLibraryViewport'
 import type { MouseEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { useFolderNotice } from '../../../../shared/folders/useFolderNotice'
@@ -55,7 +55,7 @@ export default function VocabLibrary({
 }: VocabLibraryProps) {
   const [progressId, setProgressId] = useState<string | null>(null)
   const progressWord = words.find(word => word.id === progressId)
-  const [rowHeight, setRowHeight] = useState(DEFAULT_LIBRARY_ROW_HEIGHT)
+  const [rowHeight, setRowHeight] = usePersistentLibraryRowHeight('vocabulary')
   const [notice, publishNotice] = useFolderNotice()
   const folders = useFolders()
   const view = useVocabularyLibraryView(words, cards, folders, folderView.selection)
@@ -117,7 +117,7 @@ export default function VocabLibrary({
           <LibraryImportButton disabled={!canRepairMemberships} onClick={entryDialogs.openImport}/>
           <button type="button" className="primary-button" disabled={!canRepairMemberships} onClick={entryDialogs.add}>
             <Plus size={17} />
-            Add word
+            Add vocab
           </button>
         </div>
       </div>
@@ -138,7 +138,7 @@ export default function VocabLibrary({
         <div className="vocab-drag-announcement" role="status">Dragging {drag.count} word(s). Drop on a folder to assign.</div>
       )}
       <LibraryLayout
-        folderPaneId="vocab-folder-pane"
+        folderPaneId="vocab-folder-pane" libraryModule="vocabulary"
         rowHeight={rowHeight}
         folderPane={
           <VocabularyFolderPane

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ArrowUp } from 'lucide-react'
 
 interface LibraryResultsProps {
   table: ReactNode
@@ -19,7 +20,13 @@ export default function LibraryResults({ table, emptyState, footer, onClearSelec
           {emptyState}
         </div>
       )}
-      <div className="library-results-footer">{footer}</div>
+      <div className="library-results-footer">
+        <button type="button" className="secondary-button library-back-to-top" aria-label="Back to top of library" title="Back to top of library"
+          onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}>
+          <ArrowUp size={14} aria-hidden="true" /> Top
+        </button>
+        {footer}
+      </div>
     </div>
   )
 }

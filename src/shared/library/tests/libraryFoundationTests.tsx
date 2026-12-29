@@ -6,6 +6,7 @@ import LibraryLayout from '../components/LibraryLayout'
 import LibraryRowHeight from '../components/LibraryRowHeight'
 import { DEFAULT_LIBRARY_ROW_HEIGHT, libraryRowMetrics } from '../rowDensity'
 import LibraryPagination from '../components/LibraryPagination'
+import LibraryResults from '../components/LibraryResults'
 import LibraryTable from '../components/LibraryTable'
 import type { LibraryColumn } from '../components/LibraryTable'
 import LibraryToolbar from '../components/LibraryToolbar'
@@ -143,6 +144,10 @@ export function runLibraryFoundationTests() {
     sort={sort} onSort={noop} label="Grammar entries" selection={selection} getEntryId={e=>e.key}
     getRowLabel={e=>e.expression} clearFilters={{column:'expand',active:true,onClear:noop}}/>)
   check('A trailing empty heading can host the right-aligned control without altering other columns', /<th scope="col"><div class="library-column-heading-with-action library-column-action-only"><button[^>]*>Clear Filters<\/button><\/div><\/th>/.test(trailing))
+  const results=renderToStaticMarkup(<LibraryResults table={<div>Entries</div>} emptyState={<p>No entries</p>} onClearSelection={noop}
+    footer={<><span>Showing 1–3 of 4 words</span><LibraryPagination page={1} pageCount={2} pageSize={3} label="Vocabulary pagination" pageSizeLabel="Words per page" onPageChange={noop} onPageSizeChange={noop}/></>}/>)
+  check('Shared results footer includes accessible return-to-top before count and pagination',
+    results.includes('aria-label="Back to top of library"')&&results.indexOf('library-back-to-top')<results.indexOf('Showing 1–3 of 4 words')&&results.indexOf('Showing 1–3 of 4 words')<results.indexOf('aria-label="Vocabulary pagination"'))
   const deletion=(busy:boolean,canDelete:boolean)=>renderToStaticMarkup(<BulkDeleteDialog contentName="grammar" countLabel="Grammar entries" singular="entry" plural="entries"
     summary={{entries:21,flashcards:42,memberships:22,reviewRecords:5}} items={Array.from({length:21},(_,i)=>({id:String(i),primary:'Point '+i,secondary:'Meaning '+i}))}
     hidden={1} busy={busy} canDelete={canDelete} onConfirm={noop} onClose={noop}/>)

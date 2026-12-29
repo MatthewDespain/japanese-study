@@ -72,7 +72,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
   const summaries=useMemo(()=>summarizeCardSort(cards,c=>c.entryId,c=>c.dueAt,c=>c.scheduling.intervalMinutes),[cards])
   const matching=useMemo(()=>getKanjiLibraryEntries(entries,effectiveFolderIds,folders.selectedIds,query,categories,sort,{flaggedOnly,summaries,folderTags,catalog}),
     [entries,effectiveFolderIds,folders.selectedIds,query,categories,sort,flaggedOnly,summaries,folderTags,catalog])
-  const pagination=useLibraryPagination(matching)
+  const pagination=useLibraryPagination(matching, 50, 'kanji')
   const selection=useRowSelection({allIds:entries.map(e=>e.id),visibleIds:pagination.pageEntries.map(e=>e.id)})
   const menu=useLibraryContextMenu(selection)
   const [expanded,setExpanded]=useState<ReadonlySet<string>>(()=>new Set())
@@ -156,7 +156,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     {controller.blocked&&<div className="error-notice" role="alert">Changes are blocked until you reload and inspect the current library. <button className="secondary-button" onClick={()=>location.reload()}>Reload</button></div>}
     {notice&&<p role="status" className="folder-notice">{notice.text}</p>}
     {error&&<p role="alert" className="error-notice">{error}</p>}
-    <LibraryLayout folderPaneId="kanji-folder-pane" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
+    <LibraryLayout folderPaneId="kanji-folder-pane" libraryModule="kanji" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
       <FolderExplorer nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Kanji folders" expansionStorage={sharedFolderExpansion}
         getSelectionState={folders.getSelectionState} onToggleSelection={id=>{folders.toggleFolder(id);resetPage()}}
         onNavigate={id=>{folders.selectOnlyFolder(id);resetPage()}} onSelectSearchResult={id=>{folders.addFolderSelection(id);resetPage()}}
@@ -179,7 +179,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
       <LibraryResults onClearSelection={selection.clearSelection}
         table={matching.length?<LibraryTable entries={pagination.pageEntries} columns={columns} sort={sort} onSort={field=>{if(field!=='expand'){update({sort:nextLibrarySort(sort,field)});resetPage()}}}
           selection={selection} getEntryId={e=>e.id} getRowLabel={(e,s)=>e.character+', '+e.meaning+(s?', selected':'')}
-          minWidth={720} clearFilters={{column:'folders',active:hasFilters,onClear:clearFilters}} label="Kanji library"
+          minWidth={720} clearFilters={{column:'expand',active:hasFilters,onClear:clearFilters}} label="Kanji library"
           onEntryActivate={(e,event)=>{if(!locked&&event.target instanceof Element&&event.target.closest('[data-kanji-edit-cell]')){openEditor(e);return true}return false}}
           onEntryMenu={menu.open} getRowDragProps={drag.getRowDragProps} onDeleteSelection={()=>openDeletion([...selection.selectedIds])}
           renderExpandedRow={e=>expanded.has(e.id)?<KanjiReferenceDetails key={e.character} character={e.character} notes={e.notes} rowHeight={rowHeight} provider={referenceProvider}/>:null} getExpandedRowId={expandedId}/>:null}

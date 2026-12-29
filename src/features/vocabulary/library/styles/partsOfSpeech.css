@@ -3,8 +3,8 @@
 
 
 .vocab-pos-tag.pos-noun {
-  background: #F4DEDC;
-  color: #9D4C49;
+  background: #f7d8d6; /* original #F4DEDC */
+  color: #9D4C49; /* original #9D4C49 */
 }
 
 .vocab-pos-tag.pos-adjective {
@@ -68,4 +68,3 @@
 .pos-picker-option .vocab-pos-tag {
   cursor: pointer;
 }
-

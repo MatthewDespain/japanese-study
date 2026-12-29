@@ -1,11 +1,11 @@
 /* Fixed proportions: the row density slider never changes the column widths. */
 .kanji-library .library-table { table-layout:fixed; }
-.kanji-library .library-table thead th:nth-child(1) { width:12%; }
-.kanji-library .library-table thead th:nth-child(2) { width:24%; }
-.kanji-library .library-table thead th:nth-child(3) { width:15%; }
-.kanji-library .library-table thead th:nth-child(4) { width:15%; }
+.kanji-library .library-table thead th:nth-child(1) { width:10%; }
+.kanji-library .library-table thead th:nth-child(2) { width:22%; }
+.kanji-library .library-table thead th:nth-child(3) { width:14%; }
+.kanji-library .library-table thead th:nth-child(4) { width:14%; }
 .kanji-library .library-table thead th:nth-child(5) { width:8%; }
-.kanji-library .library-table thead th:nth-child(6) { width:21%; }
+.kanji-library .library-table thead th:nth-child(6) { width:27%; }
 .kanji-library .library-table thead th:nth-child(7) { width:5%; }
 .kanji-library .library-table :is(th,td) { padding-inline:10px; min-width:0; }
 /* Match the 16px leading inset of the Vocabulary and Grammar tables. */

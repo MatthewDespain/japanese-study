@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import ModalDialog from '../../../../shared/components/ModalDialog'
+import EntryDiscardDialog from '../../../../shared/library/components/EntryDiscardDialog'
+import { useEntryDiscard } from '../../../../shared/library/useEntryDiscard'
 import GrammarFolderAssignment from './GrammarFolderAssignment'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
 import type { FolderNode } from '../../../../shared/folders/types'
@@ -47,8 +49,9 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
     try {await onSave(result.value,folders)}
     catch (e) {setError(e instanceof Error ? e.message : String(e));setSaving(false)}
   }
-  function close() {if(!pending && !saving) onClose()}
-  return <ModalDialog title={entry ? 'Edit grammar' : 'Add grammar'} onClose={close} dismissOnEscape={!pending && !saving}
+  const discard = useEntryDiscard(draft, folders, onClose, () => pending || saving)
+  const close = discard.requestClose
+  return <><ModalDialog title={entry ? 'Edit grammar' : 'Add grammar'} onClose={close} dismissOnEscape={!pending && !saving}
     entryForm={{onSubmit:()=>void save(),footerNote:entry ? 'Existing flashcard progress and review history will be preserved.' : 'Two flashcards will be generated automatically.'}}
     actions={<><button type="button" className="secondary-button" onClick={close} disabled={pending || saving}>Cancel</button><button type="submit" className="primary-button" disabled={locked}>{saving ? 'Saving…' : entry ? 'Save changes' : 'Add grammar'}</button></>}>
     {error && <div className="error-notice vocab-form-error grammar-form-error" role="alert">{error}</div>}
@@ -97,4 +100,6 @@ export default function GrammarEntryDialog({ entry, entries, nodes, initialFolde
       </fieldset>
     </div>
   </ModalDialog>
+  {discard.open && <EntryDiscardDialog editing={Boolean(entry)} onKeepEditing={discard.keepEditing} onDiscard={discard.discard}/>}
+  </>
 }

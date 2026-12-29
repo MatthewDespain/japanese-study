@@ -1,6 +1,7 @@
 import { useEffect,useId,useMemo,useRef,useState } from 'react'
 import { ArrowLeft,ArrowRight,Check,CheckCircle2,Download,Folder,Layers,ListFilter,Plus,X } from 'lucide-react'
 import ModalDialog from '../../components/ModalDialog'
+import { DISCARD_ESCAPE_DELAY_MS } from '../../components/discardEscape'
 import ImportStepper from './ImportStepper'
 import ImportSourceStep from './ImportSourceStep'
 import ImportMappingStep from './ImportMappingStep'
@@ -79,9 +80,8 @@ export default function StructuredImportDialog<Field extends string,Input,Existi
     setStep(next.step);setError(next.error??'')
   }
   function close(){
-    if(submitting.current||loading)return
+    if(submitting.current||loading||discard)return
     if(completed!==null||!text.trim())onClose()
-    else if(discard)setDiscard(false)
     else setDiscard(true)
   }
   async function save(){
@@ -157,9 +157,9 @@ export default function StructuredImportDialog<Field extends string,Input,Existi
         </>}
       </div>
     </dialog>
-    {discard&&<ModalDialog role="alertdialog" dismissOnEscape={false} title="Discard this import?" onClose={()=>setDiscard(false)}
+    {discard&&<ModalDialog role="alertdialog" escapeDelayMs={DISCARD_ESCAPE_DELAY_MS} onEscape={onClose} title="Discard this import?" onClose={()=>setDiscard(false)}
       actions={<><button type="button" className="secondary-button" onClick={()=>setDiscard(false)}>Keep editing</button><button type="button" className="primary-button app-modal-discard" onClick={onClose}>Discard import</button></>}>
-      <p>Your source text, column mappings, and folder selections will be lost. No {module} from this unfinished import will be saved.</p>
+      <p>Your source text, column mappings, and folder selections will be lost. No {module} from this unfinished import will be saved. Press Escape again to discard, or choose Keep editing.</p>
     </ModalDialog>}
   </>
 }

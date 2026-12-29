@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../shared/library/rowDensity'
+import { useMemo } from 'react'
+import { usePersistentLibraryRowHeight } from '../../shared/library/useLibraryViewport'
 import { sharedFolderSelection } from '../../shared/folders/sharedFolderViewState'
 import { useFolderSelection } from '../../shared/folders/useFolderSelection'
 import { BookOpen, Clock, Layers } from 'lucide-react'
@@ -15,7 +15,7 @@ import GrammarReview from './study/components/GrammarReview'
 import { useGrammarReviewAvailability } from './study/hooks/useGrammarReviewAvailability'
 
 export default function Grammar() {
-  const [rowHeight, setRowHeight] = useState(DEFAULT_LIBRARY_ROW_HEIGHT)
+  const [rowHeight, setRowHeight] = usePersistentLibraryRowHeight('grammar')
   const controller = useGrammarLibrary()
   const {state} = controller
   const hierarchy = state.kind==='ready'?state.snapshot.nodes:undefined

@@ -112,9 +112,17 @@
 .library-results-footer {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 10px 16px;
+}
+.library-results-footer .library-back-to-top.secondary-button {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 4px;
+  font-size: 12px;
+  flex-shrink: 0;
 }
 .library-pagination {
   display: flex;
@@ -998,4 +1006,34 @@ input[type="checkbox"] {
 .study-controls[data-storage-saving] .vocab-storage-warning button:disabled {
   opacity: 1;
   cursor: wait;
+}
+
+/* Remove the general text-input focus box from inline checkboxes on pointer
+   activation. Preserve a keyboard-only outline for accessible navigation. */
+.study-dialog .pos-picker-inline input[type="checkbox"]:focus {
+  box-shadow: none;
+  outline: none;
+}
+.study-dialog .pos-picker-inline input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+
+/* Align trailing header actions against the table edge in every module,
+   regardless of the percentage width or padding of the last column. */
+.study-controls .library-table thead th:has(.library-column-action-only) {
+  position: relative;
+}
+.study-controls .library-column-action-only .library-clear-filters {
+  position: absolute;
+  inset-inline-end: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Keep academic folder badges distinct from selected, expanded entry rows. */
+.library-table tbody tr[data-expanded].library-row-selected .library-folder-tag-academic {
+  background: color-mix(in srgb, var(--color-primary-light) 90%, var(--color-primary) 10%);
+  color: var(--color-primary);
 }

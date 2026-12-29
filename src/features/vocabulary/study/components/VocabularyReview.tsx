@@ -8,7 +8,8 @@ import { isCardFlagged } from '../../../../shared/study/metadata/cardMetadata'
 import { Maximize, Minimize, Undo2, CircleHelp } from 'lucide-react'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import StudyFolderExplorer from '../../../../shared/study/components/StudyFolderExplorer'
-import StudyCard from '../../../../shared/study/components/StudyCard'
+import VocabularyReviewCard from './VocabularyReviewCard'
+import { usePersistentLibraryRowHeight } from '../../../../shared/library/useLibraryViewport'
 import ShowAnswerButton from '../../../../shared/study/components/ShowAnswerButton'
 import SpacedRepetitionInfoDialog from '../../../../shared/study/components/SpacedRepetitionInfoDialog'
 import { useReviewQueue } from '../../../../shared/study/hooks/useReviewQueue'
@@ -28,7 +29,6 @@ import { previewEligibleVocabularyReview } from '../review/vocabularyReview'
 import { createVocabularyStudyMemo } from '../adapters/vocabularyStudyMemo'
 import type { VocabularyCard } from '../../types/vocab'
 import type { VocabularyReviewPreview } from '../review/vocabularyReview'
-import VocabularyStudyFace from './VocabularyStudyFace'
 import ReviewCompletion from '../../../../shared/study/components/ReviewCompletion'
 import type { ReviewForecast } from '../../../../shared/study/engine/reviewCompletion'
 
@@ -50,6 +50,7 @@ interface Props extends CardManagementActions {
 }
 export default function VocabularyReview({ folderView, data, storageBlocked, managementBlocked, onFlag, onSuspend, onReset, onUpdate, previewReview, reviewCard, undoReview, clearReviewUndo }: Props) {
   const folders = useFolders()
+  const [rowHeight] = usePersistentLibraryRowHeight('vocabulary')
   const { selection, expansionStorage } = folderView
   const [memo] = useState(createVocabularyStudyMemo)
   const wordsById = useMemo(() => {
@@ -171,7 +172,8 @@ export default function VocabularyReview({ folderView, data, storageBlocked, man
       <div className="study-fullscreen-target"><div className="study-window">
         <div className="study-progress-header"><h3>Review session</h3><span role="status">{history.length} reviewed · {controller.session.queue.length} eligible cards</span></div>
         <progress className="study-progress" aria-label="Review encounter progress" value={progress.reviewed} max={Math.max(1, progress.total)} />
-        {faceProps && !error ? <div className="study-card-stage"><div key={card?.id} className="study-card-entry study-enter-next"><StudyCard actions={cardActions} prompt={<VocabularyStudyFace {...faceProps} />} answer={<VocabularyStudyFace {...faceProps} answer />} questionLabel={card?.direction === 'english-recall' ? 'What is the English meaning?' : 'What is the Japanese word?'} revealed={controller.session.revealed} onToggle={controller.toggleAnswer} /></div></div> : <ReviewCompletion forecast={forecast} history={history} now={now} hasSelection={selection.selectedIds.length > 0} error={!!error} />}
+        {faceProps && card && !error ? <VocabularyReviewCard key={JSON.stringify([card.id, card.totalReviews, faceProps.word.updatedAt])}
+          {...faceProps} card={card} rowHeight={rowHeight} actions={cardActions} revealed={controller.session.revealed} onToggle={controller.toggleAnswer}/> : <ReviewCompletion forecast={forecast} history={history} now={now} hasSelection={selection.selectedIds.length > 0} error={!!error} />}
         {faceProps && !error && preview && <ReviewRatingControls previews={preview.ratings} onRate={rate} />}
         {(notice || previewError) && <div className="error-notice" role="alert">{notice || previewError}</div>}
         <div className="study-review-controls">

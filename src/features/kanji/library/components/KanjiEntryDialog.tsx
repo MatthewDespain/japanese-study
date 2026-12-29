@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import NotesEditor from '../../../../shared/library/notes/NotesEditor'
 import ModalDialog from '../../../../shared/components/ModalDialog'
+import EntryDiscardDialog from '../../../../shared/library/components/EntryDiscardDialog'
+import { useEntryDiscard } from '../../../../shared/library/useEntryDiscard'
 import FolderAssignmentPanel from '../../../../shared/folders/components/FolderAssignmentPanel'
 import { selectStructuredEntryFolder } from '../../../../shared/folders/structuredEntryFolderSelection'
 import { allowsExplicitMembership } from '../../../../shared/folders/repository/sharedFolderDomain'
@@ -18,7 +20,8 @@ export default function KanjiEntryDialog({entry,entries,nodes,initialFolders,pen
   const [saving,setSaving]=useState(false)
   const [error,setError]=useState('')
   const locked=pending||blocked||saving
-  function close(){if(!pending&&!saving)onClose()}
+  const discard = useEntryDiscard(draft, folders, onClose, () => pending || saving)
+  const close = discard.requestClose
   async function save(){
     if(locked)return
     const result=validateKanjiInput(draft,entries,entry?.id)
@@ -27,7 +30,7 @@ export default function KanjiEntryDialog({entry,entries,nodes,initialFolders,pen
     try{await onSave(result.value,folders)}
     catch(e){setError(e instanceof Error?e.message:String(e));setSaving(false)}
   }
-  return <ModalDialog title={entry?'Edit kanji':'Add kanji'} onClose={close} dismissOnEscape={!pending&&!saving}
+  return <><ModalDialog title={entry?'Edit kanji':'Add kanji'} onClose={close} dismissOnEscape={!pending&&!saving}
     entryForm={{onSubmit:()=>void save(),footerNote:entry?'Existing flashcard progress and review history will be preserved.':'Two flashcards will be generated automatically.'}}
     actions={<><button type="button" className="secondary-button" onClick={close} disabled={pending||saving}>Cancel</button><button type="submit" className="primary-button" disabled={locked}>{saving?'Saving…':entry?'Save changes':'Add kanji'}</button></>}>
     {error&&<div className="error-notice vocab-form-error kanji-form-error" role="alert">{error}</div>}
@@ -55,4 +58,6 @@ export default function KanjiEntryDialog({entry,entries,nodes,initialFolders,pen
       </fieldset>
     </div>
   </ModalDialog>
+  {discard.open && <EntryDiscardDialog editing={Boolean(entry)} onKeepEditing={discard.keepEditing} onDiscard={discard.discard}/>}
+  </>
 }

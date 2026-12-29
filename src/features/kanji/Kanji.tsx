@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { BookOpen, Clock, Layers } from 'lucide-react'
 import StudyPageHeader from '../../shared/navigation/StudyPageHeader'
 import StudyPageTabs from '../../shared/navigation/StudyPageTabs'
 import { STUDY_PAGE_TABS } from '../../shared/navigation/studyPageTabConfig'
 import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
-import { DEFAULT_LIBRARY_ROW_HEIGHT } from '../../shared/library/rowDensity'
+import { usePersistentLibraryRowHeight } from '../../shared/library/useLibraryViewport'
 import { sharedFolderSelection } from '../../shared/folders/sharedFolderViewState'
 import { useFolderSelection } from '../../shared/folders/useFolderSelection'
 import { useStudyClock } from '../../shared/study/hooks/useStudyClock'
@@ -20,7 +20,7 @@ export default function Kanji({openStorage}:{openStorage:()=>Promise<KanjiStorag
   const hierarchy=state.kind==='ready'?state.snapshot.nodes:undefined
   const nodes=useMemo(()=>hierarchy?[...hierarchy]:[],[hierarchy])
   const folders=useFolderSelection(nodes,sharedFolderSelection)
-  const [rowHeight,setRowHeight]=useState(DEFAULT_LIBRARY_ROW_HEIGHT)
+  const [rowHeight,setRowHeight]=usePersistentLibraryRowHeight('kanji')
   const [activeTab,setActiveTab]=usePersistentTab('japanese-study-kanji-active-tab-v1',STUDY_PAGE_TABS,'library')
   return <div className="page study-page kanji-page study-controls" data-storage-saving={controller.pending&&!controller.blocked?'':undefined}>
     <span className="study-saving-status" role="status">{controller.pending?'Saving kanji…':''}</span>

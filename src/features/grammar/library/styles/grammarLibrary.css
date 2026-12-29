@@ -26,9 +26,6 @@
 .grammar-library .library-table thead th:nth-child(3) { width: 11%; padding-inline: 10px; }
 .grammar-library .library-table thead th:nth-child(4) { width: 28%; padding-inline: 12px; }
 .grammar-library .library-table thead th:nth-child(5) { width: 5%; padding-inline: 5px; }
-/* Align the filter action with Vocabulary’s right table inset. It may
-   extend left into the otherwise unused end of the Folders header. */
-.grammar-library .library-column-action-only { margin-inline-end: 11px; }
 .grammar-library .library-table .grammar-expand-cell { min-width:0; padding-inline:5px; text-align:center }
 .grammar-library .library-table .grammar-folders-cell { min-width:0; max-width:none; }
 .grammar-library .library-table .library-folder-tags { flex-wrap:wrap; min-width:0; }

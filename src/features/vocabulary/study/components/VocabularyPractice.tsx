@@ -1,3 +1,6 @@
+import type { ReactNode } from 'react'
+import VocabularyStudyDetails from './VocabularyStudyDetails'
+import { usePersistentLibraryRowHeight } from '../../../../shared/library/useLibraryViewport'
 import { useMemo, useRef, useState } from 'react'
 import TypedAnswerCard from '../../../../shared/study/components/TypedAnswerCard'
 import { useTypedAnswer } from '../../../../shared/study/hooks/useTypedAnswer'
@@ -35,6 +38,7 @@ import { directions, normalizeVocabularyPreferences, vocabularyPracticeDirection
 
 export default function VocabularyPractice({ folderView, words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { folderView: VocabularyFolderView; words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
   const folders = useFolders()
+  const [rowHeight] = usePersistentLibraryRowHeight('vocabulary')
   const [editId, setEditId] = useState<string | null>(null)
   const [progressId, setProgressId] = useState<string | null>(null)
   const [editRevision, setEditRevision] = useState(0)
@@ -92,10 +96,10 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
     onEdit: () => { setActionError(''); setEditId(word.id) },
     onProgress: () => { setActionError(''); setProgressId(word.id) }
   } : undefined
-  const presentation = typed && content ? <TypedAnswerCard inputLabel="Type your answer in Japanese" answerLanguage="ja" questionLabel="Recall the Japanese word" prompt={content.prompt} answer={content.answer} response={typedQuiz.response} onChange={typedQuiz.change} onSubmit={() => { typedQuiz.submit(); controller.markStudied() }} onNext={controller.next} actions={cardActions} /> : question && content ? <MultipleChoiceCard actions={cardActions} question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
+  const presentation = typed && content ? (footer: ReactNode) => <TypedAnswerCard answerFooter={footer} inputLabel="Type your answer in Japanese" answerLanguage="ja" questionLabel="Recall the Japanese word" prompt={content.prompt} answer={content.answer} response={typedQuiz.response} onChange={typedQuiz.change} onSubmit={() => { typedQuiz.submit(); controller.markStudied() }} onNext={controller.next} actions={cardActions} /> : question && content ? (footer: ReactNode) => <MultipleChoiceCard answerFooter={footer} actions={cardActions} question={question} prompt={content.prompt} selected={selected} onSelect={choose} answerLanguage={english ? 'en' : 'ja'} renderChoice={choice => {
     const entry = wordsById.get(choice.id)
     return !english && entry ? <FuriganaText japanese={choice.label} furigana={entry.furigana} showFurigana={showReading} /> : choice.label
-  }} /> : preferences.format === 'mcq' && content ? <div className="study-mcq-fallback"><p role="status">Not enough distinct answer choices. Use this flashcard instead.</p><StudyCard {...content} actions={cardActions} revealed={controller.session.revealed} onToggle={controller.toggleAnswer} /></div> : undefined
+  }} /> : preferences.format === 'mcq' && content ? (footer: ReactNode) => <div className="study-mcq-fallback"><p role="status">Not enough distinct answer choices. Use this flashcard instead.</p><StudyCard {...content} answerFooter={footer} actions={cardActions} revealed={controller.session.revealed} onToggle={controller.toggleAnswer} /></div> : undefined
   function changeFormat(format: StudyFormat) {
     if (format === preferences.format) return
     update({ ...preferences, format })
@@ -118,7 +122,10 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
     {folders.error && <div className="error-notice" role="alert">{folders.error}</div>}
     <LibraryLayout folderPaneId="vocab-practice-folder-pane" folderPane={<StudyFolderExplorer nodes={folders.nodes} selection={selection} expansionStorage={expansionStorage} />}>
       <div className="study-fullscreen-target">
-        <StudyWindow title={controller.retryRound ? `Retry ${controller.retryRound}` : undefined} cardActions={cardActions} canReveal={!typed && !question} controller={controller} content={content} presentation={presentation} completion={completion} navigationStatus={(typed || preferences.format === 'mcq') && <span className="study-mcq-score" role="status">{typed ? typedQuiz.correct : quiz.correct} correct / {typed ? typedQuiz.attempted : quiz.attempted} answered</span>} controls={settings} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No vocabulary cards match the selected folders.'} />
+        <StudyWindow title={controller.retryRound ? `Retry ${controller.retryRound}` : undefined} cardActions={cardActions} canReveal={!typed && !question} controller={controller} content={content} presentation={presentation}
+          presentationRevealed={typed ? typedQuiz.response.result !== null : question ? selected !== null : controller.session.revealed}
+          answerDetails={word?.notes?.trim() ? {key: JSON.stringify([card?.id, controller.motion, controller.restartCount, preferences.format, editRevision, word.updatedAt]), label: 'Vocabulary details', content: <VocabularyStudyDetails word={word} rowHeight={rowHeight}/>} : undefined}
+          completion={completion} navigationStatus={(typed || preferences.format === 'mcq') && <span className="study-mcq-score" role="status">{typed ? typedQuiz.correct : quiz.correct} correct / {typed ? typedQuiz.attempted : quiz.attempted} answered</span>} controls={settings} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No vocabulary cards match the selected folders.'} />
       </div>
     </LibraryLayout>
     {progressWord && <VocabularyStudyProgress word={progressWord} cards={cards} onFlag={onFlag} onSuspend={onSuspend} onReset={onReset} onClose={() => setProgressId(null)} />}

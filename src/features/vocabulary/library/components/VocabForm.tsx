@@ -9,6 +9,9 @@ import type { FormEvent } from 'react'
 
 import { X } from 'lucide-react'
 import NotesEditor from '../../../../shared/library/notes/NotesEditor'
+import EntryDiscardDialog from '../../../../shared/library/components/EntryDiscardDialog'
+import { useEntryDiscard } from '../../../../shared/library/useEntryDiscard'
+import { formatVocabularyJapaneseInput, parseVocabularyJapaneseInput } from '../utils/vocabularyJapaneseInput'
 
 import type {
   VocabularyInput,
@@ -28,7 +31,6 @@ import {
 } from '../../data/partsOfSpeech'
 
 import {
-  parseFurigana,
   getPlainReading
 } from '../../../../shared/japanese/furigana'
 
@@ -139,7 +141,7 @@ export default function VocabForm({
 
         return {
 
-          japanese: word.japanese,
+          japanese: formatVocabularyJapaneseInput(word),
 
           furigana: word.furigana,
 
@@ -186,23 +188,12 @@ export default function VocabForm({
     useState('')
 
 
-  // ========================================
-  // Furigana validation
-  // ========================================
-
-  const validFurigana = Boolean(
-
-    input.japanese.trim() &&
-
-    input.furigana.trim() &&
-
-    parseFurigana(
-      input.japanese.trim(),
-      input.furigana.trim()
-    )
-
-  )
-
+  // Convert the inline editor to existing storage fields for the preview and save.
+  const japaneseFields = parseVocabularyJapaneseInput(input.japanese, word)
+  const discard = useEntryDiscard(input, [
+    ...(assignment.academicFolderId ? [assignment.academicFolderId] : []),
+    ...assignment.customFolderIds
+  ], onClose, () => saving.current)
 
   // ========================================
   // Dialog lifecycle
@@ -265,7 +256,7 @@ export default function VocabForm({
   ) {
 
     event.preventDefault()
-    if (saving.current) return
+    if (saving.current || discard.open) return
 
     setError('')
 
@@ -274,13 +265,13 @@ export default function VocabForm({
     // Clean vocabulary input
     // ========================================
 
+    if (!japaneseFields) {
+      setError('Check your furigana formatting. Use 楽[たの]しむ, 余[よ]韻[いん], or 今日[きょう]. Annotate all kanji if supplying a reading.')
+      return
+    }
+
     const cleaned: VocabularyInput = {
-
-      japanese:
-        input.japanese.trim(),
-
-      furigana:
-        input.furigana.trim(),
+      ...japaneseFields,
 
       meaning:
         input.meaning.trim(),
@@ -316,37 +307,6 @@ export default function VocabForm({
 
       setError(
         'Japanese and English meaning are required.'
-      )
-
-      return
-
-    }
-
-
-    // ========================================
-    // Optional Furigana validation
-    // ========================================
-
-    // Validate Furigana only when the user
-    // has provided a reading.
-
-    if (
-
-      cleaned.furigana &&
-
-      !parseFurigana(
-        cleaned.japanese,
-        cleaned.furigana
-      )
-
-    ) {
-
-      setError(
-
-        'The furigana does not match the Japanese word. ' +
-
-        'Use one bracket per kanji ([よ][いん]) or one for a whole kanji group ([きょう]), such as [たの]しむ.'
-
       )
 
       return
@@ -493,7 +453,7 @@ export default function VocabForm({
   // ========================================
 
   return (
-
+    <>
     <dialog
 
       ref={dialogRef}
@@ -502,12 +462,16 @@ export default function VocabForm({
 
       aria-labelledby="vocab-form-title"
 
-      onCancel={event => {
-
+      onKeyDownCapture={event => {
+        if (event.key !== 'Escape') return
         event.preventDefault()
-
-        if (!saving.current) onClose()
-
+        event.stopPropagation()
+        if (!event.repeat) discard.requestClose()
+      }}
+      onCancel={event => {
+        event.preventDefault()
+        event.stopPropagation()
+        discard.requestClose()
       }}
 
     >
@@ -527,7 +491,7 @@ export default function VocabForm({
 
               ? 'Edit vocabulary'
 
-              : 'Add vocabulary'}
+              : 'Add vocab'}
 
           </h2>
 
@@ -542,7 +506,7 @@ export default function VocabForm({
 
           aria-label="Close vocabulary form"
 
-          onClick={() => { if (!saving.current) onClose() }}
+          onClick={discard.requestClose}
 
         >
 
@@ -573,7 +537,7 @@ export default function VocabForm({
               </div>
 
               <small className="folder-dialog-hint">
-                Enter the Japanese word, its reading, English meaning, and part(s) of speech.
+                Enter Japanese (with optional bracketed furigana), English meaning, and part(s) of speech.
               </small>
               
             </div>
@@ -598,7 +562,7 @@ export default function VocabForm({
 
                   className="japanese"
 
-                  placeholder="楽しむ"
+                  placeholder="楽[たの]しむ"
 
                   value={input.japanese}
 
@@ -611,47 +575,6 @@ export default function VocabForm({
                     updateField(
 
                       'japanese',
-
-                      event.target.value
-
-                    )
-
-                  }
-
-                />
-
-              </label>
-
-
-              {/* ========================================
-                  Furigana — Optional
-                  ======================================== */}
-
-              <label className="form-field">
-
-                <span>
-
-                  Furigana
-
-                </span>
-
-                <input
-
-                  type="text"
-
-                  lang="ja"
-
-                  className="japanese"
-
-                  placeholder="[たの]しむ"
-
-                  value={input.furigana}
-
-                  onChange={event =>
-
-                    updateField(
-
-                      'furigana',
 
                       event.target.value
 
@@ -685,19 +608,18 @@ export default function VocabForm({
 
                   </span>
 
-                ) : !input.furigana.trim() ||
-                    validFurigana ? (
+                ) : japaneseFields ? (
 
                   <div className="furigana-preview-word">
 
                     <FuriganaText
 
                       japanese={
-                        input.japanese.trim()
+                        japaneseFields.japanese
                       }
 
                       furigana={
-                        input.furigana.trim()
+                        japaneseFields.furigana
                       }
 
                     />
@@ -861,7 +783,7 @@ export default function VocabForm({
 
               className="secondary-button"
 
-              onClick={() => { if (!saving.current) onClose() }}
+              onClick={discard.requestClose}
 
             >
 
@@ -882,7 +804,7 @@ export default function VocabForm({
 
                 ? 'Save changes'
 
-                : 'Add word'}
+                : 'Add vocab'}
 
             </button>
 
@@ -893,6 +815,8 @@ export default function VocabForm({
       </form>
 
     </dialog>
+    {discard.open && <EntryDiscardDialog editing={isEditing} onKeepEditing={discard.keepEditing} onDiscard={discard.discard}/>}
+    </>
 
   )
 

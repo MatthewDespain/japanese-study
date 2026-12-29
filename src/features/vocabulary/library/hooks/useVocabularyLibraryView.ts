@@ -42,7 +42,7 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
         ? (a, b) => Number(Boolean(summaries.get(b.id)?.flagged)) - Number(Boolean(summaries.get(a.id)?.flagged))
         : compare)
   }, [columns, filteredWords, sort, summaries])
-  const pagination = useLibraryPagination(sortedWords)
+  const pagination = useLibraryPagination(sortedWords, 50, 'vocabulary')
   const selection = useRowSelection({
     allIds: words.map(word => word.id),
     visibleIds: pagination.pageEntries.map(word => word.id)

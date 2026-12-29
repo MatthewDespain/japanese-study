@@ -109,11 +109,20 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option {
-    gap: 5px;
-    padding-inline: 5px;
+    gap: 9px;
+    padding-inline: 9px 5px;
   }
   .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline .vocab-pos-tag {
     padding-inline: 5px;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 420px) {
+  .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline .pos-picker-option {
+    padding-inline-start: 12px;
+    gap: 12px;
   }
 }
 /* Compact spacing in the add/edit dialog only. */

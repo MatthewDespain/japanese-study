@@ -69,7 +69,7 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
   const idPrefix = useId()
   const locked = controller.pending || controller.blocked
   const matching = useMemo(()=>getGrammarLibraryEntries(entries,effectiveFolderIds,folders.selectedIds,query,levels,sort,{flaggedOnly,summaries,folderTags}),[entries,effectiveFolderIds,folders.selectedIds,query,levels,sort,flaggedOnly,summaries,folderTags])
-  const pagination = useLibraryPagination(matching)
+  const pagination = useLibraryPagination(matching, 50, 'grammar')
   const selection = useRowSelection({allIds:entries.map(e=>e.id),visibleIds:pagination.pageEntries.map(e=>e.id)})
   const menu = useLibraryContextMenu(selection)
   useEffect(()=>{
@@ -143,7 +143,7 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
     {controller.blocked && <div className="error-notice" role="alert">Changes are blocked until you reload and inspect the current library. <button className="secondary-button" onClick={()=>location.reload()}>Reload</button></div>}
     {notice&&<p role="status" className="folder-notice">{notice.text}</p>}
     {error && dialog?.kind!=='delete' && <p className="error-notice" role="alert">{error}</p>}
-    <LibraryLayout folderPaneId="grammar-folder-pane" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
+    <LibraryLayout folderPaneId="grammar-folder-pane" libraryModule="grammar" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
       <FolderExplorer nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Grammar folders"
         expansionStorage={sharedFolderExpansion} getSelectionState={folders.getSelectionState}
         onToggleSelection={id=>{folders.toggleFolder(id);resetPage()}} onNavigate={id=>{folders.selectOnlyFolder(id);resetPage()}}

@@ -36,6 +36,7 @@ import type { ImportParseOptions, ParsedImportDocument } from '../../../../share
 import { resolveImportNavigation } from '../../../../shared/import/navigation'
 import type { ImportStep } from '../../../../shared/import/navigation'
 import ModalDialog from '../../../../shared/components/ModalDialog'
+import { DISCARD_ESCAPE_DELAY_MS } from '../../../../shared/components/discardEscape'
 import ImportStepper from '../../../../shared/import/components/ImportStepper'
 import ImportMappingStep from '../../../../shared/import/components/ImportMappingStep'
 import {
@@ -969,7 +970,7 @@ export default function VocabImportDialog({
     </dialog>
     {discardOpen && <ModalDialog
       role="alertdialog"
-      dismissOnEscape={false}
+      escapeDelayMs={DISCARD_ESCAPE_DELAY_MS} onEscape={onClose}
       title="Discard this import?"
       onClose={() => setDiscardOpen(false)}
       actions={<>
@@ -977,7 +978,7 @@ export default function VocabImportDialog({
         <button type="button" className="primary-button app-modal-discard" onClick={onClose}>Discard import</button>
       </>}
     >
-      <p>Your source text, column mappings, and folder selections will be lost. No vocabulary from this unfinished import will be saved.</p>
+      <p>Your source text, column mappings, and folder selections will be lost. No vocabulary from this unfinished import will be saved. Press Escape again to discard, or choose Keep editing.</p>
     </ModalDialog>}
     </>
   )

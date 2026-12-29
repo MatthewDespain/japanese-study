@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
+import { canDismissModalByEscape } from './discardEscape'
 
 interface Props {
   title: string
@@ -10,17 +11,21 @@ interface Props {
   actions: ReactNode
   role?: 'dialog' | 'alertdialog'
   dismissOnEscape?: boolean
+  escapeDelayMs?: number
+  onEscape?: () => void
   entryForm?: {onSubmit: () => void; footerNote: ReactNode}
 }
 
 /** Shared app-styled modal. The browser handles focus trapping and restoration. */
-export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true, entryForm, className }: Props) {
+export default function ModalDialog({ title, children, onClose, actions, role = 'dialog', dismissOnEscape = true, escapeDelayMs = 0, onEscape = onClose, entryForm, className }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
+  const openedAt = useRef(0)
   const titleId = useId()
   const bodyId = useId()
   useEffect(() => {
     const dialog = ref.current
     const previouslyFocused = document.activeElement
+    openedAt.current = performance.now()
     if (dialog && !dialog.open) dialog.showModal()
     return () => {
       if (dialog?.open) dialog.close()
@@ -33,7 +38,7 @@ export default function ModalDialog({ title, children, onClose, actions, role = 
       if (event.key !== 'Escape') return
       event.preventDefault()
       event.stopPropagation()
-      if (dismissOnEscape && !event.repeat) onClose()
+      if (dismissOnEscape && canDismissModalByEscape(performance.now() - openedAt.current, escapeDelayMs, event.repeat)) onEscape()
     }}
     onClose={() => {
       const dialog = ref.current
@@ -42,7 +47,7 @@ export default function ModalDialog({ title, children, onClose, actions, role = 
     onCancel={event => {
       event.preventDefault()
       event.stopPropagation()
-      if (dismissOnEscape) onClose()
+      if (dismissOnEscape && canDismissModalByEscape(performance.now() - openedAt.current, escapeDelayMs, false)) onEscape()
     }}>
     <header className="study-dialog-header">
       <h2 id={titleId}>{title}</h2>

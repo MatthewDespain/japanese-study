@@ -1,6 +1,8 @@
 import { useId, useState } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { libraryRowMetrics } from '../rowDensity'
+import { useLibraryScrollMemory } from '../useLibraryViewport'
+import type { LibraryModule } from '../libraryViewportPreferences'
 
 const DEFAULT_FOLDER_WIDTH = 280
 const MIN_FOLDER_WIDTH = 180
@@ -11,6 +13,7 @@ interface LibraryLayoutProps {
   children: ReactNode
   folderPaneId?: string
   rowHeight?: number
+  libraryModule?: LibraryModule
 }
 
 type LibraryLayoutStyle = CSSProperties & {
@@ -22,7 +25,8 @@ type LibraryLayoutStyle = CSSProperties & {
   '--library-detail-font-scale'?: number
 }
 
-export default function LibraryLayout({ folderPane, children, folderPaneId, rowHeight }: LibraryLayoutProps) {
+export default function LibraryLayout({ folderPane, children, folderPaneId, rowHeight, libraryModule }: LibraryLayoutProps) {
+  useLibraryScrollMemory(libraryModule)
   const generatedId = useId()
   const paneId = folderPaneId ?? generatedId
   const [width, setWidth] = useState(DEFAULT_FOLDER_WIDTH)

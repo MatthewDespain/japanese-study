@@ -2,8 +2,11 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Library viewport and discard Escape preferences', '/src/shared/library/tests/libraryViewportTests.ts', 'runLibraryViewportTests', 20],
+  ['Shared entry discard', '/src/shared/library/tests/entryDiscardTests.tsx', 'runEntryDiscardTests', 11],
+  ['Vocabulary inline Japanese input', '/src/features/vocabulary/library/tests/vocabularyJapaneseInputTests.ts', 'runVocabularyJapaneseInputTests', 15],
   ['Shared notes presentation', '/src/shared/library/tests/notesPresentationTests.tsx', 'runNotesPresentationTests', 5],
-  ['Vocabulary notes forms', '/src/features/vocabulary/library/tests/vocabularyNotesTests.tsx', 'runVocabularyNotesTests', 2],
+  ['Vocabulary notes forms', '/src/features/vocabulary/library/tests/vocabularyNotesTests.tsx', 'runVocabularyNotesTests', 9],
   ['Kanji reference detail presentation', '/src/features/kanji/reference/tests/kanjiReferenceDetailsTests.tsx', 'runKanjiReferenceDetailsTests', 26],
   ['Kanji importer', '/src/features/kanji/import/tests/kanjiImportTests.ts', 'runKanjiImportTests', 72],
   ['Kanji Library filtering and rendering', '/src/features/kanji/library/tests/kanjiLibraryTests.tsx', 'runKanjiLibraryTests', 64],
@@ -87,7 +90,7 @@ const suites = [
   ['Shared folder storage and Vocabulary compatibility', '/src/features/vocabulary/folders/tests/sharedFolderStorageTests.ts', 'runSharedFolderStorageTests', 24],
   ['Vocabulary storage and flashcard preservation', '/src/features/vocabulary/storage/tests/vocabularyStorageTests.ts', 'runVocabularyStorageTests', 17],
   ['Shared folder UI', '/src/shared/folders/tests/folderUiTests.tsx', 'runFolderUiTests', 20],
-  ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 49],
+  ['Shared library foundation', '/src/shared/library/tests/libraryFoundationTests.tsx', 'runLibraryFoundationTests', 50],
   ['Vocabulary library search and entry writes', '/src/features/vocabulary/library/tests/vocabularyLibraryTests.ts', 'runVocabularyLibraryTests', 12],
   ['Shared import foundation', '/src/shared/import/tests/importFoundationTests.tsx', 'runImportFoundationTests', 21],
   ['Vocabulary import foundation', '/src/features/vocabulary/import/tests/vocabImportTests.ts', 'runVocabImportTests', 61],
