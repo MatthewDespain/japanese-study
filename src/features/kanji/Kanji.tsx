@@ -12,6 +12,7 @@ import type { KanjiCardRecord } from './storage/kanjiRecords'
 import type { KanjiStorageConnection } from './storage/openKanjiRepository'
 import { useKanjiLibrary } from './library/hooks/useKanjiLibrary'
 import KanjiLibrary from './library/components/KanjiLibrary'
+import KanjiPractice from './study/components/KanjiPractice'
 import './library/styles/kanjiLibrary.css'
 
 export default function Kanji({openStorage}:{openStorage:()=>Promise<KanjiStorageConnection>}) {
@@ -33,8 +34,8 @@ export default function Kanji({openStorage}:{openStorage:()=>Promise<KanjiStorag
       </div>}/>
     {state.kind==='loading'&&<section className="card"><p role="status">Opening Kanji library…</p></section>}
     {state.kind==='error'&&<section className="card"><h2>Kanji storage unavailable</h2><p role="alert" className="error-notice">{state.message}</p><button type="button" className="secondary-button" onClick={()=>location.reload()}>Reload</button></section>}
-    {state.kind==='ready'&&(activeTab==='library'?<KanjiLibrary snapshot={state.snapshot} controller={controller} folders={folders} rowHeight={rowHeight} onRowHeightChange={setRowHeight}/>:
-      <section className="card"><h2>Kanji {activeTab==='practice'?'Practice':'Review'}</h2><p className="kanji-muted">This study format will be available in a later development checkpoint.</p><button type="button" className="secondary-button" onClick={()=>setActiveTab('library')}>Back to library</button></section>)}
+    {state.kind==='ready'&&(activeTab==='library'?<KanjiLibrary snapshot={state.snapshot} controller={controller} folders={folders} rowHeight={rowHeight} onRowHeightChange={setRowHeight}/>:activeTab==='practice'?<KanjiPractice snapshot={state.snapshot} library={controller} folders={folders} rowHeight={rowHeight}/>:
+      <section className="card"><h2>Kanji Review</h2><p className="kanji-muted">This study format will be available in a later development checkpoint.</p><button type="button" className="secondary-button" onClick={()=>setActiveTab('library')}>Back to library</button></section>)}
   </div>
 }
 

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kanji Practice interaction test</title></head>
+<body><h1>Kanji Practice interaction test</h1><p>Uses synthetic entries and reference assets; never opens personal study storage.</p><h2 id="status" role="status">Running…</h2><pre id="results"></pre><div id="fixture"></div>
+<script type="module">
+import '/src/app/styles.css'
+import {runKanjiPracticeBrowserTests} from '/src/features/kanji/study/tests/kanjiPracticeBrowserTests.tsx'
+try{
+ const result=await runKanjiPracticeBrowserTests(document.querySelector('#fixture'))
+ document.querySelector('#status').textContent=result.passed===35&&result.failed===0?'ALL KANJI PRACTICE UI CHECKS PASSED':'KANJI PRACTICE UI CHECK FAILED'
+ document.querySelector('#results').textContent=JSON.stringify(result,null,2)
+}catch(error){
+ document.querySelector('#status').textContent='KANJI PRACTICE UI CHECK FAILED'
+ document.querySelector('#results').textContent=String(error?.stack??error)
+}
+</script></body></html>

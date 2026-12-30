@@ -47,8 +47,7 @@ import { planStructuredEntryOrganization, structuredEntryDropEffect } from '../.
 import StructuredEntryOrganizeDialog from '../../../../shared/folders/components/StructuredEntryOrganizeDialog'
 import SharedFolderDeleteDialog from '../../../../shared/folders/components/SharedFolderDeleteDialog'
 import PreparedEntryDeleteDialog from '../../../../shared/library/components/PreparedEntryDeleteDialog'
-import StudyProgressDialog from '../../../../shared/study/components/StudyProgressDialog'
-import { formatStudyDateAdded, projectProgressCards } from '../../../../shared/study/metadata/studyProgress'
+import KanjiStudyProgress from './KanjiStudyProgress'
 
 type Dialog={kind:'editor';entry?:KanjiEntry;snapshot:KanjiSnapshot;initialFolders:readonly string[]}
   | {kind:'import';sessionId:string;snapshot:KanjiSnapshot;initialFolders:readonly string[]}
@@ -240,10 +239,10 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
       preview={()=>controller.previewEntryDeletion(dialog.snapshot,dialog.ids)} commit={controller.commitEntryDeletion} onClose={()=>setDialog(null)}
       onDeleted={()=>{selection.clearSelection();setDialog(null)}}/>}
     {sourcesOpen&&<DataSourcesDialog sources={KANJI_DATA_SOURCES} onClose={()=>setSourcesOpen(false)}/>}
-    {progressEntry&&<StudyProgressDialog entry={<><strong lang="ja">{progressEntry.character}</strong><span>{progressEntry.meaning}</span></>}
-      dateAdded={formatStudyDateAdded(progressEntry.createdAt)} cards={projectProgressCards(progressEntry.id,cards,c=>c.entryId,c=>c.scheduling.intervalMinutes)}
-      disabled={locked} onClose={()=>setDialog(null)} onFlag={async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'flagged',value);return true}}
-      onSuspend={async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'suspended',value);return true}}
-      onReset={async id=>{await controller.resetReviewProgress(snapshot,id);return true}}/>}
+    {progressEntry&&<KanjiStudyProgress entry={progressEntry} cards={cards} disabled={locked} onClose={()=>setDialog(null)} management={{
+      onFlag:async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'flagged',value);return true},
+      onSuspend:async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'suspended',value);return true},
+      onReset:async id=>{await controller.resetReviewProgress(snapshot,id);return true},
+    }}/>}
   </section>
 }

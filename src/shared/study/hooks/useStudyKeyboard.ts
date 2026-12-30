@@ -9,6 +9,11 @@ export function shouldHandleFlashcardSpace(event: Pick<KeyboardEvent, 'key' | 'd
   return active && event.key === ' ' && !modalOpen && !editing && !event.defaultPrevented && !event.isComposing && event.keyCode !== 229 && !event.ctrlKey && !event.altKey && !event.metaKey
 }
 
+/** Interactive answer details may own their focused keyboard controls (e.g. stroke playback). */
+function isLocalStudyControl(target: EventTarget | null): boolean {
+  return target instanceof Element && !!target.closest('[data-study-local-keys] button, [data-study-local-keys] input, [data-study-local-keys] select, [data-study-local-keys] a')
+}
+
 export function useStudyKeyboard(actions: { toggle?: () => void; previous?: () => void; next?: () => void; shuffle?: () => void; fullscreen: () => void; exitFullscreen?: () => void; choose?: (index: number, at: number) => void; undo?: () => void }) {
   const [modifiers, setModifiers] = useState({ shift: false, control: false })
   useEffect(() => {
@@ -18,6 +23,7 @@ export function useStudyKeyboard(actions: { toggle?: () => void; previous?: () =
       // Check the document, not only the event target (focus can temporarily be on body).
       const modalOpen = !!document.querySelector('dialog[open], [aria-modal="true"]')
       const target = event.target
+      if (isLocalStudyControl(target)) return
       const editing = target instanceof Element && !!target.closest('textarea, input:not([type]), input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]), [contenteditable]:not([contenteditable="false"]), [role="menu"], [role="menuitem"]')
       if (shouldHandleFlashcardSpace(event, !!actions.toggle, modalOpen, editing)) {
         event.preventDefault()
@@ -34,6 +40,7 @@ export function useStudyKeyboard(actions: { toggle?: () => void; previous?: () =
       if (event.ctrlKey && !event.shiftKey && !event.altKey && !event.metaKey && event.key.toLowerCase() === 'z' && actions.undo && !(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))) { event.preventDefault(); actions.undo(); return }
       if (event.ctrlKey || event.metaKey || event.altKey) return
       if (target instanceof Element && target.closest('input,textarea,select,a,[contenteditable],[role="separator"],[role="checkbox"],[role="menuitem"]')) return
+      if (event.key !== 'Escape' && isLocalStudyControl(target)) return
       if (event.shiftKey) return
       // Preserve keyboard activation of management controls and settings.
       if (event.key === 'Enter' && target instanceof Element && target.closest('button:not([data-study-navigation]):not(.study-flashcard):not(.study-show-answer):not(.study-mcq-option:disabled)')) return

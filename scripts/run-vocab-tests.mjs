@@ -2,6 +2,8 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Kanji Practice flashcards and shared UI', '/src/features/kanji/study/tests/kanjiPracticeTests.tsx', 'runKanjiPracticeTests', 43],
+  ['Kanji study adapter, pool and preferences', '/src/features/kanji/study/tests/kanjiStudyPoolTests.ts', 'runKanjiStudyPoolTests', 67],
   ['Settings data sources and licenses', '/src/features/settings/tests/dataSourcesSettingsTests.tsx', 'runDataSourcesSettingsTests', 3],
   ['Library viewport and discard Escape preferences', '/src/shared/library/tests/libraryViewportTests.ts', 'runLibraryViewportTests', 20],
   ['Shared entry discard', '/src/shared/library/tests/entryDiscardTests.tsx', 'runEntryDiscardTests', 11],

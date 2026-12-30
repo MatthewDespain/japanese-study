@@ -1,0 +1,29 @@
+/* Reuse shared face tracks, typography, animation, and module theme.
+   Only the reading groups and secondary English meaning are Kanji-specific. */
+.kanji-study-card-details,
+.kanji-study-character-row { width: min(100%, 400px); }
+.kanji-study-character-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px 20px;
+  align-items: center;
+}
+.kanji-study-character-row > * { grid-row: 1; }
+.kanji-study-character { grid-column: 2; justify-self: center; }
+.kanji-study-character-row > .kanji-study-kunyomi { grid-column: 3; }
+.kanji-study-jlpt-empty { color: var(--color-text-secondary); font-size: 12px; }
+.kanji-study-readings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 20px;
+  align-items: start;
+  width: 100%;
+}
+.kanji-study-reading-group { display: grid; gap: 2px; min-width: 0; text-align: center; }
+.kanji-study-onyomi { grid-column: 1; }
+.kanji-study-kunyomi { grid-column: 2; }
+.kanji-study-reading-label { color: var(--color-text-secondary); font-size: 13px; }
+.kanji-study-reading-text { font-family: var(--font-japanese); font-size: clamp(16px, 2vw, 22px); line-height: 1.4; overflow-wrap: anywhere; }
+/* Japanese recall: English meaning beneath the answer Kanji. */
+.study-answer-secondary.kanji-study-secondary-meaning { font-size: clamp(20px, 2.5vw, 28px); }
+.kanji-study-details { min-width: 0; }

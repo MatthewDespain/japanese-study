@@ -1,0 +1,21 @@
+# K.4C — Kanji Practice Flashcards
+
+Baseline: accepted K.4B. Practice is now available, Review remains a placeholder until K.5. No new dependencies, schema migrations, reference asset changes, history writes from studying, or scheduling changes.
+
+## Implementation
+
+- `src/features/kanji/Kanji.tsx`: mount KanjiPractice with existing loaded snapshot, shared folder selection and persistent library text-size preference.
+- `study/components/KanjiPractice.tsx`: thin feature integration of the shared StudyWindow, StudySettingsPanel, StudyFolderExplorer, StudyCompletion, session, preference, fullscreen and keyboard hooks. Japanese/English/Mixed recall, manual shuffle, restart, previous/next/finish/go back, show answer, independent Kanji preference key. Only Flashcards is offered until K.4D/E; no unsupported completion switch.
+- `KanjiStudyFace.tsx`: Japanese prompt/answer character, English recall meaning, optional JLPT badge and side-by-side On'yomi/Kun'yomi below the character. Recorded readings are slash-separated, wrap, and are always shown on Japanese faces and revealed answers. On English-only questions, readings appear only with CTRL/SHIFT or Show readings; SHIFT additionally shows the preferred folder path. Unrecorded groups omitted. No target character leaked by hint, no guessed readings.
+- `study/styles/kanjiStudy.css`: only Kanji-specific reading layout. All other dimensions, colors, animations, controls and theme derive from the shared styles and Kanji purple tokens. On/yomi left, kun/yomi right; group labels above their readings. Adjust `.kanji-study-card-details` width, `.kanji-study-readings` gap, `.kanji-study-reading-label` and `.kanji-study-reading-text` font size if needed.
+- `KanjiStudyDetails.tsx`: mounts the same KanjiReferenceDetails component used in the Library, with persistent text-size density, notes, stroke-order playback/numbering, metadata/frequency and expandable components. Mounted only on explicit answer disclosure; closed on conceal, card change, finish or restart. Component navigation to other Library entries omitted in study to preserve session. Missing reference assets do not prevent study. No reference data fetch on opening Practice, selecting folders or reveal alone. Existing provider caches remain intact. This component will be reused by MCQ, typed and Review.
+- `library/components/KanjiStudyProgress.tsx`: extract the identical Library progress dialog projection and reuse for Practice and future Review. Flag, suspend, reset and edit are explicit targeted management commands; ordinary Practice has no scheduling/history writes. No fake card generation, no schedule-driven selection.
+- `src/shared/study/hooks/useStudyKeyboard.ts`: add opt-in local-key scope only for focused interactive controls in the expanded Kanji reference panel. Normal Space still flips card globally; when a stroke-control button is focused, its Space/Enter activation is preserved. Modifiers and Escape remain available. Existing Grammar/Vocabulary behavior unchanged.
+
+## Validation
+
+Automated baseline and new rendering checks: npm test 106/106 suites, 3757/3757 assertions (38 new). Lint, build, architecture guard (480 TS/TSX files and 39 stylesheets), benchmark runner, bundle audit passed. No local user data inspected. Native browser executable is missing from this environment; actual layout and interactive results not verified here.
+
+A native browser interaction harness is included at `npm run kanji:practice-ui:test`, port 5193. 29 checks expected, 0 failed; run locally. It uses synthetic snapshots and synthetic reference assets, not the personal IndexedDB database. Checks default Japanese prompt, CTRL/SHIFT, flipping, lazy reference loading, component expansion and local keyboard behavior, direction changes, missing diagrams, completion and return, repeated shuffle, explicit flag write, progress management presentation, app fullscreen and cleared selection. The harness is compiled/linted but not executed here.
+
+After local installation, verify the actual site (npm run dev) with multiple readings and real reference assets, confirm folder selections and practice controls, click Edit/Flag/Study Progress, and verify Vocabulary and Grammar remain unchanged. Review must still display placeholder. Next checkpoint: K.4D — Multiple-Choice Practice.
