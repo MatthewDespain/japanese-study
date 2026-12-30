@@ -5,7 +5,7 @@ import type { LibraryRowSelection } from './useRowSelection'
 
 export const ENTRY_DRAG_INTERACTIVE_SELECTOR = 'button,input,a,select,textarea'
 export function getLibraryDragIds(selectedIds: ReadonlySet<string>, id: string): string[] {
-  return selectedIds.has(id) ? [...selectedIds] : [id]
+  return selectedIds.has(id) ? [...selectedIds] : []
 }
 
 interface LibraryEntryDragOptions {
@@ -39,13 +39,12 @@ export function useLibraryEntryDrag({
   }
 
   function start(event: DragEvent<HTMLTableRowElement>, id: string) {
-    if (!enabled || (event.target instanceof Element && event.target.closest(interactiveSelector))) {
+    if (!enabled || !selection.isSelected(id) || (event.target instanceof Element && event.target.closest(interactiveSelector))) {
       event.preventDefault()
       return
     }
     beforeStart?.()
     const ids = getLibraryDragIds(selection.selectedIds, id)
-    if (!selection.isSelected(id)) selection.selectRow(id)
     dragIds.current = ids
     setCount(ids.length)
     setTargetId(null)
@@ -77,7 +76,7 @@ export function useLibraryEntryDrag({
   return {
     count, entryDrop,
     getRowDragProps: (entry: { id: string }) => ({
-      draggable: enabled,
+      draggable: enabled && selection.isSelected(entry.id),
       onDragStart: (event: DragEvent<HTMLTableRowElement>) => start(event, entry.id),
       onDragEnd: finish
     })

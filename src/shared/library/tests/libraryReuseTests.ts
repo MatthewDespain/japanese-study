@@ -14,11 +14,11 @@ export function runLibraryReuseTests() {
   const selected=new Set(['hidden','one','two'])
   const drag=getLibraryDragIds(selected,'one')
   check('Selected row drags all selected IDs, including off-page IDs',eq(drag,['hidden','one','two']))
-  check('Unselected row drags only itself',eq(getLibraryDragIds(selected,'other'),['other']))
+  check('Unselected row cannot initiate a folder drag',eq(getLibraryDragIds(selected,'other'),[]))
   check('Unselected row does not mutate existing selection',eq([...selected],['hidden','one','two']))
   selected.clear()
   check('Drag snapshots selection rather than retaining mutable set',eq(drag,['hidden','one','two']))
-  check('Empty selection drags initiating row',eq(getLibraryDragIds(selected,'one'),['one']))
+  check('Empty selection cannot initiate a folder drag',eq(getLibraryDragIds(selected,'one'),[]))
 
   const rows:ValidatedImportRow<{name:string},'test'>[]=[
     {rowNumber:1,input:{name:'a'},status:'valid',issues:[]},

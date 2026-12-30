@@ -5,6 +5,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import math
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -64,6 +65,10 @@ def read_metadata(path):
         if not 1 <= strokes <= 128 or not 1 <= radical <= 214:
             raise ValueError(f"Invalid metadata: {char}")
         row = {"character": char, "strokeCount": strokes, "radicalNumber": radical}
+        freq_text = node.findtext("misc/freq")
+        row["frequencyRank"] = int(freq_text) if freq_text is not None else None
+        if row["frequencyRank"] is not None and not 1 <= row["frequencyRank"] <= 2501:
+            raise ValueError(f"Invalid frequency rank: {char}")
         if grade_text is not None:
             grade = int(grade_text)
             if grade not in GRADES:
@@ -134,7 +139,59 @@ def parse_diagram(raw, character, code, warnings=None):
             radicals.append({"element": element, "classification": token, "strokes": indices})
     if len(radicals) > 128:
         raise ValueError(f"Too many radical groups: {character}")
-    return {"character": character, "viewBox": view_box, "paths": paths, "radicals": radicals}
+    # Retain every stroke-bearing group, including repeated and unlabelled
+    # groups. The outer character wrapper is not a component of itself.
+    def label(value):
+        return value if value and value.strip() and len(value) <= 8 else None
+
+    def component(part):
+        indices = [path_indices[p.get("id")] for p in part.iter(SVG + "path")]
+        if not indices:
+            return None
+        children = [child for g in part.findall(SVG + "g") if (child := component(g)) is not None]
+        result = {"element": label(part.get(KVG + "element")), "strokes": indices, "children": children}
+        original = label(part.get(KVG + "original"))
+        if original:
+            result["original"] = original
+        for attr in ("part", "number", "position"):
+            value = part.get(KVG + attr)
+            if value and len(value) <= 32:
+                result[attr] = value
+        return result
+
+    outer = group.findall(SVG + "g")
+    if len(outer) == 1 and outer[0].get(KVG + "element") == character:
+        outer = outer[0].findall(SVG + "g")
+    components = [child for g in outer if (child := component(g)) is not None]
+
+    # KanjiVG numbers use translated text nodes. Never import SVG markup.
+    # Fall back to each stroke's initial point if a label is missing.
+    number_pattern = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?"
+    stroke_numbers = []
+    for d in paths:
+        match = re.match(r"[Mm]\s*(" + number_pattern + r")[\s,]*(" + number_pattern + r")", d)
+        point = [float(v) for v in match.groups()] if match else [0, 0]
+        if not all(math.isfinite(v) and abs(v) <= 10000 for v in point):
+            point = [0, 0]
+        stroke_numbers.append(point)
+    numbers_group = next((g for g in root.iter(SVG + "g") if g.get("id") == "kvg:StrokeNumbers_" + code), None)
+    if numbers_group is not None:
+        for node in numbers_group.iter(SVG + "text"):
+            value = (node.text or "").strip()
+            if not value.isdecimal() or not 1 <= int(value) <= len(paths):
+                continue
+            transform = node.get("transform", "")
+            values = [float(n) for n in re.findall(number_pattern, transform)]
+            if transform.startswith("matrix(") and len(values) == 6:
+                point = values[-2:]
+            elif transform.startswith("translate(") and len(values) in (1, 2):
+                point = [values[0], values[1] if len(values) == 2 else 0]
+            else:
+                continue
+            if all(math.isfinite(v) and abs(v) <= 10000 for v in point):
+                stroke_numbers[int(value)-1] = point
+    return {"character": character, "viewBox": view_box, "paths": paths, "radicals": radicals,
+            "components": components, "strokeNumbers": stroke_numbers}
 
 
 def build(metadata_path, diagrams_path, output):
@@ -148,8 +205,8 @@ def build(metadata_path, diagrams_path, output):
     # last installed manifest intact. Do not unpack arbitrary ZIP paths.
     with tempfile.TemporaryDirectory(prefix=".kanji-reference-", dir=output.parent) as temporary:
         staging = Path(temporary)
-        meta_relative = Path("v1/metadata") / (meta_hash + ".json")
-        diagram_relative = Path("v1/diagram-packs") / vg_hash
+        meta_relative = Path("v2/metadata") / (meta_hash + ".json")
+        diagram_relative = Path("v2/diagram-packs") / vg_hash
         write_json(staging / meta_relative, metadata)
         diagram_records = {}
         seen = set()
@@ -190,7 +247,7 @@ def build(metadata_path, diagrams_path, output):
         if not characters or len(characters) > 100000:
             raise ValueError("No usable KanjiVG diagrams or unexpected diagram count")
         write_packs(staging / diagram_relative, characters, diagram_records.__getitem__)
-        manifest = {"schemaVersion": 1, "metadata": {"version": version, "sha256": meta_hash, "count": len(metadata)},
+        manifest = {"schemaVersion": 2, "metadata": {"version": version, "sha256": meta_hash, "count": len(metadata)},
                     "diagrams": {"version": diagram_version, "sha256": vg_hash, "count": len(characters)},
                     "diagramCharacters": characters,
                     "diagramStorage": pack_layout(),

@@ -13,17 +13,24 @@ try {
   const catalog=await provider.catalog()
   const gradeCounts={}
   let withBoth=0,disagreements=0,radicalDiagrams=0,unlabelledRadicals=0
-  for(const row of catalog.values())gradeCounts[row.grade??'unspecified']=(gradeCounts[row.grade??'unspecified']??0)+1
+  let ranked=0,unranked=0,componentDiagrams=0,numberedDiagrams=0
+  for(const row of catalog.values()){
+    gradeCounts[row.grade??'unspecified']=(gradeCounts[row.grade??'unspecified']??0)+1
+    if(typeof row.frequencyRank==='number')ranked++
+    if(row.frequencyRank===null)unranked++
+  }
   for(const character of manifest.diagramCharacters){
     const diagram=await provider.diagram(character)
     if(!diagram)throw new Error('Missing indexed diagram: '+character)
     const metadata=catalog.get(character)
     if(metadata){withBoth++;if(metadata.strokeCount!==diagram.paths.length)disagreements++}
+    if(diagram.components?.length)componentDiagrams++
+    if(diagram.strokeNumbers?.length===diagram.paths.length)numberedDiagrams++
     if(diagram.radicals.length)radicalDiagrams++
     unlabelledRadicals+=diagram.radicals.filter(component=>component.element===null).length
   }
   console.log(JSON.stringify({metadataVersion:manifest.metadata.version,diagramVersion:manifest.diagrams.version,
-    metadataRecords:catalog.size,diagrams:manifest.diagrams.count,
+    schemaVersion:manifest.schemaVersion,ranked,unranked,componentDiagrams,numberedDiagrams,metadataRecords:catalog.size,diagrams:manifest.diagrams.count,
     diagramStorage:manifest.diagramStorage?.kind??'individual',
     diagramAssetFiles:manifest.diagramStorage?Math.ceil(manifest.diagrams.count/manifest.diagramStorage.shardSize):manifest.diagrams.count,gradeCounts,withBoth,
     metadataOnly:catalog.size-withBoth,diagramOnly:manifest.diagrams.count-withBoth,

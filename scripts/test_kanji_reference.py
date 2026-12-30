@@ -43,7 +43,16 @@ class ConverterTests(unittest.TestCase):
     def test_metadata_uses_first_count(self):
         version, rows = read_metadata(self.meta)
         self.assertEqual(version, "2026-01-01")
-        self.assertEqual(rows, [{"character": "山", "grade": 1, "strokeCount": 3, "radicalNumber": 46}])
+        self.assertEqual(rows, [{"character": "山", "grade": 1, "strokeCount": 3, "radicalNumber": 46, "frequencyRank": None}])
+
+    def test_frequency_and_nested_components(self):
+        self.meta.write_bytes(gzip.compress(META.replace("</misc>", "<freq>562</freq></misc>").encode()))
+        self.assertEqual(read_metadata(self.meta)[1][0]["frequencyRank"], 562)
+        nested = SVG.replace('<path id="kvg:05c71-s1"', '<g kvg:element="木"><path id="kvg:05c71-s1"').replace('4,4"/><path', '4,4"/></g><g kvg:element="口"><g kvg:element="一"><path').replace('5,5"/></g></g>', '5,5"/></g></g></g></g>').replace('<text>1</text>', '<text transform="matrix(1 0 0 1 15 18)">1</text>')
+        diagram = parse_diagram(nested, "山", "05c71")
+        self.assertEqual([c["element"] for c in diagram["components"]], ["木", "口"])
+        self.assertEqual(diagram["components"][1]["children"][0]["strokes"], [2])
+        self.assertEqual(diagram["strokeNumbers"], [[15, 18], [4, 4]])
 
     def test_geometry_and_radical_stroke_order(self):
         diagram = parse_diagram(SVG, "山", "05c71")
@@ -57,7 +66,7 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(manifest["diagrams"]["sha256"], digest(self.diagrams))
         self.assertEqual(manifest["diagramCharacters"], ["山"])
         self.assertEqual(build(self.meta, self.diagrams, self.output), manifest)
-        self.assertTrue((self.output / "v1/diagram-packs" / digest(self.diagrams) / "00000.json").exists())
+        self.assertTrue((self.output / "v2/diagram-packs" / digest(self.diagrams) / "00000.json").exists())
         self.assertEqual(manifest["diagramStorage"], {"kind": "packed-v1", "shardSize": 128})
         self.assertFalse((self.root / "not-extracted.txt").exists())
 

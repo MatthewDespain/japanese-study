@@ -6,6 +6,7 @@ export interface KanjiMetadata {
   readonly grade?:KanjiGrade
   readonly strokeCount:number
   readonly radicalNumber:number
+  readonly frequencyRank?:number|null
 }
 export type RadicalClassification='general'|'jis'|'nelson'|'tradit'
 export interface RadicalComponent {
@@ -14,11 +15,22 @@ export interface RadicalComponent {
   /** One-based indices into the ordered stroke geometry; may be disjoint. */
   readonly strokes:readonly number[]
 }
+export interface KanjiComponent {
+  readonly element:string|null
+  readonly original?:string
+  readonly part?:string
+  readonly number?:string
+  readonly position?:string
+  readonly strokes:readonly number[]
+  readonly children:readonly KanjiComponent[]
+}
 export interface KanjiDiagram {
   readonly character:string
   readonly viewBox:readonly [number,number,number,number]
   readonly paths:readonly string[]
   readonly radicals:readonly RadicalComponent[]
+  readonly components?:readonly KanjiComponent[]
+  readonly strokeNumbers?:readonly (readonly [number,number])[]
 }
 export interface ReferenceSourceVersion {
   readonly version:string
@@ -31,7 +43,7 @@ export interface RadicalConversionWarning {
   readonly reason:string
 }
 export interface KanjiReferenceManifest {
-  readonly schemaVersion:1
+  readonly schemaVersion:1|2
   readonly metadata:ReferenceSourceVersion
   readonly diagrams:ReferenceSourceVersion
   readonly diagramCharacters:readonly string[]

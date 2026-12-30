@@ -17,8 +17,6 @@
 }
 .vocab-japanese-centered rt { line-height: 1.1; }
 
-.library-table tbody tr[draggable="true"] { cursor: grab; user-select: none; }
-.library-table tbody tr[draggable="true"]:active { cursor: grabbing; }
 
 .vocab-drag-announcement { position: fixed; bottom: 16px; right: 16px; z-index: 100; pointer-events: none; background: var(--color-primary-light); color: var(--color-primary); padding: 8px 12px; border-radius: 6px; font-size: 13px; }
 

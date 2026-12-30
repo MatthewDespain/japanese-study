@@ -8,6 +8,7 @@ import { structuredEntryDropEffect } from '../../shared/folders/structuredEntryF
 import { vocabularyDropRequest, VOCABULARY_DRAG_TYPE } from '../../features/vocabulary/folders/utils/vocabularyDrop'
 import { grammarDropEffect } from '../../features/grammar/library/utils/grammarOrganization'
 import { useLibraryEntryDrag } from '../../shared/library/useLibraryEntryDrag'
+import LibraryTable from '../../shared/library/components/LibraryTable'
 import { useRowSelection } from '../../shared/library/useRowSelection'
 
 const nodes=createBuiltInFolders()
@@ -31,6 +32,7 @@ export async function runFolderDropBrowserTests(host:HTMLElement) {
     for(const hover of [false,true]){
       const name=module+(hover?' hover-opened':' already open')
       const calls:{ids:readonly string[];target:string}[]=[]
+      let activations=0
       const root=createRoot(host)
       function Harness(){
         const [expansion]=useState(()=>({load:()=>hover?roots:[...roots,course.id],save:noop}))
@@ -44,12 +46,14 @@ export async function runFolderDropBrowserTests(host:HTMLElement) {
           <FolderExplorer nodes={nodes} memberships={[]} expansionStorage={expansion} entryDrop={drag.entryDrop}
             getSelectionState={()=> 'unchecked'} onToggleSelection={noop} onNavigate={noop} onSelectSearchResult={noop}
             onCreate={save} onRename={save} onDeleteFolders={save}/>
-          <table><tbody>{['one','two'].map(id=><tr key={id} data-test-entry={id} {...drag.getRowDragProps({id})}><td>{id}</td></tr>)}</tbody></table>
+          <LibraryTable entries={[{id:'one'},{id:'two'}]} columns={[{id:'word',label:'Entry',render:e=>e.id}]} sort={{field:'word',direction:'asc'}} onSort={noop}
+            label="Test entries" selection={selection} getEntryId={e=>e.id} getRowLabel={e=>e.id} getRowDragProps={drag.getRowDragProps}
+            onEntryActivate={()=>{activations++;return false}}/>
         </div>
       }
       try {
         flushSync(()=>root.render(<Harness/>))
-        const source=host.querySelector<HTMLElement>('[data-test-entry="one"]')!
+        const source=host.querySelector<HTMLTableRowElement>('[data-entry-id="one"]')!
         const dataTransfer=new DataTransfer()
         function row(id:string){return Array.from(host.querySelectorAll<HTMLElement>('[data-folder-id]')).find(el=>el.dataset.folderId===id)?.closest<HTMLElement>('.explorer-row')}
         function send(el:HTMLElement,type:string,transfer=dataTransfer,x?:number,y?:number){
@@ -58,6 +62,18 @@ export async function runFolderDropBrowserTests(host:HTMLElement) {
           flushSync(()=>el.dispatchEvent(event))
           return event.defaultPrevented
         }
+        check(name+' unselected entry is not draggable',!source.draggable)
+        check(name+' unselected drag is refused without a module payload',send(source,'dragstart')&&!dataTransfer.types.includes(mime(module)))
+        const range=document.createRange()
+        range.selectNodeContents(source.cells[0])
+        const textSelection=window.getSelection()!
+        textSelection.removeAllRanges()
+        textSelection.addRange(range)
+        flushSync(()=>source.cells[0].click())
+        check(name+' highlighted text does not activate or select row',!source.draggable&&activations===0&&textSelection.toString()==='one')
+        textSelection.removeAllRanges()
+        flushSync(()=>source.cells[0].click())
+        check(name+' explicitly selecting entry enables drag',source.draggable&&source.classList.contains('library-row-selected'))
         send(source,'dragstart')
         check(name+' marks drag payload',dataTransfer.types.includes(mime(module)))
         if(hover){

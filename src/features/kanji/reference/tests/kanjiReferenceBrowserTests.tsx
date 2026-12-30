@@ -38,13 +38,13 @@ export async function runKanjiReferenceBrowserTests(host:HTMLElement){
   const gate=new Promise<void>(resolve=>{releasePack=resolve})
   const provider=createKanjiReferenceProvider(async path=>{
     calls.push(path)
-    if(path==='manifest.json')return {schemaVersion:1,metadata:{version:'fixture',sha256:'a'.repeat(64),count:3},diagrams:{version:'fixture',sha256:'b'.repeat(64),count:2},diagramCharacters:chars.slice(0,2),diagramStorage:{kind:'packed-v1',shardSize:128}}
-    if(path.includes('/metadata/'))return [{character:'山',grade:1,strokeCount:3,radicalNumber:46},{character:'木',grade:1,strokeCount:4,radicalNumber:75},{character:'語',grade:2,strokeCount:14,radicalNumber:149}]
+    if(path==='manifest.json')return {schemaVersion:2,metadata:{version:'fixture',sha256:'a'.repeat(64),count:3},diagrams:{version:'fixture',sha256:'b'.repeat(64),count:2},diagramCharacters:chars.slice(0,2),diagramStorage:{kind:'packed-v1',shardSize:128}}
+    if(path.includes('/metadata/'))return [{character:'山',grade:1,strokeCount:3,radicalNumber:46,frequencyRank:562},{character:'木',grade:1,strokeCount:4,radicalNumber:75,frequencyRank:null},{character:'語',grade:2,strokeCount:14,radicalNumber:149,frequencyRank:100}]
     if(path.includes('/diagram-packs/')){
       packStarted=true
       await gate
       if(failPack)throw new Error('fixture temporary failure')
-      return chars.slice(0,2).map(character=>({character,viewBox:[0,0,109,109],paths:['M10,10 L20,20','M40,20 L40,80','M20,80 L80,80'],radicals:[{element:character,classification:'general',strokes:[1,3]}]}))
+      return chars.slice(0,2).map(character=>({character,viewBox:[0,0,109,109],paths:['M10,10 L20,20','M40,20 L40,80','M20,80 L80,80'],radicals:[],components:character==='山'?[{element:'木',part:'1',strokes:[1],children:[{element:'一',strokes:[1],children:[]}]},{element:'木',part:'2',strokes:[3],children:[]},{element:'二',strokes:[2],children:[]}]:[{element:'一',strokes:[1,3],children:[]}],strokeNumbers:[[10,10],[40,20],[20,80]]}))
     }
     throw new Error('Unexpected fixture request '+path)
   })
@@ -86,18 +86,41 @@ export async function runKanjiReferenceBrowserTests(host:HTMLElement){
     check('Unavailable diagram retains metadata',host.textContent!.includes('Grade 1')&&!host.querySelector('.kanji-stroke-svg'))
     failPack=false
     click('Retry reference data')
-    await waitFor(()=>!!host.querySelector('.kanji-stroke-animated'))
+    await waitFor(()=>!!host.querySelector('.kanji-stroke-controlled'))
     check('Retry displays diagram without losing metadata',host.textContent!.includes('Grade 1')&&countCatalog()===1)
-    check('One main animated drawing and one static radical preview',host.querySelectorAll('.kanji-stroke-animated').length===1&&host.querySelectorAll('.kanji-radical-preview').length===1)
-    const originalSvg=host.querySelector('.kanji-stroke-animated')
+    check('One main animated drawing with merged and separate component previews',host.querySelectorAll('.kanji-stroke-controlled').length===1&&host.querySelectorAll('.kanji-component-row').length===2&&host.textContent!.includes('2 strokes')&&!host.textContent!.includes('Part 1'))
     click('Replay')
-    check('Replay replaces only the stroke drawing',!!originalSvg&&!originalSvg.isConnected&&!!host.querySelector('.kanji-stroke-animated'))
-    check('Exact disjoint radical stroke highlight',host.querySelectorAll('.kanji-radical-preview [data-highlighted]').length===2&&host.querySelectorAll('.kanji-radical-preview [data-dimmed]').length===1)
+    click('Pause stroke animation')
+    click('Next stroke')
+    check('Next stroke pauses and advances drawing',host.textContent!.includes('Stroke 1 / 3'))
+    click('Previous stroke')
+    check('Previous stroke returns to start',host.textContent!.includes('Stroke 0 / 3'))
+    click('Stroke animation speed: 1×')
+    check('Speed button cycles from normal to half speed',button('Stroke animation speed: 0.5×').textContent==='0.5×'&&host.textContent!.includes('Stroke 0 / 3'))
+    click('Stroke animation speed: 0.5×')
+    check('Speed button cycles back without restarting',button('Stroke animation speed: 1×').textContent==='1×')
+    const grid=host.querySelector('.kanji-reference-grid')!
+    const stroke=grid.firstElementChild!,facts=grid.lastElementChild!
+    const tree=grid.querySelector('.kanji-component-tree')!
+    check('Stroke and facts sections have equal height',Math.abs(stroke.getBoundingClientRect().height-facts.getBoundingClientRect().height)<1)
+    check('Components use stable responsive grid columns',getComputedStyle(tree).display==='grid')
+    const sibling=tree.children[1].firstElementChild!
+    const before=sibling.getBoundingClientRect()
+    click('Expand 木 components')
+    check('Nested component expands without opening library row',host.querySelectorAll('.kanji-component-row').length===3&&button('Collapse 山').getAttribute('aria-expanded')==='true')
+    const after=sibling.getBoundingClientRect()
+    check('Expanding a component does not move its sibling horizontally',Math.abs(before.left-after.left)<1&&Math.abs(before.width-after.width)<1)
+    click('Open 木 in library')
+    await waitFor(()=>button('Collapse 木')&&host.textContent!.includes('Unranked'))
+    check('Linked component opens corresponding entry',button('Expand 山').getAttribute('aria-expanded')==='false'&&host.textContent!.includes('Unranked'))
+    click('Collapse 木')
+    click('Expand 山')
+    await waitFor(()=>!!host.querySelector('.kanji-stroke-controlled'))
     click('Collapse 山')
     const prior=countPacks()
     click('Expand 木')
-    await waitFor(()=>!!host.querySelector('.kanji-stroke-animated'))
-    check('Second character in same pack uses provider cache',countPacks()===prior&&host.querySelector('.kanji-stroke-animated')?.getAttribute('aria-label')?.startsWith('木')===true)
+    await waitFor(()=>!!host.querySelector('.kanji-stroke-controlled'))
+    check('Second character in same pack uses provider cache',countPacks()===prior&&host.querySelector('.kanji-stroke-controlled')?.getAttribute('aria-label')?.startsWith('木')===true)
     click('Collapse 木')
     click('Expand 語')
     await waitFor(()=>host.textContent!.includes('No stroke order diagram'))
@@ -111,6 +134,17 @@ export async function runKanjiReferenceBrowserTests(host:HTMLElement){
     await waitFor(()=>!host.textContent!.includes('Loading grade metadata'))
     check('Grade sorting reuses catalog and does not load diagrams',countCatalog()===1&&countPacks()===prior&&!host.querySelector('.kanji-stroke-svg'))
     check('Read-only fixture entries remain intact',host.querySelectorAll('tr[data-entry-id]').length===3)
+    const search=host.querySelector<HTMLInputElement>('input[aria-label="Search kanji"]')
+    if(!search)throw new Error('Search input not found')
+    flushSync(()=>{Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value')!.set!.call(search,'山');search.dispatchEvent(new Event('input',{bubbles:true}))})
+    await waitFor(()=>host.querySelectorAll('tr[data-entry-id]').length===1)
+    click('Expand 山')
+    await waitFor(()=>!!host.querySelector('.kanji-stroke-controlled'))
+    click('Open 木 in library')
+    await waitFor(()=>host.textContent!.includes('Unranked'))
+    check('Hidden linked entry is temporarily revealed while filters remain intact',search.value==='山'&&host.querySelector('tr[data-entry-id]')?.getAttribute('data-entry-id')==='fixture-1'&&!host.textContent!.includes('outside the current filters')&&!host.textContent!.includes('Return to filtered results'))
+    click('Collapse 木')
+    check('Collapsing linked entry restores filtered rows',host.querySelectorAll('tr[data-entry-id]').length===1&&host.querySelector('tr[data-entry-id]')?.getAttribute('data-entry-id')==='fixture-0'&&search.value==='山')
   }catch(error){failures.push(String(error))}
   finally{
     releasePack()

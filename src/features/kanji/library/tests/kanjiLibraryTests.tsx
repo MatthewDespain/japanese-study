@@ -111,7 +111,7 @@ export function runKanjiLibraryTests(){
   check('Reading width measurement includes slash separator',html.includes('data-reading="true" lang="ja">/ ホン'))
   check('Reading separator width can force overflow',fitReadingCount(65,[20,30,25],25,5)===1)
   check('Shared folder controls',html.includes('>Select All</button>')&&html.includes('>Clear</button>'))
-  check('Kanji rows use shared draggable table support',html.includes('draggable="true"'))
+  check('Kanji rows are initially not draggable until selected',/<tr[^>]*draggable="false"[^>]*data-entry-id=/.test(html)&&!/<tr[^>]*draggable="true"[^>]*data-entry-id=/.test(html))
   check('Shared folder explorer supports creation',html.includes('aria-label="New folder"'))
   store.clear()
   const empty=renderToStaticMarkup(<Harness/>)

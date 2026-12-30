@@ -61,7 +61,7 @@ export async function runKanjiReferenceTests() {
   check('School grade descending keeps non-school last',sort('desc')==='鬱漢語山木龍龘𠮷')
   check('Grade labels distinguish secondary and name kanji',gradeLabel(catalog.get('鬱'))==='Secondary school'&&gradeLabel(catalog.get('龍'))==='Name kanji'&&gradeLabel(undefined)==='Not specified')
   check('Classical radical mapped by Kangxi index',classicalRadicalSymbol(1)==='⼀'&&classicalRadicalSymbol(214)==='⿕'&&await rejects(()=>classicalRadicalSymbol(215)))
-  check('Reject unsupported manifest schema',await rejects(()=>parseReferenceManifest({...manifest,schemaVersion:2})))
+  check('Reject unsupported manifest schema',await rejects(()=>parseReferenceManifest({...manifest,schemaVersion:3})))
   check('Reject unsafe source hash',await rejects(()=>parseReferenceManifest({...manifest,metadata:{...manifest.metadata,sha256:'../a'}})))
   check('Reject diagram index count mismatch',await rejects(()=>parseReferenceManifest({...manifest,diagramCharacters:['山']})))
   check('Reject duplicate diagram character',await rejects(()=>parseReferenceManifest({...manifest,diagramCharacters:['山','山','木']})))
@@ -123,5 +123,15 @@ export async function runKanjiReferenceTests() {
   for(let i=0;i<5;i++)await manyProvider.diagram(many[i*128])
   await manyProvider.diagram(many[0])
   check('Packed cache is bounded to four packs',firstReads===2)
+  const component={element:'木',strokes:[1,2],children:[{element:'一',strokes:[1],children:[]}]}
+  const v2={...geometry('山'),components:[component],strokeNumbers:[[4,5],[6,7]]}
+  check('Version 2 requires explicit frequency, preserves unranked',parseMetadataCatalog([{...rows[0],frequencyRank:null}],1,2).get('山')?.frequencyRank===null&&await rejects(()=>parseMetadataCatalog([rows[0]],1,2)))
+  check('Frequency rank validated',parseMetadataCatalog([{...rows[0],frequencyRank:562}],1,2).get('山')?.frequencyRank===562&&await rejects(()=>parseMetadataCatalog([{...rows[0],frequencyRank:0}],1,2)))
+  check('Nested hierarchy and stroke positions preserved',parseKanjiDiagram(v2,'山',2).components?.[0].children[0].element==='一'&&parseKanjiDiagram(v2,'山',2).strokeNumbers?.[1][0]===6)
+  check('Invalid hierarchy and numbering rejected',await rejects(()=>parseKanjiDiagram({...v2,components:[{...component,strokes:[2]}]},'山',2))&&await rejects(()=>parseKanjiDiagram({...v2,strokeNumbers:[[1,2]]},'山',2)))
+  const newCalls:string[]=[]
+  const newProvider=createKanjiReferenceProvider(async path=>{newCalls.push(path);return path==='manifest.json'?{...manifest,schemaVersion:2}:path.includes('/metadata/')?rows.map(row=>({...row,frequencyRank:null})):v2})
+  await newProvider.catalog();await newProvider.diagram('山')
+  check('Version 2 assets use independent version paths',newCalls.some(p=>p.startsWith('v2/metadata/'))&&newCalls.some(p=>p.startsWith('v2/diagrams/')))
   return {passed,failed:failures.length,failures}
 }

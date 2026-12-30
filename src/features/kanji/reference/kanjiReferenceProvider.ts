@@ -32,7 +32,7 @@ export function createKanjiReferenceProvider(readAsset:ReadAsset,diagramLimit=12
     return manifestPromise
   }
   function catalog() {
-    if(!catalogPromise)catalogPromise=manifest().then(async m=>parseMetadataCatalog(await readAsset('v1/metadata/'+m.metadata.sha256+'.json'),m.metadata.count))
+    if(!catalogPromise)catalogPromise=manifest().then(async m=>parseMetadataCatalog(await readAsset('v'+m.schemaVersion+'/metadata/'+m.metadata.sha256+'.json'),m.metadata.count,m.schemaVersion))
       .catch(error=>{catalogPromise=undefined;throw error})
     return catalogPromise
   }
@@ -42,8 +42,8 @@ export function createKanjiReferenceProvider(readAsset:ReadAsset,diagramLimit=12
     if(cached){packs.delete(id);packs.set(id,cached);return Promise.resolve(cached)}
     const existing=pendingPacks.get(id)
     if(existing)return existing
-    const promise=readAsset('v1/diagram-packs/'+m.diagrams.sha256+'/'+String(id).padStart(5,'0')+'.json')
-      .then(value=>parseDiagramPack(value,m.diagramCharacters.slice(id*size,(id+1)*size))).then(result=>{
+    const promise=readAsset('v'+m.schemaVersion+'/diagram-packs/'+m.diagrams.sha256+'/'+String(id).padStart(5,'0')+'.json')
+      .then(value=>parseDiagramPack(value,m.diagramCharacters.slice(id*size,(id+1)*size),m.schemaVersion)).then(result=>{
         packs.set(id,result)
         if(packs.size>4)packs.delete(packs.keys().next().value!)
         return result
@@ -61,7 +61,7 @@ export function createKanjiReferenceProvider(readAsset:ReadAsset,diagramLimit=12
       const index=available?.get(character)
       if(index===undefined)return null
       const result=m.diagramStorage?(await pack(m,index)).get(character)!:
-        parseKanjiDiagram(await readAsset('v1/diagrams/'+m.diagrams.sha256+'/'+key+'.json'),character)
+        parseKanjiDiagram(await readAsset('v'+m.schemaVersion+'/diagrams/'+m.diagrams.sha256+'/'+key+'.json'),character,m.schemaVersion)
       diagrams.set(character,result)
       if(diagrams.size>diagramLimit)diagrams.delete(diagrams.keys().next().value!)
       return result

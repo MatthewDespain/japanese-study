@@ -18,7 +18,7 @@ def pack_existing(root, archive_dir):
         raise ValueError("Archive must be outside the project and reference root")
     manifest_path = root / "manifest.json"
     manifest = read_json(manifest_path)
-    if manifest.get("schemaVersion") != 1:
+    if manifest.get("schemaVersion") not in (1, 2):
         raise ValueError("Unsupported reference manifest schema")
     version = manifest["diagrams"]["sha256"]
     characters = manifest["diagramCharacters"]
@@ -29,10 +29,11 @@ def pack_existing(root, archive_dir):
         sorted(set(characters), key=ord) != characters or
         len(characters) != manifest["diagrams"]["count"]):
         raise ValueError("Invalid diagram index")
-    legacy = root / "v1/diagrams" / version
-    relative = Path("v1/diagram-packs") / version
+    schema_dir = f"v{manifest['schemaVersion']}"
+    legacy = root / schema_dir / "diagrams" / version
+    relative = Path(schema_dir) / "diagram-packs" / version
     target = root / relative
-    archived = archive_dir / ("legacy-diagrams-" + version)
+    archived = archive_dir / (("legacy-diagrams-" if schema_dir == "v1" else "legacy-diagrams-v2-") + version)
     if manifest.get("diagramStorage") not in (None, pack_layout()):
         raise ValueError("Unsupported diagram storage layout")
     if not legacy.exists():

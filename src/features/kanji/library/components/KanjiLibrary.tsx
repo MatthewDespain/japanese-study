@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, ChevronRight, Plus } from 'lucide-react'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import LibraryTable from '../../../../shared/library/components/LibraryTable'
@@ -70,14 +70,43 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
   const grade=useKanjiGradeCatalog(sort.field==='grade'&&entries.length>0,referenceProvider)
   const catalog=grade.kind==='ready'?grade.catalog:undefined
   const summaries=useMemo(()=>summarizeCardSort(cards,c=>c.entryId,c=>c.dueAt,c=>c.scheduling.intervalMinutes),[cards])
-  const matching=useMemo(()=>getKanjiLibraryEntries(entries,effectiveFolderIds,folders.selectedIds,query,categories,sort,{flaggedOnly,summaries,folderTags,catalog}),
+  const filtered=useMemo(()=>getKanjiLibraryEntries(entries,effectiveFolderIds,folders.selectedIds,query,categories,sort,{flaggedOnly,summaries,folderTags,catalog}),
     [entries,effectiveFolderIds,folders.selectedIds,query,categories,sort,flaggedOnly,summaries,folderTags,catalog])
-  const pagination=useLibraryPagination(matching, 50, 'kanji')
-  const selection=useRowSelection({allIds:entries.map(e=>e.id),visibleIds:pagination.pageEntries.map(e=>e.id)})
+  const [linkedId,setLinkedId]=useState<string|null>(null)
+  const linkedEntry=linkedId?entries.find(e=>e.id===linkedId):undefined
+  const outsideFilters=!!linkedEntry&&!filtered.some(e=>e.id===linkedId)
+  const pagination=useLibraryPagination(filtered, 50, 'kanji')
+  // A linked entry is an extra preview, not a member of the filtered results.
+  const visibleEntries=outsideFilters&&linkedEntry&&pagination.page===1?[linkedEntry,...pagination.pageEntries]:pagination.pageEntries
+  const selection=useRowSelection({allIds:entries.map(e=>e.id),visibleIds:visibleEntries.map(e=>e.id)})
   const menu=useLibraryContextMenu(selection)
   const [expanded,setExpanded]=useState<ReadonlySet<string>>(()=>new Set())
+  function toggleExpanded(id:string){
+    if(expanded.has(id)&&linkedId===id){
+      setLinkedId(null)
+      if(selection.isSelected(id))selection.clearSelection()
+    }
+    setExpanded(old=>{const next=new Set(old);if(next.has(id))next.delete(id);else next.add(id);return next})
+  }
   const detailsPrefix=useId()
   const expandedId=(entry:KanjiEntry)=>detailsPrefix+'-details-'+entry.id
+  const pendingLink=useRef<string|null>(null)
+  useEffect(()=>{
+    if(!pendingLink.current)return
+    const target=document.getElementById(detailsPrefix+'-details-'+pendingLink.current)
+    if(target){pendingLink.current=null;target.scrollIntoView({block:'nearest',behavior:'auto'})}
+  })
+  const entryByCharacter=useMemo(()=>new Map(entries.map(e=>[e.character,e])),[entries])
+  function navigateComponent(character:string){
+    const target=entryByCharacter.get(character)
+    if(!target)return
+    const index=filtered.findIndex(e=>e.id===target.id)
+    pendingLink.current=target.id
+    setLinkedId(index<0?target.id:null)
+    setExpanded(new Set([target.id]))
+    pagination.setPage(index<0?1:Math.floor(index/pagination.pageSize)+1)
+    selection.clearSelection()
+  }
   const [dialog,setDialog]=useState<Dialog|null>(null)
   const [error,setError]=useState('')
   const [notice,publishNotice]=useFolderNotice()
@@ -91,7 +120,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     window.addEventListener('keydown',escape,true)
     return ()=>window.removeEventListener('keydown',escape,true)
   },[dialog,selection,menu])
-  function resetPage(){pagination.setPage(1);selection.clearSelection()}
+  function resetPage(){setLinkedId(null);pagination.setPage(1);selection.clearSelection()}
   const hasFilters=hasPreferences || !folders.isAllSelected
   function clearFilters(){reset();folders.selectAll();resetPage()}
   function openEditor(entry?:KanjiEntry){
@@ -109,7 +138,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
   }
   function openDeletion(ids:readonly string[]){
     if(locked||!ids.length)return
-    const visible=new Set(pagination.pageEntries.map(e=>e.id))
+    const visible=new Set(visibleEntries.map(e=>e.id))
     setError('');menu.close(false)
     setDialog({kind:'delete',snapshot,ids:[...ids],hidden:ids.filter(id=>!visible.has(id)).length})
   }
@@ -143,7 +172,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     {id:'kunyomi',label:"Kun’yomi",compare:columnSortable,render:e=><KanjiReadings key={e.kunyomi.join('|')} readings={e.kunyomi} label="Kun’yomi"/>},
     {id:'jlpt',label:'JLPT',compare:columnSortable,cellProps:editCell,render:e=>e.jlpt?<span className={'grammar-jlpt '+e.jlpt.toLowerCase()}>{e.jlpt}</span>:<span className="kanji-muted">—</span>},
     {id:'folders',label:'Folders',compare:columnSortable,cellProps:editCell,render:e=><LibraryFolderTags tags={folderTags.get(e.id)??[]}/>},
-    {id:'expand',label:'',cellProps:{className:'kanji-expand-cell'},render:e=><button type="button" className="icon-button kanji-expand" aria-expanded={expanded.has(e.id)} aria-controls={expanded.has(e.id)?expandedId(e):undefined} aria-label={(expanded.has(e.id)?'Collapse ':'Expand ')+e.character} onClick={()=>setExpanded(old=>{const next=new Set(old);if(next.has(e.id))next.delete(e.id);else next.add(e.id);return next})}>{expanded.has(e.id)?<ChevronDown size={17}/>:<ChevronRight size={17}/>}</button>}
+    {id:'expand',label:'',cellProps:{className:'kanji-expand-cell'},render:e=><button type="button" className="icon-button kanji-expand" aria-expanded={expanded.has(e.id)} aria-controls={expanded.has(e.id)?expandedId(e):undefined} aria-label={(expanded.has(e.id)?'Collapse ':'Expand ')+e.character} onClick={()=>toggleExpanded(e.id)}>{expanded.has(e.id)?<ChevronDown size={17}/>:<ChevronRight size={17}/>}</button>}
   ]
   const extras=sort.field==='onyomi'||sort.field==='kunyomi'||sort.field==='jlpt'?[{value:sort.field,label:sort.field==='jlpt'?'JLPT level':sort.field==='onyomi'?"On’yomi":"Kun’yomi"}]:[]
   const first=pagination.pageEntries.length?pagination.firstIndex+1:0
@@ -177,15 +206,15 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
       </LibraryToolbar>
       {sort.field==='grade'&&entries.length>0&&grade.kind!=='ready'&&<p className="kanji-grade-status" role="status">{grade.kind==='error'?'Grade metadata unavailable; using character order. Install the reference assets and reload.':'Loading grade metadata…'}</p>}
       <LibraryResults onClearSelection={selection.clearSelection}
-        table={matching.length?<LibraryTable entries={pagination.pageEntries} columns={columns} sort={sort} onSort={field=>{if(field!=='expand'){update({sort:nextLibrarySort(sort,field)});resetPage()}}}
+        table={visibleEntries.length?<LibraryTable entries={visibleEntries} columns={columns} sort={sort} onSort={field=>{if(field!=='expand'){update({sort:nextLibrarySort(sort,field)});resetPage()}}}
           selection={selection} getEntryId={e=>e.id} getRowLabel={(e,s)=>e.character+', '+e.meaning+(s?', selected':'')}
           minWidth={720} clearFilters={{column:'expand',active:hasFilters,onClear:clearFilters}} label="Kanji library"
           onEntryActivate={(e,event)=>{if(!locked&&event.target instanceof Element&&event.target.closest('[data-kanji-edit-cell]')){openEditor(e);return true}return false}}
           onEntryMenu={menu.open} getRowDragProps={drag.getRowDragProps} onDeleteSelection={()=>openDeletion([...selection.selectedIds])}
-          renderExpandedRow={e=>expanded.has(e.id)?<KanjiReferenceDetails key={e.character} character={e.character} notes={e.notes} rowHeight={rowHeight} provider={referenceProvider}/>:null} getExpandedRowId={expandedId}/>:null}
+          renderExpandedRow={e=>expanded.has(e.id)?<KanjiReferenceDetails key={e.character} character={e.character} notes={e.notes} rowHeight={rowHeight} provider={referenceProvider} navigation={{canNavigate:character=>character!==e.character&&entryByCharacter.has(character),navigate:navigateComponent}}/>:null} getExpandedRowId={expandedId}/>:null}
         emptyState={<><BookOpen size={36}/><h3>{entries.length?'No matching kanji':'Your kanji library is empty'}</h3><p>{entries.length?'Try adjusting your search or filters.':'Add a kanji to get started.'}</p>
           {hasFilters||entries.length?<button className="secondary-button" onClick={clearFilters}>Clear Filters</button>:<button className="primary-button" disabled={locked} onClick={()=>openEditor()}><Plus size={16}/> Add kanji</button>}</>}
-        footer={<><span>Showing {first}–{pagination.firstIndex+pagination.pageEntries.length} of {entries.length} kanji{matching.length!==entries.length?' ('+matching.length+' matching)':''}</span>
+        footer={<><span>Showing {first}–{pagination.firstIndex+pagination.pageEntries.length} of {entries.length} kanji{filtered.length!==entries.length?' ('+filtered.length+' matching)':''}</span>
           <LibraryPagination label="Kanji pagination" pageSizeLabel="Entries per page" page={pagination.page} pageCount={pagination.pageCount} pageSize={pagination.pageSize} onPageChange={pagination.setPage} onPageSizeChange={pagination.setPageSize}/></>}/>
     </LibraryLayout>
     {menu.menu&&!dialog&&<LibraryContextMenu x={menu.menu.x} y={menu.menu.y} heading={menu.menu.ids.length+' selected'} label="Kanji actions" onClose={menu.close} actions={studyEntryMenuActions({

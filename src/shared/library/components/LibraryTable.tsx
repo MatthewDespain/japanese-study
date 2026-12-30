@@ -172,6 +172,11 @@ export default function LibraryTable<Entry, Field extends string>({
 
   function handleRowClick(event: MouseEvent<HTMLTableRowElement>, entry: Entry, id: string) {
     if (event.target instanceof Element && event.target.closest(INTERACTIVE_SELECTOR)) return
+    // A normal text-selection drag may end in a click; do not open an
+    // editor or select/focus the row while the browser has highlighted text.
+    const textSelection=event.currentTarget.ownerDocument.getSelection()
+    if(textSelection&&!textSelection.isCollapsed&&textSelection.rangeCount>0&&
+      textSelection.getRangeAt(0).intersectsNode(event.currentTarget))return
     const additive = event.ctrlKey || event.metaKey
     if (!additive && !event.shiftKey && onEntryActivate?.(entry, event)) return
     event.currentTarget.focus({ preventScroll: true })

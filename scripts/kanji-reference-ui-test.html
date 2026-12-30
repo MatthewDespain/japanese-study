@@ -6,7 +6,7 @@ import '/src/app/styles.css'
 import {runKanjiReferenceBrowserTests} from '/src/features/kanji/reference/tests/kanjiReferenceBrowserTests.tsx'
 try{
  const result=await runKanjiReferenceBrowserTests(document.querySelector('#fixture'))
- document.querySelector('#status').textContent=result.passed===18&&result.failed===0?'ALL KANJI REFERENCE UI CHECKS PASSED':'KANJI REFERENCE UI CHECK FAILED'
+ document.querySelector('#status').textContent=result.passed===27&&result.failed===0?'ALL KANJI REFERENCE UI CHECKS PASSED':'KANJI REFERENCE UI CHECK FAILED'
  document.querySelector('#results').textContent=JSON.stringify(result,null,2)
 }catch(error){
  document.querySelector('#status').textContent='KANJI REFERENCE UI CHECK FAILED'

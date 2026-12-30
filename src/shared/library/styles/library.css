@@ -294,6 +294,9 @@
   --color-library-row-selection: var(--color-primary-soft);
 }
 .library-table tbody tr[data-entry-id] { cursor: pointer; }
+.library-table tbody tr[data-entry-id][draggable="false"] { cursor: text; user-select: text; }
+.library-table tbody tr[data-entry-id][draggable="true"] { cursor: grab; user-select: none; }
+.library-table tbody tr[data-entry-id][draggable="true"]:active { cursor: grabbing; }
 .library-table tbody tr.library-row-selected,
 .library-table tbody tr.library-row-selected:hover {
   background: var(--color-library-row-selection);

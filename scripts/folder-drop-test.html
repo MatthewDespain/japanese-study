@@ -18,7 +18,7 @@
   const status = document.querySelector('#status')
   try {
     const result = await runFolderDropBrowserTests(document.querySelector('#fixture'))
-    const success = result.passed === 39 && result.failed === 0
+    const success = result.passed === 63 && result.failed === 0
     status.textContent = success ? 'ALL FOLDER DROP CHECKS PASSED' : 'FOLDER DROP CHECK FAILED'
     document.querySelector('#output').textContent = JSON.stringify(result, null, 2)
   } catch (error) {

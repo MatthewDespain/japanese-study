@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import VocabularyStudyDetails from './VocabularyStudyDetails'
+import { vocabularyAnswerDetails } from '../adapters/vocabularyAnswerDetails'
 import { usePersistentLibraryRowHeight } from '../../../../shared/library/useLibraryViewport'
 import { useMemo, useRef, useState } from 'react'
 import TypedAnswerCard from '../../../../shared/study/components/TypedAnswerCard'
@@ -124,7 +124,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
       <div className="study-fullscreen-target">
         <StudyWindow title={controller.retryRound ? `Retry ${controller.retryRound}` : undefined} cardActions={cardActions} canReveal={!typed && !question} controller={controller} content={content} presentation={presentation}
           presentationRevealed={typed ? typedQuiz.response.result !== null : question ? selected !== null : controller.session.revealed}
-          answerDetails={word?.notes?.trim() ? {key: JSON.stringify([card?.id, controller.motion, controller.restartCount, preferences.format, editRevision, word.updatedAt]), label: 'Vocabulary details', content: <VocabularyStudyDetails word={word} rowHeight={rowHeight}/>} : undefined}
+          answerDetails={vocabularyAnswerDetails(word, JSON.stringify([card?.id, controller.motion, controller.restartCount, preferences.format, editRevision, word?.updatedAt]), rowHeight)}
           completion={completion} navigationStatus={(typed || preferences.format === 'mcq') && <span className="study-mcq-score" role="status">{typed ? typedQuiz.correct : quiz.correct} correct / {typed ? typedQuiz.attempted : quiz.attempted} answered</span>} controls={settings} emptyMessage={folders.error ? 'Unable to load study folders.' : !selection.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No vocabulary cards match the selected folders.'} />
       </div>
     </LibraryLayout>

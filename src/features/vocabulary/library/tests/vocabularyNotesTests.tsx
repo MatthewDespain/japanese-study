@@ -1,4 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import { vocabularyAnswerDetails } from '../../study/adapters/vocabularyAnswerDetails'
+import StudyWindow from '../../../../shared/study/components/StudyWindow'
+import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
 import VocabularyStudyDetails from '../../study/components/VocabularyStudyDetails'
 import VocabularyReviewCard from '../../study/components/VocabularyReviewCard'
 import { createCard } from '../../flashcards/spacedRepetition'
@@ -23,5 +26,13 @@ export function runVocabularyNotesTests(){
   check('Review adds collapsed disclosure after revealing',review(true).includes('Vocabulary details')&&review(true).includes('aria-expanded="false"')&&!review(true).includes('Usage'))
   check('All revealed Review cards expose details, including legacy and empty Notes', [undefined, '', '  '].every(notes=>review(true,{...word,notes}).includes('Vocabulary details')))
   check('Empty study Notes show the same em-dash as library Notes', renderToStaticMarkup(<VocabularyStudyDetails word={{...word,notes:undefined}}/>).includes('>—</p>'))
+  function PracticeFixture({entry,revealed}:{entry:VocabularyWord;revealed:boolean}){
+    const controller=useStudySession(['v'])
+    return <StudyWindow controller={{...controller,session:{...controller.session,revealed}}} content={{prompt:'Question',answer:'Answer',questionLabel:'Recall'}} emptyMessage="Empty" answerDetails={vocabularyAnswerDetails(entry,'v',70)}/>
+  }
+  const practice=(entry:VocabularyWord,revealed:boolean)=>renderToStaticMarkup(<PracticeFixture entry={entry} revealed={revealed}/>)
+  check('Revealed Practice exposes details regardless of Notes content',[undefined,'','  ','**Usage**'].every(notes=>practice({...word,notes},true).includes('Vocabulary details')))
+  check('Practice details remain hidden before answer, including notes',!practice(word,false).includes('Vocabulary details'))
+  check('Missing entry never exposes a stale details panel',vocabularyAnswerDetails(undefined,'v')===undefined)
   return {passed,failed}
 }
