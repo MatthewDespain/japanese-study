@@ -1,3 +1,5 @@
+import DataSourcesDialog from '../../../../shared/reference/DataSourcesDialog'
+import { KANJI_DATA_SOURCES } from '../../../../shared/reference/dataSources'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createKanjiReferenceProvider } from '../kanjiReferenceProvider'
 import { parseKanjiDiagram } from '../kanjiReferenceValidation'
@@ -32,7 +34,10 @@ export function runKanjiReferenceDetailsTests(){
   check('Unselected strokes dimmed',/data-stroke="2" data-dimmed="true"/.test(highlighted))
   check('Static radical previews do not animate',!highlighted.includes('kanji-stroke-animated')&&!highlighted.includes('--stroke-delay'))
   check('Accessible diagram description',html.includes('aria-label="山 stroke order, 3 strokes"'))
-  check('Both source credits and licenses present',['KANJIDIC2','KanjiVG','CC BY-SA 4.0','CC BY-SA 3.0'].every(t=>html.includes(t)))
+  check('Expanded entry no longer duplicates attribution',['KANJIDIC2','KanjiVG','CC BY-SA 4.0','CC BY-SA 3.0'].every(t=>!html.includes(t)))
+  const credits=renderToStaticMarkup(<DataSourcesDialog sources={KANJI_DATA_SOURCES} onClose={()=>{}}/>)
+  check('Shared help dialog provides both credits, names and licenses', ['Data Sources &amp; Licenses','KANJIDIC2','KanjiVG','James William Breen','Ulrich Apel','CC BY-SA 4.0','CC BY-SA 3.0','Got it','role="dialog"','aria-labelledby'].every(t=>credits.includes(t)))
+  check('Source, license and adaptation links are preserved',KANJI_DATA_SOURCES.every(s=>credits.includes(s.url)&&credits.includes(s.licenseUrl)&&credits.includes(s.adaptation))&&credits.includes('https://www.edrdg.org/edrdg/licence.html')&&credits.includes('/kanji-reference/ATTRIBUTION.md'))
   check('Metadata-only renders metadata without SVG',render(ready,missing).includes('Grade 1')&&!render(ready,missing).includes('kanji-stroke-svg'))
   check('Diagram-only displays source stroke count',render(missing,diagram).includes('Diagram strokes: 3')&&render(missing,diagram).includes('No dictionary metadata'))
   check('Sources disagree without overwriting count',render({kind:'ready',value:{...metadata,strokeCount:4}},diagram).includes('source counts differ')&&render({kind:'ready',value:{...metadata,strokeCount:4}},diagram).includes('<dd>4</dd>'))
@@ -42,7 +47,7 @@ export function runKanjiReferenceDetailsTests(){
   check('Unavailable metadata does not hide valid diagram',render(unavailable,diagram).includes('kanji-stroke-svg')&&render(unavailable,diagram).includes('Retry reference data'))
   check('Missing records do not falsely show retry for transport failure',!render(missing,missing).includes('Retry reference data'))
   check('Absent grade distinguished from a school grade',render({kind:'ready',value:{...metadata,grade:undefined}},diagram).includes('Not specified'))
-  check('Density changes spacing above 40, fonts below 40',render(ready,diagram,40).includes('--kanji-detail-density:0.85;--kanji-detail-font-scale:1')&&render(ready,diagram,20).includes('--kanji-detail-density:0.85;--kanji-detail-font-scale:0.8'))
+  check('Text size changes spacing and fonts throughout range',render(ready,diagram,40).includes('--kanji-detail-density:0.8;--kanji-detail-font-scale:0.8')&&render(ready,diagram,20).includes('--kanji-detail-density:0.6;--kanji-detail-font-scale:0.6'))
   let calls=0
   const provider=createKanjiReferenceProvider(async()=>{calls++;throw new Error('Must not fetch in render')})
   const loading=renderToStaticMarkup(<KanjiReferenceDetails character="山" provider={provider}/>)

@@ -19,7 +19,7 @@ export function runVocabularyNotesTests(){
   check('Add vocab uses inline example and no separate Furigana textbox',add.includes('placeholder="楽[たの]しむ"')&&add.includes('Add vocab')&&!add.includes('placeholder="[たの]しむ"'))
   check('Edit displays inline spelling and existing per-kanji preview',edit.includes('value="地[ち]理[り]"')&&edit.includes('<rt>ち</rt>')&&edit.includes('<rt>り</rt>'))
   const details=renderToStaticMarkup(<VocabularyStudyDetails word={word} rowHeight={20}/>)
-  check('Study Notes reuse formatted library content and saved row density',details.includes('<h3>Notes</h3>')&&details.includes('<strong>')&&details.includes('Usage')&&details.includes('--library-detail-font-scale:0.8'))
+  check('Study Notes reuse formatted library content and saved row density',details.includes('<h3>Notes</h3>')&&details.includes('<strong>')&&details.includes('Usage')&&details.includes('--library-detail-font-scale:0.6'))
   const card=createCard(word.id,'japanese-recall')
   const review=(revealed:boolean,entry=word)=>renderToStaticMarkup(<VocabularyReviewCard card={card} word={entry} revealed={revealed} showReading={false} location="" onToggle={()=>{}}/>)
   check('Review hides Notes disclosure on the question side',!review(false).includes('Vocabulary details'))

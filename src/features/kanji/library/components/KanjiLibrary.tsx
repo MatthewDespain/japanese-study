@@ -1,5 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { BookOpen, ChevronDown, ChevronRight, Plus } from 'lucide-react'
+import { BookOpen, ChevronDown, ChevronRight, CircleHelp, Plus } from 'lucide-react'
+import DataSourcesDialog from '../../../../shared/reference/DataSourcesDialog'
+import { KANJI_DATA_SOURCES } from '../../../../shared/reference/dataSources'
 import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import LibraryTable from '../../../../shared/library/components/LibraryTable'
 import type { LibraryColumn } from '../../../../shared/library/components/LibraryTable'
@@ -108,6 +110,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     selection.clearSelection()
   }
   const [dialog,setDialog]=useState<Dialog|null>(null)
+  const [sourcesOpen,setSourcesOpen]=useState(false)
   const [error,setError]=useState('')
   const [notice,publishNotice]=useFolderNotice()
   const locked=controller.pending||controller.blocked
@@ -177,7 +180,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
   const extras=sort.field==='onyomi'||sort.field==='kunyomi'||sort.field==='jlpt'?[{value:sort.field,label:sort.field==='jlpt'?'JLPT level':sort.field==='onyomi'?"On’yomi":"Kun’yomi"}]:[]
   const first=pagination.pageEntries.length?pagination.firstIndex+1:0
   return <section className="study-library kanji-library">
-    <header className="library-section-header"><div><h2>Kanji Library</h2><p>Manage your kanji study materials.</p></div><div className="library-actions library-header-actions">
+    <header className="library-section-header"><div><h2>Kanji Library</h2><p>Manage your kanji study materials. <button type="button" className="study-help-button" aria-haspopup="dialog" onClick={()=>setSourcesOpen(true)}><CircleHelp size={15} aria-hidden="true"/> Data sources &amp; licenses</button></p></div><div className="library-actions library-header-actions">
       <LibraryRowHeight id="kanji-row-height" value={rowHeight} onChange={onRowHeightChange}/>
       <LibraryImportButton disabled={locked} onClick={openImport}/>
       <button type="button" className="primary-button" disabled={locked} onClick={()=>openEditor()}><Plus size={17}/> Add kanji</button>
@@ -236,6 +239,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
       stale={dialog.snapshot.kanjiRevision!==snapshot.kanjiRevision||dialog.snapshot.folderRevision!==snapshot.folderRevision} blocked={controller.blocked}
       preview={()=>controller.previewEntryDeletion(dialog.snapshot,dialog.ids)} commit={controller.commitEntryDeletion} onClose={()=>setDialog(null)}
       onDeleted={()=>{selection.clearSelection();setDialog(null)}}/>}
+    {sourcesOpen&&<DataSourcesDialog sources={KANJI_DATA_SOURCES} onClose={()=>setSourcesOpen(false)}/>}
     {progressEntry&&<StudyProgressDialog entry={<><strong lang="ja">{progressEntry.character}</strong><span>{progressEntry.meaning}</span></>}
       dateAdded={formatStudyDateAdded(progressEntry.createdAt)} cards={projectProgressCards(progressEntry.id,cards,c=>c.entryId,c=>c.scheduling.intervalMinutes)}
       disabled={locked} onClose={()=>setDialog(null)} onFlag={async(id,value)=>{await controller.setReviewMetadata(snapshot,id,'flagged',value);return true}}

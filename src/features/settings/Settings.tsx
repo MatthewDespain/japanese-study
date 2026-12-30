@@ -1,4 +1,6 @@
 
+import DataSourcesList from '../../shared/reference/DataSourcesList'
+import { DATA_SOURCES } from '../../shared/reference/dataSources'
 import PageHeader from '../../shared/components/PageHeader'
 
 function Settings() {
@@ -14,6 +16,10 @@ function Settings() {
         <div className="empty-state">
           <p>Additional settings will be available later.</p>
         </div>
+      </section>
+      <section className="card">
+        <h2>Data Sources &amp; Licenses</h2>
+        <DataSourcesList sources={DATA_SOURCES}/>
       </section>
       {import.meta.env.DEV && <section className="card">
         <h2>Data management</h2>

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import { DEFAULT_LIBRARY_ROW_HEIGHT, libraryRowMetrics } from '../../../../shared/library/rowDensity'
 import { gradeLabel } from '../kanjiGradeOrder'
-import { KANJI_REFERENCE_SOURCES } from '../kanjiReferenceProvider'
 import { localKanjiReference } from '../localKanjiReference'
 import { useKanjiReference } from '../hooks/useKanjiReference'
 import type { ReferenceLoad } from '../hooks/useKanjiReference'
@@ -17,11 +16,6 @@ function ReferenceStatus({state,missing}:{state:ReferenceLoad<unknown>;missing:s
   if(state.kind==='missing')return <p className="kanji-reference-status">{missing}</p>
   if(state.kind==='unavailable')return <p className="kanji-reference-status" role="status">Reference data unavailable. Verify the local reference assets and retry.</p>
   return null
-}
-
-function SourceCredit({source}:{source:keyof typeof KANJI_REFERENCE_SOURCES}) {
-  const item=KANJI_REFERENCE_SOURCES[source]
-  return <span><a href={item.url} target="_blank" rel="noreferrer">{item.name}</a> · {item.copyright} · <a href={item.licenseUrl} target="_blank" rel="noreferrer">{item.license}</a></span>
 }
 
 /** Presentation is independent of the library and can be used in later
@@ -56,7 +50,6 @@ export function KanjiReferenceContent({character,metadata,diagram,retry,notes,na
     </div>
     <NotesPanel className="kanji-reference-section" notes={notes}/>
     {(metadata.kind==='unavailable'||diagram.kind==='unavailable')&&<button type="button" className="secondary-button kanji-reference-retry" onClick={retry}>Retry reference data</button>}
-    {(m||d)&&<footer className="kanji-reference-attribution">{m&&<SourceCredit source="metadata"/>}{d&&<SourceCredit source="diagrams"/>}</footer>}
   </div>
 }
 

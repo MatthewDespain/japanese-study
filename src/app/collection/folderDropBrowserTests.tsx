@@ -72,6 +72,23 @@ export async function runFolderDropBrowserTests(host:HTMLElement) {
         flushSync(()=>source.cells[0].click())
         check(name+' highlighted text does not activate or select row',!source.draggable&&activations===0&&textSelection.toString()==='one')
         textSelection.removeAllRanges()
+        // Synthetic PointerEvents have no active native pointer to capture.
+        // Exercise the real React sweep handlers and check actual focus styles.
+        const second=host.querySelector<HTMLTableRowElement>('[data-entry-id="two"]')!
+        source.scrollIntoView({block:'nearest'})
+        source.setPointerCapture=noop
+        function sweepEvent(type:string,target:HTMLTableRowElement){
+          const rect=target.getBoundingClientRect()
+          flushSync(()=>source.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerId:1,pointerType:'mouse',button:0,ctrlKey:true,clientX:rect.left+10,clientY:rect.top+rect.height/2})))
+        }
+        sweepEvent('pointerdown',source)
+        sweepEvent('pointermove',second)
+        sweepEvent('pointerup',second)
+        const table=source.closest('table')!
+        check(name+' Ctrl-sweep selects both entries',source.draggable&&second.draggable)
+        check(name+' Ctrl-sweep has no first-row or table outline',document.activeElement===table&&getComputedStyle(source).outlineStyle==='none'&&getComputedStyle(table).outlineStyle==='none')
+        flushSync(()=>table.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})))
+        check(name+' Escape clears sweep selection and releases focus',!source.draggable&&!second.draggable&&document.activeElement!==table)
         flushSync(()=>source.cells[0].click())
         check(name+' explicitly selecting entry enables drag',source.draggable&&source.classList.contains('library-row-selected'))
         send(source,'dragstart')

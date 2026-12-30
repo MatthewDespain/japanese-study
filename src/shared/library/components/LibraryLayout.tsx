@@ -49,7 +49,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
   }
 
   return (
-    <div className="library-layout" style={layoutStyle} data-resize-rows={rowHeight === undefined ? undefined : ''} data-compact-rows={metrics?.compact ? '' : undefined}>
+    <div className="library-layout" style={layoutStyle} data-resize-rows={rowHeight === undefined ? undefined : ''}>
       <div className="library-folder-pane" id={paneId}>
         {folderPane}
         <div

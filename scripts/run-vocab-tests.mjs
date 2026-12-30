@@ -2,15 +2,16 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Settings data sources and licenses', '/src/features/settings/tests/dataSourcesSettingsTests.tsx', 'runDataSourcesSettingsTests', 3],
   ['Library viewport and discard Escape preferences', '/src/shared/library/tests/libraryViewportTests.ts', 'runLibraryViewportTests', 20],
   ['Shared entry discard', '/src/shared/library/tests/entryDiscardTests.tsx', 'runEntryDiscardTests', 11],
   ['Vocabulary inline Japanese input', '/src/features/vocabulary/library/tests/vocabularyJapaneseInputTests.ts', 'runVocabularyJapaneseInputTests', 15],
   ['Shared notes presentation', '/src/shared/library/tests/notesPresentationTests.tsx', 'runNotesPresentationTests', 5],
   ['Vocabulary notes forms', '/src/features/vocabulary/library/tests/vocabularyNotesTests.tsx', 'runVocabularyNotesTests', 12],
   ['Kanji component normalization', '/src/features/kanji/reference/tests/kanjiComponentNormalizationTests.ts', 'runKanjiComponentNormalizationTests', 26],
-  ['Kanji reference detail presentation', '/src/features/kanji/reference/tests/kanjiReferenceDetailsTests.tsx', 'runKanjiReferenceDetailsTests', 32],
+  ['Kanji reference detail presentation', '/src/features/kanji/reference/tests/kanjiReferenceDetailsTests.tsx', 'runKanjiReferenceDetailsTests', 34],
   ['Kanji importer', '/src/features/kanji/import/tests/kanjiImportTests.ts', 'runKanjiImportTests', 72],
-  ['Kanji Library filtering and rendering', '/src/features/kanji/library/tests/kanjiLibraryTests.tsx', 'runKanjiLibraryTests', 64],
+  ['Kanji Library filtering and rendering', '/src/features/kanji/library/tests/kanjiLibraryTests.tsx', 'runKanjiLibraryTests', 65],
   ['Kanji reference data contracts', '/src/features/kanji/reference/tests/kanjiReferenceTests.ts', 'runKanjiReferenceTests', 55],
   ['IndexedDB schema opening lifecycle', '/src/shared/storage/repository/tests/schemaLifecycleTests.ts', 'runSchemaLifecycleTests', 5],
   ['Kanji storage activation and shared hierarchy', '/src/app/collection/kanjiActivationTests.ts', 'runKanjiActivationTests', 22],

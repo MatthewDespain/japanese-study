@@ -99,8 +99,6 @@
 .vocab-library .vocab-expand { display:inline-flex; align-items:center; justify-content:center; width:32px; max-width:100%; height:32px; padding:0; border:0; border-radius:6px; background:transparent; color:var(--color-text-secondary); cursor:pointer; }
 .vocab-library .vocab-expand:hover { color:var(--color-primary); background:transparent; }
 .vocab-library .vocab-expand:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
-.vocab-library .library-layout[data-compact-rows] .vocab-expand { width:calc(32px * var(--library-row-font-scale)); height:calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px); }
-.vocab-library .library-layout[data-compact-rows] .vocab-expand svg { width:calc(17px * var(--library-row-font-scale)); height:calc(17px * var(--library-row-font-scale)); }
 .vocab-library .library-table tbody tr[data-expanded] > td { background:var(--color-primary-soft); border-bottom:0; }
 .vocab-library .library-table tbody tr[data-expanded] > td:first-child,
 .vocab-library .library-table tbody tr.library-expanded-row > td { box-shadow:inset 3px 0 0 var(--color-primary); }

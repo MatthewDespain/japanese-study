@@ -2,10 +2,6 @@ import { isKanjiCharacter } from '../domain/kanjiIdentity'
 import { parseDiagramPack, parseKanjiDiagram, parseMetadataCatalog, parseReferenceManifest } from './kanjiReferenceValidation'
 import type { KanjiDiagram, KanjiMetadata, KanjiReferenceManifest, KanjiReferenceProvider, ReferenceResult } from './kanjiReferenceTypes'
 
-export const KANJI_REFERENCE_SOURCES=Object.freeze({
-  metadata:{name:'KANJIDIC2',copyright:'James William Breen and the Electronic Dictionary Research and Development Group (EDRDG)',url:'https://www.edrdg.org/wiki/KANJIDIC_Project.html',license:'CC BY-SA 4.0',licenseUrl:'https://www.edrdg.org/edrdg/licence.html'},
-  diagrams:{name:'KanjiVG',copyright:'Ulrich Apel and contributors',url:'https://kanjivg.tagaini.net/',license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}
-})
 export function kanjiCodepoint(character:string):string {
   if(!isKanjiCharacter(character))throw new Error('Expected exactly one kanji character.')
   return character.codePointAt(0)!.toString(16).padStart(5,'0')

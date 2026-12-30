@@ -93,18 +93,18 @@ export function runLibraryFoundationTests() {
     { id: 'level', label: 'JLPT level', render: entry => `N${entry.level}`, compare: compareLevel }
   ]
   const heightControl = renderToStaticMarkup(<LibraryRowHeight value={DEFAULT_LIBRARY_ROW_HEIGHT} onChange={noop}/>)
-  check('Shared slider spans 20–100px with 70px default', ['min="20"','max="100"','step="2"','value="70"'].every(v=>heightControl.includes(v)))
-  check('Normal density preserves fonts and previous padding calculation', [40,70,100].every(h=>libraryRowMetrics(h).fontScale===1 && libraryRowMetrics(h).padding===Math.round(4+(h-40)/3)))
-  check('Compact rows reduce fonts smoothly and use nonnegative padding', libraryRowMetrics(20).padding===3 && libraryRowMetrics(20).fontScale<libraryRowMetrics(30).fontScale && libraryRowMetrics(30).fontScale<1)
-  check('Detail spacing only changes between 40 and 100', libraryRowMetrics(20).detailScale===libraryRowMetrics(40).detailScale && libraryRowMetrics(40).detailScale<libraryRowMetrics(70).detailScale && libraryRowMetrics(70).detailScale===1 && libraryRowMetrics(100).detailScale>1)
-  check('Detail font size only changes between 20 and 40', libraryRowMetrics(20).detailFontScale===0.8 && libraryRowMetrics(20).detailFontScale<libraryRowMetrics(30).detailFontScale && [40,70,100].every(h=>libraryRowMetrics(h).detailFontScale===1))
-  check('Summary font scale reaches 1 continuously at 40', Array.from({length:10},(_,i)=>20+2*i).every(h=>Math.abs(libraryRowMetrics(h+2).fontScale-libraryRowMetrics(h).fontScale-0.04)<1e-9))
-  check('Detail spacing and font size are clamped to slider bounds', libraryRowMetrics(-1).detailScale===libraryRowMetrics(20).detailScale && libraryRowMetrics(200).detailFontScale===1)
-  check('Row target clamps or defaults invalid inputs', libraryRowMetrics(-1).target===20 && libraryRowMetrics(200).target===100 && libraryRowMetrics(NaN).target===70)
+  check('Shared Text Size slider spans 20–80 with 60 default', ['Text Size','min="20"','max="80"','step="2"','value="60"'].every(v=>heightControl.includes(v)))
+  check('60 preserves baseline row height, padding and typography',libraryRowMetrics(60).rowHeight===60&&libraryRowMetrics(60).padding===11&&libraryRowMetrics(60).fontScale===1)
+  check('Compact size preserves room for ruby',libraryRowMetrics(20).rowHeight===30&&libraryRowMetrics(20).padding===3&&libraryRowMetrics(20).fontScale===0.6)
+  check('Detail spacing scales continuously throughout range', [20,40,60,80].every(h=>libraryRowMetrics(h).detailScale===(h+40)/100))
+  check('Detail font size follows summary scale throughout range', [20,40,60,80].every(h=>libraryRowMetrics(h).detailFontScale===libraryRowMetrics(h).fontScale))
+  check('Row height and font scale increase linearly at every step',Array.from({length:30},(_,i)=>20+2*i).every(h=>Math.abs(libraryRowMetrics(h+2).fontScale-libraryRowMetrics(h).fontScale-0.02)<1e-9&&libraryRowMetrics(h+2).rowHeight-libraryRowMetrics(h).rowHeight===1.5))
+  check('Detail spacing and font size are clamped to slider bounds',libraryRowMetrics(-1).detailScale===0.6&&libraryRowMetrics(200).detailFontScale===1.2)
+  check('Row target clamps or defaults invalid inputs',libraryRowMetrics(-1).target===20&&libraryRowMetrics(200).target===80&&libraryRowMetrics(NaN).target===60)
   const compact = renderToStaticMarkup(<LibraryLayout rowHeight={20} folderPane={null}><div>Rows</div></LibraryLayout>)
-  check('Compact layout passes all derived values to CSS', ['data-compact-rows=""','--library-row-height:30px','--library-row-padding:3px','--library-row-font-scale:0.6','--library-detail-density:0.85'].every(v=>compact.includes(v)))
-  const normal = renderToStaticMarkup(<LibraryLayout rowHeight={70} folderPane={null}><div>Rows</div></LibraryLayout>)
-  check('Default layout has no compact styling', !normal.includes('data-compact-rows')&&normal.includes('--library-row-font-scale:1'))
+  check('Compact layout passes all derived values to CSS', ['--library-row-height:30px','--library-row-padding:3px','--library-row-font-scale:0.6','--library-detail-density:0.6','--library-detail-font-scale:0.6'].every(v=>compact.includes(v)))
+  const normal = renderToStaticMarkup(<LibraryLayout rowHeight={60} folderPane={null}><div>Rows</div></LibraryLayout>)
+  check('Default layout applies original 60px typography and height', normal.includes('--library-row-height:60px')&&normal.includes('--library-row-font-scale:1'))
   const markup = renderToStaticMarkup(
     <LibraryLayout folderPane={<aside>Grammar folders</aside>}>
       <LibraryToolbar searchLabel="Search grammar" query="" onQueryChange={noop} selection={{

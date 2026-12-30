@@ -37,10 +37,10 @@
   box-sizing:border-box; height:auto; min-height:0; font-size:var(--notes-input-size);
   line-height:var(--notes-line-height); padding:6px 9px; resize:none; overflow:hidden;
 }
-.entry-notes-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:max(1.35,calc(1.7 * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1))))); }
+.entry-notes-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
 .entry-notes-text ul,.entry-notes-text ol { padding-left:calc(24px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))); margin:calc(6px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))) 0; }
 .entry-notes-panel { background:var(--color-surface); border:1px solid var(--color-border); border-radius:9px; padding:calc(13px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))) calc(16px * var(--grammar-detail-density,var(--kanji-detail-density,var(--library-detail-density,1)))); font-size:calc(13px * var(--library-detail-font-scale,1)); line-height:1.65; min-width:0; }
-.entry-notes-panel h3 { margin:0 0 8px; color:var(--color-primary); font-size:calc(14px * var(--library-detail-font-scale,1)); }
+.entry-notes-panel h3 { margin:0 0 calc(8px * var(--library-detail-density,1)); color:var(--color-primary); font-size:calc(14px * var(--library-detail-font-scale,1)); }
 .entry-notes-empty { color:var(--color-text-secondary); margin:0; }
 .entry-notes-editor + .form-field { border-top:var(--notes-section-divider); padding-top:var(--notes-divider-padding); }
 

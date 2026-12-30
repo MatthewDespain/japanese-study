@@ -85,7 +85,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.library-layout[data-resize-rows] .library-table tbody tr {
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] {
   height: var(--library-row-height);
 }
 
@@ -305,12 +305,14 @@
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
-.library-table tbody tr[data-sweep-focus]:focus-visible { outline: none; }
+
 .library-table:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
 }
 
+
+.library-table[data-sweep-focus]:focus { outline: none; }
 
 /* Search and selection toolbar */
 
@@ -889,18 +891,16 @@ input[type="checkbox"] {
 /* Standard Japanese entry typography shared by study libraries. */
 .library-table .library-entry-japanese { font-family:var(--font-japanese); font-size:21px; font-weight:500; line-height:1.2 }
 
-/* Compact summary rows only. Keep the established fonts for 40–100px.
-   Compact summaries retain annotation-safe padding. Long content can wrap
-   within stable columns rather than forcing the table to widen. */
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] > td {
-  font-size: max(10px, calc(13px * var(--library-row-font-scale)));
-  line-height: 1.2;
+/* All summary rows use the same linear typography scale. Fixed columns
+   remain independent of the slider; long content can wrap when needed. */
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] > td {
+  font-size: calc(13px * var(--library-row-font-scale));
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .library-entry-japanese {
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .library-entry-japanese:not(.kanji-character) {
   font-size: calc(21px * var(--library-row-font-scale));
-  line-height: 1.15;
+  line-height: 1.2;
 }
 /* JLPT badges shared by Grammar and Kanji. Keep these in the already-loaded library stylesheet. */
 .grammar-jlpt { display:inline-block; padding:4px 7px; border-radius:5px; font-size:11px; font-weight:500; line-height:1.4; background:var(--color-primary-light); color:var(--color-primary) }
@@ -911,15 +911,13 @@ input[type="checkbox"] {
 .grammar-jlpt.unspecified { background:var(--color-sidebar); color:var(--color-text-secondary) }
 .grammar-jlpt.n3 { background:#f5ebcb;color:#705a21 }
 
-/* Shared row-only badge sizing; 40–100px uses exactly the normal dimensions.
-   From 40 to 20px, the font/icon scale reaches 0.8 and vertical padding 0.25.
-   Avoid separate compact selectors that jump at the 40px boundary. */
+/* Badge typography and padding follow the same continuous scale. */
 .library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] {
   --library-tag-scale: calc(0.5 + 0.5 * var(--library-row-font-scale));
-  --library-tag-padding-scale: calc(0.25 + (var(--library-row-font-scale) - 0.6) * 1.875);
+  --library-tag-padding-scale: var(--library-row-font-scale);
 }
 .library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.vocab-pos-tag, .grammar-jlpt) {
-  font-size: max(9px, calc(11px * var(--library-tag-scale)));
+  font-size: calc(11px * var(--library-tag-scale));
   padding-block: calc(4px * var(--library-tag-padding-scale));
   line-height: 1.4;
   border-radius: calc(5px * var(--library-tag-scale));
@@ -931,7 +929,7 @@ input[type="checkbox"] {
   padding-inline: calc(7px * var(--library-tag-scale));
 }
 .library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.library-folder-tag, .library-folder-overflow-toggle) {
-  font-size: max(9px, calc(10px * var(--library-tag-scale)));
+  font-size: calc(10px * var(--library-tag-scale));
   padding: calc(3px * var(--library-tag-padding-scale)) calc(6px * var(--library-tag-scale));
   line-height: 1.4;
   border-radius: calc(5px * var(--library-tag-scale));
@@ -948,29 +946,23 @@ input[type="checkbox"] {
   flex-wrap: wrap;
 }
 
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.grammar-name-cell, .grammar-meaning-cell) .furigana-text { white-space: normal; overflow-wrap: anywhere; }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] :is(.vocab-japanese-centered, .grammar-name-cell) {
-  display: flex;
-  align-items: center;
-  min-height: calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px);
-  line-height: 1.15;
-}
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .furigana-text rt { line-height: 1; }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .vocab-pos-empty { font-size: inherit; }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand {
+/* Keep ruby and expanding rows readable without forcing a wider table. */
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.grammar-name-cell, .grammar-meaning-cell, .vocab-japanese-centered) .furigana-text { white-space: normal; overflow-wrap: anywhere; }
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .vocab-japanese-centered { max-width:100%; }
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] .vocab-pos-empty { font-size: inherit; }
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.grammar-expand,.vocab-expand,.kanji-expand) {
   width: calc(32px * var(--library-row-font-scale));
-  height: calc(var(--library-row-height) - 2 * var(--library-row-padding) - 1px);
+  height: calc(32px * var(--library-row-font-scale));
 }
-.library-layout[data-compact-rows] .library-table tbody tr[data-entry-id] .grammar-expand svg {
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] :is(.grammar-expand,.vocab-expand,.kanji-expand) svg {
   width: calc(17px * var(--library-row-font-scale));
   height: calc(17px * var(--library-row-font-scale));
 }
 
-/* Meaning text for both libraries. Change this value to customize the
-   regular font size; compact rows scale it down with the same slider. */
+/* Customize the baseline English meaning size here; all modules scale it. */
 .library-table { --library-meaning-font-size: 14px; }
-.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] > :is(.vocab-meaning, .grammar-meaning-cell) {
-  font-size: max(10px, calc(var(--library-meaning-font-size) * var(--library-row-font-scale)));
+.library-layout[data-resize-rows] .library-table tbody tr[data-entry-id] > :is(.vocab-meaning, .grammar-meaning-cell, .kanji-meaning-cell) {
+  font-size: calc(var(--library-meaning-font-size) * var(--library-row-font-scale));
 }
 
 /* Fixed-size heading regardless of whether filters are currently active. */

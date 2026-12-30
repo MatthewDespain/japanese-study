@@ -95,13 +95,13 @@ export function runGrammarPracticeTests() {
     const controller=useStudySession(['a'])
     return <StudyWindow controller={{...controller,finished,session:{...controller.session,revealed}}}
       content={{prompt:'Prompt',answer:'Answer',questionLabel:'Recall'}} emptyMessage="Empty"
-      answerDetails={hasDetails ? {key:"a",label:"Grammar details",content:<GrammarStudyDetails entry={entry}/>} : undefined}
+      answerDetails={{key:"a",label:"Grammar details",content:<GrammarStudyDetails entry={hasDetails?entry:bare}/>}}
       completion={<StudyCompletion terms={1} cardsStudied={1} correct={0} incorrect={0} onBack={noop} onRestart={noop} format="flashcards"/>}/>
   }
   const revealed=renderToStaticMarkup(<RevealedFixture/>)
   check('Footer is a sibling control inside rotating answer overlay',revealed.indexOf('</button>')<revealed.indexOf('study-card-action-back')&&revealed.indexOf('study-card-action-back')<revealed.indexOf('study-card-answer-footer')&&revealed.indexOf('study-card-answer-footer')<revealed.indexOf('study-answer-details-toggle'))
   check('Panel is separate, collapsed and before navigation',revealed.indexOf('study-answer-details-toggle')<revealed.indexOf('study-answer-details-panel')&&revealed.indexOf('study-answer-details-panel')<revealed.indexOf('class="study-navigation"')&&!revealed.includes('Specific description'))
-  check('No footer for missing details',!renderToStaticMarkup(<RevealedFixture hasDetails={false}/>).includes('study-answer-details-toggle'))
+  check('Bare entry retains answer disclosure and empty Notes',renderToStaticMarkup(<RevealedFixture hasDetails={false}/>).includes('study-answer-details-toggle')&&renderToStaticMarkup(<GrammarStudyDetails entry={bare}/>).includes('>—</p>'))
   check('No footer or panel on question face',!renderToStaticMarkup(<RevealedFixture revealed={false}/>).includes('study-answer-details-toggle'))
   check('Disclosure has no secondary-button background class',revealed.includes('class="study-answer-details-toggle"'))
   const finished=renderToStaticMarkup(<RevealedFixture finished/>)

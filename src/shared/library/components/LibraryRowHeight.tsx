@@ -12,7 +12,7 @@ export default function LibraryRowHeight({ id, value, onChange }: LibraryRowHeig
   const inputId = id ?? generatedId
   return (
     <div className="library-row-height">
-      <label htmlFor={inputId}>Row height</label>
+      <label htmlFor={inputId}>Text Size</label>
       <input
         id={inputId}
         type="range"
@@ -21,7 +21,7 @@ export default function LibraryRowHeight({ id, value, onChange }: LibraryRowHeig
         step={LIBRARY_ROW_HEIGHT_STEP}
         value={value}
         onChange={event => onChange(Number(event.target.value))}
-        aria-valuetext={`${value} pixels target height`}
+        aria-valuetext={`${value} pixels text size setting`}
       />
       <output htmlFor={inputId}>{value}px</output>
     </div>

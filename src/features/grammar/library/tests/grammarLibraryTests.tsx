@@ -66,7 +66,7 @@ export function runGrammarLibraryTests() {
   check('Example list preserves accessible list semantics without visual markers',detail.includes('<ul class="grammar-examples" role="list"><li>'))
   check('Example contains ruby markup',detail.includes('<ruby')&&detail.includes('<rt>きょう</rt>'))
   const compactDetails=renderToStaticMarkup(<GrammarEntryDetails entry={rows[0]} rowHeight={20}/>)
-  check('Detail component applies compact scale without removing content',compactDetails.includes('--grammar-detail-density:0.85')&&compactDetails.includes('--grammar-detail-font-scale:0.8')&&compactDetails.includes('Plain form')&&compactDetails.includes('ExampleOnly'))
+  check('Detail component applies compact scale without removing content',compactDetails.includes('--grammar-detail-density:0.6')&&compactDetails.includes('--grammar-detail-font-scale:0.6')&&compactDetails.includes('Plain form')&&compactDetails.includes('ExampleOnly'))
   const studyDetails=renderToStaticMarkup(<GrammarStudyDetails entry={rows[0]} rowHeight={20}/>)
   check('Practice details use exactly the same compact detail markup',studyDetails.includes(compactDetails))
   check('Default Practice shares the exact default Library detail markup',renderToStaticMarkup(<GrammarStudyDetails entry={rows[0]}/>).includes(detail)&&detail.includes('--grammar-detail-density:1'))
@@ -148,14 +148,14 @@ export function runGrammarLibraryTests() {
   function Library() {
     const controller=useGrammarLibrary()
     const folders=useFolderSelection(nodes,viewStore)
-    return <GrammarLibrary snapshot={snapshot} controller={controller} folders={folders} rowHeight={70} onRowHeightChange={()=>{}}/>
+    return <GrammarLibrary snapshot={snapshot} controller={controller} folders={folders} rowHeight={60} onRowHeightChange={()=>{}}/>
   }
   const library=renderToStaticMarkup(<Library/>)
   check('Grammar Library no longer has outer card surface',library.includes('class="study-library grammar-library"')&&!library.includes('class="card grammar-library"'))
-  check('Grammar header has shared row-height slider and actions',library.includes('id="grammar-row-height"')&&library.includes('value="70"')&&library.includes('>Import</button>')&&!library.includes('> Export<')&&library.includes('Add grammar'))
+  check('Grammar header has shared row-height slider and actions',library.includes('id="grammar-row-height"')&&library.includes('value="60"')&&library.includes('>Import</button>')&&!library.includes('> Export<')&&library.includes('Add grammar'))
   check('Grammar query, JLPT filter and sort share toolbar',/class="library-toolbar"[\s\S]*aria-label="Search grammar"[\s\S]*aria-label="Filter by JLPT level"[\s\S]*aria-label="Sort by"/.test(library)&&library.includes('All JLPT levels'))
   check('Grammar JLPT checkboxes not visible in folder pane or closed filter',!library.includes('grammar-level-filters')&&!library.includes('pos-picker-inline')&&!library.includes('pos-picker-dropdown'))
-  check('Grammar row height is applied via shared layout',library.includes('--library-row-height:70px'))
+  check('Grammar row height is applied via shared layout',library.includes('--library-row-height:60px'))
   check('Grammar folders column renders academic and fallback tags',library.includes('library-folder-tag-academic')&&library.includes('library-folder-tag-fallback'))
   check('Default sort is date added descending',library.includes('value="createdAt" selected=""')&&library.includes('aria-label="Sort ascending"'))
   check('Standard sort menu has exactly six options', (library.match(/<select aria-label="Sort by">([\s\S]*?)<\/select>/)?.[1].match(/<option /g)||[]).length===6 &&

@@ -162,7 +162,7 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
           cardActions={cardActions} controller={controller} content={content} canReveal={!typed && !question} presentation={presentation}
           presentationRevealed={typed ? typedQuiz.response.result !== null : question ? selected !== null : controller.session.revealed}
           navigationStatus={(mcq || typed) && <span className="study-mcq-score" role="status">{correct} correct / {attempted} answered</span>}
-          answerDetails={entry && (entry.formations.length || entry.explanation || entry.examples.length) ? { key: JSON.stringify([card?.id, controller.motion, directionKey, controller.restartCount, preferences.format, revision]), label: 'Grammar details', content: <GrammarStudyDetails entry={entry} rowHeight={rowHeight} /> } : undefined}
+          answerDetails={entry ? { key: JSON.stringify([card?.id, controller.motion, directionKey, controller.restartCount, preferences.format, revision]), label: 'Grammar details', content: <GrammarStudyDetails entry={entry} rowHeight={rowHeight} /> } : undefined}
           completion={completion} controls={settings}
           emptyMessage={!folders.selectedIds.length ? 'Select folders to start practicing.' : controller.retryRound ? 'No retry cards match the selected folders. Select their folders or restart the full session.' : 'No grammar cards match the selected folders.'} />
       </div>

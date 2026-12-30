@@ -2,8 +2,8 @@
 
 Generated metadata: adapted from KANJIDIC2, copyright James William Breen and
 the Electronic Dictionary Research and Development Group (EDRDG). Distributed
-under CC BY-SA 4.0. Only the literal, educational grade, primary stroke count
-and classical radical number are extracted.
+under CC BY-SA 4.0. Only the literal, educational grade, primary stroke count,
+classical radical number and frequency ranking are extracted.
 
 Project: https://www.edrdg.org/wiki/KANJIDIC_Project.html
 License and attribution: https://www.edrdg.org/edrdg/licence.html
@@ -11,7 +11,7 @@ License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
 
 Generated stroke geometry and radical component mappings: adapted from KanjiVG,
 copyright Ulrich Apel and contributors. Distributed under CC BY-SA 3.0.
-SVG source is converted to ordered path strings and radical-to-stroke mappings.
+SVG source is converted to ordered path strings, stroke number positions, radical-to-stroke mappings and hierarchical component mappings. The presentation normalizes split components and applies local label corrections.
 
 Project: https://kanjivg.tagaini.net/
 Source releases: https://github.com/KanjiVG/kanjivg/releases

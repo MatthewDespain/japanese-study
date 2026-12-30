@@ -81,7 +81,7 @@ export function runGrammarReviewInterfaceTests() {
   check('Revealed details collapsed by default',back.includes('Grammar details')&&back.includes('aria-expanded="false"')&&!back.includes('Specific description'))
   check('Revealed uses shared vertical flip class and hints',back.includes('study-flashcard-revealed')&&back.includes('USF / Japanese I')&&back.includes('<rt>あいだ</rt>'))
   check('Disclosure is a separate sibling control',back.indexOf('study-answer-details-toggle')>back.indexOf('</button>')&&back.includes('aria-controls='))
-  check('No disclosure when no optional details',!renderToStaticMarkup(<GrammarReviewCard card={cards[0]} entry={{...entry,formations:[],examples:[],explanation:undefined}} revealed showReading={false} location="" locked={false} onToggle={noop}/>).includes('Grammar details'))
+  check('Disclosure remains available when no optional details',renderToStaticMarkup(<GrammarReviewCard card={cards[0]} entry={{...entry,formations:[],examples:[],explanation:undefined}} revealed showReading={false} location="" locked={false} onToggle={noop}/>).includes('Grammar details'))
   const preview=previewGrammarReview(cards[0],context,now)
   const ratingHtml=renderToStaticMarkup(<ReviewRatingControls previews={preview.ratings} onRate={noop}/>)
   check('All four rating names and approved first intervals',['Again','Hard','Good','Easy','1m','10m','1d','3d'].every(s=>ratingHtml.includes('>'+s+'<')))

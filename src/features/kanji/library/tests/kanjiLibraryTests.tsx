@@ -95,10 +95,11 @@ export function runKanjiLibraryTests(){
   const open=async()=>{throw new Error('SSR must never open storage')}
   function Harness(){
     const controller=useKanjiLibrary(open),folders=useFolderSelection(nodes,store)
-    return <KanjiLibrary snapshot={snapshot} controller={controller} folders={folders} rowHeight={70} onRowHeightChange={()=>{}}/>
+    return <KanjiLibrary snapshot={snapshot} controller={controller} folders={folders} rowHeight={60} onRowHeightChange={()=>{}}/>
   }
   const html=renderToStaticMarkup(<Harness/>)
-  check('Shared library layout and purple module class',html.includes('study-library kanji-library')&&html.includes('--library-row-height:70px'))
+  check('Header has accessible help matching the Review tab',html.includes('Manage your kanji study materials.')&&html.includes('class="study-help-button" aria-haspopup="dialog"')&&html.includes('lucide-circle-help')&&html.includes('Data sources &amp; licenses')&&!html.includes('role="dialog"'))
+  check('Shared library layout and purple module class',html.includes('study-library kanji-library')&&html.includes('--library-row-height:60px'))
   check('Kanji Library Import is enabled',/<button type="button" class="secondary-button">[^]*?<\/svg>Import<\/button>/.test(html)&&!html.includes('Kanji import will be available in K.3C'))
   check('Six expected headers', ['Kanji','Meaning','On’yomi','Kun’yomi','JLPT','Folders'].every(label=>html.includes('>'+label+'<')))
   check('Default date sort descending',html.includes('value="createdAt" selected=""')&&html.includes('aria-label="Sort ascending"'))

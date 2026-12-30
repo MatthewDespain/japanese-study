@@ -15,9 +15,8 @@ export default function GrammarReviewCard({ card, entry, revealed, showReading, 
 }) {
   const panelId=useId()
   const [expanded,setExpanded]=useState(false)
-  const hasDetails=!!(entry.formations.length||entry.explanation||entry.examples.length)
-  if(expanded&&(!revealed||!hasDetails))setExpanded(false)
-  const visible=revealed&&hasDetails
+  if(expanded&&!revealed)setExpanded(false)
+  const visible=revealed
   const face={entry,direction:card.direction,showReading,location}
   return <>
     <div className="study-card-stage"><div className="study-card-entry study-enter-next">

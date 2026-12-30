@@ -7,7 +7,7 @@
   display: grid;
   gap: calc(10px * var(--grammar-detail-density));
   font-size: calc(13px * var(--grammar-detail-font-scale));
-  line-height: max(1.35, calc(1.75 * var(--grammar-detail-density)));
+  line-height: 1.75;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -28,7 +28,7 @@
 .grammar-formation-details > div { display: grid; grid-template-columns: minmax(85px, 140px) minmax(0, 1fr); gap: calc(12px * var(--grammar-detail-density)); }
 .grammar-formation-details dt { font-weight: 600; font-size: inherit; }
 .grammar-formation-details dd { white-space: pre-wrap; margin: 0; }
-.grammar-explanation { white-space: pre-wrap; overflow-wrap: anywhere; line-height: max(1.35, calc(1.7 * var(--grammar-detail-density))); }
+.grammar-explanation { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
 .grammar-explanation ul, .grammar-explanation ol { padding-left: calc(24px * var(--grammar-detail-density)); margin: calc(6px * var(--grammar-detail-density)) 0; }
 
 /* Flex line collection uses each example's intrinsic max-content width.

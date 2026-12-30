@@ -7,7 +7,7 @@
   display:grid;
   gap:calc(10px * var(--kanji-detail-density));
   font-size:calc(13px * var(--kanji-detail-font-scale));
-  line-height:max(1.35,calc(1.75 * var(--kanji-detail-density)));
+  line-height:1.75;
   white-space:normal;
   overflow-wrap:anywhere;
 }
@@ -36,8 +36,6 @@
 .kanji-reference-metadata dd { margin:0; }
 .kanji-reference-status { margin:0; color:var(--color-text-secondary); }
 .kanji-reference-retry { justify-self:start; }
-.kanji-reference-attribution { display:flex; flex-wrap:wrap; gap:3px 14px; font-size:11px; color:var(--color-text-secondary); }
-.kanji-reference-attribution a { color:inherit; text-decoration:underline; }
 .kanji-stroke-explorer { display:flex; flex-direction:column; align-items:center; gap:5px; }
 .kanji-stroke-svg { width:100%; max-width:var(--kanji-stroke-diagram-size); height:auto; display:block; }
 .kanji-stroke-guide { stroke:var(--color-border); stroke-width:0.6; stroke-dasharray:2 3; }
@@ -58,7 +56,7 @@
 
 .kanji-stroke-controls { display:grid; justify-items:center; gap:4px; }
 .kanji-stroke-control-row { display:flex; align-items:center; justify-content:center; gap:5px; }
-.kanji-reference-details .kanji-stroke-controls .secondary-button { padding:0 7px; height:26px; min-height:0; min-width:34px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+.kanji-reference-details .kanji-stroke-controls .secondary-button { padding:0 7px; height:26px; min-height:0; min-width:34px; box-sizing:border-box; display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:calc(12px * var(--kanji-detail-font-scale)); }
 .kanji-stroke-counter { color:var(--color-text-secondary); font-variant-numeric:tabular-nums; }
 .kanji-stroke-controls .kanji-stroke-speed { min-width:44px; font-variant-numeric:tabular-nums; }
 .kanji-stroke-numbers { font-family:system-ui,sans-serif; font-size:7px; font-weight:600; fill:var(--color-text-secondary); stroke:var(--color-surface); stroke-width:1.4px; paint-order:stroke; pointer-events:none; }

@@ -61,9 +61,11 @@ export default function LibraryTable<Entry, Field extends string>({
       (event.target instanceof Element&&event.target.closest(INTERACTIVE_SELECTOR)))return
     event.preventDefault()
     const row=event.currentTarget
-    // Pointer selection must not show the keyboard-focus outline.
-    row.setAttribute('data-sweep-focus','')
-    row.focus({preventScroll:true})
+    // Keep keyboard commands available, but do not focus the first row.
+    // Programmatic row focus can produce an outline during mouse selection.
+    const table=row.closest('table')
+    table?.setAttribute('data-sweep-focus','')
+    table?.focus({preventScroll:true})
     sweep.current={pointer:event.pointerId,x:event.clientX,y:event.clientY,start:id,last:id,moved:false,row,frame:0,lastFrame:0,remainder:0,scroller:null}
     row.setPointerCapture(event.pointerId)
   }
@@ -137,7 +139,7 @@ export default function LibraryTable<Entry, Field extends string>({
     const target = event.target
     if (!(target instanceof HTMLElement)) return
     if (target !== event.currentTarget && !target.matches(ROW_SELECTOR)) return
-    target.removeAttribute('data-sweep-focus')
+    if(!['Control','Meta','Shift','Alt'].includes(event.key))event.currentTarget.removeAttribute('data-sweep-focus')
     const id = target.dataset.entryId
     const additive = event.ctrlKey || event.metaKey
 
@@ -187,7 +189,7 @@ export default function LibraryTable<Entry, Field extends string>({
     <div className="library-table-scroll" onClick={event => {
       if (event.target === event.currentTarget) selection.clearSelection()
     }}>
-      <table className="library-table" tabIndex={0} aria-label={label} style={{ minWidth }} onKeyDown={handleKeyDown}>
+      <table className="library-table" tabIndex={0} aria-label={label} style={{ minWidth }} onKeyDown={handleKeyDown} onBlur={event=>{if(event.target===event.currentTarget)event.currentTarget.removeAttribute('data-sweep-focus')}}>
         <thead>
           <tr>
             {columns.map(column => {
@@ -217,7 +219,6 @@ export default function LibraryTable<Entry, Field extends string>({
               <tr
                 {...getRowDragProps?.(entry)}
                 onPointerDown={event=>startSweep(event,id)}
-                onBlur={event=>event.currentTarget.removeAttribute('data-sweep-focus')}
                 onPointerMove={moveSweep}
                 onPointerUp={event=>{moveSweep(event);finishSweep(event)}}
                 onPointerCancel={event=>finishSweep(event,true)}

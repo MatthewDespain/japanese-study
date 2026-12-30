@@ -6,9 +6,9 @@ import { canDismissModalByEscape, DISCARD_ESCAPE_DELAY_MS } from '../../componen
 export function runLibraryViewportTests() {
   let passed=0,failed=0
   function check(label:string,ok:boolean){if(ok)passed++;else{failed++;console.error(label)}}
-  check('Default row density remains 70px', normalizeLibraryRowHeight(undefined)===70)
-  check('Restored row height is bounded and snapped to slider steps',normalizeLibraryRowHeight(43)===44&&normalizeLibraryRowHeight(1)===20&&normalizeLibraryRowHeight(300)===100)
-  check('Corrupt dimensions do not break layout',normalizeLibraryRowHeight('42')===70&&normalizeLibraryRowHeight(NaN)===70)
+  check('Default text size is 60px', normalizeLibraryRowHeight(undefined)===60)
+  check('Restored row height is bounded and snapped to slider steps',normalizeLibraryRowHeight(43)===44&&normalizeLibraryRowHeight(1)===20&&normalizeLibraryRowHeight(300)===80)
+  check('Corrupt dimensions do not break layout',normalizeLibraryRowHeight('42')===60&&normalizeLibraryRowHeight(NaN)===60)
   check('Scroll values are finite and nonnegative',normalizeLibraryScroll(-10)===0&&normalizeLibraryScroll(Infinity)===0&&normalizeLibraryScroll(1234.5)===1234.5)
   check('New libraries start at first page and default page size',normalizeLibraryPagination(null).page===1&&normalizeLibraryPagination(null).pageSize===50)
   check('Invalid persisted page and page size cannot produce invalid ranges',normalizeLibraryPagination({page:-3,pageSize:0}).page===1&&normalizeLibraryPagination({page:1.1,pageSize:Infinity}).pageSize===50&&normalizeLibraryPagination({page:3,pageSize:2000}).pageSize===1000)
