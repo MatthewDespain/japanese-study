@@ -6,7 +6,7 @@ import '/src/app/styles.css'
 import {runKanjiPracticeBrowserTests} from '/src/features/kanji/study/tests/kanjiPracticeBrowserTests.tsx'
 try{
  const result=await runKanjiPracticeBrowserTests(document.querySelector('#fixture'))
- document.querySelector('#status').textContent=result.passed===35&&result.failed===0?'ALL KANJI PRACTICE UI CHECKS PASSED':'KANJI PRACTICE UI CHECK FAILED'
+ document.querySelector('#status').textContent=result.passed===82&&result.failed===0?'ALL KANJI PRACTICE UI CHECKS PASSED':'KANJI PRACTICE UI CHECK FAILED'
  document.querySelector('#results').textContent=JSON.stringify(result,null,2)
 }catch(error){
  document.querySelector('#status').textContent='KANJI PRACTICE UI CHECK FAILED'

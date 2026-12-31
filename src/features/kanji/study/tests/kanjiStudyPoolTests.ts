@@ -144,7 +144,7 @@ export async function runKanjiStudyPoolTests() {
   check('Stored direction preference preserved independently of effective typed direction', equal(normalizeKanjiPracticePreferences({ format: 'typed', directions: mixed }).directions, mixed))
   check('Typed Answer forces Japanese recall without modifying preferences', equal(kanjiPracticeDirections({ ...preferences, format: 'typed' }), japanese) && equal(preferences.directions, mixed))
   check('Flashcards and MCQ retain saved directions', equal(kanjiPracticeDirections(preferences), mixed) && equal(kanjiPracticeDirections({ ...preferences, format: 'flashcards' }), mixed))
-  check('K.4C availability gate restricts format without dropping direction settings', normalizeKanjiAvailablePracticePreferences(preferences).format === 'flashcards' && equal(normalizeKanjiAvailablePracticePreferences(preferences).directions, mixed))
+  check('K.4E accepts MCQ and Typed Answer, preserves directions', normalizeKanjiAvailablePracticePreferences(preferences).format === 'mcq' && normalizeKanjiAvailablePracticePreferences({...preferences, format: 'typed'}).format === 'typed' && equal(normalizeKanjiAvailablePracticePreferences(preferences).directions, mixed))
   check('Unsupported directions cannot create a card pool', getKanjiPracticePool(source, all, ['onyomi-recall'] as unknown as KanjiRecallDirection[]).cards.length === 0)
   const noReading = { ...source, entries: source.entries.map(e => ({ ...e, onyomi: [], kunyomi: [], notes: undefined })) }
   check('Readings and notes are optional, not eligibility conditions', equal(getKanjiPracticePool(noReading, all, mixed).orderedIds, allCards))

@@ -20,9 +20,9 @@ export function normalizeKanjiPracticePreferences(raw: unknown): KanjiStudyPrefe
   return { ...normalized, sort: 'default', shuffle: false }
 }
 
-/** Only flashcards will be available at K.4C. Expand this gate at K.4D/K.4E. */
+/** All three Practice formats are available. */
 export function normalizeKanjiAvailablePracticePreferences(raw: unknown): KanjiStudyPreferences {
-  return { ...normalizeKanjiPracticePreferences(raw), format: 'flashcards' }
+  return normalizeKanjiPracticePreferences(raw)
 }
 
 /** Match Vocabulary: Typed Answer uses Japanese recall only, without changing

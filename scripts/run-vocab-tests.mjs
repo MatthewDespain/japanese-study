@@ -2,7 +2,14 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
-  ['Kanji Practice flashcards and shared UI', '/src/features/kanji/study/tests/kanjiPracticeTests.tsx', 'runKanjiPracticeTests', 43],
+  ['Kanji module lifecycle acceptance', '/src/app/collection/kanjiAcceptanceTests.ts', 'runKanjiAcceptanceTests', 47],
+  ['Kanji Review integration and scoped refresh audit', '/src/features/kanji/storage/tests/kanjiReviewIntegrationAuditTests.ts', 'runKanjiReviewIntegrationAuditTests', 34],
+  ['Kanji Review interface and availability', '/src/features/kanji/study/tests/kanjiReviewInterfaceTests.tsx', 'runKanjiReviewInterfaceTests', 57],
+  ['Kanji Review repository transactions', '/src/features/kanji/storage/tests/kanjiReviewRepositoryTests.ts', 'runKanjiReviewRepositoryTests', 75],
+  ['Kanji Review foundation', '/src/features/kanji/study/tests/kanjiReviewFoundationTests.ts', 'runKanjiReviewFoundationTests', 60],
+  ['Kanji Typed Answer Practice', '/src/features/kanji/study/tests/kanjiTypedAnswerTests.tsx', 'runKanjiTypedAnswerTests', 48],
+  ['Kanji multiple-choice questions and shared quiz UI', '/src/features/kanji/study/tests/kanjiMultipleChoiceTests.tsx', 'runKanjiMultipleChoiceTests', 33],
+  ['Kanji Practice flashcards and shared UI', '/src/features/kanji/study/tests/kanjiPracticeTests.tsx', 'runKanjiPracticeTests', 46],
   ['Kanji study adapter, pool and preferences', '/src/features/kanji/study/tests/kanjiStudyPoolTests.ts', 'runKanjiStudyPoolTests', 67],
   ['Settings data sources and licenses', '/src/features/settings/tests/dataSourcesSettingsTests.tsx', 'runDataSourcesSettingsTests', 3],
   ['Library viewport and discard Escape preferences', '/src/shared/library/tests/libraryViewportTests.ts', 'runLibraryViewportTests', 20],
@@ -28,7 +35,7 @@ const suites = [
   ['Grammar Review UI metadata synchronization', '/src/features/grammar/study/tests/grammarReviewTestSynchronizationTests.ts', 'runGrammarReviewTestSynchronizationTests', 6],
   ['Grammar Review UI cleanup lifecycle', '/src/features/grammar/study/tests/grammarReviewTestCleanupTests.ts', 'runGrammarReviewTestCleanupTests', 6],
   ['Grammar Review interface and availability', '/src/features/grammar/study/tests/grammarReviewInterfaceTests.tsx', 'runGrammarReviewInterfaceTests', 51],
-  ['Grammar Review repository transactions', '/src/features/grammar/storage/tests/grammarReviewRepositoryTests.ts', 'runGrammarReviewRepositoryTests', 64],
+  ['Grammar Review repository transactions', '/src/features/grammar/storage/tests/grammarReviewRepositoryTests.ts', 'runGrammarReviewRepositoryTests', 65],
   ['Grammar Review foundation', '/src/features/grammar/study/tests/grammarReviewFoundationTests.ts', 'runGrammarReviewFoundationTests', 51],
   ['Grammar Typed-Answer Practice', '/src/features/grammar/study/tests/grammarTypedAnswerTests.tsx', 'runGrammarTypedAnswerTests', 51],
   ['Grammar Multiple-Choice Practice', '/src/features/grammar/study/tests/grammarMultipleChoiceTests.tsx', 'runGrammarMultipleChoiceTests', 46],

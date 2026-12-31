@@ -18,7 +18,7 @@
     const output = document.querySelector('#results')
     try {
       const result = await runNativeGrammarReviewRepositoryTests()
-      const success = result.passed === 74 && result.failed === 0
+      const success = result.passed === 75 && result.failed === 0
       status.dataset.result = success ? 'pass' : 'fail'
       status.textContent = success ? 'ALL GRAMMAR REVIEW REPOSITORY CHECKS PASSED' : 'GRAMMAR REVIEW REPOSITORY CHECK FAILED'
       output.textContent = JSON.stringify(result, null, 2)

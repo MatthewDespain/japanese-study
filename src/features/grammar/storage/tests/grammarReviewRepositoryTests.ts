@@ -154,6 +154,16 @@ export async function verifyGrammarReviewRepository(makeRepo:()=>Promise<Repo>=a
   check('History accepts intentional reset before previous due timestamp',true)
   await review.commitUndo(await review.prepareUndo('post-reset-undo',ratedAfterReset.undo))
   check('Undo after reset restores reset card and prior history/usage',eq((await library.read()).cards,reset.cards)&&eq(await history(),beforeHistory)&&eq(await usage(),beforeUsage))
+  // Regression: a previously flagged card retains explicit false when cleared.
+  // Undo must restore that exact pre-rating record, not omit its metadata.
+  const beforeUnflag=await library.read()
+  await review.commitMetadata((await review.prepareMetadata('clear-before-rating',beforeUnflag,card.id,'flagged',false))!)
+  const unflagged=await library.read()
+  const unflaggedCard=unflagged.cards.find(c=>c.id===card.id)!
+  const unflaggedPreview=previewGrammarReview(unflaggedCard,await review.readReviewDay(unflagged,resetAt),resetAt)
+  const unflaggedRating=await review.commitRating(await review.prepareRating('unflagged-rating',unflagged,unflaggedPreview,'good',resetAt))
+  await review.commitUndo(await review.prepareUndo('unflagged-undo',unflaggedRating.undo))
+  check('Undo restores explicit false flag and exact pre-rating records',unflaggedCard.flagged===false&&eq((await library.read()).cards,unflagged.cards)&&eq(await history(),beforeHistory)&&eq(await usage(),beforeUsage))
   const final=await library.read()
   const deletePlan=await library.prepareDelete('delete',final,['grammar'])
   await library.commit(deletePlan)

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kanji Review browser interaction tests</title></head>
+<body><main style="padding:1rem"><h1>Kanji Review interaction tests</h1>
+<p>Uses a randomly named rehearsal database and synthetic vocabulary-free Kanji fixture. Your study database and folder selection are not opened.</p>
+<h2 id="status" role="status">Running…</h2><pre id="results"></pre><div id="fixture"></div>
+</main><script type="module">
+import '/src/app/styles.css'
+import {runKanjiReviewBrowserTests} from '/src/features/kanji/study/tests/kanjiReviewBrowserTests.tsx'
+const status=document.querySelector('#status'),results=document.querySelector('#results')
+try{
+ const report=await runKanjiReviewBrowserTests(document.querySelector('#fixture'))
+ const ok=report.failed===0&&report.passed===29&&report.cleanup==='deleted'
+ status.dataset.result=ok?'pass':'fail'
+ status.textContent=ok?'ALL KANJI REVIEW INTERACTION CHECKS PASSED':'KANJI REVIEW INTERACTION CHECK FAILED'
+ results.textContent=JSON.stringify(report,null,2)
+}catch(error){status.dataset.result='fail';status.textContent='KANJI REVIEW INTERACTION CHECK FAILED';results.textContent=String(error?.stack??error);console.error(error)}
+</script></body></html>

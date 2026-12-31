@@ -1,5 +1,5 @@
 import { createMemoryRepository } from '../../shared/storage/repository/tests/memoryRepository'
-import type { MultiScopeStudyRepository, RepositoryRecords, RepositoryMutation, ReviewHistoryRecord } from '../../shared/storage/repository/contracts'
+import type { MultiScopeStudyRepository, RepositoryRecords, RepositoryMutation } from '../../shared/storage/repository/contracts'
 import { REPOSITORY_STORES, RepositoryError } from '../../shared/storage/repository/contracts'
 import { canonicalJson, requestDigest } from '../../shared/storage/repository/indexeddb/requestDigest'
 import { migrationFixture } from '../../features/vocabulary/storage/migration/tests/migrationFixture'
@@ -9,11 +9,10 @@ import { previewGrammarReview } from '../../features/grammar/study/review/gramma
 import { createGrammarRepository } from '../../features/grammar/storage/grammarRepository'
 import type { GrammarRepositoryRecords } from '../../features/grammar/storage/grammarRecords'
 import { createKanjiRepository } from '../../features/kanji/storage/kanjiRepository'
-import { createKanjiCard, KANJI_SETTINGS, kanjiCardId } from '../../features/kanji/storage/kanjiRecords'
+import { KANJI_SETTINGS, kanjiCardId } from '../../features/kanji/storage/kanjiRecords'
 import type { KanjiRepositoryRecords, KanjiCardRecord } from '../../features/kanji/storage/kanjiRecords'
-import { kanjiReviewEventId } from '../../features/kanji/storage/kanjiReviewHistory'
-import { getScheduler, DEFAULT_SM2_CONFIG } from '../../shared/study/scheduling'
-import { localReviewDay } from '../../shared/study/scheduling/eligibility/dailyLimits'
+import { createKanjiReviewRepository } from '../../features/kanji/storage/kanjiReviewRepository'
+import { previewKanjiReview } from '../../features/kanji/study/review/kanjiReview'
 import { membershipRecordId } from '../../shared/storage/repository/validation'
 import { exportCollection,prepareCollectionRestore,restoreCollection,verifyCollectionBackup,COLLECTION_RESTORE_CONFIRMATION,rehearseCollectionInEmptyRepository } from './collectionBackup'
 import type { CollectionBackup } from './collectionBackup'
@@ -136,8 +135,8 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
   check('V1 restore does not initialize Kanji',legacyRestored.revisions.kanji===null)
   check('V1 restore preserves destination folder provenance',eq(legacyRestored.backup.scopes.folders.settings,legacyPreview.safetyBackup.scopes.folders.settings))
 
-  // Genuine Kanji records and scheduler state; a synthetic rated/reset case
-  // uses the existing scheduler, not a new review command.
+  // Genuine Kanji records, using the same rating and management commands
+  // as the live repository instead of fabricating history rows.
   const ks=createKanjiRepository(sourceRepo as MultiScopeStudyRepository<KanjiRepositoryRecords>)
   const k0=await ks.read()
   const lessons=k0.nodes.filter(n=>n.type==='lesson')
@@ -147,29 +146,30 @@ export async function runCollectionBackupTests(makeRepo:()=>Promise<Repo>=async(
     {id:'kanji-b',input:{character:'𠮷',meaning:'Good fortune',onyomi:['キチ'],kunyomi:[]},folderIds:[]}
   ],time))
   const k1=await ks.read()
-  const firstCard=k1.cards.find(c=>c.id===kanjiCardId('word-z','english-recall'))!
-  const secondCard=k1.cards.find(c=>c.id===kanjiCardId('word-z','japanese-recall'))!
-  function rating(card:KanjiCardRecord):{card:KanjiCardRecord;event:ReviewHistoryRecord}{
-    const {dueAt,...scheduling}=getScheduler('sm2').rate({...card.scheduling,dueAt:card.dueAt},'good',{now:time,seed:card.id},DEFAULT_SM2_CONFIG).state
-    return {card:{...card,dueAt,scheduling},event:{id:kanjiReviewEventId(card.id,0),cardId:card.id,sequence:0,timestamp:time,rating:'good',mode:'scheduled',intervalBefore:0,intervalAfter:scheduling.intervalMinutes,stageBefore:'new',stageAfter:scheduling.stage,schedulerId:'sm2',schedulerVersion:1}}
-  }
-  const a=rating(firstCard),b=rating(secondCard)
-  const reset={...createKanjiCard(secondCard.entryId,secondCard.direction,time+1,secondCard.position),lastResetAt:time+1,historySequenceOffset:1,suspended:true}
-  await sourceRepo.commit({scope:scope('kanji'),expectedRevision:k1.kanjiRevision,operationId:'kanji-review-fixture',mutations:[
-    {store:'cards',kind:'replace',record:{...a.card,flagged:true}},
-    {store:'cards',kind:'replace',record:reset},
-    {store:'reviewHistory',kind:'insert',record:a.event},
-    {store:'reviewHistory',kind:'insert',record:b.event},
-    {store:'settings',kind:'replace',record:{...KANJI_SETTINGS,dailyLimits:{newCards:8,reviewCards:30}}},
-    {store:'dailyUsage',kind:'insert',record:{id:localReviewDay(time),newCards:2,reviewCards:0}}
+  await sourceRepo.commit({scope:scope('kanji'),expectedRevision:k1.kanjiRevision,operationId:'kanji-limits',mutations:[
+    {store:'settings',kind:'replace',record:{...KANJI_SETTINGS,dailyLimits:{newCards:8,reviewCards:30}}}
   ]})
+  const kr=createKanjiReviewRepository(sourceRepo as MultiScopeStudyRepository<KanjiRepositoryRecords>)
+  async function rate(direction:'english-recall'|'japanese-recall'){
+    const snapshot=await ks.read()
+    const card=snapshot.cards.find(c=>c.id===kanjiCardId('word-z',direction))!
+    const day=await kr.readReviewDay(snapshot,time)
+    const plan=await kr.prepareRating('backup-'+direction,snapshot,previewKanjiReview(card,day,time),'good',time)
+    await kr.commitRating(plan)
+    return {card:plan.change.after,event:plan.change.event}
+  }
+  const a=await rate('english-recall'),b=await rate('japanese-recall')
+  await ks.commit((await ks.prepareMetadata('backup-flag',await ks.read(),a.card.id,'flagged',true))!)
+  await ks.commit((await ks.prepareReset('backup-reset',await ks.read(),b.card.id,time+1))!)
+  await ks.commit((await ks.prepareMetadata('backup-suspend',await ks.read(),b.card.id,'suspended',true))!)
+  const reset=(await ks.read()).cards.find(c=>c.id===b.card.id)!
   const v2=(await exportCollection(sourceRepo,time+5)).backup
   const k=v2.scopes.kanji
   check('V2 contains all three modules',v2.version===2&&v2.scopes.vocabulary.entries.length===1&&v2.scopes.grammar.entries.length===1&&k.entries.length===2&&k.entries.some(row=>'notes' in row&&row.notes==='**Kanji note**'))
   check('Kanji cards, history, usage, assignments and settings included',k.cards.length===4&&k.reviewHistory.length===2&&k.dailyUsage.length===1&&k.folderMemberships.length===3&&k.settings.length===1)
   check('Shared folder records stored once',k.folders.length===0&&eq(v2.scopes.folders,source.scopes.folders))
   check('Kanji addition does not modify other module records',eq(v2.scopes.vocabulary,source.scopes.vocabulary)&&eq(v2.scopes.grammar,source.scopes.grammar))
-  check('Reset lifetime history and metadata included',eq(k.cards.find(c=>c.id===reset.id),reset)&&eq(k.cards.find(c=>c.id===a.card.id),{...a.card,flagged:true}))
+  check('Reset lifetime history and metadata included',reset.historySequenceOffset===1&&reset.scheduling.reviewCount===0&&reset.suspended===true&&eq(k.cards.find(c=>c.id===reset.id),reset)&&eq(k.cards.find(c=>c.id===a.card.id),{...a.card,flagged:true}))
   check('V2 verifies exact JSON roundtrip',eq(await verifyCollectionBackup(JSON.parse(JSON.stringify(v2))),v2))
   check('V1 cannot include Kanji even with a valid checksum',await rejects(async()=>verifyCollectionBackup(await reseal({...structuredClone(v2),version:1}))))
   async function badKanji(change:(b:CollectionBackup)=>void){

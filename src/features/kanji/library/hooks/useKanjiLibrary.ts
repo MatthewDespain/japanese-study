@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { RepositoryError } from '../../../../shared/storage/repository/contracts'
 import type { KanjiStorageConnection } from '../../storage/openKanjiRepository'
+import type { KanjiUndoToken } from '../../storage/kanjiReviewRepository'
+import type { KanjiReviewPreview } from '../../study/review/kanjiReview'
+import type { ReviewRating } from '../../../../shared/study/scheduling'
+import type { MultiScopeRepositoryReceipt } from '../../../../shared/storage/repository/contracts'
 import type { KanjiCreateInput, KanjiRevision } from '../../storage/kanjiRepository'
 
 export type KanjiSnapshot = KanjiStorageConnection['snapshot']
@@ -32,7 +36,8 @@ export function useKanjiLibrary(open:()=>Promise<KanjiStorageConnection>) {
     }
   },[open])
   async function execute<P,R>(prepare:(c:KanjiStorageConnection,id:string)=>Promise<P|null>,commit:(c:KanjiStorageConnection,plan:P)=>Promise<R>,
-    refresh?:(c:KanjiStorageConnection,base:KanjiSnapshot,plan:P,receipt:R)=>Promise<KanjiSnapshot>) {
+    refresh?:(c:KanjiStorageConnection,base:KanjiSnapshot,plan:P,receipt:R)=>Promise<KanjiSnapshot>,
+    confirm?:(receipt:R,snapshot:KanjiSnapshot)=>void) {
     const current=connection.current,base=state.kind==='ready'?state.snapshot:undefined
     if(!current||!base||busy.current||blocked||uncertain)throw new Error('Storage is busy or requires reload.')
     busy.current=current;setPending(true)
@@ -50,6 +55,7 @@ export function useKanjiLibrary(open:()=>Promise<KanjiStorageConnection>) {
         }
         committed=true
         snapshot=refresh?await refresh(current,base,plan,receipt):await current.service.read()
+        confirm?.(receipt,snapshot)
       } else snapshot=base
       if(connection.current===current)setState({kind:'ready',snapshot})
     } catch(error) {
@@ -84,7 +90,32 @@ export function useKanjiLibrary(open:()=>Promise<KanjiStorageConnection>) {
     if(!current||busy.current||blocked||uncertain)throw new Error('Storage is busy or requires reload.')
     return current.folderManagement.previewDelete(crypto.randomUUID(),revision,ids)
   },[blocked])
-  return {state,pending,blocked,
+  function verifyReviewReceipt(receipt:MultiScopeRepositoryReceipt,snapshot:KanjiSnapshot) {
+    if(receipt.revisions.find(r=>r.feature==='kanji')?.revision!==snapshot.kanjiRevision||
+      receipt.revisions.find(r=>r.feature==='folders')?.revision!==snapshot.folderRevision)
+      throw new Error('Review receipt no longer matches the current library.')
+  }
+  const readReviewDay=useCallback(async(revision:KanjiRevision,now:number)=>{
+    const current=connection.current
+    if(!current||uncertain||blocked)throw new Error('Reload before reviewing.')
+    return current.reviewService.readReviewDay(revision,now)
+  },[blocked])
+  return {state,pending,blocked,readReviewDay,
+    async rateReview(revision:KanjiRevision,preview:KanjiReviewPreview,rating:ReviewRating,now:number) {
+      let token:KanjiUndoToken|undefined
+      await execute((c,id)=>c.reviewService.prepareRating(id,revision,preview,rating,now),
+        (c,p)=>c.reviewService.commitRating(p),(c,base,p,r)=>c.reviewService.refreshSnapshot(base,p.request,r.receipt),
+        (r,snapshot)=>{
+          verifyReviewReceipt(r.receipt,snapshot)
+          if(snapshot.kanjiRevision!==r.undo.kanjiRevision||snapshot.folderRevision!==r.undo.folderRevision)
+            throw new Error('Undo token no longer matches the current library.')
+          token=r.undo
+        })
+      if(!token)throw new Error('Review was not confirmed.')
+      return token
+    },
+    undoReview:(token:KanjiUndoToken)=>execute((c,id)=>c.reviewService.prepareUndo(id,token),
+      (c,p)=>c.reviewService.commitUndo(p),(c,base,p,r)=>c.reviewService.refreshSnapshot(base,p,r),verifyReviewReceipt),
     create:(revision:KanjiRevision,row:KanjiCreateInput)=>run((s,id)=>s.prepareCreate(id,revision,[row],Date.now())),
     createBatch:(revision:KanjiRevision,rows:readonly KanjiCreateInput[])=>run((s,id)=>s.prepareCreate(id,revision,rows,Date.now())),
     edit:(revision:KanjiRevision,row:KanjiCreateInput)=>run((s,id)=>s.prepareEdit(id,revision,row,Date.now())),

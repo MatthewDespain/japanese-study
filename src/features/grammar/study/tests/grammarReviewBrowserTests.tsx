@@ -123,21 +123,28 @@ export async function runGrammarReviewBrowserTests(container:HTMLElement){
     check('Flag persists for only one recall direction without review activity',flagged.cards.filter(c=>c.flagged).length===1&&flagged.cards.every(c=>eq(c.scheduling,original.cards.find(prev=>prev.id===c.id)?.scheduling))&&!(await history()).length&&!(await usage()).length)
     click('.study-card-action-back [aria-label="Remove flashcard flag"]')
     await until(()=>idle()&&!!query('.study-card-action-back [aria-label="Flag flashcard"]'),'confirmed unflag')
-    check('Unflag preserves reveal and details and clears persisted flag',revealed()&&!!container.querySelector('.study-answer-details-panel:not([hidden])')&&(await service.read()).cards.every(c=>!c.flagged))
+    const unflagged=await service.read()
+    check('Unflag preserves reveal and details and clears persisted flag',revealed()&&!!container.querySelector('.study-answer-details-panel:not([hidden])')&&unflagged.cards.every(c=>!c.flagged&&eq(c.scheduling,original.cards.find(prev=>prev.id===c.id)?.scheduling)))
     click('.study-answer-details-toggle')
     await until(()=>!!container.querySelector('.study-answer-details-panel[hidden]'),'details collapse')
     check('Details collapse without flipping',revealed())
+    // Undo must restore the exact persisted state immediately before rating,
+    // including a stored flagged:false after the flag/unflag test above.
+    // The original new card may have omitted this optional field.
+    const beforeRating=await service.read()
+    const beforeUsage=await usage()
+    const beforeHistory=await history()
     const rateButton=query('.study-review-rating-good')!
     rateButton.click();rateButton.click()
     await until(async()=>idle()&&statusText().includes('1 reviewed')&&statusText().includes('1 eligible cards')&&(await history()).length===1,'confirmed rating')
     const saved=await service.read(),events=await history()
     check('Double click commits just one review',events.length===1&&(await usage())[0].newCards===1)
     const reviewed=events[0].cardId
-    check('One direction schedules without touching sibling',saved.cards.find(c=>c.id===reviewed)?.scheduling.reviewCount===1&&eq(saved.cards.find(c=>c.id!==reviewed),original.cards.find(c=>c.id!==reviewed)))
+    check('One direction schedules without touching sibling',saved.cards.find(c=>c.id===reviewed)?.scheduling.reviewCount===1&&eq(saved.cards.find(c=>c.id!==reviewed),beforeRating.cards.find(c=>c.id!==reviewed)))
     check('Next prompt concealed and count updated',!revealed()&&container.querySelector('[data-test-count]')?.textContent==='1')
     key('z',true)
     await until(async()=>idle()&&revealed()&&statusText().includes('0 reviewed')&&(await history()).length===0,'undo confirmed')
-    check('Keyboard undo restores card and removes event',eq((await service.read()).cards,original.cards)&&!(await usage()).length)
+    check('Keyboard undo restores card and removes event',eq((await service.read()).cards,beforeRating.cards)&&eq(await history(),beforeHistory)&&eq(await usage(),beforeUsage))
     check('Undo restores two due cards and disables repeat undo',statusText().includes('2 eligible cards')&&query('.study-review-undo button')?.disabled===true)
     // Open the management dialog on the restored card, suspend and resume a
     // recall direction, then close. Use real controller metadata commands.

@@ -8,6 +8,8 @@ import type { StructuredStudyCreateInput } from '../../../shared/storage/reposit
 import { createKanjiCard, KANJI_RECALL_DIRECTIONS, KANJI_SETTINGS, validateStoredKanjiCards, validateStoredKanjiEntry, validateStoredKanjiSettings, validateKanjiAcademicMemberships } from './kanjiRecords'
 import { createSm2CardManagement } from '../../../shared/storage/repository/sm2CardManagement'
 import type { KanjiRepositoryRecords } from './kanjiRecords'
+import { readStructuredReviewDay } from '../../../shared/storage/repository/structuredReviewDay'
+import { createKanjiReviewDay } from '../study/review/kanjiReview'
 import { validateKanjiReviewHistory } from './kanjiReviewHistory'
 
 export interface KanjiRevision { kanjiRevision:RepositoryRevision; folderRevision:string }
@@ -37,6 +39,9 @@ export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiReposi
   })
   const management=createSm2CardManagement<KanjiRepositoryRecords>(repo,'kanji',collectionId,validateStoredKanjiEntry,validateStoredKanjiCards)
   return {...library,
+    readReviewDay(expected: KanjiRevision, now: number) {
+      return readStructuredReviewDay(repo, {collectionId, feature:'kanji'}, 'Kanji', {revision:expected.kanjiRevision,folderRevision:expected.folderRevision}, now, validateStoredKanjiSettings, createKanjiReviewDay)
+    },
     commit(request:Parameters<typeof library.commit>[0]){
       if(request.operationId.startsWith('kanji:metadata:')){
         const module=request.participants[0],mutation=module?.mutations[0]

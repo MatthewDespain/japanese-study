@@ -1,6 +1,7 @@
 import { SHARED_FOLDER_DATABASE_VERSION } from '../../../shared/storage/repository/indexeddb/schema'
 import type { MultiScopeStudyRepository } from '../../../shared/storage/repository/contracts'
 import { createModuleFolderManagement } from '../../../shared/folders/repository/moduleFolderManagement'
+import { createKanjiReviewRepository } from './kanjiReviewRepository'
 import { createKanjiRepository } from './kanjiRepository'
 import type { KanjiRepositoryRecords } from './kanjiRecords'
 
@@ -30,6 +31,12 @@ export async function connectKanjiRepository(repo:Connection,authority:KanjiAuth
       return fn(...args)
     })
     const raw=createKanjiRepository(repo)
+    const review=createKanjiReviewRepository(repo)
+    const reviewService={
+      readReviewDay:readOnly(review.readReviewDay),prepareRating:readOnly(review.prepareRating),
+      commitRating:write(review.commitRating),prepareUndo:readOnly(review.prepareUndo),
+      commitUndo:write(review.commitUndo),refreshSnapshot:readOnly(review.refreshSnapshot)
+    }
     const hierarchy=createModuleFolderManagement(repo,'kanji')
     const service={
       read:readOnly(raw.read),prepareCreate:readOnly(raw.prepareCreate),prepareEdit:readOnly(raw.prepareEdit),
@@ -41,7 +48,7 @@ export async function connectKanjiRepository(repo:Connection,authority:KanjiAuth
       previewDelete:readOnly(hierarchy.previewDelete),commit:write(hierarchy.commit)
     }
     const snapshot=await service.read()
-    return {service,folderManagement,snapshot,close:()=>{if(!closed){closed=true;repo.close()}}}
+    return {service,reviewService,folderManagement,snapshot,close:()=>{if(!closed){closed=true;repo.close()}}}
   }catch(error){repo.close();throw error}
 }
 export type KanjiStorageConnection=Awaited<ReturnType<typeof connectKanjiRepository>>
