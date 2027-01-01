@@ -1,3 +1,4 @@
+import { getNewFolderParent } from '../newFolderParent'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createFolderSelectionStore, selectedFolderIds } from '../folderSelectionStore'
 import { useFolderSelection } from '../useFolderSelection'
@@ -23,6 +24,9 @@ export function runFolderUiTests() {
     { id: 'grammar', name: 'Grammar notes', parentId: CUSTOM_CONTENT_FOLDER_ID, createdAt: 1, updatedAt: 1 },
     { id: 'examples', name: 'Examples', parentId: 'grammar', createdAt: 1, updatedAt: 1 }
   ])
+  check('New folder uses the highlighted custom folder even when all are checked',getNewFolderParent(nodes,['examples'],()=> 'checked')==='examples')
+  check('New folder uses the sole checked custom branch',getNewFolderParent(nodes,[],id=>['grammar','examples'].includes(id)?'checked':'unchecked')==='grammar')
+  check('Ambiguous selections use Custom Content root',getNewFolderParent(nodes,['examples','grammar'],()=> 'checked')===CUSTOM_CONTENT_FOLDER_ID&&getNewFolderParent(nodes,[],()=> 'checked')===CUSTOM_CONTENT_FOLDER_ID)
   const noop = () => {}
   const save = () => true
   const explorer = renderToStaticMarkup(

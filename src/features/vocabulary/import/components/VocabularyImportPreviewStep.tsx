@@ -1,5 +1,6 @@
 import ImportPreviewStep from '../../../../shared/import/components/ImportPreviewStep'
 import type { ImportPreviewColumn } from '../../../../shared/import/components/ImportPreviewStep'
+import NotesText from '../../../../shared/library/notes/NotesText'
 import FuriganaText from '../../../../shared/japanese/FuriganaText'
 import PartOfSpeechTags from '../../library/components/PartOfSpeechTags'
 import type { VocabularyInput } from '../../types/vocab'
@@ -24,14 +25,16 @@ const columns: readonly ImportPreviewColumn<VocabularyInput, ImportIssue['code']
     }
   },
   { key: 'meaning', label: 'Meaning', render: ({ input }) => input.meaning || '—' },
-  { key: 'partOfSpeech', label: 'Part of speech', render: ({ input }) => <PartOfSpeechTags value={input.partOfSpeech} /> }
+  { key: 'partOfSpeech', label: 'Part of speech', render: ({ input }) => <PartOfSpeechTags value={input.partOfSpeech} /> },
+  { key: 'notes', label: 'Notes', render: ({ input }) => input.notes ? <NotesText text={input.notes} /> : '—' }
 ]
 
-export default function VocabularyImportPreviewStep({ result }: { result: ImportValidationResult }) {
+export default function VocabularyImportPreviewStep({ result, onEditSourceRow }: { result: ImportValidationResult; onEditSourceRow?: (rowNumber: number) => void }) {
   const { valid } = result.summary
   return (
     <ImportPreviewStep
       result={result}
+      onEditSourceRow={onEditSourceRow}
       columns={columns}
       title="Review vocabulary"
       description="Review your vocabulary before importing. Duplicate and invalid entries will be skipped."

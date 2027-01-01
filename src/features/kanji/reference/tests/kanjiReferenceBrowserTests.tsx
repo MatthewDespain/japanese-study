@@ -106,8 +106,8 @@ export async function runKanjiReferenceBrowserTests(host:HTMLElement){
     click('Previous stroke')
     check('Previous stroke returns to start',host.textContent!.includes('Stroke 0 / 3'))
     click('Stroke animation speed: 1×')
-    check('Speed button cycles from normal to half speed',button('Stroke animation speed: 0.5×').textContent==='0.5×'&&host.textContent!.includes('Stroke 0 / 3'))
-    click('Stroke animation speed: 0.5×')
+    check('Speed button cycles from normal to double speed',button('Stroke animation speed: 2×').textContent==='2×'&&host.textContent!.includes('Stroke 0 / 3'))
+    click('Stroke animation speed: 2×')
     check('Speed button cycles back without restarting',button('Stroke animation speed: 1×').textContent==='1×')
     const grid=host.querySelector('.kanji-reference-grid')!
     const stroke=grid.firstElementChild!,facts=grid.lastElementChild!

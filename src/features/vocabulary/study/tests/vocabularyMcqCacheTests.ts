@@ -60,7 +60,7 @@ export function runVocabularyMcqCacheTests() {
   const d = word('d', '気候', '[きこう]', 'Climate', 'Noun', 'Japanese II')
   const e = word('e', '地誌', '[ちし]', 'Earth studies')
   const f = word('f', 'チリ', 'チリ', 'Chile')
-  const g = word('g', '楽しむ', '[たの]しむ', 'To enjoy', 'Verb')
+  const g = word('g', '楽しむ', '[たの]しむ', 'To enjoy', 'う-Verb')
   const h = word('h', '空', '', '  ', '')
   const words = [a,b,c,d,e,f,g,h]
   const selected = new Set(['a','b','c','d'])
@@ -87,7 +87,7 @@ export function runVocabularyMcqCacheTests() {
   check('In-place spelling edit invalidates', equivalent(a,words,selected,'spelling'))
   c.furigana = 'チリ'
   check('In-place reading edit invalidates', equivalent(a,words,selected,'reading'))
-  d.partOfSpeech = 'Verb'
+  d.partOfSpeech = 'う-Verb'
   check('In-place POS edit invalidates', equivalent(a,words,selected,'pos'))
   d.course = 'Japanese III'
   check('Course preference remains live', equivalent(a,words,selected,'course'))

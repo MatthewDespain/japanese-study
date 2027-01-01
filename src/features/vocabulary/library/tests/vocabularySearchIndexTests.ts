@@ -42,8 +42,8 @@ export function runVocabularySearchIndexTests() {
   first.japanese = '特殊'
   first.furigana = '[とくしゅ]'
   check('Spelling and reading edits invalidate', filterVocabularyWords(words, 'tokushu', [], ids, index)[0] === first)
-  first.partOfSpeech = 'Verb'
-  check('POS changes apply without text invalidation', filterVocabularyWords(words, 'tokushu', ['Noun'], ids, index).length === 0 && filterVocabularyWords(words, 'tokushu', ['Verb'], ids, index)[0] === first)
+  first.partOfSpeech = 'う-Verb'
+  check('POS changes apply without text invalidation', filterVocabularyWords(words, 'tokushu', ['Noun'], ids, index).length === 0 && filterVocabularyWords(words, 'tokushu', ['う-Verb'], ids, index)[0] === first)
   check('Empty query bypasses preparation', filterVocabularyWords(words, '', [], ids, () => { throw new Error('Unexpected preparation') }).length === words.length)
   const added = { ...edited, id: 'new-word' }
   check('New imports are searchable', filterVocabularyWords([...words, added], 'unique replacement', [], new Set([...ids, added.id]), index)[0] === added)

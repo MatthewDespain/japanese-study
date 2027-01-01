@@ -1,3 +1,4 @@
+import { folderPanePreferences, useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, ChevronRight, CircleHelp, Plus } from 'lucide-react'
 import DataSourcesDialog from '../../../../shared/reference/DataSourcesDialog'
@@ -67,7 +68,8 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
   const folderTags=useMemo(()=>buildLibraryFolderTags(nodes,effectiveFolderIds),[nodes,effectiveFolderIds])
   const {preferences,update,reset,hasPreferences}=useLibraryPreferences<KanjiSortField,KanjiLevel>('japanese-study-kanji-library-preferences-v1',
     ['grade','meaning','onyomi','kunyomi','jlpt','createdAt','position','nextReview','interval','folders'],levels,{field:'createdAt',direction:'desc'})
-  const {query,categories,sort,flaggedOnly}=preferences
+  const {query,categories,sort}=preferences
+  const flaggedOnly=useFlaggedOnly()
   const grade=useKanjiGradeCatalog(sort.field==='grade'&&entries.length>0,referenceProvider)
   const catalog=grade.kind==='ready'?grade.catalog:undefined
   const summaries=useMemo(()=>summarizeCardSort(cards,c=>c.entryId,c=>c.dueAt,c=>c.scheduling.intervalMinutes),[cards])
@@ -123,8 +125,8 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     return ()=>window.removeEventListener('keydown',escape,true)
   },[dialog,selection,menu])
   function resetPage(){setLinkedId(null);pagination.setPage(1);selection.clearSelection()}
-  const hasFilters=hasPreferences || !folders.isAllSelected
-  function clearFilters(){reset();folders.selectAll();resetPage()}
+  const hasFilters=hasPreferences || flaggedOnly || !folders.isAllSelected
+  function clearFilters(){reset();folderPanePreferences.setFlaggedOnly(false);folders.selectAll();resetPage()}
   function openEditor(entry?:KanjiEntry){
     if(locked)return
     menu.close(false);setError('')
@@ -188,7 +190,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
     {notice&&<p role="status" className="folder-notice">{notice.text}</p>}
     {error&&<p role="alert" className="error-notice">{error}</p>}
     <LibraryLayout folderPaneId="kanji-folder-pane" libraryModule="kanji" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
-      <FolderExplorer nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Kanji folders" expansionStorage={sharedFolderExpansion}
+      <FolderExplorer showFlaggedFilter onFlaggedChange={resetPage} nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Kanji folders" expansionStorage={sharedFolderExpansion}
         getSelectionState={folders.getSelectionState} onToggleSelection={id=>{folders.toggleFolder(id);resetPage()}}
         onNavigate={id=>{folders.selectOnlyFolder(id);resetPage()}} onSelectSearchResult={id=>{folders.addFolderSelection(id);resetPage()}}
         onCreate={async(name,parent)=>{await controller.createFolder(snapshot.folderRevision,name,parent);return true}}
@@ -202,7 +204,7 @@ export default function KanjiLibrary({snapshot,controller,folders,rowHeight,onRo
       <LibraryToolbar query={query} onQueryChange={value=>{update({query:value});resetPage()}} searchLabel="Search kanji" placeholder="Search kanji, meaning, readings…">
         <div className="library-multi-filter"><MultiSelectPicker options={levels} value={categories} onChange={values=>{update({categories:values});resetPage()}}
           placeholder="All JLPT levels" label="Filter by JLPT level" renderOption={level=><span className={'grammar-jlpt '+level.toLowerCase()}>{level==='unspecified'?'Unspecified':level}</span>}/></div>
-        <LibrarySortControls<KanjiSortField> sort={sort} options={[...sortOptions,...extras]} flaggedOnly={flaggedOnly} onFlaggedOnly={value=>{update({flaggedOnly:value});resetPage()}}
+        <LibrarySortControls<KanjiSortField> sort={sort} options={[...sortOptions,...extras]}
           onChange={field=>{update({sort:{field,direction:field==='createdAt'?'desc':'asc'}});resetPage()}}
           onReverse={()=>{update({sort:{...sort,direction:sort.direction==='asc'?'desc':'asc'}});resetPage()}}/>
       </LibraryToolbar>

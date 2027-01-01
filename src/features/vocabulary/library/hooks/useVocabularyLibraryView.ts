@@ -1,6 +1,7 @@
+import { folderPanePreferences, useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import { useMemo } from 'react'
 import { useLibraryPreferences } from '../../../../shared/library/useLibraryPreferences'
-import { PARTS_OF_SPEECH } from '../../data/partsOfSpeech'
+import { PARTS_OF_SPEECH, recognizePartOfSpeech } from '../../data/partsOfSpeech'
 import type { useFolderSelection } from '../../../../shared/folders/useFolderSelection'
 import { useLibraryPagination } from '../../../../shared/library/useLibraryPagination'
 import { useRowSelection } from '../../../../shared/library/useRowSelection'
@@ -21,8 +22,9 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
   const {preferences,update,reset,hasPreferences} = useLibraryPreferences<VocabularySortField,PartOfSpeech>(
     'japanese-study-vocabulary-library-preferences-v1',
     ['japanese','meaning','partOfSpeech','folders','createdAt','nextReview','interval','flagged'],
-    PARTS_OF_SPEECH,{field:'createdAt',direction:'desc'})
-  const {query:search,categories:partFilter,sort,flaggedOnly} = preferences
+    PARTS_OF_SPEECH,{field:'createdAt',direction:'desc'}, value => typeof value === 'string' ? recognizePartOfSpeech(value) : undefined)
+  const {query:search,categories:partFilter,sort} = preferences
+  const flaggedOnly = useFlaggedOnly()
   const { nodes, memberships } = folders
   const { selectedIds } = folderSelection
   const selectedWordIds = useMemo(() => new Set(getSelectedFolderWords(selectedIds, nodes, words, memberships).map(word => word.id)), [selectedIds, nodes, words, memberships])
@@ -56,7 +58,7 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     search, partFilter, sort, flaggedOnly, columns, pagination, selection, folderSelection,
     totalCount: words.length,
     matchingCount: sortedWords.length,
-    hasFilters: hasPreferences || !folderSelection.isAllSelected,
+    hasFilters: hasPreferences || flaggedOnly || !folderSelection.isAllSelected,
     resetPage,
     changeSearch(value: string) {
       update({query:value})
@@ -69,6 +71,7 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     clearFilters() {
       resetPage()
       reset()
+      folderPanePreferences.setFlaggedOnly(false)
       selection.clearSelection()
       folderSelection.selectAll()
     },
@@ -83,10 +86,6 @@ export function useVocabularyLibraryView(words: VocabularyWord[], cards: Vocabul
     reverseSort() {
       resetPage()
       update({sort:{...sort,direction:sort.direction === 'asc' ? 'desc' : 'asc'}})
-    },
-    changeFlaggedOnly(value: boolean) {
-      resetPage()
-      update({flaggedOnly:value})
     }
   }
 }

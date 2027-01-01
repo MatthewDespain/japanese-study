@@ -163,7 +163,6 @@ export default function VocabLibrary({
               placeholder="All parts of speech" label="Filter by part of speech" />
           </div>
           <LibrarySortControls sort={view.sort} onChange={view.changeSort} onReverse={view.reverseSort}
-            flaggedOnly={view.flaggedOnly} onFlaggedOnly={view.changeFlaggedOnly}
             options={view.sort.field === 'partOfSpeech' ? [...standardLibrarySortOptions('japanese'), {value:'partOfSpeech',label:'Part of speech'}] : standardLibrarySortOptions('japanese')} />
         </LibraryToolbar>
         <VocabularyLibraryResults

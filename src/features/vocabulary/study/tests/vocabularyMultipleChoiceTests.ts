@@ -34,7 +34,7 @@ export function runVocabularyMultipleChoiceTests() {
   const d=word('d','気候','[きこう]','Climate')
   const e=word('e','地誌','[ちし]','geography; regional studies')
   const f=word('f','チリ','チリ','Chile')
-  const g=word('g','楽しむ','[たの]しむ','To enjoy','Verb')
+  const g=word('g','楽しむ','[たの]しむ','To enjoy','う-Verb')
   const words=[a,b,c,d,e,f,g], selected=new Set(['a','b','c','d','e','f','g'])
   const en=buildVocabularyQuestion(a,'english-recall',words,selected,()=>0)!
   check('English recall uses meanings',en.choices.find(c=>c.id==='a')?.label===a.meaning)

@@ -7,6 +7,7 @@ import ImportSourceStep from './ImportSourceStep'
 import ImportMappingStep from './ImportMappingStep'
 import ImportPreviewStep from './ImportPreviewStep'
 import type { ImportPreviewColumn } from './ImportPreviewStep'
+import { getImportSourceRowRange } from '../delimitedText'
 import { resolveImportNavigation } from '../navigation'
 import type { ImportStep } from '../navigation'
 import type { ColumnMapping,ImportFieldDefinition,ImportParseOptions,ImportValidationResult,ParsedImportDocument } from '../types'
@@ -47,6 +48,7 @@ export default function StructuredImportDialog<Field extends string,Input,Existi
 }:Props<Field,Input,Existing,BatchRow>) {
   const title=module==='grammar'?'Grammar':'Kanji'
   const [text,setText]=useState('')
+  const [sourceSelection,setSourceSelection]=useState<{start:number;end:number}|null>(null)
   const [options,setOptions]=useState<ImportParseOptions>({delimiter:'auto',hasHeader:'auto'})
   const [document,setDocument]=useState<ParsedImportDocument|null>(null)
   const [mapping,setMapping]=useState(emptyMapping)
@@ -73,8 +75,14 @@ export default function StructuredImportDialog<Field extends string,Input,Existi
   const errors=document?validateMapping(mapping,document.columnCount):[]
   const assignmentError=folderIds.filter(id=>nodes.find(n=>n.id===id)?.type==='lesson').length>1
   function invalidate(){setDocument(null);setMapping(emptyMapping());setError('')}
+  function editSourceRow(rowNumber:number){
+    if(!document||loading||busy||discard)return
+    setSourceSelection(getImportSourceRowRange(text,document.delimiter,rowNumber))
+    setStep(0);setError('')
+  }
   function navigate(target:ImportStep){
     if(loading||busy||discard||completed!==null||(blocked&&target>step))return
+    setSourceSelection(null)
     const next=resolveImportNavigation({currentStep:step,targetStep:target,text,options,document,mapping,parse,suggestMapping,validateMapping,hasValidRows:(doc,map)=>validate(doc,map,entries).summary.valid>0})
     if(next.preparedSource){setDocument(next.preparedSource.document);setMapping(next.preparedSource.mapping)}
     setStep(next.step);setError(next.error??'')
@@ -108,13 +116,13 @@ export default function StructuredImportDialog<Field extends string,Input,Existi
       <ImportStepper steps={['Source','Mapping','Preview','Folders']} currentStep={step} completed={!!completed} disabled={!!completed||busy||loading||blocked} onStep={navigate}/>
       <div ref={bodyRef} className="import-dialog-body">
         {!completed&&<div className="import-source-panel" hidden={step!==0}>
-          <ImportSourceStep text={text} onTextChange={value=>{setText(value);invalidate()}} options={options} onOptionsChange={value=>{setOptions(value);invalidate()}} onLoadingChange={setLoading}
+          <ImportSourceStep sourceSelection={sourceSelection} text={text} onTextChange={value=>{setText(value);invalidate()}} options={options} onOptionsChange={value=>{setOptions(value);invalidate()}} onLoadingChange={setLoading}
             title={title+" source"} description={"Paste "+module+" directly or upload a supported file."} label={title+" data"} placeholder={placeholder}
             hint={hint} example={{text:example,label:'Load Example',hint:'Try a sample '+module+' list'}}
             fileMessages={{emptyText:'The selected file contains no '+module+' data.',emptyWorksheet:'The selected worksheet contains no '+module+' data.'}}/>
         </div>}
         {!completed&&step===1&&document&&<ImportMappingStep document={document} mapping={mapping} fields={fields} errors={errors} title={"Map "+module+" columns"} description={"Match the columns in your source to the "+module+" fields."} onChange={value=>{setMapping(value);setError('')}} onReset={()=>{setMapping(suggestMapping(document));setError('')}}/>}
-        {!completed&&step===2&&result&&<ImportPreviewStep result={result} columns={columns} title={"Review "+module} description={"Review your "+module+" before importing. Duplicate and invalid entries will be skipped."} emptyMessage={"No "+module+" rows match this filter."}>
+        {!completed&&step===2&&result&&<ImportPreviewStep onEditSourceRow={editSourceRow} result={result} columns={columns} title={"Review "+module} description={"Review your "+module+" before importing. Duplicate and invalid entries will be skipped."} emptyMessage={"No "+module+" rows match this filter."}>
           {result.summary.valid===0?<div className="error-notice" role="alert">There are no valid {module} entries to import. Return to the Source or Mapping step to make corrections.</div>:<div className="import-information"><strong>{result.summary.valid.toLocaleString()} {result.summary.valid===1?module+' entry is':module+' entries are'} ready to import.</strong><p>Duplicate and invalid entries will not be added to your {module} library.</p></div>}
         </ImportPreviewStep>}
         {!completed&&step===3&&result&&<section className="import-step-content">

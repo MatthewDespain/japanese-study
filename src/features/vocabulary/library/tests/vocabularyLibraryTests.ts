@@ -1,3 +1,5 @@
+import { normalizeLibraryPreferences } from '../../../../shared/library/libraryPreferences'
+import { PARTS_OF_SPEECH, PART_OF_SPEECH_CLASSES, normalizePartsOfSpeech, recognizePartOfSpeech, parsePartsOfSpeech } from '../../data/partsOfSpeech'
 import { buildFolderNodes, getLessonFolderId } from '../../../../shared/folders/tree'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../../shared/folders/types'
 import type { VocabularyInput, VocabularyWord } from '../../types/vocab'
@@ -26,7 +28,7 @@ export function runVocabularyLibraryTests() {
   }
   const word: VocabularyWord = { ...input, id: 'existing', createdAt: 1, updatedAt: 2 }
   const other: VocabularyWord = {
-    ...word, id: 'other', japanese: '走る', furigana: '[はし]る', meaning: 'Run', partOfSpeech: 'Verb'
+    ...word, id: 'other', japanese: '走る', furigana: '[はし]る', meaning: 'Run', partOfSpeech: 'る-Verb'
   }
   const visible = new Set([word.id, other.id])
   const words = [word, other]
@@ -37,6 +39,15 @@ export function runVocabularyLibraryTests() {
     filterVocabularyWords(words, '', ['Noun'], visible)[0] === word &&
     filterVocabularyWords(words, '', ['Noun'], new Set([other.id])).length === 0)
 
+  check('New POS picker has exact requested row-major order', PARTS_OF_SPEECH.join('|') === 'Noun|い-Adjective|な-Adjective|Adverb|る-Verb|う-Verb|Expression|Counter|Other' && PARTS_OF_SPEECH.length===9)
+  check('New POS types inherit adjective and verb colors', PART_OF_SPEECH_CLASSES['い-Adjective']===PART_OF_SPEECH_CLASSES['な-Adjective']&&PART_OF_SPEECH_CLASSES['る-Verb']===PART_OF_SPEECH_CLASSES['う-Verb'])
+  check('Generic Adjective and Verb are retired from the taxonomy and importer',recognizePartOfSpeech('Verb')===undefined&&recognizePartOfSpeech('Adjective')===undefined&&normalizePartsOfSpeech('Adjective')==='Other')
+  check('New multi-category values normalize without duplicates',normalizePartsOfSpeech('Counter, noun, 5-dan verb, Counter')==='Noun, う-Verb, Counter')
+  const specialized = {...other,id:'specialized',partOfSpeech:'う-Verb'}
+  check('Renamed verb filters remain independent',filterVocabularyWords([...words,specialized],'',['う-Verb'],new Set([...visible,specialized.id])).map(row=>row.id).join()===specialized.id&&parsePartsOfSpeech('1-dan Verb, 5-dan Verb').join()==='る-Verb,う-Verb')
+  check('Previously saved verb filters map to new labels and retired categories are cleared',
+    normalizeLibraryPreferences({categories:['1-dan Verb','5-dan Verb','Verb','Adjective','Counter']},['createdAt'],PARTS_OF_SPEECH,{field:'createdAt',direction:'desc'},value=>typeof value==='string'?recognizePartOfSpeech(value):undefined).categories.join('|')==='る-Verb|う-Verb|Counter')
+  check('Stored verb aliases use the canonical tags and colors',normalizePartsOfSpeech('1-dan Verb, 5-dan Verb')==='る-Verb, う-Verb'&&PART_OF_SPEECH_CLASSES['る-Verb']==='pos-verb'&&PART_OF_SPEECH_CLASSES['う-Verb']==='pos-verb')
   const nodes = buildFolderNodes(['before', 'after'].map(id => ({
     id, name: id, parentId: CUSTOM_CONTENT_FOLDER_ID, createdAt: 1, updatedAt: 2
   })))

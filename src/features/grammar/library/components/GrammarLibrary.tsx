@@ -1,3 +1,4 @@
+import { folderPanePreferences, useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import { useEffect, useId, useMemo, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { BookOpen, ChevronDown, ChevronRight, Plus } from 'lucide-react'
@@ -60,7 +61,8 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
     'japanese-study-grammar-library-preferences-v1',
     ['grammar','meaning','formation','jlpt','createdAt','position','nextReview','interval','folders'],
     levelOptions,{field:'createdAt',direction:'desc'})
-  const {query,categories:levels,sort,flaggedOnly} = preferences
+  const {query,categories:levels,sort} = preferences
+  const flaggedOnly=useFlaggedOnly()
   const [expanded,setExpanded] = useState<ReadonlySet<string>>(()=>new Set())
   const [dialog,setDialog] = useState<Dialog>(null)
   const [error,setError] = useState('')
@@ -86,8 +88,8 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
   const expandedId = (entry:GrammarEntry) => idPrefix+'-details-'+entry.id
   function resetPage() { pagination.setPage(1);selection.clearSelection() }
   function changeSort(field:GrammarSortField) {update({sort:nextLibrarySort(sort,field)});resetPage()}
-  const hasFilters = hasPreferences || !folders.isAllSelected
-  function clearFilters() {reset();folders.selectAll();resetPage()}
+  const hasFilters = hasPreferences || flaggedOnly || !folders.isAllSelected
+  function clearFilters() {reset();folderPanePreferences.setFlaggedOnly(false);folders.selectAll();resetPage()}
   function openImport() {setError('');setDialog({kind:'import',sessionId:crypto.randomUUID(),snapshot,initialFolders})}
   function openEdit(entry:GrammarEntry) {if(!locked){setError('');setDialog({kind:'edit',entry})}}
   function editFromTableCell(entry:GrammarEntry,event:MouseEvent<HTMLTableRowElement>) {
@@ -144,7 +146,7 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
     {notice&&<p role="status" className="folder-notice">{notice.text}</p>}
     {error && dialog?.kind!=='delete' && <p className="error-notice" role="alert">{error}</p>}
     <LibraryLayout folderPaneId="grammar-folder-pane" libraryModule="grammar" rowHeight={rowHeight} folderPane={<div className="folder-selection-panel">
-      <FolderExplorer nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Grammar folders"
+      <FolderExplorer showFlaggedFilter onFlaggedChange={resetPage} nodes={nodes} memberships={memberships} readOnly={controller.blocked} folderDragEnabled={!locked} entryDrop={drag.entryDrop} label="Grammar folders"
         expansionStorage={sharedFolderExpansion} getSelectionState={folders.getSelectionState}
         onToggleSelection={id=>{folders.toggleFolder(id);resetPage()}} onNavigate={id=>{folders.selectOnlyFolder(id);resetPage()}}
         onSelectSearchResult={id=>{folders.addFolderSelection(id);resetPage()}} onCreate={async(name,parent)=>{await controller.createFolder(snapshot.folderRevision,name,parent);return true}}
@@ -162,7 +164,7 @@ export default function GrammarLibrary({ snapshot, controller, folders, rowHeigh
             renderOption={level=><span className={level==='unspecified'?'grammar-jlpt unspecified':'grammar-jlpt '+level.toLowerCase()}>{level==='unspecified'?'Unspecified':level}</span>}/>
         </div>
         <LibrarySortControls sort={sort} options={sort.field==='formation'||sort.field==='jlpt'?[...sortOptions,{value:sort.field,label:sort.field==='formation'?'Formation':'JLPT level'}]:sortOptions}
-          flaggedOnly={flaggedOnly} onFlaggedOnly={value=>{update({flaggedOnly:value});resetPage()}} onChange={field=>{update({sort:{field,direction:field==='createdAt'?'desc':'asc'}});resetPage()}} onReverse={()=>{update({sort:{...sort,direction:sort.direction==='asc'?'desc':'asc'}});resetPage()}}/>
+          onChange={field=>{update({sort:{field,direction:field==='createdAt'?'desc':'asc'}});resetPage()}} onReverse={()=>{update({sort:{...sort,direction:sort.direction==='asc'?'desc':'asc'}});resetPage()}}/>
       </LibraryToolbar>
       <LibraryResults onClearSelection={selection.clearSelection} table={matching.length?<LibraryTable entries={pagination.pageEntries} columns={columns}
         sort={sort} onSort={field=>{if(field!=='expand')changeSort(field)}} selection={selection}

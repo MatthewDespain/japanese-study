@@ -18,6 +18,7 @@ interface ImportPreviewProps<Entry, Code extends string> {
   description: string
   emptyMessage: string
   children?: ReactNode
+  onEditSourceRow?: (rowNumber: number) => void
 }
 
 const PAGE_SIZE = 25
@@ -39,7 +40,7 @@ function RowStatus({ status }: { status: ImportRowStatus }) {
 }
 
 export default function ImportPreviewStep<Entry, Code extends string>({
-  result, columns, title, description, emptyMessage, children
+  result, columns, title, description, emptyMessage, children, onEditSourceRow
 }: ImportPreviewProps<Entry, Code>) {
   const [filter, setFilter] = useState<typeof FILTER_OPTIONS[number]['value']>('total')
   const [requestedPage, setPage] = useState(1)
@@ -91,10 +92,14 @@ export default function ImportPreviewStep<Entry, Code extends string>({
           </thead>
           <tbody>
             {pageEntries.map(row => (
-              <tr key={row.rowNumber} className={`import-preview-row ${row.status}`}>
+              <tr key={row.rowNumber} className={`import-preview-row ${row.status}${row.status !== 'valid' && onEditSourceRow ? ' import-source-link' : ''}`}
+                onClick={row.status !== 'valid' && onEditSourceRow ? () => onEditSourceRow(row.rowNumber) : undefined}>
                 <td className="import-row-number">{rowNumbers.get(row.rowNumber)}</td>
                 {columns.map(column => <td key={column.key} className={column.className}>{column.render(row)}</td>)}
-                <td><RowStatus status={row.status} /></td>
+                <td>{row.status !== 'valid' && onEditSourceRow ?
+                  <button type="button" className="import-edit-source-row" title="Edit this row in Source" aria-label={`Edit source row ${rowNumbers.get(row.rowNumber)}`}
+                    onClick={event => { event.stopPropagation(); onEditSourceRow(row.rowNumber) }}><RowStatus status={row.status} /></button>
+                    : <RowStatus status={row.status} />}</td>
                 <td className="import-row-issues">
                   {row.issues.length ? (
                     <div className="import-issue-list">

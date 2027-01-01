@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Upload, ClipboardPaste, FileText } from 'lucide-react'
 import { getImportFileError, IMPORT_FILE_EXTENSIONS, readImportFile } from '../sourceFile'
 import type { ImportFileMessages } from '../sourceFile'
@@ -18,6 +18,7 @@ interface ImportSourceStepProps {
   example?: { text: string; hint: string; label?: string }
   fileMessages?: ImportFileMessages
   inputId?: string
+  sourceSelection?: { start: number; end: number } | null
 }
 
 export default function ImportSourceStep({
@@ -26,11 +27,12 @@ export default function ImportSourceStep({
   options,
   onOptionsChange,
   onLoadingChange, title, description, label, placeholder, hint,
-  example, fileMessages, inputId
+  example, fileMessages, inputId, sourceSelection
 }: ImportSourceStepProps) {
 
   const generatedId = useId()
   const textId = inputId ?? generatedId
+  const sourceRef = useRef<HTMLTextAreaElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const loadingRef = useRef(false)
 
@@ -38,6 +40,34 @@ export default function ImportSourceStep({
   const [fileError, setFileError] = useState('')
   const [loading, setLoading] = useState(false)
 
+
+  useEffect(() => {
+    if (!sourceSelection) return
+    const frame = requestAnimationFrame(() => {
+      const field = sourceRef.current
+      if (!field || field.closest('[hidden]')) return
+      field.focus({ preventScroll: true })
+      field.setSelectionRange(sourceSelection.start, sourceSelection.end)
+      // Measure wrapping exactly as the textarea lays out text, then center the row.
+      const style = getComputedStyle(field)
+      const mirror = field.ownerDocument.createElement('div')
+      Object.assign(mirror.style, {
+        position: 'fixed', visibility: 'hidden', left: '-10000px',
+        boxSizing: 'border-box', width: field.clientWidth + 'px',
+        font: style.font, lineHeight: style.lineHeight, letterSpacing: style.letterSpacing,
+        padding: style.padding, whiteSpace: 'pre-wrap', overflowWrap: 'break-word', tabSize: style.tabSize,
+      })
+      mirror.append(field.value.slice(0, sourceSelection.start))
+      const marker = field.ownerDocument.createElement('span')
+      marker.textContent = 'X'
+      mirror.append(marker)
+      field.ownerDocument.body.append(mirror)
+      field.scrollTop = Math.max(0, marker.offsetTop - field.clientHeight / 3)
+      mirror.remove()
+      field.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [sourceSelection])
 
   async function handleFile(file: File) {
     if (loadingRef.current) return
@@ -250,6 +280,7 @@ export default function ImportSourceStep({
       {/* Editable import source */}
 
       <textarea
+        ref={sourceRef}
         id={textId}
         className="import-source-textarea"
         placeholder={placeholder}

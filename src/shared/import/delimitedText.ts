@@ -13,7 +13,7 @@ interface ImportSourceProfile<Field extends string> {
 }
 
 // Keep physical line numbers for validation, including records that span several lines.
-function parseDelimitedText(text: string, delimiter: ImportDelimiter): ParsedImportRow[] {
+function parseDelimitedText(text: string, delimiter: ImportDelimiter, onRange?: (row: number, start: number, end: number) => void): ParsedImportRow[] {
   const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
   const rows: ParsedImportRow[] = []
   let cells: string[] = []
@@ -22,6 +22,7 @@ function parseDelimitedText(text: string, delimiter: ImportDelimiter): ParsedImp
   let closedQuote = false
   let lineNumber = 1
   let rowNumber = 1
+  let rowStart = 0
 
   function finishCell() {
     cells.push(cell.trim())
@@ -29,10 +30,11 @@ function parseDelimitedText(text: string, delimiter: ImportDelimiter): ParsedImp
     closedQuote = false
   }
 
-  function finishRow() {
+  function finishRow(end: number) {
     finishCell()
     if (cells.some(value => value !== '')) {
       rows.push({ rowNumber, cells })
+      onRange?.(rowNumber, rowStart, end)
       if (rows.length > MAX_IMPORT_ROWS + 1) throw new Error('The import contains too many rows.')
     }
     cells = []
@@ -56,7 +58,8 @@ function parseDelimitedText(text: string, delimiter: ImportDelimiter): ParsedImp
     } else if (character === delimiter) {
       finishCell()
     } else if (character === '\n') {
-      finishRow()
+      finishRow(index)
+      rowStart = index + 1
       lineNumber++
       rowNumber = lineNumber
     } else if (closedQuote) {
@@ -70,8 +73,18 @@ function parseDelimitedText(text: string, delimiter: ImportDelimiter): ParsedImp
   }
 
   if (inQuotes) throw new Error(`Unclosed quotation mark in the row starting on line ${rowNumber}.`)
-  if (cell.length > 0 || cells.length > 0 || closedQuote) finishRow()
+  if (cell.length > 0 || cells.length > 0 || closedQuote) finishRow(source.length)
   return rows
+}
+
+/** Offsets use the textarea's newline-normalized value, including any BOM. */
+export function getImportSourceRowRange(text: string, delimiter: ImportDelimiter, rowNumber: number): { start: number; end: number } | null {
+  const bom = text.startsWith('\uFEFF') ? 1 : 0
+  let range: { start: number; end: number } | null = null
+  parseDelimitedText(text, delimiter, (row, start, end) => {
+    if (row === rowNumber) range = { start: start + bom, end: end + bom }
+  })
+  return range
 }
 
 function recognizedFields<Field extends string>(

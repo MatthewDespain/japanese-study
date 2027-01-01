@@ -28,8 +28,8 @@ export const vocabularyBenchmark: BenchmarkAdapter<VocabularyFixture> = {
     const selected = new Set(words.map(word => word.id))
     const raw = JSON.stringify(data)
     const columns = getVocabularyColumns(buildVocabularyFolderDisplay(words, nodes, folderData.memberships))
-    const document: ParsedImportDocument = { delimiter: '\t', hasHeader: true, headers: ['Japanese', 'Furigana', 'Meaning', 'Part of speech'], columnCount: 4,
-      rows: Array.from({ length: 1000 }, (_, i) => ({ rowNumber: i + 2, cells: [`テスト${i}`, '', `synthetic imported item ${i}`, 'Noun'] })) }
+    const document: ParsedImportDocument = { delimiter: '\t', hasHeader: true, headers: ['Japanese', 'Meaning', 'Part of speech'], columnCount: 3,
+      rows: Array.from({ length: 1000 }, (_, i) => ({ rowNumber: i + 2, cells: [`テスト${i}`, `synthetic imported item ${i}`, 'Noun'] })) }
     return [...coreOperations(fixture),
       { name: 'search Japanese', group: 'library', run: () => filterVocabularyWords(words, '地理', [], selected, searchIndex) },
       { name: 'search romaji', group: 'library', run: () => filterVocabularyWords(words, 'chiri', [], selected, searchIndex) },
@@ -48,7 +48,7 @@ export const vocabularyBenchmark: BenchmarkAdapter<VocabularyFixture> = {
       { name: 'sort Japanese (production comparator)', group: 'library', run: () => sortLibraryEntries(words, 'asc', columns.find(c => c.id === 'japanese')!.compare!) },
       { name: 'sort Japanese cold (including reading keys)', group: 'library', run: () => sortLibraryEntries(words, 'asc', createVocabularyJapaneseComparator()) },
       { name: 'sort folders (production comparator)', group: 'library', run: () => sortLibraryEntries(words, 'asc', columns.find(c => c.id === 'folders')!.compare!) },
-      { name: 'import validation (1000 rows)', group: 'library', run: () => validateImport(document, { japanese: 0, furigana: 1, meaning: 2, partOfSpeech: 3 }, words) },
+      { name: 'import validation (1000 rows)', group: 'library', run: () => validateImport(document, { japanese: 0, meaning: 1, partOfSpeech: 2, notes: null }, words) },
       { name: 'typed accepted answers (Vocabulary adapter)', group: 'study', run: () => vocabularyAcceptedAnswers(words[0]) },
       { name: 'Vocabulary production decode', group: 'storage', run: () => decodeVocabulary(raw) },
     ]

@@ -26,7 +26,7 @@ finally{
     })
   }catch(e){cleanup='failed';error=error??String(e)}
 }
-const ok=result?.passed===72&&result.failed===0&&!error&&cleanup==='deleted'
+const ok=result?.passed===79&&result.failed===0&&!error&&cleanup==='deleted'
 document.querySelector('#status').textContent=ok?'ALL KANJI IMPORT CHECKS PASSED':'KANJI IMPORT CHECK FAILED'
 document.querySelector('#results').textContent=JSON.stringify({...result,error,cleanup},null,2)
 </script></body></html>

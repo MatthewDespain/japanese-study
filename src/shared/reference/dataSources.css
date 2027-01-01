@@ -4,4 +4,5 @@
 .data-source h3 { font-size:15px; color:var(--color-primary); font-weight:600; margin:0; }
 .data-source p, .data-source-notice { font-size:13px; line-height:1.6; color:var(--color-text-secondary); margin:0; overflow-wrap:anywhere; }
 .data-sources-list a { color:var(--color-primary); text-decoration:underline; text-underline-offset:2px; }
+.data-source-notes-line { display:block; }
 .data-source-links { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; }

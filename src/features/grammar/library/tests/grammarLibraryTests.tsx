@@ -160,7 +160,7 @@ export function runGrammarLibraryTests() {
   check('Default sort is date added descending',library.includes('value="createdAt" selected=""')&&library.includes('aria-label="Sort ascending"'))
   check('Standard sort menu has exactly six options', (library.match(/<select aria-label="Sort by">([\s\S]*?)<\/select>/)?.[1].match(/<option /g)||[]).length===6 &&
     ['Alphabetical (Japanese)','Alphabetical (English)','Date added','Next review','Current interval','Folders'].every(label=>library.includes('>'+label+'</option>')))
-  check('Flagged checkbox is available',library.includes('class="library-flagged-filter"')&&library.includes('Flagged'))
+  check('Flagged checkbox is available',/class="folder-explorer"[\s\S]*class="explorer-tree"[\s\S]*class="folder-flagged-section"[\s\S]*Flagged only[\s\S]*<\/aside>/.test(library))
   check('Folder selection controls render',library.includes('class="folder-selection-actions"')&&library.includes('>Select All</button>')&&library.includes('>Clear</button>'))
   check('Expansion chevron remains a labelled accessible button',library.includes('class="icon-button grammar-expand"')&&library.includes('aria-expanded="false"')&&library.includes('aria-label="Expand 間に"'))
   check('Formation omitted from summary table', !/<thead>[\s\S]*?Formation[\s\S]*?<\/thead>/.test(library))

@@ -4,66 +4,10 @@ import type { ParsedImportDocument } from '../../../../shared/import/types'
 import type { ImportColumnMapping, ImportIssue, ValidatedImportRow, ImportValidationResult } from '../types/vocabImport'
 import { normalizeImportText, readMappedField } from '../../../../shared/import/columnMapping'
 import { validateColumnMapping } from './vocabularyImportSource'
-import { formatPartsOfSpeech } from '../../data/partsOfSpeech'
+import { formatPartsOfSpeech, recognizePartOfSpeech } from '../../data/partsOfSpeech'
 import type { PartOfSpeech } from '../../data/partsOfSpeech'
-import { parseFurigana, getPlainReading } from '../../../../shared/japanese/furigana'
-
-// ========================================
-// Normalize imported parts of speech
-// ========================================
-
-// Use an explicit alias dictionary so
-// unknown categories are not silently
-// converted to Other.
-
-const POS_ALIASES: Record<
-  string,
-  PartOfSpeech
-> = {
-
-  'noun': 'Noun',
-  'nouns': 'Noun',
-  'n': 'Noun',
-  'n.': 'Noun',
-  '名詞': 'Noun',
-
-  'adjective': 'Adjective',
-  'adjectives': 'Adjective',
-  'adj': 'Adjective',
-  'adj.': 'Adjective',
-  'i-adjective': 'Adjective',
-  'na-adjective': 'Adjective',
-  'い-adjective': 'Adjective',
-  'な-adjective': 'Adjective',
-  '形容詞': 'Adjective',
-  '形容動詞': 'Adjective',
-
-  'verb': 'Verb',
-  'verbs': 'Verb',
-  'v': 'Verb',
-  'v.': 'Verb',
-  'godan verb': 'Verb',
-  'ichidan verb': 'Verb',
-  'irregular verb': 'Verb',
-  '動詞': 'Verb',
-
-  'adverb': 'Adverb',
-  'adverbs': 'Adverb',
-  'adv': 'Adverb',
-  'adv.': 'Adverb',
-  '副詞': 'Adverb',
-
-  'expression': 'Expression',
-  'expressions': 'Expression',
-  'expr': 'Expression',
-  'phrase': 'Expression',
-  '表現': 'Expression',
-
-  'other': 'Other',
-  'その他': 'Other'
-
-}
-
+import { getPlainReading } from '../../../../shared/japanese/furigana'
+import { parseVocabularyJapaneseInput } from '../../library/utils/vocabularyJapaneseInput'
 
 // ========================================
 // Parse imported part-of-speech values
@@ -95,30 +39,9 @@ function parseImportedPartsOfSpeech(
 
   ) {
 
-    const normalized =
-      normalizeImportText(token)
-
-    if (
-
-      Object.prototype.hasOwnProperty.call(
-
-        POS_ALIASES,
-
-        normalized
-
-      )
-
-    ) {
-
-      parts.add(
-        POS_ALIASES[normalized]
-      )
-
-    } else {
-
-      unknown.add(token)
-
-    }
+    const part = recognizePartOfSpeech(token)
+    if (part) parts.add(part)
+    else unknown.add(token)
 
   }
 
@@ -131,69 +54,6 @@ function parseImportedPartsOfSpeech(
     unknown: [...unknown]
 
   }
-
-}
-
-
-// ========================================
-// Normalize imported Furigana
-// ========================================
-
-function normalizeImportedFurigana(
-
-  japanese: string,
-
-  reading: string
-
-): string {
-
-  if (!reading) {
-
-    return ''
-
-  }
-
-  // Preserve valid bracket notation.
-
-  if (
-
-    parseFurigana(
-      japanese,
-      reading
-    )
-
-  ) {
-
-    return reading
-
-  }
-
-  // Try wrapping a plain reading.
-  // Useful for words entirely in kanji.
-
-  if (!/[[\]]/.test(reading)) {
-
-    const bracketed = `[${reading}]`
-
-    if (
-
-      parseFurigana(
-        japanese,
-        bracketed
-      )
-
-    ) {
-
-      return bracketed
-
-    }
-
-  }
-
-  // Keep invalid readings for the preview.
-  // Validation will report the problem.
-
-  return reading
 
 }
 
@@ -363,11 +223,9 @@ export function validateImport(
 
       const issues: ImportIssue[] = []
 
-      const japanese =
-        readMappedField(
-          row,
-          mapping.japanese
-        )
+      const japaneseText = readMappedField(row, mapping.japanese)
+      const parsedJapanese = parseVocabularyJapaneseInput(japaneseText)
+      const japanese = parsedJapanese?.japanese ?? japaneseText
 
       const meaning =
         readMappedField(
@@ -375,17 +233,7 @@ export function validateImport(
           mapping.meaning
         )
 
-      const furigana =
-        normalizeImportedFurigana(
-
-          japanese,
-
-          readMappedField(
-            row,
-            mapping.furigana
-          )
-
-        )
+      const furigana = parsedJapanese?.furigana ?? ''
 
       const importedParts =
         parseImportedPartsOfSpeech(
@@ -402,7 +250,10 @@ export function validateImport(
       // Construct vocabulary input
       // ========================================
 
+      const notes = readMappedField(row, mapping.notes)
       const input: VocabularyInput = {
+
+        ...(notes ? { notes } : {}),
 
         japanese,
 
@@ -464,21 +315,7 @@ export function validateImport(
       // Validate optional Furigana
       // ========================================
 
-      if (
-
-        japanese &&
-
-        furigana &&
-
-        !parseFurigana(
-
-          japanese,
-
-          furigana
-
-        )
-
-      ) {
+      if (!parsedJapanese) {
 
         issues.push({
 
@@ -486,9 +323,7 @@ export function validateImport(
 
           message:
 
-            'Furigana does not match the ' +
-
-            'Japanese word.',
+            'Invalid inline furigana. Use a format such as 楽[たの]しむ.',
 
           severity: 'error'
 
@@ -526,9 +361,8 @@ export function validateImport(
 
       if (
 
-        row.cells.length !==
-
-        expectedColumnCount
+        row.cells.length !== expectedColumnCount &&
+        !(mapping.notes === expectedColumnCount - 1 && row.cells.length === expectedColumnCount - 1)
 
       ) {
 

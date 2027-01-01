@@ -11,5 +11,7 @@ export function runDataSourcesSettingsTests(){
   check('Settings contains an always-available attribution section',html.includes('Data Sources &amp; Licenses')&&html.includes(credits))
   check('Both original names, credits, source and license links are shown',DATA_SOURCES.length===2&&DATA_SOURCES.every(source=>[source.name,source.copyright,source.url,source.license,source.licenseUrl].every(value=>credits.includes(value))))
   check('Dataset notes link appears just once', (credits.match(/href="\/kanji-reference\/ATTRIBUTION.md"/g)||[]).length===1)
+  check('Both sources provide original attribution information links', DATA_SOURCES.every(source=>!!source.attributionUrl&&credits.includes(source.attributionUrl))&&(credits.match(/Source attribution and license information/g)||[]).length===2)
+  check('Adaptation notes are on a dedicated footer line',credits.includes('licenses.<span class="data-source-notes-line"'))
   return {passed,failed}
 }

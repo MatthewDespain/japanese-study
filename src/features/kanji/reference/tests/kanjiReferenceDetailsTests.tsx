@@ -6,7 +6,7 @@ import { parseKanjiDiagram } from '../kanjiReferenceValidation'
 import KanjiReferenceDetails, { KanjiReferenceContent } from '../components/KanjiReferenceDetails'
 import KanjiComponentTree from '../components/KanjiComponentTree'
 import KanjiStrokeDiagram from '../components/KanjiStrokeDiagram'
-import { strokeProgress } from '../kanjiStrokePlayback'
+import { strokeProgress, STROKE_DURATION_MS, STROKE_GAP_MS, STROKE_CYCLE_MS, nextPlaybackSpeed, NORMAL_PLAYBACK_SPEED, FAST_PLAYBACK_SPEED } from '../kanjiStrokePlayback'
 import type { KanjiMetadata } from '../kanjiReferenceTypes'
 
 export function runKanjiReferenceDetailsTests(){
@@ -25,7 +25,7 @@ export function runKanjiReferenceDetailsTests(){
   check('Exact stroke count, grade and frequency',html.includes('<dd>3</dd>')&&html.includes('Grade 1')&&html.includes('#562')&&!html.includes('Classical radical'))
   check('Replay button available',html.includes('aria-label="Replay"'))
   check('SVG geometry uses native ordered path nodes',html.includes('data-stroke="1"')&&html.includes('d="M1,1 L2,2"')&&html.includes('pathLength="1"'))
-  check('Stroke ordering starts at zero and advances',strokeProgress(0,3)===0&&strokeProgress(450,3)===1&&strokeProgress(550,3)===1&&strokeProgress(775,3)===1.5)
+  check('Stroke ordering starts at zero and advances',strokeProgress(0,3)===0&&strokeProgress(STROKE_DURATION_MS,3)===1&&strokeProgress(STROKE_CYCLE_MS,3)===1&&strokeProgress(STROKE_CYCLE_MS+STROKE_DURATION_MS/2,3)===1.5)
   check('Animation applied only to main stroke diagram',(html.match(/kanji-stroke-controlled/g)||[]).length===1)
   check('Radical labels and classification',html.includes('2 strokes')&&html.includes('1 stroke')&&html.includes('Expand 木 components'))
   check('Unlabelled component illustration remains without placeholder text',!html.includes('Unlabelled component')&&html.includes('1 stroke')&&html.includes('data-highlighted="true"'))
@@ -60,5 +60,7 @@ export function runKanjiReferenceDetailsTests(){
   const correctedHtml=renderToStaticMarkup(<KanjiComponentTree diagram={{...geometry,character:'毎',components:[{element:null,strokes:[1,2],children:[]}]}} navigation={{canNavigate:c=>c==='𠂉',navigate:()=>{}}}/>)
   check('Reviewed correction rendered as a navigable label',correctedHtml.includes('𠂉')&&correctedHtml.includes('Open 𠂉 in library'))
   check('Playback controls are grouped into two rows with a single cycle button',(html.match(/kanji-stroke-control-row/g)||[]).length===2&&html.includes('Stroke animation speed: 1×')&&!html.includes('<select'))
+  check('Normal stroke timing is 40% slower, with proportionally longer gaps',STROKE_DURATION_MS===750&&STROKE_GAP_MS===167&&strokeProgress(450,3)===0.6)
+  check('Playback speeds cycle between 1x and 2x',NORMAL_PLAYBACK_SPEED===1&&FAST_PLAYBACK_SPEED===2&&nextPlaybackSpeed(1)===2&&nextPlaybackSpeed(2)===1)
   return {passed,failed:failures.length,failures}
 }

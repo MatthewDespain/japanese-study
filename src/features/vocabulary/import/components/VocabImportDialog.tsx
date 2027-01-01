@@ -49,6 +49,7 @@ import {
 } from '../../folders/utils/folderAssignmentUtils'
 
 import VocabularyFolderPicker from '../../folders/components/VocabularyFolderPicker'
+import { getImportSourceRowRange } from '../../../../shared/import/delimitedText'
 import VocabularyImportSourceStep from './VocabularyImportSourceStep'
 import VocabularyImportPreviewStep from './VocabularyImportPreviewStep'
 
@@ -118,6 +119,7 @@ export default function VocabImportDialog({
   // ========================================
 
   const [text, setText] = useState('')
+  const [sourceSelection, setSourceSelection] = useState<{ start: number; end: number } | null>(null)
 
   const [options, setOptions] =
     useState<ImportParseOptions>({
@@ -257,8 +259,16 @@ export default function VocabImportDialog({
   // Navigate to a specific import step
   // ========================================
 
+  function editSourceRow(rowNumber: number) {
+    if (!document || sourceLoading || importBlocked || completedImport) return
+    setSourceSelection(getImportSourceRowRange(text, document.delimiter, rowNumber))
+    setStep(0)
+    setError('')
+  }
+
   function navigateToStep(targetStep: ImportStep) {
     if (sourceLoading || importBlocked || completedImport || targetStep === step) return
+    setSourceSelection(null)
     const next = resolveImportNavigation({
       currentStep: step, targetStep, text, options, document, mapping,
       parse: parseImportText,
@@ -599,6 +609,7 @@ export default function VocabImportDialog({
             hidden={step !== 0}
           >
             <VocabularyImportSourceStep
+              sourceSelection={sourceSelection}
               text={text}
               onTextChange={updateText}
               options={options}
@@ -641,6 +652,7 @@ export default function VocabImportDialog({
           step === 2 &&
           validationResult && (
             <VocabularyImportPreviewStep
+              onEditSourceRow={editSourceRow}
               result={validationResult}
             />
           )}

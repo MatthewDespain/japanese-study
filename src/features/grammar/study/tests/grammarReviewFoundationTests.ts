@@ -95,6 +95,11 @@ export async function runGrammarReviewFoundationTests() {
   const future={...b,dueAt:now+120_000}
   const suspended={...fresh('c'),suspended:true}
   const source={nodes,entries:[entry('a',0),entry('b',1),entry('c',2)],cards:[a,sibling,a,future,suspended,fresh('orphan')],effectiveFolderIds:new Map([['a',[lesson.id,other.id]],['b',[custom.id]],['c',[lesson.id]]])}
+  const flaggedSource={...source,cards:[{...a,flagged:true},sibling,{...future,flagged:true},{...suspended,flagged:true}]}
+  const flaggedPool=getGrammarReviewPool(flaggedSource,[lesson.id,other.id,custom.id],empty,now,true)
+  check('Flagged Review excludes unflagged, future and suspended cards',flaggedPool.ids.join()===a.id&&flaggedPool.counts.get(lesson.id)===1&&flaggedPool.eligibleCount===2)
+  check('Flagged Review forecast includes flagged future only when selected',flaggedPool.forecast.total===2&&getGrammarReviewPool(flaggedSource,[],empty,now,true).ids.length===0)
+  check('Flagged Review never bypasses daily limits',getGrammarReviewPool(flaggedSource,[lesson.id],exhausted,now,true).ids.length===0)
   const pool=getGrammarReviewPool(source,[lesson.id,other.id],empty,now)
   check('Both independent recall cards selected once, duplicate and orphan excluded',pool.ids.length===2&&pool.ids.includes(a.id)&&pool.ids.includes(sibling.id))
   check('Folder counts count cards once across shared ancestry',pool.counts.get(lesson.id)===2&&pool.counts.get(other.id)===2&&pool.counts.get(lesson.parentId!)===2)

@@ -26,7 +26,7 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   const doc=parseKanjiImport(KANJI_IMPORT_EXAMPLE),mapping=suggestKanjiMapping(doc)
   const sample=validateKanjiImport(doc,mapping,[])
   check('Sample header and TSV detection',doc.hasHeader&&doc.delimiter==='\t'&&doc.rows.length===3)
-  check('All five columns mapped in order',eq(Object.values(mapping),[0,1,2,3,4]))
+  check('All six columns mapped in order',eq(Object.values(mapping),[0,1,2,3,4,5]))
   check('Sample rows all valid',sample.summary.valid===3)
   check('Slash readings parsed',eq(sample.rows[0].input.kunyomi,['ちち','とう']))
   check('Multiple On readings parsed',eq(sample.rows[2].input.onyomi,['セイ','ショウ']))
@@ -47,6 +47,13 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   check('Supplementary-plane ideograph accepted',preview('𠮷\tLuck').summary.valid===1)
   check('Compatibility ideograph kept distinct',preview('神\tGod\n神\tGod').summary.valid===2)
   check('Unknown columns with header ignored rather than persisted',eq(preview('Kanji\tMeaning\tRadical\tStroke count\n山\tMountain\t山\t3').rows[0].input,{character:'山',meaning:'Mountain',onyomi:[],kunyomi:[]}))
+  const note='**Usage**\n- 山[やま]'
+  const notesPreview=preview('Kanji\tMeaning\tNotes\n山\tMountain\t"'+note+'"\n川\tRiver\n火\tFire\t')
+  check('Formatted multiline TSV Notes preserved',notesPreview.rows[0].input.notes===note&&notesPreview.rows[0].status==='valid')
+  check('Blank and omitted Notes are optional',notesPreview.summary.valid===3&&notesPreview.rows.slice(1).every(row=>row.input.notes===undefined))
+  check('Headerless six-column Notes supported',preview('山\tMountain\tサン\tやま\tN5\tMountain note').rows[0].input.notes==='Mountain note')
+  check('Reordered Notes alias with quoted CSV',preview('Description,Meaning,Kanji\n"One, two\n*Example*",Mountain,山').rows[0].input.notes==='One, two\n*Example*')
+  check('Notes do not affect duplicate identity',preview('Kanji\tMeaning\tNotes\n山\tMountain\tFirst\n山\tPeak\tSecond').rows[1].status==='duplicate')
   const header='Kanji\tMeaning\tOnyomi\tKunyomi\tJLPT\n'
   const mixed=preview(header+[
     ' 父 \tNew meaning\tフ\tちち\tN5',
@@ -73,11 +80,11 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   check('Unexpected extra column rejected',mixed.rows[10].status==='invalid')
   check('Blank JLPT accepted',mixed.rows[11].status==='valid'&&mixed.rows[11].input.jlpt===undefined)
   check('Accurate mixed summary',eq(mixed.summary,{total:12,valid:3,duplicate:2,invalid:7,warningRows:0}))
-  check('Missing character mapping blocked',validateKanjiMapping({...mapping,character:null},5).length===1)
-  check('Missing meaning mapping blocked',validateKanjiMapping({...mapping,meaning:null},5).length===1)
-  check('Optional mappings may all be absent',validateKanjiMapping({...mapping,onyomi:null,kunyomi:null,jlpt:null},5).length===0)
-  check('Duplicate source column blocked',validateKanjiMapping({...mapping,meaning:0},5).length===1)
-  check('Out-of-range mapping blocked',validateKanjiMapping({...mapping,jlpt:10},5).length===1)
+  check('Missing character mapping blocked',validateKanjiMapping({...mapping,character:null},6).length===1)
+  check('Missing meaning mapping blocked',validateKanjiMapping({...mapping,meaning:null},6).length===1)
+  check('Optional mappings may all be absent',validateKanjiMapping({...mapping,onyomi:null,kunyomi:null,jlpt:null,notes:null},6).length===0)
+  check('Duplicate source column blocked',validateKanjiMapping({...mapping,meaning:0},6).length===1)
+  check('Out-of-range mapping blocked',validateKanjiMapping({...mapping,jlpt:10},6).length===1)
   check('Invalid mapping never marks row valid',validateKanjiImport(doc,{...mapping,meaning:null},[]).summary.invalid===3)
   check('Unclosed quotes rejected',await rejects(()=>parseKanjiImport('Kanji,Meaning\n山,"Mountain',{delimiter:','})))
   check('Header-only source has zero data rows',parseKanjiImport('Kanji\tMeaning').rows.length===0)
@@ -91,7 +98,7 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   check('Full editor reading headings map',preview("Kanji\tMeaning\tOn'yomi (Chinese reading)\tKun'yomi (Japanese reading)\n山\tMountain\tサン\tやま").rows[0].input.onyomi[0]==='サン')
   const {utils,write}=await import('xlsx')
   const workbook=utils.book_new()
-  utils.book_append_sheet(workbook,utils.aoa_to_sheet([['Kanji','Meaning','Onyomi','Kunyomi','JLPT'],['生','Life, birth','セイ\nショウ','い / う','n5']]),'First')
+  utils.book_append_sheet(workbook,utils.aoa_to_sheet([['Kanji','Meaning','Onyomi','Kunyomi','JLPT','Notes'],['生','Life, birth','セイ\nショウ','い / う','n5',note]]),'First')
   utils.book_append_sheet(workbook,utils.aoa_to_sheet([['Kanji','Meaning'],['海','Sea']]),'Second')
   const bytes=write(workbook,{bookType:'xlsx',type:'array'}) as ArrayBuffer
   const excel=await readImportFile(new File([bytes],'kanji.xlsx'))
@@ -99,6 +106,7 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   const excelPreview=validateKanjiImport(excelDocument,suggestKanjiMapping(excelDocument),[])
   check('Excel first sheet only is imported',excelPreview.summary.valid===1&&excelPreview.rows[0].input.character==='生')
   check('Excel preserves multiline readings and meaning punctuation',eq(excelPreview.rows[0].input.onyomi,['セイ','ショウ'])&&excelPreview.rows[0].input.meaning==='Life, birth')
+  check('Excel preserves Notes with formatting and newlines',excelPreview.rows[0].input.notes===note)
   const nav=resolveImportNavigation({currentStep:0,targetStep:3,text:'Kanji\tMeaning\n山\t',options:{},document:null,mapping,parse:parseKanjiImport,suggestMapping:suggestKanjiMapping,validateMapping:validateKanjiMapping,hasValidRows:(d,m)=>validateKanjiImport(d,m,[]).summary.valid>0})
   check('All-invalid source cannot skip preview to folders',nav.step===2&&!!nav.error)
   check('Valid source supports direct navigation to folders',resolveImportNavigation({currentStep:0,targetStep:3,text:KANJI_IMPORT_EXAMPLE,options:{},document:null,mapping,parse:parseKanjiImport,suggestMapping:suggestKanjiMapping,validateMapping:validateKanjiMapping,hasValidRows:(d,m)=>validateKanjiImport(d,m,[]).summary.valid>0}).step===3)
@@ -147,7 +155,7 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   check('Exact replay does not duplicate entries',(await service.commit(plan)).replayed&&(await service.read()).entries.length===4)
   check('Stale module revision fails without writes',await rejects(()=>service.commit(stale))&&(await service.read()).entries.length===4)
   check('Reimport marks prior entries duplicate',preview('父\tFather\n山\tMountain\n川\tRiver\n火\tFire',saved.entries).summary.duplicate===4)
-  const fallback=buildKanjiImportBatch(preview('海\tSea'),[],()=> 'fallback')
+  const fallback=buildKanjiImportBatch(preview('Kanji\tMeaning\tNotes\n海\tSea\t"'+note+'"'),[],()=> 'fallback')
   const staleFolder=await service.prepareCreate('stale-folder',saved,fallback,30)
   const shared=createSharedFolderRepository(repo,'local-user',()=>[])
   const rename=await shared.prepareRename('rename-folder','shared-custom','Renamed',2)
@@ -156,6 +164,7 @@ export async function runKanjiImportTests(makeRepo:()=>Promise<MultiScopeStudyRe
   await service.commit(await service.prepareCreate('fallback',await service.read(),fallback,30))
   const after=await service.read()
   check('No chosen folder uses derived Custom Content root',eq(after.effectiveFolderIds.get('fallback'),[CUSTOM_CONTENT_FOLDER_ID])&&!after.memberships.some(m=>m.entryId==='fallback'))
+  check('Imported Notes persist after repository commit',after.entries.find(entry=>entry.id==='fallback')?.notes===note)
   check('Second import preserves previous entries/cards',eq(after.entries.slice(0,4),saved.entries)&&eq(after.cards.slice(0,8),saved.cards))
   return {passed,failed:failures.length,failures}
 }

@@ -30,6 +30,7 @@ export const KANJI_DATA_SOURCES: readonly DataSource[] = [
     url: 'https://kanjivg.tagaini.net/',
     license: 'CC BY-SA 3.0',
     licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
+    attributionUrl: 'https://kanjivg.tagaini.net/kanjivg/',
     datasetNotesUrl: '/kanji-reference/ATTRIBUTION.md',
     adaptation: 'Adapted stroke order and component data: SVGs are converted to ordered paths, stroke numbers and hierarchical component mappings. Presentation normalizes split components and applies local label corrections.'
   }

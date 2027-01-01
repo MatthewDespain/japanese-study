@@ -1,4 +1,11 @@
 export type DescriptionFormat = 'bold' | 'italic' | 'bullet' | 'numbered'
+/** Notes-only shortcuts; Ctrl+B applies bold and Ctrl+I applies italics. */
+export function getNotesShortcut(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>): DescriptionFormat | null {
+  if (!event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) return null
+  const key = event.key.toLowerCase()
+  return key === 'b' ? 'bold' : key === 'i' ? 'italic' : null
+}
+
 export interface FormattedDescription {
   value: string
   start: number

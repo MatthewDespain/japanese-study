@@ -14,7 +14,7 @@ import { grammarStudyAdapter } from '../adapters/grammarStudyAdapter'
 import { getGrammarPracticePool } from '../adapters/grammarStudyPool'
 import { createGrammarStudyMemo } from '../adapters/grammarStudyMemo'
 import { buildGrammarStudyLocations } from '../adapters/grammarStudyLocation'
-import { GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarPracticePreferences } from '../adapters/grammarStudyPreferences'
+import { GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarPracticePreferences, grammarPracticeDirections } from '../adapters/grammarStudyPreferences'
 
 export async function runGrammarStudyPoolTests() {
   let passed = 0, failed = 0
@@ -86,6 +86,17 @@ export async function runGrammarStudyPoolTests() {
   check('Orphan cards excluded and duplicate IDs deduplicated', equal(getGrammarPracticePool({ ...source, cards: [...source.cards, source.cards[0], { ...source.cards[0], id: 'orphan', entryId: 'missing' }] }, all, mixed).orderedIds, allCards))
 
   const memo = createGrammarStudyMemo()
+  const flaggedSource={...source,cards:source.cards.map((card,i)=>({...card,flagged:i===0}))}
+  const flagged=memo.practice(flaggedSource,all,mixed,true)
+  check('Flagged Practice includes only flagged card',flagged.cards.length===1&&flagged.cards[0].id===source.cards[0].id)
+  check('Flagged Flashcards and MCQ use both directions despite saved single direction',
+    (['flashcards','mcq'] as const).every(format=>memo.practice(flaggedSource,all,grammarPracticeDirections({format,directions:japanese},true),true).cards[0]?.id===source.cards[0].id))
+  check('Typed flagged Practice accepts only flagged Japanese recall',getGrammarPracticePool(flaggedSource,all,grammarPracticeDirections({format:'typed',directions:mixed},true),true).cards.length===(source.cards[0].direction==='japanese-recall'?1:0))
+  check('Flagged Practice still intersects selected folders',getGrammarPracticePool(flaggedSource,[],mixed,true).cards.length===0)
+  check('Flag filter invalidates memo and restores unfiltered pool',memo.practice(flaggedSource,all,mixed,false).cards.length===source.cards.length&&memo.practice(flaggedSource,all,mixed,true).cards.length===1)
+  const bothFlagged={...source,cards:source.cards.map(card=>({...card,flagged:card.entryId===source.cards[0].entryId}))}
+  check('Flagging second recall immediately adds its distinct card',memo.practice(bothFlagged,all,mixed,true).cards.length===2)
+  check('Unflagging second recall removes its card',memo.practice(flaggedSource,all,mixed,true).cards.length===1)
   const cached = memo.practice(source, all, mixed)
   check('Memo reuses results across identical snapshot inputs', memo.practice({ ...source }, all, [...mixed].reverse()) === cached)
   check('Cache instances independent', createGrammarStudyMemo().practice(source, all, mixed) !== cached)

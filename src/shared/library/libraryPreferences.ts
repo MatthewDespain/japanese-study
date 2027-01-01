@@ -4,22 +4,20 @@ export interface LibraryPreferences<Field extends string, Category extends strin
   query: string
   categories: Category[]
   sort: LibrarySort<Field>
-  flaggedOnly: boolean
 }
 
 /** UI preferences are not authoritative study data; ignore invalid or retired values. */
 export function normalizeLibraryPreferences<F extends string, C extends string>(
-  raw: unknown, fields: readonly F[], categories: readonly C[], defaultSort: LibrarySort<F>
+  raw: unknown, fields: readonly F[], categories: readonly C[], defaultSort: LibrarySort<F>, normalizeCategory?: (value: unknown) => C | undefined
 ): LibraryPreferences<F,C> {
   const value = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {}
   const sort = value.sort && typeof value.sort === 'object' ? value.sort as Record<string, unknown> : {}
   const field = fields.find(f => f === sort.field)
-  const chosen = Array.isArray(value.categories) ? value.categories : []
+  const chosen = Array.isArray(value.categories) ? (normalizeCategory ? value.categories.map(normalizeCategory) : value.categories) : []
   return {
     query: typeof value.query === 'string' ? value.query : '',
     categories: categories.filter(c => chosen.includes(c)),
-    sort: field && (sort.direction === 'asc' || sort.direction === 'desc') ? {field, direction:sort.direction} : {...defaultSort},
-    flaggedOnly: value.flaggedOnly === true
+    sort: field && (sort.direction === 'asc' || sort.direction === 'desc') ? {field, direction:sort.direction} : {...defaultSort}
   }
 }
 
@@ -42,8 +40,8 @@ export function createLibraryPreferenceStore() {
 
 /** Clear all narrowing filters and restore the default sort, including direction. */
 export function clearedLibraryPreferences<F extends string,C extends string>(defaultSort:LibrarySort<F>):LibraryPreferences<F,C> {
-  return {query:'',categories:[],flaggedOnly:false,sort:{...defaultSort}}
+  return {query:'',categories:[],sort:{...defaultSort}}
 }
 export function hasLibraryPreferences<F extends string,C extends string>(value:LibraryPreferences<F,C>,defaultSort:LibrarySort<F>):boolean {
-  return Boolean(value.query||value.categories.length||value.flaggedOnly||value.sort.field!==defaultSort.field||value.sort.direction!==defaultSort.direction)
+  return Boolean(value.query||value.categories.length||value.sort.field!==defaultSort.field||value.sort.direction!==defaultSort.direction)
 }

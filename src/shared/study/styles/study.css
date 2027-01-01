@@ -148,7 +148,7 @@
 .study-navigation-center { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-width: 0; }
 .study-help-button { display: inline-flex; align-items: center; gap: 4px; border: 0; padding: 0; background: transparent; color: var(--color-primary); font: inherit; vertical-align: middle; }
 .study-help-button:hover { text-decoration: underline; }
-.study-help-ratings { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; margin: 0; }
+.study-help-ratings { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); }
 .study-help-ratings dt { font-weight: 600; }
 .study-help-ratings dd { margin: 0; }
 @media (max-width: 520px) {

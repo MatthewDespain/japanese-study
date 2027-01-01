@@ -1,3 +1,4 @@
+import { useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import type { ReactNode } from 'react'
 import { vocabularyAnswerDetails } from '../adapters/vocabularyAnswerDetails'
 import { usePersistentLibraryRowHeight } from '../../../../shared/library/useLibraryViewport'
@@ -38,6 +39,7 @@ import { directions, normalizeVocabularyPreferences, vocabularyPracticeDirection
 
 export default function VocabularyPractice({ folderView, words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { folderView: VocabularyFolderView; words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
   const folders = useFolders()
+  const flaggedOnly = useFlaggedOnly()
   const [rowHeight] = usePersistentLibraryRowHeight('vocabulary')
   const [editId, setEditId] = useState<string | null>(null)
   const [progressId, setProgressId] = useState<string | null>(null)
@@ -52,12 +54,12 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
   const wordsById = useMemo(() => new Map(words.map(word => [word.id,word])), [words])
   const [memo] = useState(createVocabularyStudyMemo)
   const scope = useMemo(() => ({ nodes: folders.nodes, memberships: folders.memberships,
-    selectedFolderIds: folders.error ? [] : selection.selectedIds, settings: preferences }), [folders.nodes, folders.memberships, folders.error, selection.selectedIds, preferences])
+    selectedFolderIds: folders.error ? [] : selection.selectedIds, settings: preferences, flaggedOnly }), [folders.nodes, folders.memberships, folders.error, selection.selectedIds, preferences, flaggedOnly])
   const { orderedIds, byId, selectedWordIds } = memo.practice(words, cards, scope)
   const cardEntries = useMemo(() => new Map(cards.map(item => [item.id, item.wordId])), [cards])
   const entryId = (id: string) => cardEntries.get(id) ?? id
   const typed = preferences.format === 'typed'
-  const controller = useStudySession(orderedIds, vocabularyPracticeDirections(preferences).join(','), entryId)
+  const controller = useStudySession(orderedIds, vocabularyPracticeDirections(preferences, flaggedOnly).join(','), entryId)
   const card = controller.session.currentId === null ? undefined : byId.get(controller.session.currentId)
   const word = card && wordsById.get(card.wordId)
   const acceptedAnswers = useMemo(() => typed && word ? vocabularyAcceptedAnswers(word) : [], [typed, word])
@@ -108,7 +110,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
     else if (controller.session.revealed) controller.toggleAnswer()
   }
   const settings = <StudySettingsPanel storageError={storageError}>
-    <label>Answer in<select disabled={typed} value={typed ? 'japanese-recall' : preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={e => { const value = e.target.value; update({...preferences,directions:value === 'mixed' ? directions : directions.filter(d => d === value)}) }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
+    <label>Answer in<select disabled={typed || flaggedOnly} title={flaggedOnly && !typed ? 'Flagged only studies both recall directions' : undefined} value={typed ? 'japanese-recall' : flaggedOnly || preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={e => { const value = e.target.value; update({...preferences,directions:value === 'mixed' ? directions : directions.filter(d => d === value)}) }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
     <label>Study format<select value={preferences.format} onChange={e => changeFormat(e.target.value === 'typed' ? 'typed' : e.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed answer</option></select></label>
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={e => update({...preferences,alwaysShowReading:e.target.checked})} /> Show furigana <kbd className="study-keycap" title="Hold Ctrl to temporarily show furigana">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>

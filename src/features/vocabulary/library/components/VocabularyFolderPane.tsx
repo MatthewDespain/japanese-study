@@ -27,6 +27,7 @@ export default function VocabularyFolderPane({ folders, selection, expansionStor
   return (
     <div className="folder-selection-panel">
       <FolderExplorer
+        showFlaggedFilter onFlaggedChange={onFilterChange}
         nodes={folders.nodes}
         onMoveFolders={(ids, target) => saveVocabularyCommand(session, () => folders.moveFolders(ids, target))}
         onDeleteFolders={()=>false}

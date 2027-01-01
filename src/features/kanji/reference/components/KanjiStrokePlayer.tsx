@@ -2,14 +2,14 @@ import { useEffect, useState } from 'react'
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import type { KanjiDiagram } from '../kanjiReferenceTypes'
 import KanjiStrokeDiagram from './KanjiStrokeDiagram'
-import { STROKE_CYCLE_MS as cycle, STROKE_GAP_MS, strokeProgress } from '../kanjiStrokePlayback'
+import { STROKE_CYCLE_MS as cycle, STROKE_GAP_MS, NORMAL_PLAYBACK_SPEED, nextPlaybackSpeed, strokeProgress } from '../kanjiStrokePlayback'
 
 export default function KanjiStrokePlayer({diagram}:{diagram:KanjiDiagram}){
   const total=diagram.paths.length
   const end=total*cycle-STROKE_GAP_MS
   const [elapsed,setElapsed]=useState(0)
   const [playing,setPlaying]=useState(()=>typeof window==='undefined'||!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [speed,setSpeed]=useState(1)
+  const [speed,setSpeed]=useState<number>(NORMAL_PLAYBACK_SPEED)
   const progress=strokeProgress(elapsed,total)
   const finished=elapsed>=end
   useEffect(()=>{
@@ -41,7 +41,7 @@ export default function KanjiStrokePlayer({diagram}:{diagram:KanjiDiagram}){
       </div>
       <div className="kanji-stroke-control-row">
       <button type="button" className="secondary-button" aria-label="Replay" title="Replay" onClick={()=>{setElapsed(0);setPlaying(true)}}><RotateCcw size={15}/></button>
-      <button type="button" className="secondary-button kanji-stroke-speed" aria-label={'Stroke animation speed: '+speed+'×'} title="Change playback speed" onClick={()=>setSpeed(v=>v===1?0.5:1)}>{speed}×</button>
+      <button type="button" className="secondary-button kanji-stroke-speed" aria-label={'Stroke animation speed: '+speed+'×'} title="Change playback speed" onClick={()=>setSpeed(nextPlaybackSpeed)}>{speed}×</button>
       </div>
     </div>
   </div>

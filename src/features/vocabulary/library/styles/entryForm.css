@@ -102,7 +102,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Vocabulary Part of Speech: three columns, two rows; keep the existing
+/* Vocabulary Part of Speech: three columns, three rows; keep the existing
    narrow-screen fallback and leave Grammar/Kanji JLPT choices unchanged. */
 @media (min-width: 421px) {
   .vocab-form-grid:not(.grammar-form, .kanji-form):has(> .vocab-folder-assignment-field) .pos-picker-inline {

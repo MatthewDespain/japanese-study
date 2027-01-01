@@ -147,7 +147,7 @@
   font: inherit;
 }
 .library-pagination input { width: 56px; padding: 4px; text-align: center; }
-.library-pagination button { width: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+.library-pagination button { width: 24px; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .library-pagination button:not(:disabled):hover { background: var(--color-primary-light); color: var(--color-primary); }
 .library-pagination button:disabled, .library-pagination input:disabled { opacity: .45; cursor: default; }
 .library-pagination :is(button,input):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
@@ -318,7 +318,7 @@
 
 .library-toolbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: 12px;
 }
@@ -328,7 +328,7 @@
   align-items: center;
   gap: 10px;
 
-  flex: 1 1 240px;
+  flex: 1 1 80px;
   min-width: 0;
 
   padding: 10px 12px;
@@ -343,6 +343,8 @@
 .library-search:focus-within {
   border-color: var(--color-primary);
 }
+
+.library-search > svg { flex-shrink: 0; }
 
 .library-search input {
   width: 100%;
@@ -397,10 +399,11 @@
 }
 .library-selection-actions .secondary-button { font-size: 12px; }
 
-.library-sort-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.library-sort-controls select { min-width: 0; max-width: 100%; padding: 9px 8px; font: inherit; font-size: 13px; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 7px; }
-.library-flagged-filter { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; cursor: pointer; }
-.library-flagged-filter input { accent-color: var(--color-primary); }
+.library-sort-controls { display: flex; align-items: center; flex: 0 1 235px; min-width: 0; flex-wrap: nowrap; gap: 6px; }
+.study-controls .library-sort-controls > .secondary-button { flex: 0 0 auto; padding-inline: 10px; }
+.library-sort-select { position: relative; flex: 1 1 190px; width: min(190px, 100%); min-width: 0; max-width: 100%; }
+.library-sort-chevron { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); color: var(--color-text-secondary); pointer-events: none; }
+.library-sort-controls select { appearance: none; width: 100%; min-width: 0; max-width: 100%; padding: 9px 29px 9px 8px; font: inherit; font-size: 13px; color: var(--color-text); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 7px; }
 
 /* Shared study/library presentation: folderTags */
 .library-table :is(.vocab-folders-cell, .grammar-folders-cell) { min-width: 180px; max-width: 320px; }
@@ -827,22 +830,21 @@ input[type="checkbox"] {
 }
 
 .library-multi-filter {
-  flex: 0 1 230px;
-
-  min-width: 190px;
+  flex: 0 1 200px;
+  width: 200px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .library-multi-filter .pos-picker-trigger {
+  min-width: 0;
   background: var(--color-surface);
 }
 
-@media (max-width: 650px) {
-
-  .library-multi-filter {
-    flex: 1 1 100%;
-
-    min-width: 0;
-  }
+@media (max-width: 900px) {
+  .library-multi-filter { flex: auto; width: 100%; }
+  .library-sort-controls { flex: auto; }
+  .library-sort-select { flex: 1; width: auto; }
 }
 
 .pos-picker-option {

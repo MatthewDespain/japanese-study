@@ -3,7 +3,6 @@ import type { BenchmarkOptions } from '../../../shared/benchmarks/fixtureRandom'
 import { COURSES } from '../../../shared/data/courses'
 import { CUSTOM_CONTENT_FOLDER_ID } from '../../../shared/folders/types'
 import { DEFAULT_SM2_CONFIG, getScheduler, MINUTE_MS } from '../../../shared/study/scheduling'
-import { PARTS_OF_SPEECH } from '../data/partsOfSpeech'
 import type { FolderData } from '../folders/types/folder'
 import { buildVocabularyFolderNodes } from '../folders/utils/vocabularyFolderMembership'
 import { schedulingMetadata } from '../study/review/vocabularyReview'
@@ -19,6 +18,8 @@ const examples = [
   ['テレビ', '', 'television'], ['ひらがな', '', 'hiragana'],
   ['美しい', '[うつく]しい', 'beautiful'], ['余韻', '[よ][いん]', 'lingering impression'],
 ] as const
+// Freeze the original F.7 fixture taxonomy so historical capacity and performance comparisons remain comparable.
+const FIXTURE_PARTS_OF_SPEECH = ['Noun','Adjective','Verb','Adverb','Expression','Other'] as const
 const kanaDigits = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'
 
 // Fixed-width kana suffix keeps synthetic spellings unique and furigana valid.
@@ -81,7 +82,7 @@ function generateVocabularyFixture({ size, seed, history, historyDistribution = 
     const assignment = random() < 0.7 ? academic[Math.floor(random() * academic.length)] : { course: '', lesson: '' }
     const word = { id: `benchmark-word-${i}`, japanese: base + tail, furigana: reading ? reading + tail : '',
       meaning: `${meaning} ${i}${i % 7 === 0 ? `; synthetic alternative ${i}\nadditional meaning ${i}` : ''}`,
-      partOfSpeech: PARTS_OF_SPEECH[i % PARTS_OF_SPEECH.length], ...assignment, createdAt: createdAt + i, updatedAt: createdAt + i }
+      partOfSpeech: FIXTURE_PARTS_OF_SPEECH[i % FIXTURE_PARTS_OF_SPEECH.length], ...assignment, createdAt: createdAt + i, updatedAt: createdAt + i }
     words.push(word)
     if (i % 2 === 0) folderData.memberships.push({ wordId: word.id, folderId: `benchmark-folder-${8 + i % 24}` })
     if (i % 5 === 0) folderData.memberships.push({ wordId: word.id, folderId: `benchmark-folder-${i % 8}` })

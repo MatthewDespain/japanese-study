@@ -1,3 +1,4 @@
+import { useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useStudyClock } from '../../../../shared/study/hooks/useStudyClock'
 import VocabularyStudyEdit from './VocabularyStudyEdit'
@@ -77,8 +78,9 @@ export default function VocabularyReview({ folderView, data, storageBlocked, man
     clear()
     return clear
   }, [])
+  const flaggedOnly = useFlaggedOnly()
   const selectedFolderIds = folders.error || storageBlocked ? emptyIds : selection.selectedIds
-  const input = useMemo(() => ({ data, nodes: folders.nodes, memberships: folders.memberships, selectedFolderIds, settings: preferences }), [data, folders.nodes, folders.memberships, selectedFolderIds])
+  const input = useMemo(() => ({ data, nodes: folders.nodes, memberships: folders.memberships, selectedFolderIds, settings: preferences, flaggedOnly }), [data, folders.nodes, folders.memberships, selectedFolderIds, flaggedOnly])
   let poolError: string | null = null
   let eligible = emptyCards
   let pool: ReturnType<typeof memo.pool> | undefined
@@ -161,7 +163,7 @@ export default function VocabularyReview({ folderView, data, storageBlocked, man
   }
   let folderCounts: ReadonlyMap<string, number> | undefined
   if (!folders.error && !storageBlocked && !poolError) {
-    try { folderCounts = memo.counts(data.words, folders.nodes, folders.memberships, eligible) }
+    try { folderCounts = memo.counts(data.words, folders.nodes, folders.memberships, eligible, flaggedOnly) }
     catch (error) { forecastError = error instanceof Error ? error.message : 'Unable to count eligible reviews.' }
   }
   const error = forecastError || folders.error || poolError || (storageBlocked ? 'Vocabulary storage is unavailable. Reload before reviewing.' : null)

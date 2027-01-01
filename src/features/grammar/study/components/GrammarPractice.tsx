@@ -1,3 +1,4 @@
+import { useFlaggedOnly } from '../../../../shared/folders/folderPanePreferences'
 import { useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { StudyFormat } from '../../../../shared/study/types/study'
@@ -50,8 +51,9 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
   const nodes = useMemo(() => [...snapshot.nodes], [snapshot.nodes])
   const { preferences, update, storageError } = useStudyPreferences(GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarAvailablePracticePreferences)
   const fullscreen = useStudyFullscreen()
-  const directions = grammarPracticeDirections(preferences)
-  const pool = memo.practice(snapshot, folders.selectedIds, directions)
+  const flaggedOnly=useFlaggedOnly()
+  const directions = grammarPracticeDirections(preferences, flaggedOnly)
+  const pool = memo.practice(snapshot, folders.selectedIds, directions, flaggedOnly)
   const directionKey = directions.join(',')
   const controller = useStudySession(pool.orderedIds, directionKey, id => pool.cardEntries.get(id) ?? id)
   const card = controller.session.currentId === null ? undefined : pool.byId.get(controller.session.currentId)
@@ -131,8 +133,8 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
     else if (controller.session.revealed) controller.toggleAnswer()
   }
   const settings = <StudySettingsPanel storageError={storageError}>
-    <label>Answer in<select disabled={typed} value={typed ? 'japanese-recall' : preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={event => {
-      if (typed) return
+    <label>Answer in<select disabled={typed || flaggedOnly} title={flaggedOnly && !typed ? 'Flagged only studies both recall directions' : undefined} value={typed ? 'japanese-recall' : flaggedOnly || preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={event => {
+      if (typed || flaggedOnly) return
       const value = event.target.value
       update({ ...preferences, directions: value === 'mixed' ? GRAMMAR_RECALL_DIRECTIONS : GRAMMAR_RECALL_DIRECTIONS.filter(direction => direction === value) })
     }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>

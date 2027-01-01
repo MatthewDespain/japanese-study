@@ -5,7 +5,7 @@ import ImportMappingStep from '../components/ImportMappingStep'
 import ImportPreviewStep from '../components/ImportPreviewStep'
 import ImportSourceStep from '../components/ImportSourceStep'
 import ImportStepper from '../components/ImportStepper'
-import { parseImportDocument } from '../delimitedText'
+import { getImportSourceRowRange, parseImportDocument } from '../delimitedText'
 import { MAX_IMPORT_FILE_BYTES } from '../limits'
 import { resolveImportNavigation } from '../navigation'
 import type { ImportStep } from '../navigation'
@@ -37,6 +37,12 @@ export async function runImportFoundationTests() {
     document.delimiter === ',' && document.hasHeader && mapping.grammarPoint === 1 && mapping.jlpt === 0)
   check('Quoted multiline content and physical source lines survive parsing',
     readMappedField(document.rows[0], mapping.grammarPoint) === 'If, then\nmaybe' && document.rows[1].rowNumber === 5)
+  const normalized = csv.replace(/\r\n?/g, '\n')
+  const firstRange = getImportSourceRowRange(csv, ',', document.rows[0].rowNumber)
+  const secondRange = getImportSourceRowRange(csv, ',', document.rows[1].rowNumber)
+  check('Source jump selects exact multiline row with CRLF and BOM', firstRange !== null && normalized.slice(firstRange.start,firstRange.end) === 'N4,"If, then\nmaybe"')
+  check('Source jump skips empty lines and finds final row', secondRange !== null && normalized.slice(secondRange.start,secondRange.end) === 'N5,"A ""quote"""')
+  check('Source jump includes first row BOM offset and handles missing row',getImportSourceRowRange('\uFEFF山\tMountain','\t',1)?.start===1&&getImportSourceRowRange(csv,',',99)===null)
   check('Escaped quotes survive parsing', readMappedField(document.rows[1], mapping.grammarPoint) === 'A "quote"')
   check('Unmapped optional fields read as empty text', readMappedField(document.rows[0], null) === '')
   check('Column validation uses schema labels and detects repeated source columns',
@@ -86,12 +92,13 @@ export async function runImportFoundationTests() {
   }
   const previewMarkup = renderToStaticMarkup(<ImportPreviewStep
     result={previewResult} columns={[{ key: 'point', label: 'Grammar point', render: row => row.input.point }]}
-    title="Review grammar" description="Check your sample." emptyMessage="No matches."
+    title="Review grammar" description="Check your sample." emptyMessage="No matches." onEditSourceRow={() => {}}
   />)
   check('The shared preview accepts feature cells and issue text',
     previewMarkup.includes('Grammar point') && previewMarkup.includes('First item') && previewMarkup.includes('Already added'))
   check('The preview numbers rows sequentially regardless of original line numbers',
     previewMarkup.includes('class="import-row-number">1</td>') && previewMarkup.includes('class="import-row-number">2</td>'))
+  check('Only problematic preview rows expose keyboard-accessible source jump',previewMarkup.includes('duplicate import-source-link')&&previewMarkup.includes('aria-label="Edit source row 2"')&&!previewMarkup.includes('aria-label="Edit source row 1"'))
   const stepperMarkup = renderToStaticMarkup(
     <ImportStepper steps={['Source', 'Mapping', 'Preview', 'Folders']} currentStep={2} completed={false} disabled={false} onStep={() => {}} />
   )

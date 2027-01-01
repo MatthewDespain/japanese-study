@@ -594,7 +594,7 @@
 }
 
 .import-summary-card.import-valid strong {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .import-summary-card.import-duplicate strong {
@@ -666,12 +666,17 @@
   font-weight: 500;
 }
 
+.import-source-link { cursor: pointer; }
+.import-source-link:hover td { background: var(--color-primary-light); }
+.import-edit-source-row { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; text-align: left; }
+.import-edit-source-row:hover { text-decoration: underline; }
+
 .import-row-status svg {
   flex-shrink: 0;
 }
 
 .import-row-status.valid {
-  color: var(--color-primary);
+  color: var(--color-success);
 }
 
 .import-row-status.duplicate {

@@ -3,6 +3,9 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // Excel is dynamically imported. Discover its dependency during startup so
+  // the first upload cannot trigger a late optimizer restart.
+  optimizeDeps: { include: ['xlsx'] },
   build: {
     // The manifest supports repeatable production bundle audits.
     manifest: true,

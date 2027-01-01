@@ -124,11 +124,11 @@ export function runVocabImportTests() {
 
   const tsv = [
 
-    'Japanese\tFurigana\tMeaning\tPart of Speech',
+    'Japanese\tNotes\tMeaning\tPart of Speech',
 
-    '地理\t[ちり]\tGeography\tNoun',
+    '地理[ちり]\t\tGeography\tNoun',
 
-    '勉強\t[べんきょう]\tStudy; to study\tNoun, Verb'
+    '勉強[べんきょう]\t\tStudy; to study\tNoun, Other'
 
   ].join('\n')
 
@@ -160,7 +160,7 @@ export function runVocabImportTests() {
     'Preserves commas inside TSV fields',
 
     tsvDocument.rows[1].cells[3] ===
-      'Noun, Verb'
+      'Noun, Other'
 
   )
 
@@ -183,13 +183,13 @@ export function runVocabImportTests() {
 
   const csv = [
 
-    'Japanese,Furigana,Meaning,Part of Speech',
+    'Japanese,Notes,Meaning,Part of Speech',
 
-    '全体,[ぜんたい],"Whole, entire, general",Noun',
+    '全体[ぜんたい],,"Whole, entire, general",Noun',
 
-    '勉強,[べんきょう],"Study; to study","Noun, Verb"',
+    '勉強[べんきょう],,"Study; to study","Noun, Other"',
 
-    '言葉,[ことば],"A ""word""",Noun'
+    '言葉[ことば],,"A ""word""",Noun'
 
   ].join('\n')
 
@@ -218,7 +218,7 @@ export function runVocabImportTests() {
     'Preserves multiple quoted categories',
 
     csvDocument.rows[1].cells[3] ===
-      'Noun, Verb'
+      'Noun, Other'
 
   )
 
@@ -269,9 +269,9 @@ export function runVocabImportTests() {
 
   const reordered = parseImportText(
 
-    'Meaning\tPOS\tJapanese\tReading\n' +
+    'Meaning\tPOS\tJapanese\tNotes\n' +
 
-    'Island\tNoun\t島\t[しま]'
+    'Island\tNoun\t島[しま]\tA note'
 
   )
 
@@ -304,9 +304,9 @@ export function runVocabImportTests() {
 
   assert(
 
-    'Recognizes Reading header alias',
+    'Recognizes Notes header',
 
-    mapping.furigana === 3
+    mapping.notes === 3
 
   )
 
@@ -337,7 +337,7 @@ export function runVocabImportTests() {
 
     noHeaderMapping.meaning === 1 &&
 
-    noHeaderMapping.furigana === null
+    noHeaderMapping.notes === null
 
   )
 
@@ -383,7 +383,7 @@ export function runVocabImportTests() {
 
       {
         ...mapping,
-        furigana: 99
+        notes: 99
       },
 
       4
@@ -403,7 +403,7 @@ export function runVocabImportTests() {
 
   const optional = process(
 
-    'Japanese\tFurigana\tMeaning\tPart of Speech\n' +
+    'Japanese\tNotes\tMeaning\tPart of Speech\n' +
 
     '旅行\t\tTravel\t\n' +
 
@@ -468,26 +468,26 @@ export function runVocabImportTests() {
 
   const furiganaResult = process([
 
-    'Japanese\tFurigana\tMeaning',
+    'Japanese\tMeaning',
 
-    '地理\tちり\tGeography',
+    '地理[ちり]\tGeography',
 
-    '島\t[しま]\tIsland',
+    '島[しま]\tIsland',
 
-    '楽しむ\t[たの]しむ\tTo enjoy',
+    '楽[たの]しむ\tTo enjoy',
 
-    '美しい\t[うつく]い\tBeautiful',
+    '美[うつくしい\tBeautiful',
 
-    'こんにちは\tこんにちは\tHello',
-    '余韻\t[よ][いん]\tLingering impression',
-    '今日\t[きょう]\tToday',
-    '図書館\t[としょ][かん]\tLibrary'
+    'こんにちは\tHello',
+    '余韻[よ][いん]\tLingering impression',
+    '今日[きょう]\tToday',
+    '図書館[としょ][かん]\tLibrary'
 
   ].join('\n'))
 
   assert(
 
-    'Automatically brackets plain kanji readings',
+    'Extracts grouped inline kanji reading',
 
     furiganaResult.rows[0].input.furigana ===
       '[ちり]'
@@ -562,7 +562,7 @@ export function runVocabImportTests() {
 
     '島\tIsland\tnoun',
 
-    '勉強\tStudy\tVerb, Noun',
+    '勉強\tStudy\tOther, Noun',
 
     '静か\tQuiet\tna-adjective',
 
@@ -590,16 +590,16 @@ export function runVocabImportTests() {
     'Supports multiple categories',
 
     posResult.rows[1].input.partOfSpeech ===
-      'Noun, Verb'
+      'Noun, Other'
 
   )
 
   assert(
 
-    'Normalizes adjective subtypes',
+    'Preserves adjective subtype',
 
     posResult.rows[2].input.partOfSpeech ===
-      'Adjective'
+      'な-Adjective'
 
   )
 
@@ -675,19 +675,19 @@ export function runVocabImportTests() {
 
   const duplicates = process([
 
-    'Japanese\tFurigana\tMeaning',
+    'Japanese\tMeaning',
 
-    '地理\t[ちり]\tGeography',
+    '地理[ちり]\tGeography',
 
-    '地理\t\tGeography',
+    '地理\tGeography',
 
-    '地理\t[ちり]\tPhysical geography',
+    '地理[ちり]\tPhysical geography',
 
-    '島\t[しま]\tIsland',
+    '島[しま]\tIsland',
 
-    '島\t[しま]\tIsland',
+    '島[しま]\tIsland',
 
-    '島\t\tIsland'
+    '島\tIsland'
 
   ].join('\n'), existingWords)
 
@@ -774,15 +774,15 @@ export function runVocabImportTests() {
 
   const invalid = process([
 
-    'Japanese\tFurigana\tMeaning',
+    'Japanese\tMeaning',
 
-    '\t\tMissing Japanese',
+    '\tMissing Japanese',
 
-    '約束\t[やくそく]\t',
+    '約束[やくそく]\t',
 
-    '島\t[しま]\tIsland',
+    '島[しま]\tIsland',
 
-    '旅行\t[りょこう]\tTravel\textra'
+    '旅行[りょこう]\tTravel\textra'
 
   ].join('\n'))
 
@@ -916,6 +916,40 @@ export function runVocabImportTests() {
 
 
   // ========================================
+  // Optional Notes follow the same text parser and duplicate policy.
+  const note = '**Usage**\n- 地[ち]理[り]';
+  const withNotes = process('Japanese\tMeaning\tNotes\n地理\tGeography\t"' + note + '"\n島\tIsland\n山\tMountain\t')
+  assert('Notes mapped automatically and formatted content preserved', withNotes.rows[0].input.notes === note && withNotes.rows[0].status === 'valid')
+  assert('Blank or omitted trailing Notes remain optional', withNotes.summary.valid === 3 && withNotes.rows.slice(1).every(row => row.input.notes === undefined))
+  assert('Existing two-column imports still omit Notes', process('島\tIsland').rows[0].input.notes === undefined)
+  assert('Headerless four-column import maps Notes last', process('島[しま]\tIsland\tNoun\tIsland note').rows[0].input.notes === 'Island note')
+  assert('Notes alias and reordered quoted CSV preserved', process('Description,Meaning,Japanese\n"One, two\n*Example*",Island,島').rows[0].input.notes === 'One, two\n*Example*')
+  assert('Notes do not make duplicates distinct', process('Japanese\tMeaning\tNotes\n島\tIsland\tOne\n島\tIsland\tTwo').rows[1].status === 'duplicate')
+  assert('Notes do not relax other column-count rules', process('Japanese\tMeaning\tPOS\tNotes\n島\tIsland').rows[0].status === 'invalid')
+
+  const inline = process('Japanese\tMeaning\tPOS\tNotes\n楽[たの]しむ\tTo enjoy\tう-Verb\t**Usage**\n余[よ]韻[いん]\tAfterglow\tNoun\t\n余韻[よ][いん]\tLingering effect\tNoun\t\n今日[きょう]\tToday\tNoun\t')
+  assert('Inline annotations become plain Japanese and stored reading',inline.rows[0].input.japanese==='楽しむ'&&inline.rows[0].input.furigana==='[たの]しむ'&&inline.summary.valid===4)
+  assert('Notes and POS survive inline conversion',inline.rows[0].input.notes==='**Usage**'&&inline.rows[0].input.partOfSpeech==='う-Verb')
+  assert('Both per-kanji inline variants preserve segments',inline.rows[1].input.furigana==='[よ][いん]'&&inline.rows[2].input.furigana==='[よ][いん]')
+  assert('Irregular grouped reading stays grouped',inline.rows[3].input.furigana==='[きょう]'&&inline.rows[3].input.japanese==='今日')
+  assert('Unannotated and kana-only input remains valid',process('Japanese\tMeaning\n楽しい\tFun\nありがとう\tThanks').summary.valid===2)
+  assert('Malformed inline furigana never becomes importable',process('Japanese\tMeaning\n楽[たの\tTo enjoy\n地[ち]理\tGeography\n楽[]しむ\tTo enjoy').summary.invalid===3)
+  assert('Headerless inline layout supports POS and Notes',process('島[しま]\tIsland\tNoun\tIsland note').rows[0].input.notes==='Island note'&&process('島[しま]\tIsland\tNoun').summary.valid===1)
+  assert('Unannotated headerless input follows Japanese/Meaning/POS',process('島\tIsland\tNoun').rows[0].input.furigana===''&&process('島\tIsland\tNoun').summary.valid===1)
+  assertThrows('Separate Furigana header rejected with migration instruction',()=>parseImportText('Japanese\tFurigana\tMeaning\n島\t[しま]\tIsland'))
+  assertThrows('Separate Reading alias also rejected',()=>parseImportText('Japanese\tReading\tMeaning\n島\t[しま]\tIsland'))
+  assert('Duplicate detection uses normalized Japanese and reading',process('Japanese\tMeaning\n地[ち]理[り]\tGeography\n地理[ちり]\tGeography').rows[1].status==='duplicate')
+  assert('Inline spelling detects duplicates of stored legacy records',process('Japanese\tMeaning\n地[ち]理[り]\tGeography',existingWords).rows[0].status==='duplicate')
+
+  const taxonomy = process('Japanese\tMeaning\tPOS\n美しい\tBeautiful\ti-adjective\n静か\tQuiet\t形容動詞\n食べる\tEat\tichidan verb\n走る\tRun\tgodan verb\n本\tCounter for long objects\t助数詞\n便利な\tConvenient\tな-Adjective\n高い\tHigh\tい-Adjective\n見る\tSee\t１-dan Verb\n書く\tWrite\t5-dan Verb')
+  assert('Import distinguishes both adjective subtypes, both verb subtypes, and counters',
+    taxonomy.summary.valid===9&&taxonomy.rows.map(row=>row.input.partOfSpeech).join('|')==='い-Adjective|な-Adjective|る-Verb|う-Verb|Counter|な-Adjective|い-Adjective|る-Verb|う-Verb')
+  assert('Import rejects retired unspecialized verb/adjective labels',process('Japanese\tMeaning\tPOS\n来る\tCome\tVerb\n綺麗\tPretty\tAdjective').summary.invalid===2)
+  assert('Import supports multiple new categories in canonical order',process('Japanese\tMeaning\tPOS\n一つ\tOne\tCounter/Noun/Other').rows[0].input.partOfSpeech==='Noun, Counter, Other')
+  assert('Unknown POS still produces a validation issue rather than Other',process('Japanese\tMeaning\tPOS\n島\tIsland\tNotAPos').rows[0].input.partOfSpeech===''&&process('Japanese\tMeaning\tPOS\n島\tIsland\tNotAPos').rows[0].issues.some(issue=>issue.code==='unknown-part-of-speech'))
+
+  assert('New canonical Japanese verb labels are accepted directly',process('Japanese\tMeaning\tPOS\n食べる\tEat\tる-Verb\n書く\tWrite\tう-Verb').rows.map(row=>row.input.partOfSpeech).join('|')==='る-Verb|う-Verb')
+
   // Test results
   // ========================================
 

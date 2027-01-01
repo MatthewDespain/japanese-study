@@ -27,9 +27,15 @@ export async function readImportFile(
 
   const buffer = await file.arrayBuffer()
   if (/\.(xlsx|xls)$/i.test(file.name)) {
-    const { importExcelFile } = await import('./excelImport')
+    let importer: typeof import('./excelImport')
+    try {
+      importer = await import('./excelImport')
+    } catch (error) {
+      console.error('Unable to load Excel importer', error)
+      throw new Error('The Excel importer could not load. Refresh the page and retry. If using the development server, restart it with npm run dev -- --force.', { cause: error })
+    }
     return {
-      text: importExcelFile(buffer, messages.emptyWorksheet),
+      text: importer.importExcelFile(buffer, messages.emptyWorksheet),
       options: { delimiter: '\t', hasHeader: 'auto' }
     }
   }

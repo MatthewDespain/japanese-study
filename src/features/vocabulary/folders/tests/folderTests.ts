@@ -168,7 +168,7 @@ export function runFolderTests() {
       japanese: '食べる',
       furigana: '[た]べる',
       meaning: 'To eat',
-      partOfSpeech: 'Verb',
+      partOfSpeech: 'う-Verb',
       course: 'Japanese I',
       lesson: 'Lesson 3',
       createdAt: now,

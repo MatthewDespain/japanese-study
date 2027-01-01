@@ -1,5 +1,5 @@
 import { countFolderItems } from '../../folders/folderItemCounts'
-import { isCardSuspended } from '../metadata/cardMetadata'
+import { isCardSuspended, isCardFlagged } from '../metadata/cardMetadata'
 import { forecastReviewSnapshot } from './reviewCompletion'
 import { getStructuredSelectedEntryIds } from './structuredStudyPool'
 import type { StructuredStudySource } from './structuredStudyPool'
@@ -15,7 +15,7 @@ export function createStructuredReviewPool<E extends EntryRecord, C extends Sm2C
   /** Read-only review projection. Selection is the already-resolved shared
    * folder selection (do not expand parents again). Both recall directions
    * are always available; order is assigned by the shared Review queue. */
-  function getReviewPool(source: Source, selectedFolderIds: readonly string[], context: Sm2ReviewDay, now: number) {
+  function getReviewPool(source: Source, selectedFolderIds: readonly string[], context: Sm2ReviewDay, now: number, flaggedOnly = false) {
     const usage = review.reviewUsage(context, now)
     const selectedEntryIds = getStructuredSelectedEntryIds(source.entries, source.nodes, source.effectiveFolderIds, selectedFolderIds)
     const entriesById = new Map(source.entries.map(entry => [entry.id, entry]))
@@ -30,13 +30,16 @@ export function createStructuredReviewPool<E extends EntryRecord, C extends Sm2C
       if (card.dueAt > now) nextDue = Math.min(nextDue, card.dueAt)
       return review.isReviewEligible(card, now, usage, context.limits)
     })
-    const selected = all.filter(card => selectedEntryIds.has(card.entryId))
-    const cards = eligible.filter(card => selectedEntryIds.has(card.entryId))
+    // The page-level due statistic stays collection-wide, while the folder
+    // badges, queue, and forecast all describe the active flagged filter.
+    const selected = all.filter(card => selectedEntryIds.has(card.entryId) && (!flaggedOnly || isCardFlagged(card)))
+    const eligibleForFilter = flaggedOnly ? eligible.filter(isCardFlagged) : eligible
+    const cards = eligibleForFilter.filter(card => selectedEntryIds.has(card.entryId))
     const forecast = forecastReviewSnapshot(selected.map(card => ({ id: card.id, dueAt: card.dueAt, stage: card.scheduling.stage })), now, usage, context.limits)
     return {
       cards, ids: cards.map(card => card.id), byId: new Map(cards.map(card => [card.id, card])),
       entriesById, eligibleCount: eligible.length,
-      counts: countFolderItems(source.nodes, eligible, card => card.id, card => source.effectiveFolderIds.get(card.entryId) ?? []),
+      counts: countFolderItems(source.nodes, eligibleForFilter, card => card.id, card => source.effectiveFolderIds.get(card.entryId) ?? []),
       forecast: forecast.value, nextAt: Math.min(forecast.nextAt, nextDue),
     }
   }
@@ -44,12 +47,12 @@ export function createStructuredReviewPool<E extends EntryRecord, C extends Sm2C
   /** Reuse the immutable projection until a source/selection/day or time boundary
    * changes. Clock rollback invalidates the previous projection as well. */
   function createReviewPoolCache() {
-    let cached: { source: Source; selection: readonly string[]; day: Sm2ReviewDay; at: number; pool: ReturnType<typeof getReviewPool> } | undefined
-    return (source: Source, selection: readonly string[], day: Sm2ReviewDay, now: number) => {
-      if (cached && cached.source === source && cached.selection === selection && cached.day === day &&
+    let cached: { source: Source; selection: readonly string[]; day: Sm2ReviewDay; flaggedOnly: boolean; at: number; pool: ReturnType<typeof getReviewPool> } | undefined
+    return (source: Source, selection: readonly string[], day: Sm2ReviewDay, now: number, flaggedOnly = false) => {
+      if (cached && cached.source === source && cached.selection === selection && cached.day === day && cached.flaggedOnly === flaggedOnly &&
           now >= cached.at && now < cached.pool.nextAt) return cached.pool
-      const pool = getReviewPool(source, selection, day, now)
-      cached = { source, selection, day, at: now, pool }
+      const pool = getReviewPool(source, selection, day, now, flaggedOnly)
+      cached = { source, selection, day, flaggedOnly, at: now, pool }
       return pool
     }
   }

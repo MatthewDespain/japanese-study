@@ -1,3 +1,5 @@
+import { isCardFlagged } from '../metadata/cardMetadata'
+import type { CardMetadata } from '../metadata/cardMetadata'
 import type { FolderNode } from '../../folders/types'
 import { getEligibleCards } from './eligibility'
 import { memoizeStudyCalculation } from './memoizedCalculation'
@@ -5,7 +7,7 @@ import { buildStudyLocations } from './studyLocations'
 import type { StudyAdapter } from '../types/study'
 
 type OrderedEntry = { readonly id: string; readonly position: number }
-type OrderedCard = OrderedEntry & { readonly entryId: string }
+type OrderedCard = OrderedEntry & CardMetadata & { readonly entryId: string }
 
 /** The read-only projection of a validated structured repository snapshot. */
 export interface StructuredStudySource<E, C> {
@@ -48,9 +50,10 @@ export function createStructuredStudyPool<E extends OrderedEntry, C extends Orde
     directions: readonly D[],
     entriesById: ReadonlyMap<string, E> = new Map(source.entries.map(entry => [entry.id, entry])),
     cardEntries: ReadonlyMap<string, string> = new Map(source.cards.map(card => [card.id, card.entryId])),
+    flaggedOnly = false,
   ): StructuredPracticePool<E, C> {
     const cards = getEligibleCards({
-      entries: source.entries, cards: source.cards, selectedEntryIds,
+      entries: source.entries, cards: flaggedOnly ? source.cards.filter(isCardFlagged) : source.cards, selectedEntryIds,
       directions: supportedDirections.filter(direction => directions.includes(direction)),
       mode: 'practice', now: 0, adapter,
     }).sort((a, b) =>
@@ -66,9 +69,9 @@ export function createStructuredStudyPool<E extends OrderedEntry, C extends Orde
       selectedEntryIds,
     }
   }
-  function getPracticePool(source: Source, selectedFolderIds: readonly string[], directions: readonly D[]) {
+  function getPracticePool(source: Source, selectedFolderIds: readonly string[], directions: readonly D[], flaggedOnly = false) {
     return buildPracticePool(source,
-      getStructuredSelectedEntryIds(source.entries, source.nodes, source.effectiveFolderIds, selectedFolderIds), directions)
+      getStructuredSelectedEntryIds(source.entries, source.nodes, source.effectiveFolderIds, selectedFolderIds), directions, undefined, undefined, flaggedOnly)
   }
 
   /** Independent, single-result caches keyed by immutable snapshot identities.
@@ -79,19 +82,19 @@ export function createStructuredStudyPool<E extends OrderedEntry, C extends Orde
     const cardEntries = memoizeStudyCalculation((rows: Source['cards']) => new Map(rows.map(card => [card.id, card.entryId])))
     const pool = memoizeStudyCalculation((
       rows: Source['entries'], cards: Source['cards'], selectedIds: ReadonlySet<string>,
-      directionKey: string, byEntryId: ReturnType<typeof entries>, entryIdsByCard: ReturnType<typeof cardEntries>,
+      directionKey: string, byEntryId: ReturnType<typeof entries>, entryIdsByCard: ReturnType<typeof cardEntries>, flaggedOnly: boolean,
     ) => {
       // JSON encoding avoids assumptions about future recall direction names.
       const directions: unknown[] = JSON.parse(directionKey)
       return buildPracticePool({ entries: rows, cards }, selectedIds,
-        supportedDirections.filter(direction => directions.includes(direction)), byEntryId, entryIdsByCard)
+        supportedDirections.filter(direction => directions.includes(direction)), byEntryId, entryIdsByCard, flaggedOnly)
     })
     const locations = memoizeStudyCalculation(buildStudyLocations)
     return {
-      practice(source: Source, selectedFolderIds: readonly string[], directions: readonly D[]) {
+      practice(source: Source, selectedFolderIds: readonly string[], directions: readonly D[], flaggedOnly = false) {
         const selectedIds = selected(source.entries, source.nodes, source.effectiveFolderIds, selectedFolderIds)
         const directionKey = JSON.stringify(supportedDirections.filter(direction => directions.includes(direction)))
-        return pool(source.entries, source.cards, selectedIds, directionKey, entries(source.entries), cardEntries(source.cards))
+        return pool(source.entries, source.cards, selectedIds, directionKey, entries(source.entries), cardEntries(source.cards), flaggedOnly)
       },
       locations,
     }

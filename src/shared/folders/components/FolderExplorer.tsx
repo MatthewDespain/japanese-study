@@ -1,3 +1,5 @@
+import { getNewFolderParent } from '../newFolderParent'
+import FolderFlaggedFilter from './FolderFlaggedFilter'
 import { useFolderNotice } from '../useFolderNotice'
 import type { FolderNotice } from '../useFolderNotice'
 import { useFolderDragAssist } from '../useFolderDragAssist'
@@ -38,6 +40,8 @@ import FolderManagementDialog from './FolderManagementDialog'
 // ========================================
 
 interface FolderExplorerProps {
+  showFlaggedFilter?: boolean
+  onFlaggedChange?: () => void
 
   itemCounts?: ReadonlyMap<string, number>
   itemCountLabel?: string
@@ -121,6 +125,8 @@ export default function FolderExplorer({
   entryDrop,
   expansionStorage,
   label = 'Folders',
+  showFlaggedFilter = false,
+  onFlaggedChange,
   createFolderDescription,
   deleteFolderDescription,
   memberships,
@@ -430,7 +436,7 @@ export default function FolderExplorer({
 
             onClick={() =>
               handleCreate(
-                CUSTOM_CONTENT_FOLDER_ID
+                getNewFolderParent(nodes, moveSelection.selectedIds, getSelectionState)
               )
             }
           >
@@ -566,6 +572,8 @@ export default function FolderExplorer({
 
       </div>
 
+
+      {showFlaggedFilter && <FolderFlaggedFilter onChange={onFlaggedChange} />}
 
       {!readOnly && menu && (
         <FolderActionsMenu

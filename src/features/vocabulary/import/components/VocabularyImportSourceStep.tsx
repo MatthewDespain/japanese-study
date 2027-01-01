@@ -2,16 +2,16 @@ import ImportSourceStep from '../../../../shared/import/components/ImportSourceS
 import type { ComponentProps } from 'react'
 
 const SAMPLE_TEXT = [
-  'Japanese\tFurigana\tMeaning\tPart of Speech',
-  '地理\t[ちり]\tGeography\tNoun',
-  '島\t[しま]\tIsland\tNoun',
-  '楽しむ\t[たの]しむ\tTo enjoy\tVerb',
-  '美しい\t[うつく]しい\tBeautiful\tAdjective',
-  '勉強\t[べんきょう]\tStudy; to study\tNoun, Verb'
+  'Japanese\tMeaning\tPart of Speech\tNotes',
+  '地[ち]理[り]\tGeography\tNoun\t**Subject**: geography',
+  '島[しま]\tIsland\tNoun\t',
+  '楽[たの]しむ\tTo enjoy\tう-Verb\t',
+  '美[うつく]しい\tBeautiful\tい-Adjective\t',
+  '食[た]べる\tTo eat\tる-Verb\t'
 ].join('\n')
 
 type Props = Pick<ComponentProps<typeof ImportSourceStep>,
-  'text' | 'onTextChange' | 'options' | 'onOptionsChange' | 'onLoadingChange'>
+  'sourceSelection' | 'text' | 'onTextChange' | 'options' | 'onOptionsChange' | 'onLoadingChange'>
 
 export default function VocabularyImportSourceStep(props: Props) {
   return (
@@ -21,7 +21,7 @@ export default function VocabularyImportSourceStep(props: Props) {
       description="Paste vocabulary directly or upload a supported file."
       label="Vocabulary data"
       inputId="import-source-text"
-      placeholder={'Japanese\tMeaning\n地理\tGeography\n島\tIsland'}
+      placeholder={'Japanese\tMeaning\n地[ち]理[り]\tGeography\n島[しま]\tIsland'}
       hint="Japanese and English meaning are required."
       example={{ text: SAMPLE_TEXT, hint: 'Try a sample vocabulary list' }}
       fileMessages={{

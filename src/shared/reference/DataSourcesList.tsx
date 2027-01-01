@@ -14,6 +14,6 @@ export default function DataSourcesList({ sources }: { sources: readonly DataSou
         {source.attributionUrl&&<a href={source.attributionUrl} target="_blank" rel="noreferrer">Source attribution and license information</a>}
       </p>
     </article>)}
-    <p className="data-source-notice">The adapted datasets remain under their respective licenses.{notesUrls.map(url=><span key={url}> <a href={url} target="_blank" rel="noreferrer">Dataset attribution and adaptation notes</a>.</span>)}</p>
+    <p className="data-source-notice">The adapted datasets remain under their respective licenses.{notesUrls.map(url=><span className="data-source-notes-line" key={url}><a href={url} target="_blank" rel="noreferrer">Dataset attribution and adaptation notes</a>.</span>)}</p>
   </div>
 }

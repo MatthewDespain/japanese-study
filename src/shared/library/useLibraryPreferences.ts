@@ -8,8 +8,8 @@ function browserStorage() {
   try { return window.localStorage } catch { return undefined }
 }
 
-export function useLibraryPreferences<F extends string,C extends string>(key:string, fields:readonly F[], categories:readonly C[], fallback:LibrarySort<F>) {
-  const normalize = (raw:unknown) => normalizeLibraryPreferences(raw,fields,categories,fallback)
+export function useLibraryPreferences<F extends string,C extends string>(key:string, fields:readonly F[], categories:readonly C[], fallback:LibrarySort<F>, normalizeCategory?: (value: unknown) => C | undefined) {
+  const normalize = (raw:unknown) => normalizeLibraryPreferences(raw,fields,categories,fallback,normalizeCategory)
   const [preferences,setPreferences] = useState(()=>store.read(key,normalize,browserStorage()))
   const current = useRef(preferences)
   /** Event handlers persist immediately; never write storage from a render/state updater. */

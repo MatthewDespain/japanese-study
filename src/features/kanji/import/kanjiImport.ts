@@ -8,7 +8,7 @@ import { validateKanjiInput } from '../domain/kanjiValidation'
 import type { KanjiEntry, KanjiInput } from '../types/kanji'
 import type { KanjiCreateInput } from '../storage/kanjiRepository'
 
-export type KanjiImportField = 'character'|'meaning'|'onyomi'|'kunyomi'|'jlpt'
+export type KanjiImportField = 'character'|'meaning'|'onyomi'|'kunyomi'|'jlpt'|'notes'
 /** Invalid preview rows can preserve an unrecognized JLPT label without casting
  * it to a canonical level. Only validated KanjiInput reaches storage. */
 export type KanjiImportPreviewInput = Omit<KanjiInput,'jlpt'> & {jlpt?:string}
@@ -17,7 +17,8 @@ export const KANJI_IMPORT_FIELDS: readonly ImportFieldDefinition<KanjiImportFiel
   {id:'meaning',label:'English meaning',required:true,aliases:['meaning','english','english meaning','definition','意味']},
   {id:'onyomi',label:"On'yomi",required:false,aliases:['onyomi',"on'yomi",'on’yomi','on yomi',"on'yomi (chinese reading)",'on’yomi (chinese reading)','on reading','on readings','chinese reading','chinese readings','音読み','音読']},
   {id:'kunyomi',label:"Kun'yomi",required:false,aliases:['kunyomi',"kun'yomi",'kun’yomi','kun yomi',"kun'yomi (japanese reading)",'kun’yomi (japanese reading)','kun reading','kun readings','japanese reading','japanese readings','訓読み','訓読']},
-  {id:'jlpt',label:'JLPT',required:false,aliases:['jlpt','jlpt level','level','日本語能力試験']}
+  {id:'jlpt',label:'JLPT',required:false,aliases:['jlpt','jlpt level','level','日本語能力試験']},
+  {id:'notes',label:'Notes',required:false,aliases:['notes','note','explanation','description','備考','説明']}
 ]
 const getHeaderField=createHeaderLookup(KANJI_IMPORT_FIELDS)
 export const emptyKanjiMapping=()=>createEmptyColumnMapping(KANJI_IMPORT_FIELDS)
@@ -40,7 +41,9 @@ export function validateKanjiImport(document:ParsedImportDocument,mapping:Column
   for(const row of document.rows){
     const field=(id:KanjiImportField)=>readMappedField(row,mapping[id])
     const jlpt=field('jlpt').normalize('NFKC').toUpperCase()
+    const notes=field('notes')
     const input:KanjiImportPreviewInput={
+      ...(notes?{notes}:{}),
       character:field('character'),meaning:field('meaning'),
       onyomi:splitKanjiReadingText(field('onyomi')),kunyomi:splitKanjiReadingText(field('kunyomi')),
       ...(jlpt?{jlpt}:{})
@@ -67,8 +70,8 @@ export function buildKanjiImportBatch(result:ImportValidationResult<KanjiImportP
 }
 
 export const KANJI_IMPORT_EXAMPLE=[
-  ['Kanji','Meaning',"On'yomi","Kun'yomi",'JLPT'],
-  ['父','Father','フ','ちち / とう','N5'],
-  ['山','Mountain','サン','やま','N5'],
-  ['生','Life, birth','セイ / ショウ','い / う / なま','N5']
+  ['Kanji','Meaning',"On'yomi","Kun'yomi",'JLPT','Notes'],
+  ['父','Father','フ','ちち / とう','N5','**Family**'],
+  ['山','Mountain','サン','やま','N5',''],
+  ['生','Life, birth','セイ / ショウ','い / う / なま','N5','']
 ].map(row=>row.join('\t')).join('\n')

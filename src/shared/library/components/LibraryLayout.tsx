@@ -1,12 +1,10 @@
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { libraryRowMetrics } from '../rowDensity'
 import { useLibraryScrollMemory } from '../useLibraryViewport'
 import type { LibraryModule } from '../libraryViewportPreferences'
 
-const DEFAULT_FOLDER_WIDTH = 280
-const MIN_FOLDER_WIDTH = 180
-const MAX_FOLDER_WIDTH = 520
+import { DEFAULT_FOLDER_WIDTH, MIN_FOLDER_WIDTH, MAX_FOLDER_WIDTH, folderPanePreferences, useFolderPaneWidth } from '../../folders/folderPanePreferences'
 
 interface LibraryLayoutProps {
   folderPane: ReactNode
@@ -29,7 +27,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
   useLibraryScrollMemory(libraryModule)
   const generatedId = useId()
   const paneId = folderPaneId ?? generatedId
-  const [width, setWidth] = useState(DEFAULT_FOLDER_WIDTH)
+  const width = useFolderPaneWidth()
   const metrics = rowHeight === undefined ? undefined : libraryRowMetrics(rowHeight)
   const layoutStyle: LibraryLayoutStyle = {
     '--library-folder-width': `${width}px`,
@@ -40,8 +38,8 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
     '--library-detail-font-scale': metrics?.detailFontScale,
   }
 
-  function resize(next: number) {
-    setWidth(Math.min(MAX_FOLDER_WIDTH, Math.max(MIN_FOLDER_WIDTH, Math.round(next))))
+  function resize(next: number, save = true) {
+    folderPanePreferences.setWidth(next, save)
   }
 
   function releasePointer(event: PointerEvent<HTMLDivElement>) {
@@ -76,10 +74,11 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
             if (!pane) return
             const left = pane.getBoundingClientRect().left
             const layoutWidth = pane.parentElement?.clientWidth ?? 1200
-            resize(Math.min(event.clientX - left, layoutWidth * 0.45))
+            resize(Math.min(event.clientX - left, layoutWidth * 0.45), false)
           }}
           onPointerUp={releasePointer}
           onPointerCancel={releasePointer}
+          onLostPointerCapture={folderPanePreferences.persist}
           onDoubleClick={() => resize(DEFAULT_FOLDER_WIDTH)}
           onKeyDown={event => {
             const step = event.shiftKey ? 50 : 10

@@ -3,8 +3,8 @@
 
 
 .vocab-pos-tag.pos-noun {
-  background: #f7d8d6; /* original #F4DEDC*/
-  color: #9D4C49; /* original #9D4C49*/
+  background: #f7d8d6; /* original #F4DEDC */
+  color: #9D4C49; /* original #9D4C49 */
 }
 
 .vocab-pos-tag.pos-adjective {
@@ -25,6 +25,11 @@
 .vocab-pos-tag.pos-expression {
   background: #F3E1EB;
   color: #A05E83;
+}
+
+.vocab-pos-tag.pos-counter {
+  background: #DFE8E2;
+  color: #46685F;
 }
 
 .vocab-pos-tag.pos-other {
@@ -68,5 +73,3 @@
 .pos-picker-option .vocab-pos-tag {
   cursor: pointer;
 }
-
-

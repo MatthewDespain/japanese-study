@@ -4,7 +4,7 @@ import type {
   ValidatedImportRow as SharedValidatedImportRow, ImportValidationResult as SharedImportValidationResult
 } from '../../../../shared/import/types'
 
-export type ImportField = 'japanese' | 'furigana' | 'meaning' | 'partOfSpeech'
+export type ImportField = 'japanese' | 'meaning' | 'partOfSpeech' | 'notes'
 export type ImportColumnMapping = ColumnMapping<ImportField>
 
 type VocabularyImportIssueCode =

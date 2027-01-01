@@ -27,7 +27,7 @@ export async function runVocabularyLibraryCommandTests(makeRepo: () => Promise<R
   const word=base.vocabulary.words[0],card=base.vocabulary.cards[0],folder=base.folders.folders[0]
   const withWords=(words:typeof base.vocabulary.words):VocabularySnapshot=>({...base,vocabulary:{...base.vocabulary,words}})
   const edit=withWords([{...word,meaning:'Edited'},...base.vocabulary.words.slice(1)])
-  const addWords=Array.from({length:3},(_,i)=>({...word,id:'target-new-'+i,japanese:word.japanese+i}))
+  const addWords=Array.from({length:3},(_,i)=>({...word,id:'target-new-'+i,japanese:word.japanese+i,...(i===0?{notes:'**Usage**\n- 地[ち]理[り]'}:{})}))
   const append:VocabularySnapshot={
     vocabulary:{...base.vocabulary,words:[...base.vocabulary.words,...addWords],cards:[...base.vocabulary.cards,...addWords.flatMap(w=>[createCard(w.id,'english-recall'),createCard(w.id,'japanese-recall')])]},
     folders:{...base.folders,memberships:[...base.folders.memberships,...addWords.map(w=>({wordId:w.id,folderId:folder.id}))]}

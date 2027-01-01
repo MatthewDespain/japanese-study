@@ -38,6 +38,21 @@ export function runVocabularyStudyMemoTests() {
   check('Review pool unchanged tick reuses result', memo.pool(input, memo.eligible(data, warmAt)) === pool)
   check('Review lookup map exact', pool.cards.every(c => pool.byId.get(c.id) === c) && equal(pool.ids, pool.cards.map(c => c.id)))
   check('Review scope change invalidates', memo.pool({ ...input, selectedFolderIds: [] }, snap).cards.length === 0)
+  const flaggedData={...data,cards:data.cards.map(c=>({...c,flagged:c.id===snap.cards[0].id}))}
+  const flaggedScope={...scope,flaggedOnly:true}
+  const flaggedInput={...flaggedScope,data:flaggedData}
+  const flaggedSnap=memo.eligible(flaggedData,now)
+  check('Flagged Practice includes only flagged card',memo.practice(flaggedData.words,flaggedData.cards,flaggedScope).cards.map(c=>c.id).join()===snap.cards[0].id)
+  const englishOnlyFlag={...data,cards:data.cards.map(c=>({...c,flagged:c.wordId===snap.cards[0].wordId&&c.direction==='english-recall'}))}
+  check('Flagged MCQ uses flagged English recall despite saved Japanese direction',memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format:'mcq',directions:['japanese-recall']}}).cards.every(c=>c.flagged&&c.direction==='english-recall')&&memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format:'mcq',directions:['japanese-recall']}}).cards.length===1)
+  check('Flagged English recall never appears in Japanese-only typed practice',memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...typed,flaggedOnly:true}).cards.length===0)
+  const bothFlagged={...data,cards:data.cards.map(c=>({...c,flagged:c.wordId===snap.cards[0].wordId}))}
+  check('Flagging second recall immediately adds its distinct card',memo.practice(bothFlagged.words,bothFlagged.cards,{...flaggedScope,settings:{...scope.settings,directions:['japanese-recall']}}).cards.length===2)
+  check('Unflagging second recall removes its card',memo.practice(flaggedData.words,flaggedData.cards,flaggedScope).cards.length===1)
+  check('Flagged Review forecast excludes unflagged sibling direction',getVocabularyReviewForecast(flaggedData,{...flaggedScope,now}).total===1)
+  check('Flagged Review filters eligible cards and memoizes separately',memo.pool(flaggedInput,flaggedSnap).ids.join()===snap.cards[0].id)
+  check('Flagged Review folder counts follow eligible flagged cards',equal([...memo.counts(flaggedData.words,nodes,scope.memberships,flaggedSnap.cards,true)],[...memo.counts(flaggedData.words,nodes,scope.memberships,flaggedSnap.cards.filter(c=>c.flagged))]))
+  check('Flagged Review respects empty folder selection',memo.pool({...flaggedInput,selectedFolderIds:[]},flaggedSnap).ids.length===0)
   const counts = memo.counts(data.words, nodes, scope.memberships, snap.cards)
   check('Folder counts equivalent', equal([...counts], [...getVocabularyReviewCounts(data, nodes, scope.memberships, now)]))
   check('Folder counts reused on tick', memo.counts(data.words, nodes, scope.memberships, memo.eligible(data, warmAt).cards) === counts)

@@ -102,11 +102,11 @@ export function runVocabImportBatchTests() {
   ]
 
   const source = [
-    'Japanese\tFurigana\tMeaning\tPOS',
-    '地理\t[ちり]\tGeography\tNoun',
-    '島\t[しま]\tIsland\tNoun',
-    '旅行\t\tTravel\t',
-    '楽しむ\t[たの]む\tTo enjoy\tVerb'
+    'Japanese\tMeaning\tPOS\tNotes',
+    '地[ち]理[り]\tGeography\tNoun\tDo not overwrite',
+    '島[しま]\tIsland\tNoun\t"**Usage**\n- 島[しま]"',
+    '旅行\tTravel\t',
+    '楽[たのしむ\tTo enjoy\tう-Verb'
   ].join('\n')
 
   const document = parseImportText(source)
@@ -302,6 +302,10 @@ export function runVocabImportBatchTests() {
 
   const successState =
     successfulStorage.getState()
+
+  assert('Batch preserves Notes on valid entries and skips duplicate notes',
+    successState.savedInputs.find(input => input.japanese === '島')?.notes === '**Usage**\n- 島[しま]' &&
+    successState.savedInputs.every(input => input.notes !== 'Do not overwrite'))
 
   assert(
     'Import succeeds',

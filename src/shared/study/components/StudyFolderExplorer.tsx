@@ -14,7 +14,7 @@ interface Props {
 export default function StudyFolderExplorer({ nodes, selection, expansionStorage, itemCounts }: Props) {
   return (
     <div className="study-folders">
-      <FolderExplorer itemCounts={itemCounts} readOnly nodes={nodes} memberships={[]} expansionStorage={expansionStorage}
+      <FolderExplorer showFlaggedFilter itemCounts={itemCounts} readOnly nodes={nodes} memberships={[]} expansionStorage={expansionStorage}
         label="Study folders" getSelectionState={selection.getSelectionState}
         onToggleSelection={selection.toggleFolder} onNavigate={selection.toggleFolder}
         onSelectSearchResult={selection.addFolderSelection}
