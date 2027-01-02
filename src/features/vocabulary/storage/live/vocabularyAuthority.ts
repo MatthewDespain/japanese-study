@@ -1,3 +1,5 @@
+import { LOCAL_PROFILE, requireLocalProfile } from '../../../../shared/profile/domain/localProfile'
+import type { ActiveProfile } from '../../../../shared/profile/domain/profileTypes'
 import { SHARED_FOLDER_DATABASE_VERSION } from '../../../../shared/storage/repository/indexeddb/schema'
 import { createSharedVocabularyRepository, readSharedFolderAuthority, validateActiveSharedFolders } from './sharedVocabularyRepository'
 import { openIndexedDbRepository } from '../../../../shared/storage/repository/indexeddb/indexedDbRepository'
@@ -75,19 +77,20 @@ export async function initializeVocabularyAuthority(repo: Repo, storage: MarkerS
 
 /** Serialize initialization across updated tabs. Old code cannot participate:
  * close all old application tabs before activation. No writes to legacy keys. */
-export async function openVocabularySession(activate: boolean) {
+export async function openVocabularySession(activate: boolean, profile:ActiveProfile=LOCAL_PROFILE) {
+  const {collectionId}=requireLocalProfile(profile)
   if (!navigator.locks) throw new Error('Vocabulary activation requires Web Locks in a secure browser context.')
   return navigator.locks.request('japanese-study-vocabulary-authority', async () => {
     const repo = await openIndexedDbRepository<VocabularyRepositoryRecords>()
     try {
-      const shared = await readSharedFolderAuthority(repo)
+      const shared = await readSharedFolderAuthority(repo,collectionId)
       if (shared && repo.databaseVersion !== SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder authority exists without the version fence.')
       if (!shared && repo.databaseVersion === SHARED_FOLDER_DATABASE_VERSION) throw new Error('Shared folder activation is pending. Open the shared folder migration utility to complete activation with a fresh backup.')
       if (shared) {
         if (readAuthority(localStorage)?.state !== 'active') throw new Error('Shared folder authority requires active Vocabulary storage.')
-        await validateActiveSharedFolders(repo, shared)
+        await validateActiveSharedFolders(repo, shared,collectionId)
       }
-      const session = await initializeVocabularyAuthority(shared ? createSharedVocabularyRepository(repo) : repo, localStorage, activate, 'scoped', !!shared, shared ? repo : undefined)
+      const session = await initializeVocabularyAuthority(shared ? createSharedVocabularyRepository(repo,false,collectionId) : repo, localStorage, activate, 'scoped', !!shared, shared ? repo : undefined)
       if (!session) repo.close()
       return session
     } catch (error) { repo.close(); throw error }
@@ -96,11 +99,12 @@ export async function openVocabularySession(activate: boolean) {
 
 /** Non-destructive preflight for the older single-module deletion dialog.
  * The transactional guard remains authoritative if another module races. */
-export async function assertVocabularyOnlyFolderDeletion() {
+export async function assertVocabularyOnlyFolderDeletion(profile:ActiveProfile=LOCAL_PROFILE) {
+  const {collectionId}=requireLocalProfile(profile)
   const repo=await openIndexedDbRepository({existingOnly:true})
   try {
     for(const feature of ['grammar','kanji']) {
-      const state=await repo.read({collectionId:'local-user',feature},'settings',{kind:'keys',ids:[]})
+      const state=await repo.read({collectionId,feature},'settings',{kind:'keys',ids:[]})
       if(state.revision!==null)throw new Error('Use the Grammar Library to delete shared folders and review the impact on all modules.')
     }
   } finally {repo.close()}

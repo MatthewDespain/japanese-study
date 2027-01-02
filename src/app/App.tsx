@@ -3,7 +3,9 @@ import { lazy, Suspense, useEffect } from 'react'
 import { installEscapeFocusCleanup } from '../shared/navigation/escapeFocus'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
+import LocalProfileProvider from '../shared/profile/context/LocalProfileProvider'
 import Sidebar from '../layouts/Sidebar'
+import PreferenceBootstrap from './PreferenceBootstrap'
 
 // Each route loads its own feature code on demand. Keep the application shell
 // mounted while the selected page's first chunk is loading.
@@ -17,11 +19,13 @@ const Settings = lazy(() => import('../features/settings/Settings'))
 function App() {
   useEffect(installEscapeFocusCleanup, [])
   return (
+    <LocalProfileProvider>
     <BrowserRouter>
       <div className="app-layout">
         <Sidebar />
 
         <main className="main-content">
+          <PreferenceBootstrap>
           <Suspense fallback={<div className="page" role="status">Loading page…</div>}>
             <Routes>
               <Route path="/" element={<Dashboard />} />
@@ -32,9 +36,11 @@ function App() {
               <Route path="/settings" element={<Settings />} />
             </Routes>
           </Suspense>
+          </PreferenceBootstrap>
         </main>
       </div>
     </BrowserRouter>
+    </LocalProfileProvider>
   )
 }
 

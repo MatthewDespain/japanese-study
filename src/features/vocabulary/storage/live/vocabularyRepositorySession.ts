@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../../../shared/profile/domain/localProfile'
 import { diffRepositoryRecords } from '../../../../shared/storage/repository/recordDiff'
 import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import { readRepositoryPages } from '../../../../shared/storage/repository/readPages'
@@ -21,7 +22,9 @@ import { planScheduledReview, planReviewUndo, planCardMetadata, planDailyLimits 
 import type { ReviewCommand } from './vocabularyReviewCommands'
 import type { FolderData } from '../../folders/types/folder'
 
-export const VOCABULARY_SCOPE: RepositoryScope = { collectionId: 'local-user', feature: 'vocabulary' }
+export const vocabularyScope = (collectionId=LOCAL_COLLECTION_ID):RepositoryScope => ({collectionId, feature:'vocabulary'})
+/** Fixed scope for legacy activation/recovery only. */
+export const VOCABULARY_SCOPE: RepositoryScope = Object.freeze(vocabularyScope())
 type Repo = AsyncStudyRepository<VocabularyRepositoryRecords>
 export type VocabularySnapshot = { vocabulary: VocabularyData; folders: FolderData }
 
@@ -94,8 +97,10 @@ export class VocabularyRepositorySession {
   private readonly scoped: boolean
   private readonly sharedFolders: boolean
   private readonly sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>
-  private readonly reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords>
-  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false, reloadSnapshot: (repo:Repo)=>ReturnType<typeof readVocabularyRecords> = readVocabularyRecords, sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>) {
+  private readonly scope: RepositoryScope
+  private readonly reloadSnapshot: (repo:Repo,scope:RepositoryScope)=>ReturnType<typeof readVocabularyRecords>
+  constructor(repo: Repo, revision: string, snapshot: VocabularySnapshot, records: VocabularyMigrationRecords, assertAuthority: () => void = () => {}, sharedFolders = false, reloadSnapshot: (repo:Repo,scope:RepositoryScope)=>ReturnType<typeof readVocabularyRecords> = readVocabularyRecords, sharedRepository?: MultiScopeStudyRepository<VocabularyRepositoryRecords>, collectionId=LOCAL_COLLECTION_ID) {
+    this.scope=Object.freeze(vocabularyScope(collectionId))
     this.repo = repo
     this.revision = revision
     this.scoped = snapshot.vocabulary.historySummaryTimeZone !== undefined
@@ -156,7 +161,7 @@ export class VocabularyRepositorySession {
         return { ...card, historySummary: { count: 0, fallbackUsage: {} } }
       }) } }
     }
-    const receipt = await this.repo.commit({ scope: VOCABULARY_SCOPE, expectedRevision: this.revision, operationId: crypto.randomUUID(), mutations })
+    const receipt = await this.repo.commit({ scope: this.scope, expectedRevision: this.revision, operationId: crypto.randomUUID(), mutations })
     this.assertAuthority()
     this.revision = receipt.revision
     this.cache.apply(mutations)
@@ -167,9 +172,9 @@ export class VocabularyRepositorySession {
   async refreshOnReturn() {
     if (!this.sharedFolders || this.blocked) return
     await this.write(async () => {
-      const head = await this.repo.read(VOCABULARY_SCOPE,'settings',{kind:'keys',ids:[]})
+      const head = await this.repo.read(this.scope,'settings',{kind:'keys',ids:[]})
       if(head.revision===this.revision)return
-      const loaded=await this.reloadSnapshot(this.repo)
+      const loaded=await this.reloadSnapshot(this.repo,this.scope)
       this.assertAuthority()
       this.revision=loaded.revision
       this.cache=new VocabularyRecordCache(loaded.records,this.scoped)
@@ -183,7 +188,7 @@ export class VocabularyRepositorySession {
     const expected=preview.request.participants
     const vocabulary=expected.find(p=>p.feature==='vocabulary')?.expectedRevision
     const folders=expected.find(p=>p.feature==='folders')?.expectedRevision
-    if(!vocabulary||!folders||JSON.stringify([vocabulary,folders])!==this.revision)
+    if(preview.request.collectionId!==this.scope.collectionId||!vocabulary||!folders||JSON.stringify([vocabulary,folders])!==this.revision)
       throw new RepositoryError('conflict','The vocabulary or folders changed. Reload and review the deletion.')
   }
   async previewSharedFolderDeletion(ids: readonly string[]) {
@@ -193,7 +198,7 @@ export class VocabularyRepositorySession {
     if(!this.sharedFolders||!raw)throw new Error('Shared folder deletion requires an active shared repository.')
     // Only explicit custom assignments are counted. Academic locations are
     // unaffected, just as in the Grammar shared deletion service.
-    const preview=await createSharedFolderRepository(raw,'local-user',()=>[]).prepareDelete('vocabulary-folders:'+crypto.randomUUID(),ids)
+    const preview=await createSharedFolderRepository(raw,this.scope.collectionId,()=>[]).prepareDelete('vocabulary-folders:'+crypto.randomUUID(),ids)
     this.assertFolderDeletionRevision(preview)
     return preview
   }
@@ -208,7 +213,7 @@ export class VocabularyRepositorySession {
         if(!(error instanceof RepositoryError)||error.code!=='unknown-outcome')throw error
         receipt=await raw.commitAcrossScopes(preview.request)
       }
-      const loaded=await this.reloadSnapshot(this.repo)
+      const loaded=await this.reloadSnapshot(this.repo,this.scope)
       this.assertAuthority()
       const vocabulary=receipt.revisions.find(r=>r.feature==='vocabulary')?.revision
       const folders=receipt.revisions.find(r=>r.feature==='folders')?.revision
@@ -241,7 +246,7 @@ export class VocabularyRepositorySession {
             if (remaining.has(card.id)) continue
             const events: string[] = []
             if (vocabularyHistoryCount(card)) {
-              for await (const page of readRepositoryPages(this.repo, VOCABULARY_SCOPE, 'reviewHistory', { kind: 'byCard', cardId: card.id }, this.revision)) {
+              for await (const page of readRepositoryPages(this.repo, this.scope, 'reviewHistory', { kind: 'byCard', cardId: card.id }, this.revision)) {
                 for (const event of page) {
                   if (event.cardId !== card.id || event.sequence !== events.length) throw new Error('Invalid committed review event.')
                   events.push(event.id)
@@ -291,7 +296,7 @@ export class VocabularyRepositorySession {
     return result.value
   }
   private async readEvent(id: string) {
-    const page = await this.repo.read(VOCABULARY_SCOPE, 'reviewHistory', { kind: 'keys', ids: [id] }, this.revision)
+    const page = await this.repo.read(this.scope, 'reviewHistory', { kind: 'keys', ids: [id] }, this.revision)
     if (page.revision !== this.revision || page.nextCursor !== null || page.records.length > 1 || page.records.some(event => event.id !== id)) throw new Error('Invalid history key response.')
     return page.records[0]
   }
@@ -328,7 +333,7 @@ export class VocabularyRepositorySession {
     this.assertAuthority()
     if (!this.cache.has('cards', cardId)) throw new Error('Missing flashcard.')
     const revision = this.revision
-    const page = await this.repo.read(VOCABULARY_SCOPE, 'reviewHistory',
+    const page = await this.repo.read(this.scope, 'reviewHistory',
       { kind: 'page', filter: { kind: 'byCard', cardId }, limit, ...(cursor === undefined ? {} : { cursor }) }, revision)
     this.assertAuthority()
     if (revision !== this.revision || page.revision !== revision || page.records.some(event => event.cardId !== cardId)) throw new Error('History changed. Request a fresh page.')

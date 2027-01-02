@@ -1,12 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import Settings from '../Settings'
+import LocalProfileProvider from '../../../shared/profile/context/LocalProfileProvider'
 import DataSourcesList from '../../../shared/reference/DataSourcesList'
 import { DATA_SOURCES } from '../../../shared/reference/dataSources'
 
 export function runDataSourcesSettingsTests(){
   let passed=0,failed=0
   function check(label:string,ok:boolean){if(ok)passed++;else{failed++;console.error(label)}}
-  const html=renderToStaticMarkup(<Settings/>)
+  const html=renderToStaticMarkup(<LocalProfileProvider><Settings/></LocalProfileProvider>)
   const credits=renderToStaticMarkup(<DataSourcesList sources={DATA_SOURCES}/>)
   check('Settings contains an always-available attribution section',html.includes('Data Sources &amp; Licenses')&&html.includes(credits))
   check('Both original names, credits, source and license links are shown',DATA_SOURCES.length===2&&DATA_SOURCES.every(source=>[source.name,source.copyright,source.url,source.license,source.licenseUrl].every(value=>credits.includes(value))))

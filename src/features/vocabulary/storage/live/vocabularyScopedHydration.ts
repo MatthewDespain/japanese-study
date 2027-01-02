@@ -55,15 +55,15 @@ function accumulate(acc: Accumulator, event: ReviewHistoryRecord, savedDays: Rea
  * retained in the live view or write-through cache. The compatibility pass
  * preserves exact legacy scheduler and missing-day usage semantics, and
  * validates ALL history rather than trusting lifetime review counters. */
-export async function readScopedVocabulary(repo: AsyncStudyRepository<VocabularyRepositoryRecords>) {
+export async function readScopedVocabulary(repo: AsyncStudyRepository<VocabularyRepositoryRecords>, scope=VOCABULARY_SCOPE) {
   const zone = historySummaryTimeZone()
-  const core = await readVocabularyCore(repo)
+  const core = await readVocabularyCore(repo,scope)
   const { revision, records, snapshot } = core
   const savedDays = new Set(records.dailyUsage.map(row => row.id))
   const byCard = new Map(snapshot.vocabulary.cards.map(card => [card.id, createAccumulator()]))
   let historyRows = 0
   let maxHistoryPage = 0
-  for await (const page of readRepositoryPages(repo, VOCABULARY_SCOPE, 'reviewHistory', { kind: 'byCardOrder' }, revision)) {
+  for await (const page of readRepositoryPages(repo, scope, 'reviewHistory', { kind: 'byCardOrder' }, revision)) {
     maxHistoryPage = Math.max(maxHistoryPage, page.length)
     for (const event of page) {
       encodeReviewHistory(event)

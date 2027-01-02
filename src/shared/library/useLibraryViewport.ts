@@ -4,11 +4,11 @@ import type { LibraryModule } from './libraryViewportPreferences'
 
 export function usePersistentLibraryRowHeight(module: LibraryModule) {
   const key = viewportPreferenceKey(module, 'row-height')
-  const [height, setHeight] = useState(() => viewportPreferenceStore.read(key, normalizeLibraryRowHeight, libraryViewStorage(true)))
+  const [height, setHeight] = useState(() => viewportPreferenceStore.read(key, normalizeLibraryRowHeight, libraryViewStorage()))
   function update(value: number) {
     const next = normalizeLibraryRowHeight(value)
     setHeight(next)
-    viewportPreferenceStore.write(key, next, libraryViewStorage(true))
+    viewportPreferenceStore.write(key, next, libraryViewStorage())
   }
   return [height, update] as const
 }
@@ -22,7 +22,7 @@ export function useLibraryScrollMemory(module?: LibraryModule) {
     const scroller = document.scrollingElement
     if (!scroller) return
     const key = viewportPreferenceKey(module, 'scroll')
-    const storage = libraryViewStorage(false)
+    const storage = libraryViewStorage()
     const desired = viewportPreferenceStore.read(key, normalizeLibraryScroll, storage)
     scroller.scrollTop = desired
     let last = scroller.scrollTop

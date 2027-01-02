@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../../../shared/profile/domain/localProfile'
 import { RepositoryError } from '../../../../shared/storage/repository/contracts'
 import type { AsyncStudyRepository, MultiScopeStudyRepository, RepositoryRevision, RepositoryScope, RepositoryStore, RepositoryReadQuery, RepositoryReadResult, RepositoryCommit, RepositoryReceipt } from '../../../../shared/storage/repository/contracts'
 import { validateRepositoryCommit } from '../../../../shared/storage/repository/validation'
@@ -5,7 +6,7 @@ import { readRepositoryPages } from '../../../../shared/storage/repository/readP
 import { readSharedFolderAuthority, sharedFolderScope } from '../../../../shared/folders/repository/sharedFolderAuthority'
 import { validateSharedFolderTree } from '../../../../shared/folders/repository/sharedFolderDomain'
 import type { VocabularyRepositoryRecords } from '../migration/vocabularyMigration'
-import { VOCABULARY_SCOPE } from './vocabularyRepositorySession'
+import { vocabularyScope } from './vocabularyRepositorySession'
 
 type Records = VocabularyRepositoryRecords
 type Repo = MultiScopeStudyRepository<Records>
@@ -20,35 +21,36 @@ function decode(revision: RepositoryRevision): [string,string] {
   if(!Array.isArray(result)||result.length!==2||result.some(v=>typeof v!=='string'||!v))throw new RepositoryError('invalid-request','Invalid shared Vocabulary revision.')
   return result as [string,string]
 }
-function requireVocabulary(scope:RepositoryScope) {
-  if(scope.collectionId!==VOCABULARY_SCOPE.collectionId||scope.feature!==VOCABULARY_SCOPE.feature)throw new RepositoryError('invalid-request','Adapter is Vocabulary-only.')
+function requireVocabulary(scope:RepositoryScope,expected:RepositoryScope) {
+  if(scope.collectionId!==expected.collectionId||scope.feature!==expected.feature)throw new RepositoryError('invalid-request','Adapter is Vocabulary-only.')
 }
 
 /** Compatibility projection for the completed Vocabulary module. It never
  * persists private folder rows. A synthetic revision pins both physical scopes,
  * and every command uses one compare-and-commit across those scopes. */
-export function createSharedVocabularyRepository(repo:Repo, guardOtherModules = false):AsyncStudyRepository<Records> {
+export function createSharedVocabularyRepository(repo:Repo, guardOtherModules = false,collectionId=LOCAL_COLLECTION_ID):AsyncStudyRepository<Records> {
+  const vocabScope=vocabularyScope(collectionId),folderScope=sharedFolderScope(collectionId)
   return {
     async read<K extends RepositoryStore>(scope:RepositoryScope, store:K, query:RepositoryReadQuery<K>, expected?:RepositoryRevision):Promise<RepositoryReadResult<Records[K]>> {
-      requireVocabulary(scope)
+      requireVocabulary(scope,vocabScope)
       let revisions:[string,string]
       if(expected!==undefined) revisions=decode(expected)
       else {
-        const v=await repo.read(VOCABULARY_SCOPE,'settings',{kind:'keys',ids:[]})
-        const f=await readSharedFolderAuthority(repo)
+        const v=await repo.read(vocabScope,'settings',{kind:'keys',ids:[]})
+        const f=await readSharedFolderAuthority(repo,collectionId)
         if(v.revision===null||!f)throw new Error('Shared Vocabulary is not initialized.')
         revisions=[v.revision,f.revision]
       }
       if(store==='folders') {
-        const privateFolders=await repo.read(VOCABULARY_SCOPE,'folders',{kind:'page',filter:{kind:'all'},limit:1},revisions[0])
+        const privateFolders=await repo.read(vocabScope,'folders',{kind:'page',filter:{kind:'all'},limit:1},revisions[0])
         if(privateFolders.records.length||privateFolders.nextCursor!==null)throw new Error('Private Vocabulary folders remain after activation.')
       }
       const isFolder=store==='folders'
-      const read=await repo.read(isFolder?SHARED_FOLDER_SCOPE:VOCABULARY_SCOPE,store,query,revisions[isFolder?1:0])
+      const read=await repo.read(isFolder?folderScope:vocabScope,store,query,revisions[isFolder?1:0])
       return {...read,revision:encode(...revisions)}
     },
     async commit(request:RepositoryCommit<Records>):Promise<RepositoryReceipt> {
-      requireVocabulary(request.scope)
+      requireVocabulary(request.scope,vocabScope)
       validateRepositoryCommit(request)
       const [v,f]=decode(request.expectedRevision)
       const folderMutations=request.mutations.filter(m=>m.store==='folders')
@@ -57,7 +59,7 @@ export function createSharedVocabularyRepository(repo:Repo, guardOtherModules = 
       // Until a cross-module confirmation is implemented, destructive hierarchy
       // changes must fail once another study module is initialized.
       const deleting=folderMutations.some(m=>m.kind==='delete')
-      const receipt=await repo.commitAcrossScopes({collectionId:'local-user',operationId:'shared-vocabulary:'+request.operationId,participants:[
+      const receipt=await repo.commitAcrossScopes({collectionId,operationId:'shared-vocabulary:'+request.operationId,participants:[
         {feature:'vocabulary',expectedRevision:v,mutations:vocabularyMutations},
         {feature:'folders',expectedRevision:f,mutations:folderMutations},
         ...(deleting || guardOtherModules?[
@@ -75,8 +77,8 @@ export function createSharedVocabularyRepository(repo:Repo, guardOtherModules = 
 
 /** Validate the actual canonical tree, not merely the legacy view which can
  * normalize invalid topology. This is run on shared session initialization. */
-export async function validateActiveSharedFolders(repo:Repo, authority:NonNullable<Awaited<ReturnType<typeof readSharedFolderAuthority>>>) {
+export async function validateActiveSharedFolders(repo:Repo, authority:NonNullable<Awaited<ReturnType<typeof readSharedFolderAuthority>>>,collectionId=LOCAL_COLLECTION_ID) {
   const records:Records['folders'][]=[]
-  for await(const page of readRepositoryPages(repo,SHARED_FOLDER_SCOPE,'folders',{kind:'all'},authority.revision))records.push(...page)
+  for await(const page of readRepositoryPages(repo,sharedFolderScope(collectionId),'folders',{kind:'all'},authority.revision))records.push(...page)
   validateSharedFolderTree(records)
 }

@@ -1,3 +1,5 @@
+import { LOCAL_COLLECTION_ID } from '../../shared/profile/domain/localProfile'
+import { normalizePartsOfSpeech } from '../../shared/data/partsOfSpeech'
 import { diffRepositoryRecords } from '../../shared/storage/repository/recordDiff'
 import { REPOSITORY_STORES, RepositoryError } from '../../shared/storage/repository/contracts'
 import type { MultiScopeStudyRepository, RepositoryRecords, RepositoryRevision, RepositoryStore } from '../../shared/storage/repository/contracts'
@@ -30,7 +32,7 @@ export const COLLECTION_BACKUP_VERSION = 2 as const
 export type CollectionBackupVersion = 1 | typeof COLLECTION_BACKUP_VERSION
 type Repo = MultiScopeStudyRepository<RepositoryRecords>
 export const COLLECTION_RESTORE_CONFIRMATION = 'RESTORE COLLECTION'
-const collectionId = 'local-user'
+const collectionId = LOCAL_COLLECTION_ID
 const scope = (feature:Feature)=>({collectionId,feature})
 const eq = (a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 const empty = ():Tables=>({entries:[],cards:[],reviewHistory:[],folders:[],folderMemberships:[],dailyUsage:[],settings:[]})
@@ -78,13 +80,26 @@ async function validateCollection(scopes:Collection,version:CollectionBackupVers
   assert(!vocabulary.folders.length&&!grammar.folders.length&&!kanji.folders.length,'Private folders are not supported after shared activation.')
   const records={...vocabulary,folders:folders.folders} as VocabularyMigrationRecords
   const snapshot=verifyVocabularyProjection(records)
-  // Reuse the stricter portable migration validator too, checking losslessness
-  // after only the existing position normalization (not preserving UI order by array index).
+  // The legacy migration validator normalizes positions and POS taxonomy.
+  // Current IndexedDB records may retain older labels or the former category
+  // order. Compare only their canonical POS representation in this temporary
+  // projection; the collection backup/restore retains the exact source records.
   const portable=await prepareVocabularyMigration(await exportVocabularySnapshotBackup(snapshot,0))
   const normalized=normalizeVocabularyPositions(records)
+  normalized.entries=normalized.entries.map(entry=>{
+    assert(typeof entry.partOfSpeech==='string','Invalid stored vocabulary partOfSpeech (entry '+entry.id+').')
+    return {...entry,partOfSpeech:normalizePartsOfSpeech(entry.partOfSpeech)}
+  })
   for(const store of REPOSITORY_STORES){
     const expected=new Map(normalized[store].map(r=>[r.id,r]))
-    assert(expected.size===portable.records[store].length&&portable.records[store].every(r=>eq(r,expected.get(r.id))),'Vocabulary portable validation would alter '+store)
+    assert(expected.size===portable.records[store].length,'Vocabulary portable validation would alter '+store+' (record count).')
+    for(const row of portable.records[store]){
+      const original=expected.get(row.id)
+      if(eq(row,original??null))continue
+      const before=(original??{}) as Record<string,unknown>,after=row as unknown as Record<string,unknown>
+      const fields=[...new Set([...Object.keys(before),...Object.keys(after)])].filter(key=>!eq({value:before[key]},{value:after[key]}))
+      throw new Error('Vocabulary portable validation would alter '+store+' (ID '+row.id+'; fields: '+fields.join(', ')+').')
+    }
   }
   const g=grammar as unknown as {[K in RepositoryStore]:GrammarRepositoryRecords[K][]}
   if(rowCount(grammar)){

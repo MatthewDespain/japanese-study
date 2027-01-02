@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../../shared/profile/domain/localProfile'
 import { SHARED_FOLDER_DATABASE_VERSION } from '../../../shared/storage/repository/indexeddb/schema'
 import type { MultiScopeStudyRepository } from '../../../shared/storage/repository/contracts'
 import { createModuleFolderManagement } from '../../../shared/folders/repository/moduleFolderManagement'
@@ -13,7 +14,7 @@ type Connection=MultiScopeStudyRepository<KanjiRepositoryRecords>&{databaseVersi
 
 /** Takes ownership of an existing connection. No migration, schema creation,
  * or writes merely for opening. The app supplies its real authority guard. */
-export async function connectKanjiRepository(repo:Connection,authority:KanjiAuthority) {
+export async function connectKanjiRepository(repo:Connection,authority:KanjiAuthority,collectionId=LOCAL_COLLECTION_ID) {
   try {
     if(repo.databaseVersion!==SHARED_FOLDER_DATABASE_VERSION)throw new Error('Activate shared folders before opening Kanji.')
     let closed=false
@@ -30,14 +31,14 @@ export async function connectKanjiRepository(repo:Connection,authority:KanjiAuth
       // read will fail closed if authority has changed.
       return fn(...args)
     })
-    const raw=createKanjiRepository(repo)
-    const review=createKanjiReviewRepository(repo)
+    const raw=createKanjiRepository(repo,collectionId)
+    const review=createKanjiReviewRepository(repo,collectionId)
     const reviewService={
       readReviewDay:readOnly(review.readReviewDay),prepareRating:readOnly(review.prepareRating),
       commitRating:write(review.commitRating),prepareUndo:readOnly(review.prepareUndo),
       commitUndo:write(review.commitUndo),refreshSnapshot:readOnly(review.refreshSnapshot)
     }
-    const hierarchy=createModuleFolderManagement(repo,'kanji')
+    const hierarchy=createModuleFolderManagement(repo,'kanji',collectionId)
     const service={
       read:readOnly(raw.read),prepareCreate:readOnly(raw.prepareCreate),prepareEdit:readOnly(raw.prepareEdit),
       prepareMemberships:readOnly(raw.prepareMemberships),prepareDelete:readOnly(raw.prepareDelete),

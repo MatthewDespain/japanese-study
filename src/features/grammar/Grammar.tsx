@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useCallback } from 'react'
 import { usePersistentLibraryRowHeight } from '../../shared/library/useLibraryViewport'
 import { sharedFolderSelection } from '../../shared/folders/sharedFolderViewState'
 import { useFolderSelection } from '../../shared/folders/useFolderSelection'
@@ -9,6 +9,8 @@ import { usePersistentTab } from '../../shared/navigation/usePersistentTab'
 import StudyPageHeader from '../../shared/navigation/StudyPageHeader'
 import GrammarLibrary from './library/components/GrammarLibrary'
 import GrammarPractice from './study/components/GrammarPractice'
+import { useActiveProfile } from '../../shared/profile/context/activeProfileContext'
+import { openGrammarRepository } from './storage/openGrammarRepository'
 import { useGrammarLibrary } from './library/hooks/useGrammarLibrary'
 import './library/styles/grammarLibrary.css'
 import GrammarReview from './study/components/GrammarReview'
@@ -16,7 +18,9 @@ import { useGrammarReviewAvailability } from './study/hooks/useGrammarReviewAvai
 
 export default function Grammar() {
   const [rowHeight, setRowHeight] = usePersistentLibraryRowHeight('grammar')
-  const controller = useGrammarLibrary()
+  const profile = useActiveProfile()
+  const openStorage = useCallback(() => openGrammarRepository(profile), [profile])
+  const controller = useGrammarLibrary(openStorage)
   const {state} = controller
   const hierarchy = state.kind==='ready'?state.snapshot.nodes:undefined
   const nodes = useMemo(()=>hierarchy?[...hierarchy]:[],[hierarchy])

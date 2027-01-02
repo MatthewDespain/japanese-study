@@ -1,5 +1,6 @@
 import type { FolderNode } from './types'
 import { getDescendantIds, toggleFolderSelection } from './tree'
+import { isIdentifier } from '../settings/validation/valueValidation'
 
 export interface FolderSelectionSnapshot {
   readonly selection: readonly string[] | null
@@ -13,14 +14,25 @@ export function selectedFolderIds(nodes: readonly FolderNode[], snapshot: Folder
 }
 
 /** UI state only, independent of any module's repository and folder memberships. */
-export function createFolderSelectionStore() {
+export function createFolderSelectionStore(persistence?:{load:()=>unknown;save:(snapshot:FolderSelectionSnapshot)=>void}) {
   let snapshot: FolderSelectionSnapshot = { selection: null, navigatedFolder: null }
   const listeners = new Set<() => void>()
   function update(selection: readonly string[] | null, navigatedFolder: string | null = null) {
     snapshot = { selection, navigatedFolder }
+    try { persistence?.save(snapshot) } catch { /* Keep current selection. */ }
     listeners.forEach(listener => listener())
   }
+  function hydrate(){
+    if(!persistence)return
+    try{
+      const raw=persistence.load() as Partial<FolderSelectionSnapshot>|null
+      const selection=Array.isArray(raw?.selection)?[...new Set(raw.selection.filter(isIdentifier))]:null
+      snapshot={selection,navigatedFolder:isIdentifier(raw?.navigatedFolder)?raw.navigatedFolder:null}
+      listeners.forEach(listener=>listener())
+    }catch{ /* Preserve current selection. */ }
+  }
   return {
+    hydrate,
     getSnapshot: () => snapshot,
     subscribe(listener: () => void) {
       listeners.add(listener)

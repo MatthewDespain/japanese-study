@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Study — Preference migration tests</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;padding:1rem;background:#eee;color:#222;border-radius:.5rem}[data-result=pass]{color:#19683d}[data-result=fail]{color:#aa2727}</style>
+</head>
+<body>
+<h1>Native IndexedDB preference migration tests</h1>
+<p>Uses a randomly named rehearsal database, synthetic legacy storage and a synthetic pending-write journal. Your real preferences, profile and study data are not changed.</p>
+<h2 id="status" data-result="running" role="status">Running…</h2>
+<pre id="results">Waiting for tests.</pre>
+<script type="module">
+import { runPreferenceIndexedDbBrowserTests } from '/src/shared/settings/tests/preferenceIndexedDbBrowserTests.ts'
+const status=document.querySelector('#status'),output=document.querySelector('#results')
+try{
+  const result=await runPreferenceIndexedDbBrowserTests()
+  const success=result.passed===39&&result.failed===0&&result.cleanup==='deleted'
+  status.dataset.result=success?'pass':'fail'
+  status.textContent=success?'ALL PREFERENCE INTEGRATION CHECKS PASSED':'PREFERENCE INTEGRATION CHECK FAILED'
+  output.textContent=JSON.stringify(result,null,2)
+}catch(error){
+  status.dataset.result='fail'
+  status.textContent='PREFERENCE INTEGRATION CHECK FAILED'
+  output.textContent=String(error?.stack??error)
+}
+</script>
+</body>
+</html>

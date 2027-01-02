@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../../shared/profile/domain/localProfile'
 import type { GrammarInput } from '../types/grammar'
 import { validateGrammarInput } from '../domain/grammarValidation'
 import { normalizeGrammarName } from '../domain/grammarIdentity'
@@ -16,7 +17,7 @@ export type GrammarCreateInput = StructuredStudyCreateInput<GrammarInput>
 export type GrammarEditInput = GrammarCreateInput
 const invalid=(message:string):never=>{throw new RepositoryError('invalid-request',message)}
 
-export function createGrammarRepository(repo:MultiScopeStudyRepository<GrammarRepositoryRecords>,collectionId='local-user') {
+export function createGrammarRepository(repo:MultiScopeStudyRepository<GrammarRepositoryRecords>,collectionId=LOCAL_COLLECTION_ID) {
   const scope:RepositoryScope={collectionId,feature:'grammar'}
   const library=createStructuredStudyRepository<GrammarRepositoryRecords,GrammarInput,'grammarRevision'>(repo,collectionId,{
     feature:'grammar',label:'Grammar',revisionKey:'grammarRevision',identityLabel:'name',initialSettings:GRAMMAR_SETTINGS,

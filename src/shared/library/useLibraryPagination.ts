@@ -6,25 +6,25 @@ import { getLibraryPage } from './pagination'
 export function useLibraryPagination<Entry>(entries: readonly Entry[], initialPageSize = 50, module?: LibraryModule) {
   const key = module ? viewportPreferenceKey(module, 'pagination') : undefined
   const [initial] = useState(() => key
-    ? viewportPreferenceStore.read(key, raw => normalizeLibraryPagination(raw, initialPageSize), libraryViewStorage(false))
+    ? viewportPreferenceStore.read(key, raw => normalizeLibraryPagination(raw, initialPageSize), libraryViewStorage())
     : { page: 1, pageSize: initialPageSize })
   const [page, setPage] = useState(initial.page)
   const sizeKey = module ? viewportPreferenceKey(module, 'page-size') : undefined
   // Preserve the earlier session-only size as a fallback on first upgrade.
   const [pageSize, setSize] = useState(() => sizeKey
-    ? viewportPreferenceStore.read(sizeKey, raw => normalizeLibraryPageSize(raw, initial.pageSize), libraryViewStorage(true))
+    ? viewportPreferenceStore.read(sizeKey, raw => normalizeLibraryPageSize(raw, initial.pageSize), libraryViewStorage())
     : initial.pageSize)
   const result = getLibraryPage(entries, page, pageSize)
   if (page !== result.page) setPage(result.page)
 
   useEffect(() => {
-    if (key) viewportPreferenceStore.write(key, { page: result.page, pageSize }, libraryViewStorage(false))
-    if (sizeKey) viewportPreferenceStore.write(sizeKey, pageSize, libraryViewStorage(true))
+    if (key) viewportPreferenceStore.write(key, { page: result.page, pageSize }, libraryViewStorage())
+    if (sizeKey) viewportPreferenceStore.write(sizeKey, pageSize, libraryViewStorage())
   }, [key, sizeKey, pageSize, result.page])
 
   function setPageSize(size: number) {
     const next = normalizeLibraryPageSize(size, initialPageSize)
-    if (sizeKey) viewportPreferenceStore.write(sizeKey, next, libraryViewStorage(true))
+    if (sizeKey) viewportPreferenceStore.write(sizeKey, next, libraryViewStorage())
     setSize(next)
     setPage(1)
   }

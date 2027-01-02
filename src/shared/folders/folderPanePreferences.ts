@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { preferenceStorage } from '../settings/integration/preferenceBridge'
 
 export const DEFAULT_FOLDER_WIDTH = 280
 export const MIN_FOLDER_WIDTH = 180
@@ -16,16 +17,23 @@ function normalizeWidth(value: unknown) {
 
 /** Browser UI state, independent of repositories and individual module filters. */
 export function createFolderPanePreferenceStore(storage?: StorageAccess) {
-  let raw: Partial<Preferences> | null = null
-  try { raw = JSON.parse(storage?.getItem(FOLDER_PANE_PREFERENCES_KEY) ?? 'null') } catch { /* Defaults. */ }
-  let width = normalizeWidth(raw?.width)
-  let flaggedOnly = raw?.flaggedOnly === true
+  let width = DEFAULT_FOLDER_WIDTH
+  let flaggedOnly = false
+  function hydrate() {
+    let raw: Partial<Preferences> | null = null
+    try { raw = JSON.parse(storage?.getItem(FOLDER_PANE_PREFERENCES_KEY) ?? 'null') } catch { /* Defaults. */ }
+    width = normalizeWidth(raw?.width)
+    flaggedOnly = raw?.flaggedOnly === true
+    notify()
+  }
   const listeners = new Set<() => void>()
   function notify() { listeners.forEach(listener => listener()) }
   function persist() {
     try { storage?.setItem(FOLDER_PANE_PREFERENCES_KEY, JSON.stringify({ width, flaggedOnly })) } catch { /* Retain session state. */ }
   }
+  hydrate()
   return {
+    hydrate,
     getWidth: () => width,
     getFlaggedOnly: () => flaggedOnly,
     subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener) } },
@@ -42,11 +50,7 @@ export function createFolderPanePreferenceStore(storage?: StorageAccess) {
   }
 }
 
-function browserStorage() {
-  try { return window.localStorage } catch { return undefined }
-}
-
-export const folderPanePreferences = createFolderPanePreferenceStore(browserStorage())
+export const folderPanePreferences = createFolderPanePreferenceStore(preferenceStorage)
 export function useFolderPaneWidth() {
   return useSyncExternalStore(folderPanePreferences.subscribe, folderPanePreferences.getWidth, () => DEFAULT_FOLDER_WIDTH)
 }

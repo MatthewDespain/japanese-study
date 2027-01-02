@@ -2,6 +2,11 @@ import { createServer } from 'vite'
 import process from 'node:process'
 
 const suites = [
+  ['Settings-aware collection backup and recovery', '/src/app/collection/fullCollectionBackupTests.ts', 'runFullCollectionMemoryTests', 39],
+  ['Shared preference migration and live persistence', '/src/shared/settings/tests/preferenceIntegrationTests.ts', 'runPreferenceIntegrationTests', 40],
+  ['Shared settings persistence contracts', '/src/shared/settings/tests/settingsPersistenceTests.ts', 'runSettingsPersistenceTests', 51],
+  ['Active profile and collection isolation', '/src/app/collection/profileIsolationTests.tsx', 'runProfileIsolationTests', 34],
+  ['Shared settings and profile domain', '/src/shared/settings/tests/settingsDomainTests.ts', 'runSettingsDomainTests', 76],
   ['Kanji module lifecycle acceptance', '/src/app/collection/kanjiAcceptanceTests.ts', 'runKanjiAcceptanceTests', 47],
   ['Kanji Review integration and scoped refresh audit', '/src/features/kanji/storage/tests/kanjiReviewIntegrationAuditTests.ts', 'runKanjiReviewIntegrationAuditTests', 34],
   ['Kanji Review interface and availability', '/src/features/kanji/study/tests/kanjiReviewInterfaceTests.tsx', 'runKanjiReviewInterfaceTests', 57],

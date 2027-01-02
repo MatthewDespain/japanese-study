@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../profile/domain/localProfile'
 import type { AsyncStudyRepository, RepositoryRecords, RepositoryScope, StudySettingsRecord } from '../../storage/repository/contracts'
 
 /** The existing cutover marker uses reviewDaysPresent:false for compatibility
@@ -8,13 +9,13 @@ export type SharedFolderMarker = StudySettingsRecord & {
   sharedFolderVersion: 1
   sourceDigest: string
 }
-export function sharedFolderScope(collectionId = 'local-user'): RepositoryScope {
+export function sharedFolderScope(collectionId = LOCAL_COLLECTION_ID): RepositoryScope {
   return {collectionId,feature:'folders'}
 }
 
 /** Read-only authority check reusable by every study module. The browser
  * entry point additionally requires the explicit v2 database fence. */
-export async function readSharedFolderAuthority<R extends RepositoryRecords>(repo: AsyncStudyRepository<R>, collectionId = 'local-user') {
+export async function readSharedFolderAuthority<R extends RepositoryRecords>(repo: AsyncStudyRepository<R>, collectionId = LOCAL_COLLECTION_ID) {
   const scope=sharedFolderScope(collectionId)
   const page=await repo.read(scope,'settings',{kind:'keys',ids:['study']})
   if(page.revision===null) {

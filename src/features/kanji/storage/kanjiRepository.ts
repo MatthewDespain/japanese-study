@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../../shared/profile/domain/localProfile'
 import type { KanjiInput } from '../types/kanji'
 import { validateKanjiInput } from '../domain/kanjiValidation'
 import { RepositoryError } from '../../../shared/storage/repository/contracts'
@@ -17,7 +18,7 @@ export type KanjiCreateInput=StructuredStudyCreateInput<KanjiInput>
 export type KanjiEditInput=KanjiCreateInput
 
 /** Content service. The browser connection owns collection authority and lifetime. */
-export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiRepositoryRecords>,collectionId='local-user') {
+export function createKanjiRepository(repo:MultiScopeStudyRepository<KanjiRepositoryRecords>,collectionId=LOCAL_COLLECTION_ID) {
   const library=createStructuredStudyRepository<KanjiRepositoryRecords,KanjiInput,'kanjiRevision'>(repo,collectionId,{
     feature:'kanji',label:'Kanji',revisionKey:'kanjiRevision',identityLabel:'character',initialSettings:KANJI_SETTINGS,
     validateEntry:validateStoredKanjiEntry,validateCards:validateStoredKanjiCards,validateSettings:validateStoredKanjiSettings,

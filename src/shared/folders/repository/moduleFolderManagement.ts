@@ -1,3 +1,4 @@
+import { LOCAL_COLLECTION_ID } from '../../profile/domain/localProfile'
 import { createSharedFolderRepository } from './sharedFolderRepository'
 import { readSharedFolderAuthority } from './sharedFolderAuthority'
 import { RepositoryError } from '../../storage/repository/contracts'
@@ -6,7 +7,7 @@ import type { MultiScopeStudyRepository, RepositoryRecords, RepositoryCommit, Mu
 /** Hierarchy commands are separate from module content commands. Deletion
  * counts explicit assignments only (academic Vocabulary assignments cannot
  * be removed by deleting a custom folder). No foreign content is mutated. */
-export function createModuleFolderManagement(repo:MultiScopeStudyRepository<RepositoryRecords>, module:'grammar'|'kanji', collectionId='local-user') {
+export function createModuleFolderManagement(repo:MultiScopeStudyRepository<RepositoryRecords>, module:'grammar'|'kanji', collectionId=LOCAL_COLLECTION_ID) {
   const folders=createSharedFolderRepository(repo,collectionId,()=>[])
   const conflict=()=>{throw new RepositoryError('conflict','Shared folders changed. Reload and review the operation.')}
   async function authority(expected:string) {

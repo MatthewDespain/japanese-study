@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Study — Full collection backup tests</title>
+<style>body{font-family:system-ui,sans-serif;max-width:52rem;margin:3rem auto;padding:0 1rem;line-height:1.5}pre{white-space:pre-wrap;padding:1rem;background:#eee;color:#222;border-radius:.5rem}[data-result=pass]{color:#19683d}[data-result=fail]{color:#aa2727}</style>
+</head>
+<body>
+<h1>Native IndexedDB full collection backup tests</h1>
+<p>Uses randomly named rehearsal databases with synthetic study data and profiles. Does not read or modify your study data or live settings. The temporary databases are deleted afterwards.</p>
+<h2 id="status" data-result="running" role="status">Running…</h2>
+<pre id="results">Waiting for tests.</pre>
+<script type="module">
+import { runFullCollectionBackupBrowserTests } from '/src/app/collection/fullCollectionBackupBrowserTests.ts'
+const status=document.querySelector('#status'),output=document.querySelector('#results')
+try{
+  const result=await runFullCollectionBackupBrowserTests()
+  const success=result.passed===39&&result.failed===0&&result.cleanup==='deleted'
+  status.dataset.result=success?'pass':'fail'
+  status.textContent=success?'ALL SETTINGS BACKUP CHECKS PASSED':'SETTINGS BACKUP CHECK FAILED'
+  output.textContent=JSON.stringify(result,null,2)
+}catch(error){
+  status.dataset.result='fail'
+  status.textContent='SETTINGS BACKUP CHECK FAILED'
+  output.textContent=String(error?.stack??error)
+}
+</script>
+</body>
+</html>

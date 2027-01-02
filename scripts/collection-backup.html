@@ -5,21 +5,22 @@
 section{background:white;border:1px solid #dce0d7;border-radius:10px;padding:1.25rem;margin:1rem 0}h1,h2{line-height:1.25}h2{font-size:1.2rem;margin:0 0 1rem}button,a.download{display:inline-block;background:#285c43;color:white;border:1px solid #285c43;border-radius:6px;padding:.6rem 1rem;font:inherit;cursor:pointer;text-decoration:none}button:disabled{opacity:.45;cursor:not-allowed}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f4ef;padding:.8rem;border-radius:6px;font-size:.9rem}input{max-width:100%;font:inherit}label{display:block;margin:.75rem 0}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:right;padding:.45rem;border-bottom:1px solid #dce0d7}th:first-child,td:first-child{text-align:left}.warning{color:#8c4917}[hidden]{display:none!important}#restore{background:#a23537;border-color:#a23537}
 </style></head><body>
 <h1>Collection Backup &amp; Recovery</h1>
-<p>Back up Vocabulary, Grammar, Kanji, study progress and the shared folder hierarchy in one verified JSON file.</p>
-<p class="warning">Close other study tabs and finish pending edits. Use the same origin as your normal study website: <strong id="origin"></strong>. Restore replaces study data in the activated destination; it does not merge libraries. Browser preferences and authority markers are not restored.</p>
-<section><h2>1. Back up the current collection</h2><button id="capture">Prepare backup</button> <a id="backupLink" class="download" hidden>Download collection backup</a><pre id="captureStatus" role="status">No data has been read.</pre></section>
+<p>Back up Vocabulary, Grammar, Kanji, study progress, shared folders, your profile and settings in one verified JSON file.</p>
+<p class="warning">Close other study tabs and finish pending edits. Use the same origin as your normal study website: <strong id="origin"></strong>. Restore replaces study data and any included settings; it does not merge libraries. Authority markers and operation receipts are not imported. Study and settings restore in separate transactions; keep your safety backup until both are verified.</p>
+<section><h2>1. Back up the current collection</h2><label><input id="includeLocal" type="checkbox" checked> Include device layout and remembered study/library views</label><button id="capture">Prepare backup</button> <a id="backupLink" class="download" hidden>Download collection backup</a><pre id="captureStatus" role="status">No data has been read.</pre></section>
 <section><h2>2. Verify or rehearse a saved file</h2><label for="source">Collection backup JSON</label><input id="source" type="file" accept=".json,application/json">
 <p><button id="verify" disabled>Verify file</button> <button id="rehearse" disabled>Rehearse in isolated database</button></p><pre id="verifyStatus" role="status">Choose a file. Rehearsal does not write to the active collection.</pre></section>
-<section><h2>3. Restore collection</h2><p>On a different origin, initialize an empty Vocabulary and shared folder database first. A verified current safety backup is required even when the destination is empty.</p>
+<section><h2>3. Restore collection</h2><p>On a different origin, open the normal website to initialize profile and preferences, then activate an empty Vocabulary and shared folder database first. A verified current safety backup is required even when the destination is empty.</p>
 <button id="preview" disabled>Preview replacement</button><pre id="previewStatus" role="status">No restore planned.</pre>
 <div id="confirmation" hidden><a id="safetyLink" class="download">Download current safety backup</a>
 <label for="safety">Reselect the downloaded safety backup</label><input id="safety" type="file" accept=".json,application/json">
-<label><input id="ack" type="checkbox"> I understand this replaces Vocabulary, Grammar, Kanji, review history, and shared folders.</label>
+<label><input id="ack" type="checkbox"> I understand this replaces Vocabulary, Grammar, Kanji, review history, shared folders, and the profile/settings included in the selected backup.</label>
 <label for="phrase">Type RESTORE COLLECTION</label><input id="phrase" autocomplete="off" type="text">
 <p><button id="restore" disabled>Restore collection</button></p></div><pre id="restoreStatus" role="status">No data has been changed.</pre></section>
-<p>Keep backups private and outside Git. New backups use Version 2. Version 2 includes Kanji and can be restored to the active collection with a fresh safety backup. Version 1 files can still be verified and rehearsed; restoration requires a destination Kanji scope that has never been initialized. Legacy Vocabulary backup files require the existing Vocabulary recovery utility.</p>
+<p>Keep backups private and outside Git. New backups use Version 3. Version 1 and 2 backups preserve destination profile and settings on restore. Version 1 restoration still requires a Kanji scope that has never been initialized. Device and view preferences omitted from a V3 file are preserved on restore. All safety backups include all four settings documents. Legacy Vocabulary backup files require the existing Vocabulary recovery utility.</p>
 <script type="module">
-import {collectionCounts,verifyCollectionBackup,COLLECTION_RESTORE_CONFIRMATION} from '/src/app/collection/collectionBackup.ts'
+import {collectionCounts,COLLECTION_RESTORE_CONFIRMATION} from '/src/app/collection/collectionBackup.ts'
+import {verifyPortableCollectionBackup,describeBackupSettings} from '/src/app/collection/fullCollectionBackup.ts'
 import {exportLiveCollection,previewLiveCollectionRestore,executeLiveCollectionRestore,rehearseCollectionBackup} from '/src/app/collection/liveCollectionBackup.ts'
 const $=id=>document.getElementById(id)
 $('origin').textContent=location.origin
@@ -32,7 +33,7 @@ function link(id,backup,prefix){
 }
 window.addEventListener('pagehide',()=>urls.forEach(url=>URL.revokeObjectURL(url)))
 function refresh(){
-  for(const id of ['capture','source','safety','ack','phrase'])$(id).disabled=busy
+  for(const id of ['capture','includeLocal','source','safety','ack','phrase'])$(id).disabled=busy
   $('verify').disabled=busy||!$('source').files.length
   $('rehearse').disabled=busy||!source
   $('preview').disabled=busy||!source||blocked
@@ -42,13 +43,13 @@ function invalidate(){preview=null;safety=null;$('confirmation').hidden=true;$('
 async function work(status,fn){if(busy)return;busy=true;refresh();$(status).textContent='Working…';try{await fn()}catch(e){$(status).textContent='Stopped: '+String(e)}finally{busy=false;refresh()}}
 const read=async input=>JSON.parse(await input.files[0].text())
 const summary=counts=>Object.entries(counts).map(([f,n])=>f+': '+(Object.entries(n).filter(([,v])=>v).map(([k,v])=>k+' '+v).join(', ')||'No records')).join('\n')
-$('capture').onclick=()=>work('captureStatus',async()=>{ $('backupLink').hidden=true;const {backup}=await exportLiveCollection();link('backupLink',backup,'JapaneseStudy-Collection-Backup-v'+backup.version);$('captureStatus').textContent='Version '+backup.version+'\n'+summary(collectionCounts(backup.scopes))+'\nSHA-256: '+backup.sha256 })
+$('capture').onclick=()=>work('captureStatus',async()=>{ $('backupLink').hidden=true;const {backup}=await exportLiveCollection($('includeLocal').checked);link('backupLink',backup,'JapaneseStudy-Collection-Backup-v'+backup.version);$('captureStatus').textContent='Version '+backup.version+'\n'+summary(collectionCounts(backup.scopes))+'\n\n'+describeBackupSettings(backup)+'\nSHA-256: '+backup.sha256 })
 $('source').onchange=()=>{source=null;invalidate();$('verifyStatus').textContent='Verify the selected file first.';refresh()}
-$('verify').onclick=()=>work('verifyStatus',async()=>{source=null;invalidate();source=await verifyCollectionBackup(await read($('source')));$('verifyStatus').textContent='Verified Version '+source.version+'\n'+summary(collectionCounts(source.scopes))+'\nSHA-256: '+source.sha256})
-$('rehearse').onclick=()=>work('verifyStatus',async()=>{const result=await rehearseCollectionBackup(source);$('verifyStatus').textContent='Native IndexedDB rehearsal passed (Version '+result.version+'). Original checksum verified and disposable database removed.\nSHA-256: '+result.sha256})
-$('preview').onclick=()=>work('previewStatus',async()=>{invalidate();preview=await previewLiveCollectionRestore(source);link('safetyLink',preview.safetyBackup,'JapaneseStudy-PreRestore-Safety-v'+preview.safetyBackup.version);$('confirmation').hidden=false;$('previewStatus').textContent='CURRENT\n'+summary(preview.currentCounts)+'\n\nAFTER RESTORE\n'+summary(preview.sourceCounts)+'\n\nChanged records: '+JSON.stringify(preview.changes)})
-$('safety').onchange=()=>work('restoreStatus',async()=>{safety=null;const candidate=await verifyCollectionBackup(await read($('safety')));if(candidate.sha256!==preview.safetyBackup.sha256)throw new Error('Wrong safety backup.');safety=candidate;$('restoreStatus').textContent='Exact safety backup verified.'})
+$('verify').onclick=()=>work('verifyStatus',async()=>{source=null;invalidate();source=await verifyPortableCollectionBackup(await read($('source')));$('verifyStatus').textContent='Verified Version '+source.version+'\n'+summary(collectionCounts(source.scopes))+'\n\n'+describeBackupSettings(source)+'\nSHA-256: '+source.sha256})
+$('rehearse').onclick=()=>work('verifyStatus',async()=>{const result=await rehearseCollectionBackup(source);$('verifyStatus').textContent='Native IndexedDB rehearsal passed (Version '+result.version+'). Original checksum verified and disposable database(s) removed.\nSHA-256: '+result.sha256})
+$('preview').onclick=()=>work('previewStatus',async()=>{invalidate();preview=await previewLiveCollectionRestore(source);link('safetyLink',preview.safetyBackup,'JapaneseStudy-PreRestore-Safety-v'+preview.safetyBackup.version);$('confirmation').hidden=false;$('previewStatus').textContent='CURRENT\n'+summary(preview.study.currentCounts)+'\n\nAFTER RESTORE\n'+summary(preview.study.sourceCounts)+'\n\nChanged records: '+JSON.stringify(preview.study.changes)+'\nSettings: '+JSON.stringify(preview.settingsChanges)})
+$('safety').onchange=()=>work('restoreStatus',async()=>{safety=null;const candidate=await verifyPortableCollectionBackup(await read($('safety')));if(candidate.sha256!==preview.safetyBackup.sha256)throw new Error('Wrong safety backup.');safety=candidate;$('restoreStatus').textContent='Exact safety backup verified.'})
 $('ack').onchange=refresh;$('phrase').oninput=refresh
-$('restore').onclick=()=>work('restoreStatus',async()=>{try{const result=await executeLiveCollectionRestore(source,preview,safety,$('phrase').value);invalidate();$('restoreStatus').textContent='Restore verified. '+result.mutations+' records changed. Reload the study website.\n'+summary(result.counts)}catch(e){blocked=true;invalidate();throw new Error(String(e)+' Reload this page and inspect the current collection before preparing any further restore.')}})
+$('restore').onclick=()=>work('restoreStatus',async()=>{try{const result=await executeLiveCollectionRestore(source,preview,safety,$('phrase').value);invalidate();$('restoreStatus').textContent='Restore verified. '+result.mutations+' records changed. Reload the study website.\n'+summary(result.counts)+'\nSettings: '+result.settings}catch(e){blocked=true;invalidate();throw new Error(String(e)+' Reload this page and inspect the current collection before preparing any further restore.')}})
 refresh()
 </script></body></html>
