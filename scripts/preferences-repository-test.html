@@ -15,7 +15,7 @@ import { runPreferenceIndexedDbBrowserTests } from '/src/shared/settings/tests/p
 const status=document.querySelector('#status'),output=document.querySelector('#results')
 try{
   const result=await runPreferenceIndexedDbBrowserTests()
-  const success=result.passed===39&&result.failed===0&&result.cleanup==='deleted'
+  const success=result.passed===46&&result.failed===0&&result.cleanup==='deleted'
   status.dataset.result=success?'pass':'fail'
   status.textContent=success?'ALL PREFERENCE INTEGRATION CHECKS PASSED':'PREFERENCE INTEGRATION CHECK FAILED'
   output.textContent=JSON.stringify(result,null,2)

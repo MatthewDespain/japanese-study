@@ -4,6 +4,7 @@ import { ROOT_FOLDER_IDS } from '../../folders/types'
 import { normalizeLibraryPreferences } from '../../library/libraryPreferences'
 import { normalizeLibraryRowHeight, normalizeLibraryScroll, normalizeLibraryPageSize, normalizeLibraryPagination } from '../../library/libraryViewportValues'
 import { normalizeStudyPreferences } from '../../study/engine/preferences'
+import { createLibraryDefaults } from '../defaults/settingsDefaults'
 import { STUDY_MODULES, LIBRARY_SORT_FIELDS } from '../domain/settingsTypes'
 import type { DeviceSettings, SessionSettings, StudyModule, UserSettings } from '../domain/settingsTypes'
 import { normalizeDeviceSettings, normalizeSessionSettings } from '../validation/settingsValidation'
@@ -102,7 +103,9 @@ export function readPreference(layers:ViewLayers,user:UserSettings,key:string):s
   const d=descriptor(key)
   if(!d)return null
   const {module,suffix}=d
-  const lib=session.library[module],layout=device.library[module],defaults=user.library[module],p=session.practice[module],pd=user.practice[module]
+  const lib=session.library[module],layout=device.library[module],defaults=createLibraryDefaults<typeof module>(),p=session.practice[module],pd=user.practice[module]
+  // Legacy user-configured library defaults remain readable in backup documents,
+  // but only in-library preferences determine the current view.
   const pageSize=layout.pageSize??defaults.pageSize
   switch(suffix){
     case 'library-preferences':return JSON.stringify({query:lib.query??'',categories:lib.categories??[],sort:lib.sort??defaults.sort})

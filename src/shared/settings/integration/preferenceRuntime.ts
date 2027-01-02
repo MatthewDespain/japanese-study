@@ -163,6 +163,7 @@ export function createPreferenceRuntime(repo:SettingsRepository,userId:string,us
     layers=next;persistJournal();schedule()
   }
   return {
+    setUserSettings:(value:UserSettings)=>{user=structuredClone(value)},
     getItem:(key:string)=>readPreference(layers,user,key),
     setItem,flush,
     getError:()=>problem??invalidJournal??(journalProblem?'Could not record pending preferences for reload recovery':null),

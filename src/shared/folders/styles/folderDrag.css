@@ -1,6 +1,6 @@
 .explorer-row.folder-drop-valid { background: var(--color-primary-light); outline: 2px solid var(--color-primary); outline-offset: -2px; }
 .explorer-row.folder-drop-invalid { background: #F9E8E8; outline: 2px solid var(--color-secondary); outline-offset: -2px; }
-.drag-preview { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; padding: 9px 14px; border-radius: 6px; background: var(--color-primary-drag); color: white; font-size: 13px; }
+.drag-preview { position: fixed; top: 0; left: 0; pointer-events: none; z-index: 9999; padding: 9px 14px; border-radius: 6px; background: var(--color-primary-drag); color: var(--color-on-primary); font-size: 13px; }
 
 .explorer-folder-button[draggable="true"] { cursor: grab; user-select: none; }
 .explorer-folder-button[draggable="true"]:active { cursor: grabbing; }
@@ -16,6 +16,6 @@
 /* Each notice gets a fresh keyed DOM node, restarting the fade for repeat messages. */
 .folder-notice { color: var(--color-primary); font-size: 13px; padding: 8px 12px; background: var(--color-primary-light); border-radius: 6px; animation: folder-notice-fade 500ms ease 3500ms forwards; }
 @keyframes folder-notice-fade { from { opacity: 1; } to { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .folder-notice { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion-interface="on"]) .folder-notice { animation: none; } }
 /* Escape moves focus off the folder title without changing the filter checkboxes. */
 .folder-explorer[tabindex="-1"]:focus { outline: none; }

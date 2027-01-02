@@ -1,8 +1,8 @@
 /* Scoped bulk deletion confirmation dialog. */
 .study-dialog.bulk-delete-dialog {
   position: fixed; inset: 0; box-sizing: border-box;
-  width: min(640px, calc(100vw - 32px)); max-width: calc(100vw - 32px);
-  height: min(760px, calc(100dvh - 32px)); max-height: calc(100dvh - 32px);
+  width: min(640px, calc(calc(100vw / var(--interface-scale, 1)) - 32px)); max-width: calc(calc(100vw / var(--interface-scale, 1)) - 32px);
+  height: min(760px, calc(calc(100dvh / var(--interface-scale, 1)) - 32px)); max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 32px);
   margin: auto; padding: 0; overflow: hidden;
 }
 .bulk-delete-dialog[open] { display: flex; flex-direction: column; }
@@ -39,7 +39,7 @@
 .bulk-delete-confirm:disabled { opacity: .45; cursor: not-allowed; }
 .bulk-delete-confirm:focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 3px; }
 @media (max-width: 600px) {
-  .study-dialog.bulk-delete-dialog { width: calc(100vw - 16px); max-width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); }
+  .study-dialog.bulk-delete-dialog { width: calc(calc(100vw / var(--interface-scale, 1)) - 16px); max-width: calc(calc(100vw / var(--interface-scale, 1)) - 16px); height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px); max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px); }
   .bulk-delete-dialog .study-dialog-header, .bulk-delete-body, .bulk-delete-dialog .study-dialog-footer { padding: 14px; }
   .bulk-delete-dialog .study-dialog-footer { flex-wrap: wrap; gap: 8px; }
   .bulk-delete-dialog .study-dialog-actions { margin-left: auto; flex-wrap: wrap; }

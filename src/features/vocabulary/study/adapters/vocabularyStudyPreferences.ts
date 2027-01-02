@@ -23,6 +23,6 @@ export function sortVocabularyCards(cards: readonly VocabularyCard[], words: Rea
 }
 
 /** Keep the stored direction preference intact while Typed Answer is active. */
-export function vocabularyPracticeDirections(preferences: Pick<StudyPreferences<CardDirection,VocabularySort>, 'format' | 'directions'>, flaggedOnly = false): readonly CardDirection[] {
-  return preferences.format === 'typed' ? ['japanese-recall'] : flaggedOnly ? directions : preferences.directions
+export function vocabularyPracticeDirections(preferences: Pick<StudyPreferences<CardDirection,VocabularySort>, 'format' | 'directions'>): readonly CardDirection[] {
+  return preferences.format === 'typed' ? ['japanese-recall'] : preferences.directions
 }

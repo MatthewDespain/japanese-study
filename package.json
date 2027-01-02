@@ -20,6 +20,7 @@
     "storage:performance": "node scripts/run-persistence-audit.mjs",
     "storage:settings-backup:test": "vite --host 127.0.0.1 --port 5199 --strictPort --open /scripts/settings-backup-test.html",
     "storage:preferences:test": "vite --host 127.0.0.1 --port 5198 --strictPort --open /scripts/preferences-repository-test.html",
+    "appearance:test": "vite --host 127.0.0.1 --port 5200 --strictPort --open /scripts/appearance-test.html",
     "storage:settings:test": "vite --host 127.0.0.1 --port 5197 --strictPort --open /scripts/settings-repository-test.html",
     "storage:indexeddb:test": "vite --host 127.0.0.1 --port 5174 --strictPort --open /scripts/indexeddb-test.html",
     "storage:collection:test": "vite --host 127.0.0.1 --port 5186 --strictPort --open /scripts/collection-repository-test.html",

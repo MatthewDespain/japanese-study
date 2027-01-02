@@ -2,6 +2,9 @@
 
 :root {
   /* Color palette */
+  --color-on-primary: #FFFFFF;
+  --interface-scale: 1;
+  --flashcard-scale: 1;
   --color-background: #FFFCFA;
   --color-sidebar: #F4F1ED;
   --color-study-header: #F4F1ED; /* fallback for unthemed study pages */
@@ -38,7 +41,7 @@
   --font-japanese: 'Noto Sans JP', sans-serif;
 
   /* Layout */
-  --sidebar-width: 220px;
+  --sidebar-width: var(--preferred-sidebar-width, 220px);
   --border-radius: 10px;
 }
 
@@ -81,3 +84,36 @@ body:has(.app-layout > .main-content > :is(.vocab-page, .grammar-page, .kanji-pa
   --color-primary-drag: var(--module-accent);
   accent-color: var(--color-primary);
 }
+
+/* Dark theme retains the three subject identities and semantic feedback. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-background:#1b201e;
+  --color-sidebar:#242a27;
+  --color-study-header:#252c28;
+  --color-study-shell-line:#4b5751;
+  --color-surface:#2b322e;
+  --color-primary:#bce3ca;
+  --color-on-primary:#15221a;
+  --color-folder-muted-green:#a5cbb4;
+  --color-primary-light:#394c40;
+  --color-primary-hover:#93baa0;
+  --color-primary-light-hover:#475e50;
+  --color-primary-soft:#303e35;
+  --color-primary-drag:#a8d0b8;
+  --color-success:#a6d6ad;
+  --color-secondary:#f5a8a4;
+  --color-text:#f7faf7;
+  --color-text-secondary:#d2dbd4;
+  --color-border:#66736b;
+  --palette-vocabulary-header:#3a2c25;
+  --palette-vocabulary-accent:#ffd0ad;
+  --palette-vocabulary-light:#4a392e;
+  --palette-grammar-header:#273640;
+  --palette-grammar-accent:#bbd9ff;
+  --palette-grammar-light:#34495c;
+  --palette-kanji-header:#382d3d;
+  --palette-kanji-accent:#ebc9f4;
+  --palette-kanji-light:#4a3952;
+}
+:root[data-theme="light"] { color-scheme:light; }

@@ -1,3 +1,5 @@
+import { applyAppearance } from '../appearance/appearanceRuntime'
+import type { UserSettings } from '../domain/settingsTypes'
 import type { ActiveProfile } from '../../profile/domain/profileTypes'
 import { requireLocalProfile } from '../../profile/domain/localProfile'
 import { openLocalSettingsRepository } from '../repository/indexedDbSettingsRepository'
@@ -36,6 +38,7 @@ export function startLocalPreferences(profile:ActiveProfile):Promise<PreferenceR
       runtime=createPreferenceRuntime(ports.settings,profile.userId,initial.user.document.value,layers,storage(false),epoch)
       // Finish any interrupted writes before the first control is mounted.
       await runtime.flush()
+      applyAppearance(initial.user.document.value.appearance)
       degraded=false
       const connection=ports
       const active=runtime
@@ -63,4 +66,10 @@ export const preferenceStorage:Pick<Storage,'getItem'|'setItem'>={
     if(degraded)throw new Error('Preferences are temporarily unavailable')
     storage(preferenceStorageKind(key)==='local')?.setItem(key,value)
   },
+}
+
+/** Called only after verified user settings persistence. No view document write. */
+export function updateLocalUserSettings(value:UserSettings){
+  runtime?.setUserSettings(value)
+  applyAppearance(value.appearance)
 }

@@ -1,3 +1,4 @@
+import { appearancePresentation } from '../appearance/appearanceRuntime'
 import { createDefaultSettings, DEFAULT_SCHEDULING_PRESET } from '../defaults/settingsDefaults'
 import { DEFAULT_SM2_CONFIG } from '../../study/scheduling/configuration'
 import { DEFAULT_PRESET_ID, SETTINGS_SCHEMA_VERSION, STUDY_MODULES } from '../domain/settingsTypes'
@@ -79,19 +80,24 @@ export function runSettingsDomainTests() {
   check('Session cannot override scheduling or automatic shuffle',!Object.hasOwn(session,'dailyLimits')&&!Object.hasOwn(session.practice.vocabulary,'autoShuffle'))
 
   const resolved=resolveSettings(user,device,session)
-  check('Device theme applies above account preference',resolved.effective.appearance.theme==='system'&&user.appearance.theme==='dark')
+  check('Account theme is authoritative over reserved device overrides',resolved.effective.appearance.theme==='dark'&&user.appearance.theme==='dark')
   check('Invalid device value falls back to user value',resolved.effective.appearance.interfaceScale===120)
   check('Device overrides user library layout',resolved.effective.library.vocabulary.textSize===52&&resolved.effective.library.vocabulary.pageSize===25)
   check('Session sort wins over user default',resolved.effective.library.vocabulary.sort.field==='meaning'&&user.library.vocabulary.sort.field==='japanese')
   check('Session format/direction apply without altering stored preferences',resolved.effective.practice.vocabulary.format==='mcq'&&resolved.effective.practice.vocabulary.recall==='english'&&user.practice.vocabulary.format==='typed')
   check('Typed answer effective recall is Japanese only',resolveSettings(user).effective.practice.vocabulary.recall==='japanese'&&user.practice.vocabulary.recall==='mixed')
-  check('No mutation of independent module settings',resolved.effective.library.grammar.sort.field==='jlpt'&&resolved.effective.library.kanji.sort.field==='grade')
+  check('Unremembered modules use built-in library defaults, without mutating backups',resolved.effective.library.grammar.sort.field==='createdAt'&&resolved.effective.library.kanji.sort.field==='createdAt'&&user.library.grammar.sort.field==='jlpt'&&user.library.kanji.sort.field==='grade')
+  check('Legacy library memory opt-outs are ignored for effective settings',Object.values(resolveSettings({...user,libraryMemory:{sortingAndFilters:false,scrollPosition:false,entriesPerPage:false,folders:false,activeTab:false,textSize:false}}).effective.libraryMemory).every(Boolean))
   check('Account goals/day boundary preserved despite hostile lower layers',resolved.effective.goals.dailyCards===40&&resolved.effective.studyDay.resetMinutesAfterMidnight===240)
   check('Layer policy expressly protects account limits',eq(SETTINGS_SCOPE_POLICY.dailyLimits,['user'])&&eq(SETTINGS_SCOPE_POLICY.schedulingPreset,['user']))
-  check('Reduced motion overrides decorative animations',!resolveMotion(user.appearance,false).navigationAnimation&&!resolveMotion(user.appearance,false).interfaceAnimation)
-  check('System reduced motion consulted when selected',resolveMotion(createDefaultSettings().appearance,true).reduced&&!resolveMotion(createDefaultSettings().appearance,false).reduced)
-  check('Disabled reduced motion honors individual animation switches',resolveMotion({...user.appearance,reducedMotion:'disabled'},true).navigationAnimation&&!resolveMotion({...user.appearance,reducedMotion:'disabled'},true).flipAnimation)
+  check('Legacy reduced motion value cannot override manual switches',resolveMotion(user.appearance).navigationAnimation&&resolveMotion(user.appearance).interfaceAnimation&&!resolveMotion(user.appearance).flipAnimation)
+  check('Default manual animation switches are enabled',!resolveMotion(defaults.appearance).reduced&&resolveMotion(defaults.appearance).navigationAnimation)
+  check('Disabling interface animation stops automatic stroke playback but preserves independent study switches',resolveMotion({...defaults.appearance,interfaceAnimation:false}).reduced&&!resolveMotion({...defaults.appearance,interfaceAnimation:false}).interfaceAnimation&&resolveMotion({...defaults.appearance,interfaceAnimation:false}).flipAnimation)
 
+  const presentation=appearancePresentation({...createDefaultSettings().appearance,theme:'system',interfaceScale:125,flashcardScale:140,sidebarWidth:250},true)
+  check('System dark theme and manual motion resolve independently',presentation.theme==='dark'&&!presentation.reduced&&presentation.flipAnimation&&presentation.navigationAnimation&&presentation.interfaceAnimation)
+  check('Appearance scales and width applied independently',presentation.interfaceScale===1.25&&presentation.flashcardScale===1.4&&presentation.sidebarWidth===250)
+  check('Explicit light and disabled flip remain independent of legacy motion preference',appearancePresentation({...defaults.appearance,theme:'light',reducedMotion:'enabled',flipAnimation:false},true).theme==='light'&&!appearancePresentation({...defaults.appearance,reducedMotion:'enabled',flipAnimation:false},true).flipAnimation)
   const doc={version:1,userId:'user-a',value:user}
   check('Settings envelope round trips under trusted identity',eq(decodeSettingsDocument(doc,'user-a',normalizeUserSettings),doc))
   check('Foreign owner rejected',rejects(()=>decodeSettingsDocument(doc,'user-b',normalizeUserSettings)))

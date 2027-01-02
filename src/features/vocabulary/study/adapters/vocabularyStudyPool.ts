@@ -20,7 +20,7 @@ export function getVocabularyStudyPool(options: {
   flaggedOnly?: boolean
 }) {
   const { words, cards, nodes, memberships, selectedFolderIds, mode, settings, now, flaggedOnly } = options
-  const effective = effectiveStudySettings(mode, mode === 'practice' ? { ...settings, directions: vocabularyPracticeDirections(settings, flaggedOnly) } : settings)
+  const effective = effectiveStudySettings(mode, mode === 'practice' ? { ...settings, directions: vocabularyPracticeDirections(settings) } : settings)
   const selectedEntryIds = new Set(getSelectedFolderWords(selectedFolderIds, nodes, words, memberships).map(word => word.id))
   return { settings: effective, cards: getEligibleCards({ entries: words,
     cards: flaggedOnly ? cards.filter(isCardFlagged) : cards,

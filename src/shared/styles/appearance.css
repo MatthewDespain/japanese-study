@@ -1,0 +1,58 @@
+/* Explicit user motion choices override the operating system fallback. */
+:root[data-motion-flip="off"] :is(.study-card-rotor,.study-card-action-rotor) { transition:none; }
+:root[data-motion-navigation="off"] :is(.study-enter-next,.study-enter-previous) { animation:none; }
+:root[data-motion-interface="off"] :is(.nav-link,.primary-button,.secondary-button,.icon-button,.explorer-row,.folder-notice,.library-folder-overflow-toggle,.library-table th button,.library-expand-toggle,.grammar-expand,.kanji-expand,.vocab-expand,.import-step,.import-dialog input,.import-dialog button,.folder-dialog input) { transition:none!important; }
+:root[data-motion-interface="off"] .folder-notice { animation:none; }
+:root[data-motion-reduced="on"] .kanji-stroke-animated .kanji-stroke-ink path { animation:none;stroke-dashoffset:0; }
+@media(prefers-reduced-motion:reduce){
+  :root:not([data-motion-interface="on"]) :is(.nav-link,.primary-button,.secondary-button,.icon-button,.explorer-row,.folder-notice,.library-table th button,.library-expand-toggle,.grammar-expand,.kanji-expand,.vocab-expand,.import-dialog input,.import-dialog button,.folder-dialog input){transition:none!important;}
+}
+/* Dark-only semantic backgrounds for components with historic fixed colors. */
+:root[data-theme="dark"] :is(.error-notice,.bulk-delete-warning,.folder-drop-invalid,.context-menu button.context-menu-danger:hover,.context-menu button.context-menu-danger:focus-visible) { background:#412b2c;color:#ffc0bc;border-color:#805052; }
+:root[data-theme="dark"] .bulk-delete-warning strong,
+:root[data-theme="dark"] .bulk-delete-hidden { color:#ffc0bc; }
+:root[data-theme="dark"] :is(.study-mcq-option.study-mcq-correct,input.study-typed-correct) { background:#294638;color:#bcf0cc;border-color:#7cae8b; }
+:root[data-theme="dark"] :is(.study-mcq-option.study-mcq-incorrect,input.study-typed-incorrect) { background:#4a2d30;color:#ffc0bc;border-color:#d58a87; }
+:root[data-theme="dark"] :is(.study-completion-incorrect,.study-review-count-again,.study-card-action.study-card-flagged) { color:#f5a8a4; }
+:root[data-theme="dark"] :is(.study-review-count-hard,.study-progress-detail-heading > span) { color:#f3d293; }
+:root[data-theme="dark"] .study-review-count-good { color:#a6d6ad; }
+:root[data-theme="dark"] .study-review-count-easy { color:#a6c8ed; }
+:root[data-theme="dark"] .study-typed-input-row .study-typed-check { background:var(--color-surface);color:var(--color-text); }
+:root[data-theme="dark"] .study-typed-input-row .study-typed-check:hover:not(:disabled) { background:var(--color-sidebar);color:var(--color-text); }
+:root[data-theme="dark"] .library-folder-tag { background:var(--color-sidebar);color:var(--color-text-secondary); }
+:root[data-theme="dark"] .library-folder-tag-academic { background:var(--color-primary-light);color:var(--color-primary); }
+:root[data-motion-interface="off"] :not(.study-card-rotor,.study-card-action-rotor) { transition-duration:0s!important; }
+@media(prefers-reduced-motion:reduce){
+  :root:not([data-motion-interface="on"]) :not(.study-card-rotor,.study-card-action-rotor){transition-duration:0s!important;}
+}
+
+:root[data-theme="dark"] :is(.folder-dialog-error,.assignment-remove-button:hover) { background:#412b2c;color:#ffc0bc;border-color:#805052; }
+:root[data-theme="dark"] .vocab-storage-warning { background:#3d3523;color:#f3d293;border-color:#706142; }
+:root[data-theme="dark"] :is(.import-summary-card.import-duplicate strong,.import-row-status.duplicate) { color:#f3d293; }
+:root[data-theme="dark"] :is(.vocab-pos-tag.pos-noun,.grammar-jlpt.n1) { background:#4b2b35;color:#fac2cd; }
+:root[data-theme="dark"] :is(.vocab-pos-tag.pos-adjective,.grammar-jlpt.n3) { background:#493e25;color:#f6d993; }
+:root[data-theme="dark"] :is(.vocab-pos-tag.pos-verb,.grammar-jlpt.n4) { background:#2e435c;color:#b5d4f8; }
+:root[data-theme="dark"] .vocab-pos-tag.pos-adverb { background:#403853;color:#d9c8f4; }
+:root[data-theme="dark"] .vocab-pos-tag.pos-expression { background:#4b3345;color:#f3bbde; }
+:root[data-theme="dark"] :is(.vocab-pos-tag.pos-counter,.grammar-jlpt.n5) { background:#324a3c;color:#b6e0c2; }
+:root[data-theme="dark"] .vocab-pos-tag.pos-other { background:#414845;color:#d1d8d4; }
+:root[data-theme="dark"] .grammar-jlpt.n2 { background:#52392f;color:#f2c0a6; }
+:root[data-theme="dark"] .library-table tbody tr[data-expanded].library-row-selected .library-folder-tag-academic { background:color-mix(in srgb,var(--color-primary-light) 85%,var(--color-primary));color:var(--color-text); }
+
+
+/* Shrinking the interface must not turn the main content into a narrow column.
+   Keep the ordinary content cap at 100% and larger interface scales. */
+:root[data-compact-scale="true"] .page,
+:root[data-compact-scale="true"] .study-page-header-inner,
+:root[data-compact-scale="true"] .study-page > :not(.study-page-header, .study-saving-status) {
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+}
+:root[data-compact-scale="true"] .app-layout { width:100%; }
+
+/* Improve contrast for old fixed-color indicators and native placeholders. */
+:root[data-theme="dark"] :is(input,textarea)::placeholder { color:var(--color-text-secondary);opacity:1; }
+:root[data-theme="dark"] .study-card-action.study-card-flagged { border-color:#f5a8a4; }
+:root[data-theme="dark"] .study-mcq-option:disabled:not(.study-mcq-correct,.study-mcq-incorrect) { opacity:.88; }
+:root[data-theme="dark"] :is(.import-row-status.valid,.import-summary-card.import-valid strong) { color:var(--color-success); }

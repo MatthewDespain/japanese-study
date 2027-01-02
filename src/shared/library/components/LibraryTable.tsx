@@ -1,3 +1,4 @@
+import { interfaceScale } from '../../settings/appearance/appearanceRuntime'
 import { Fragment, useEffect, useRef } from 'react'
 import type { ComponentPropsWithoutRef, KeyboardEvent, MouseEvent, PointerEvent, ReactNode } from 'react'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
@@ -89,8 +90,8 @@ export default function LibraryTable<Entry, Field extends string>({
     }
     if(page instanceof HTMLElement)containers.push(page)
     const rect=table.getBoundingClientRect()
-    const top=Math.max(0,rect.top,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+el.clientTop))
-    const bottom=Math.min(window.innerHeight,rect.bottom,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+el.clientTop+el.clientHeight))
+    const top=Math.max(0,rect.top,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+el.clientTop*interfaceScale()))
+    const bottom=Math.min(window.innerHeight,rect.bottom,...containers.filter(el=>el!==page).map(el=>el.getBoundingClientRect().top+(el.clientTop+el.clientHeight)*interfaceScale()))
     const x=active.x
     const inside=x>=Math.max(0,rect.left)&&x<Math.min(window.innerWidth,rect.right)
     // Unlike native folder dragging, captured pointers may report coordinates

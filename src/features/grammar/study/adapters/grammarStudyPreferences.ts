@@ -27,6 +27,6 @@ export function normalizeGrammarAvailablePracticePreferences(raw: unknown): Gram
 
 /** Match Vocabulary: Typed Answer uses Japanese recall only, without changing
  * the user's saved Flashcards/MCQ direction preference. */
-export function grammarPracticeDirections(preferences: Pick<GrammarStudyPreferences, 'format' | 'directions'>, flaggedOnly = false): readonly GrammarRecallDirection[] {
-  return preferences.format === 'typed' ? ['japanese-recall'] : flaggedOnly ? GRAMMAR_RECALL_DIRECTIONS : preferences.directions
+export function grammarPracticeDirections(preferences: Pick<GrammarStudyPreferences, 'format' | 'directions'>): readonly GrammarRecallDirection[] {
+  return preferences.format === 'typed' ? ['japanese-recall'] : preferences.directions
 }

@@ -27,6 +27,6 @@ export function normalizeKanjiAvailablePracticePreferences(raw: unknown): KanjiS
 
 /** Match Vocabulary: Typed Answer uses Japanese recall only, without changing
  * the user's saved Flashcards/MCQ direction preference. */
-export function kanjiPracticeDirections(preferences: Pick<KanjiStudyPreferences, 'format' | 'directions'>, flaggedOnly = false): readonly KanjiRecallDirection[] {
-  return preferences.format === 'typed' ? ['japanese-recall'] : flaggedOnly ? KANJI_RECALL_DIRECTIONS : preferences.directions
+export function kanjiPracticeDirections(preferences: Pick<KanjiStudyPreferences, 'format' | 'directions'>): readonly KanjiRecallDirection[] {
+  return preferences.format === 'typed' ? ['japanese-recall'] : preferences.directions
 }

@@ -34,10 +34,10 @@
 .kanji-study-reading-group { display: grid; gap: 2px; min-width: 0; text-align: center; }
 .kanji-study-onyomi { grid-column: 1; }
 .kanji-study-kunyomi { grid-column: 2; }
-.kanji-study-reading-label { color: var(--color-text-secondary); font-size: 13px; }
-.kanji-study-reading-text { font-family: var(--font-japanese); font-size: clamp(16px, 2vw, 22px); line-height: 1.4; overflow-wrap: anywhere; }
+.kanji-study-reading-label { color: var(--color-text-secondary); font-size: calc(13px * var(--flashcard-scale, 1)); }
+.kanji-study-reading-text { font-family: var(--font-japanese); font-size: calc(clamp(16px, 2vw, 22px) * var(--flashcard-scale, 1)); line-height: 1.4; overflow-wrap: anywhere; }
 /* Japanese recall: English meaning beneath the answer Kanji. */
-.study-answer-secondary.kanji-study-secondary-meaning { font-size: clamp(20px, 2.5vw, 28px); }
+.study-answer-secondary.kanji-study-secondary-meaning { font-size: calc(clamp(20px, 2.5vw, 28px) * var(--flashcard-scale, 1)); }
 .kanji-study-details { min-width: 0; }
 
 /* Japanese MCQ options use the available answer-button width. Reduce
@@ -53,6 +53,6 @@
   width: 100%;
   gap: 4px var(--kanji-mcq-reading-column-gap);
 }
-.kanji-practice .study-mcq-option .kanji-study-character { font-size: 1.35rem; line-height: 1.2; }
-.kanji-practice .study-mcq-option .kanji-study-reading-label { font-size: 11px; }
-.kanji-practice .study-mcq-option .kanji-study-reading-text { font-size: 13px; line-height: 1.2; }
+.kanji-practice .study-mcq-option .kanji-study-character { font-size: calc(1.35rem * var(--flashcard-scale, 1)); line-height: 1.2; }
+.kanji-practice .study-mcq-option .kanji-study-reading-label { font-size: calc(11px * var(--flashcard-scale, 1)); }
+.kanji-practice .study-mcq-option .kanji-study-reading-text { font-size: calc(13px * var(--flashcard-scale, 1)); line-height: 1.2; }

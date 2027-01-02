@@ -1,3 +1,4 @@
+import { layoutPixels } from '../../settings/appearance/appearanceRuntime'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { KeyboardEvent } from 'react'
@@ -29,8 +30,8 @@ export default function LibraryContextMenu({ x, y, label, heading, actions, onCl
     const menu = ref.current
     if (!menu) return
     const rect = menu.getBoundingClientRect()
-    menu.style.left = `${Math.max(8, Math.min(x, window.innerWidth - rect.width - 8))}px`
-    menu.style.top = `${Math.max(8, Math.min(y, window.innerHeight - rect.height - 8))}px`
+    menu.style.left = `${layoutPixels(Math.max(8, Math.min(x, window.innerWidth - rect.width - 8)))}px`
+    menu.style.top = `${layoutPixels(Math.max(8, Math.min(y, window.innerHeight - rect.height - 8)))}px`
     menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
   }, [x, y])
 

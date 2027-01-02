@@ -15,6 +15,7 @@ import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import StudyFolderExplorer from '../../../../shared/study/components/StudyFolderExplorer'
 import StudyCompletion from '../../../../shared/study/components/StudyCompletion'
 import StudyWindow from '../../../../shared/study/components/StudyWindow'
+import PracticeAnswerDirectionSelect from '../../../../shared/study/components/PracticeAnswerDirectionSelect'
 import StudySettingsPanel from '../../../../shared/study/components/StudySettingsPanel'
 import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
 import { useStudyPreferences } from '../../../../shared/study/hooks/useStudyPreferences'
@@ -27,7 +28,6 @@ import type { useFolderSelection } from '../../../../shared/folders/useFolderSel
 import type { KanjiSnapshot, useKanjiLibrary } from '../../library/hooks/useKanjiLibrary'
 import KanjiEntryDialog from '../../library/components/KanjiEntryDialog'
 import KanjiStudyProgress from '../../library/components/KanjiStudyProgress'
-import { KANJI_RECALL_DIRECTIONS } from '../../storage/kanjiRecords'
 import { KANJI_PRACTICE_PREFERENCES_KEY, normalizeKanjiAvailablePracticePreferences, kanjiPracticeDirections } from '../adapters/kanjiStudyPreferences'
 import { createKanjiStudyMemo } from '../adapters/kanjiStudyMemo'
 import KanjiStudyFace, { KanjiStudyCharacter } from './KanjiStudyFace'
@@ -53,7 +53,7 @@ export default function KanjiPractice({ snapshot, library, folders, rowHeight, r
   const { preferences, update, storageError } = useStudyPreferences(KANJI_PRACTICE_PREFERENCES_KEY, normalizeKanjiAvailablePracticePreferences)
   const fullscreen = useStudyFullscreen()
   const flaggedOnly=useFlaggedOnly()
-  const directions = kanjiPracticeDirections(preferences, flaggedOnly)
+  const directions = kanjiPracticeDirections(preferences)
   const pool = memo.practice(snapshot, folders.selectedIds, directions, flaggedOnly)
   const directionKey = directions.join(',')
   const controller = useStudySession(pool.orderedIds, directionKey, id => pool.cardEntries.get(id) ?? id)
@@ -139,11 +139,7 @@ export default function KanjiPractice({ snapshot, library, folders, rowHeight, r
     else if (controller.session.revealed) controller.toggleAnswer()
   }
   const settings = <StudySettingsPanel storageError={storageError}>
-    <label>Answer in<select disabled={typed || flaggedOnly} title={flaggedOnly && !typed ? 'Flagged only studies both recall directions' : undefined} value={typed ? 'japanese-recall' : flaggedOnly || preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={event => {
-      if (typed || flaggedOnly) return
-      const value = event.target.value
-      update({ ...preferences, directions: value === 'mixed' ? KANJI_RECALL_DIRECTIONS : KANJI_RECALL_DIRECTIONS.filter(direction => direction === value) })
-    }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
+    <PracticeAnswerDirectionSelect format={preferences.format} directions={preferences.directions} onChange={directions=>update({...preferences,directions})} />
     <label>Study format<select value={preferences.format} onChange={event => changeFormat(event.target.value === 'typed' ? 'typed' : event.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed answer</option></select></label>
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={event => update({ ...preferences, alwaysShowReading: event.target.checked })} /> Show readings <kbd className="study-keycap" title="Hold Ctrl to temporarily show readings">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>

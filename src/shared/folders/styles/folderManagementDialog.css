@@ -6,7 +6,7 @@
 .folder-management-dialog section p { font-size: 13px; color: var(--color-text-secondary); margin: 8px 0 0; }
 
 /* Shared-folder impact review. Uses the same warning/action language as entry deletion. */
-.study-dialog.shared-folder-delete-dialog { width:min(620px,calc(100vw - 32px)); box-sizing:border-box; padding:0; overflow:hidden; }
+.study-dialog.shared-folder-delete-dialog { width:min(620px,calc(calc(100vw / var(--interface-scale, 1)) - 32px)); box-sizing:border-box; padding:0; overflow:hidden; }
 .shared-folder-delete-dialog[open] { display:flex; flex-direction:column; }
 .shared-folder-delete-dialog .study-dialog-header { flex-shrink:0; padding:20px 24px 16px; margin:0; border-bottom:1px solid var(--color-border); }
 .shared-folder-delete-dialog .app-modal-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:20px 24px; }

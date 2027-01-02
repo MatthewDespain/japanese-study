@@ -1,3 +1,4 @@
+import { layoutPixels } from '../../settings/appearance/appearanceRuntime'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { FolderPlus, Pencil, Trash2 } from 'lucide-react'
@@ -24,8 +25,8 @@ export default function FolderActionsMenu(props: Props) {
     if (!menu) return
     anchorPosition.current = anchor.getBoundingClientRect()
     const rect = menu.getBoundingClientRect()
-    menu.style.left = `${Math.max(8, Math.min(props.x, window.innerWidth - rect.width - 8))}px`
-    menu.style.top = `${Math.max(8, Math.min(props.y, window.innerHeight - rect.height - 8))}px`
+    menu.style.left = `${layoutPixels(Math.max(8, Math.min(props.x, window.innerWidth - rect.width - 8)))}px`
+    menu.style.top = `${layoutPixels(Math.max(8, Math.min(props.y, window.innerHeight - rect.height - 8)))}px`
     menu.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true })
   }, [props.x, props.y, anchor])
   useEffect(() => {

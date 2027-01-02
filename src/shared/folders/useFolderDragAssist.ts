@@ -1,3 +1,4 @@
+import { interfaceScale } from '../settings/appearance/appearanceRuntime'
 import { useEffect, useState } from 'react'
 import type { RefObject } from 'react'
 import { clippedDragEdgeSpeed, FOLDER_HOVER_DELAY_MS, retainHoverBranches } from './folderDragAssist'
@@ -101,8 +102,8 @@ export function useFolderDragAssist(treeRef: RefObject<HTMLDivElement | null>, a
       for (const container of containers) {
         if (container === document.scrollingElement) continue
         const rect = container.getBoundingClientRect()
-        top = Math.max(top, rect.top + container.clientTop)
-        bottom = Math.min(bottom, rect.top + container.clientTop + container.clientHeight)
+        top = Math.max(top, rect.top + container.clientTop*interfaceScale())
+        bottom = Math.min(bottom, rect.top + (container.clientTop + container.clientHeight)*interfaceScale())
       }
       const speed = clippedDragEdgeSpeed(y, top, bottom, treeRect.top, treeRect.bottom)
       const scroller = speed === 0 ? null : containers.find(element => speed < 0

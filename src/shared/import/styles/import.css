@@ -4,7 +4,7 @@
 
 .import-dialog {
   width: min(900px, calc(100% - 48px));
-  max-height: calc(100dvh - 48px);
+  max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 48px);
 
   margin: auto;
   padding: 0;
@@ -135,7 +135,7 @@
 .import-stepper-item.active .import-step-number,
 .import-stepper-item.completed .import-step-number {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 
@@ -881,7 +881,7 @@
 
   .import-dialog {
     width: calc(100% - 24px);
-    max-height: calc(100dvh - 24px);
+    max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 24px);
   }
 
   .import-dialog-header {
@@ -1140,11 +1140,11 @@
 
   box-sizing: border-box;
 
-  width: min(960px, calc(100vw - 32px));
-  height: min(780px, calc(100dvh - 32px));
+  width: min(960px, calc(calc(100vw / var(--interface-scale, 1)) - 32px));
+  height: min(780px, calc(calc(100dvh / var(--interface-scale, 1)) - 32px));
 
-  max-width: calc(100vw - 32px);
-  max-height: calc(100dvh - 32px);
+  max-width: calc(calc(100vw / var(--interface-scale, 1)) - 32px);
+  max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 32px);
 
   margin: auto;
   padding: 0;
@@ -1241,11 +1241,11 @@
 
 @media (max-width: 650px) {
   .import-dialog {
-    width: calc(100vw - 20px);
-    height: calc(100dvh - 20px);
+    width: calc(calc(100vw / var(--interface-scale, 1)) - 20px);
+    height: calc(calc(100dvh / var(--interface-scale, 1)) - 20px);
 
-    max-width: calc(100vw - 20px);
-    max-height: calc(100dvh - 20px);
+    max-width: calc(calc(100vw / var(--interface-scale, 1)) - 20px);
+    max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 20px);
   }
 
   .import-dialog-header {
@@ -1281,8 +1281,8 @@
 
 @media (max-height: 650px) {
   .import-dialog {
-    height: calc(100dvh - 16px);
-    max-height: calc(100dvh - 16px);
+    height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px);
+    max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px);
   }
 
   .import-dialog-header {

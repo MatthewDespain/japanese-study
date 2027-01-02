@@ -1,3 +1,4 @@
+import { reducedMotionEnabled } from '../../../../shared/settings/appearance/appearanceRuntime'
 import { useEffect, useState } from 'react'
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react'
 import type { KanjiDiagram } from '../kanjiReferenceTypes'
@@ -8,7 +9,7 @@ export default function KanjiStrokePlayer({diagram}:{diagram:KanjiDiagram}){
   const total=diagram.paths.length
   const end=total*cycle-STROKE_GAP_MS
   const [elapsed,setElapsed]=useState(0)
-  const [playing,setPlaying]=useState(()=>typeof window==='undefined'||!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [playing,setPlaying]=useState(()=>!reducedMotionEnabled())
   const [speed,setSpeed]=useState<number>(NORMAL_PLAYBACK_SPEED)
   const progress=strokeProgress(elapsed,total)
   const finished=elapsed>=end

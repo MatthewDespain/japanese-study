@@ -1,3 +1,4 @@
+import { layoutPixels } from '../../../../shared/settings/appearance/appearanceRuntime'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 import { fitReadingCount } from '../utils/fitReadingCount'
@@ -11,8 +12,8 @@ export default function KanjiReadings({readings,label}:{readings:readonly string
     const el=box.current, ruler=measure.current
     if(!el||!ruler)return
     const resize=()=>{
-      const widths=Array.from(ruler.querySelectorAll<HTMLElement>('[data-reading]'),item=>item.getBoundingClientRect().width)
-      const toggle=ruler.querySelector<HTMLElement>('[data-toggle]')?.getBoundingClientRect().width??0
+      const widths=Array.from(ruler.querySelectorAll<HTMLElement>('[data-reading]'),item=>layoutPixels(item.getBoundingClientRect().width))
+      const toggle=layoutPixels(ruler.querySelector<HTMLElement>('[data-toggle]')?.getBoundingClientRect().width??0)
       const gap=parseFloat(getComputedStyle(el).columnGap)||0
       setCount(fitReadingCount(el.clientWidth,widths,toggle,gap))
     }

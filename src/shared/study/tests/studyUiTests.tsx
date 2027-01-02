@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
+import PracticeAnswerDirectionSelect from '../components/PracticeAnswerDirectionSelect'
 import TypedAnswerCard from '../components/TypedAnswerCard'
 import MultipleChoiceCard from '../components/MultipleChoiceCard'
 import StudyCompletion from '../components/StudyCompletion'
@@ -19,6 +20,11 @@ export function runStudyUiTests() {
     else { failed++; console.error(label) }
   }
   const noop = () => {}
+  check('Flashcards and MCQ allow each saved recall direction',(['flashcards','mcq'] as const).every(format=>([['english-recall'],['japanese-recall'],['english-recall','japanese-recall']] as const).every(directions=>{
+    const html=renderToStaticMarkup(<PracticeAnswerDirectionSelect format={format} directions={directions} onChange={noop}/>)
+    return !html.includes('<select disabled')&&html.includes('value="'+(directions.length===2?'mixed':directions[0])+'" selected=""')
+  })))
+  check('Typed Answer is the only restricted selector',renderToStaticMarkup(<PracticeAnswerDirectionSelect format="typed" directions={['english-recall']} onChange={noop}/>).includes('Answer in<select disabled=""><option value="english-recall">English</option><option value="japanese-recall" selected=""'))
   const reveal = renderToStaticMarkup(<ShowAnswerButton revealed={false} onToggle={noop} />)
   check('Review reveal includes the Space hint', reveal.includes('Show Answer') && reveal.includes('>Space</kbd>') && reveal.includes('study-show-answer') && !reveal.includes('study-review-reveal'))
   const hide = renderToStaticMarkup(<ShowAnswerButton revealed onToggle={noop} />)

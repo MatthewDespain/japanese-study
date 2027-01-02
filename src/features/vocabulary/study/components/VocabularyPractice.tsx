@@ -23,6 +23,7 @@ import StudyCard from '../../../../shared/study/components/StudyCard'
 import StudyCompletion from '../../../../shared/study/components/StudyCompletion'
 import { getStudyCompletionCounts } from '../../../../shared/study/engine/completion'
 import StudyWindow from '../../../../shared/study/components/StudyWindow'
+import PracticeAnswerDirectionSelect from '../../../../shared/study/components/PracticeAnswerDirectionSelect'
 import StudySettingsPanel from '../../../../shared/study/components/StudySettingsPanel'
 import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
 import { useStudyPreferences } from '../../../../shared/study/hooks/useStudyPreferences'
@@ -35,7 +36,7 @@ import { getVocabularyStudyLocation } from '../adapters/vocabularyStudyLocation'
 import { useFolders } from '../../folders/hooks/useFolders'
 import type { VocabularyWord, VocabularyCard } from '../../types/vocab'
 import { createVocabularyStudyMemo } from '../adapters/vocabularyStudyMemo'
-import { directions, normalizeVocabularyPreferences, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
+import { normalizeVocabularyPreferences, vocabularyPracticeDirections } from '../adapters/vocabularyStudyPreferences'
 
 export default function VocabularyPractice({ folderView, words, cards, onFlag, onSuspend, onReset, onUpdate, storageBlocked }: CardManagementActions & { folderView: VocabularyFolderView; words: VocabularyWord[]; cards: VocabularyCard[]; onUpdate: StudyEdit; storageBlocked: boolean }) {
   const folders = useFolders()
@@ -59,7 +60,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
   const cardEntries = useMemo(() => new Map(cards.map(item => [item.id, item.wordId])), [cards])
   const entryId = (id: string) => cardEntries.get(id) ?? id
   const typed = preferences.format === 'typed'
-  const controller = useStudySession(orderedIds, vocabularyPracticeDirections(preferences, flaggedOnly).join(','), entryId)
+  const controller = useStudySession(orderedIds, vocabularyPracticeDirections(preferences).join(','), entryId)
   const card = controller.session.currentId === null ? undefined : byId.get(controller.session.currentId)
   const word = card && wordsById.get(card.wordId)
   const acceptedAnswers = useMemo(() => typed && word ? vocabularyAcceptedAnswers(word) : [], [typed, word])
@@ -110,7 +111,7 @@ export default function VocabularyPractice({ folderView, words, cards, onFlag, o
     else if (controller.session.revealed) controller.toggleAnswer()
   }
   const settings = <StudySettingsPanel storageError={storageError}>
-    <label>Answer in<select disabled={typed || flaggedOnly} title={flaggedOnly && !typed ? 'Flagged only studies both recall directions' : undefined} value={typed ? 'japanese-recall' : flaggedOnly || preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={e => { const value = e.target.value; update({...preferences,directions:value === 'mixed' ? directions : directions.filter(d => d === value)}) }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
+    <PracticeAnswerDirectionSelect format={preferences.format} directions={preferences.directions} onChange={directions=>update({...preferences,directions})} />
     <label>Study format<select value={preferences.format} onChange={e => changeFormat(e.target.value === 'typed' ? 'typed' : e.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed answer</option></select></label>
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={e => update({...preferences,alwaysShowReading:e.target.checked})} /> Show furigana <kbd className="study-keycap" title="Hold Ctrl to temporarily show furigana">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>

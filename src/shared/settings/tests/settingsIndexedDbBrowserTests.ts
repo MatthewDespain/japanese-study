@@ -2,6 +2,7 @@ import { openIndexedDbSettingsRepository, openLocalSettingsRepository, DOCUMENT_
 import type { UserSettingsConnection } from '../repository/indexedDbSettingsRepository'
 import { verifySettingsPersistence, rejects, SETTINGS_CONTRACT_ASSERTIONS } from './settingsPersistenceTests'
 import { idbRequest, transact } from '../../storage/repository/indexeddb/transactions'
+import { verifyProfileEdits } from '../../profile/tests/profileEditTests'
 import { initializeSettings } from '../repository/initializeSettings'
 import { canonicalJson } from '../../storage/repository/indexeddb/requestDigest'
 
@@ -22,6 +23,8 @@ export async function runSettingsIndexedDbBrowserTests(){
     const result=await verifySettingsPersistence(a,b,()=>open('user-a'))
     passed+=result.passed;failures.push(...result.failures)
     if(result.passed+result.failed!==SETTINGS_CONTRACT_ASSERTIONS)failures.push('Contract assertion count changed')
+    const edits=await verifyProfileEdits(await open('profile-editor'),await open('profile-other'),()=>open('profile-editor'))
+    passed+=edits.passed;failures.push(...edits.failures)
     const before=await a.settings.read('user-a','user')
     connections.forEach(connection=>connection.close())
     check('Closed adapter rejects further reads',await rejects(()=>a.settings.read('user-a','user'),'unavailable'))

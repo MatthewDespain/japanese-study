@@ -44,10 +44,15 @@ export function runVocabularyStudyMemoTests() {
   const flaggedSnap=memo.eligible(flaggedData,now)
   check('Flagged Practice includes only flagged card',memo.practice(flaggedData.words,flaggedData.cards,flaggedScope).cards.map(c=>c.id).join()===snap.cards[0].id)
   const englishOnlyFlag={...data,cards:data.cards.map(c=>({...c,flagged:c.wordId===snap.cards[0].wordId&&c.direction==='english-recall'}))}
-  check('Flagged MCQ uses flagged English recall despite saved Japanese direction',memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format:'mcq',directions:['japanese-recall']}}).cards.every(c=>c.flagged&&c.direction==='english-recall')&&memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format:'mcq',directions:['japanese-recall']}}).cards.length===1)
+  check('Flagged Flashcards and MCQ honor both single-direction choices',
+    (['flashcards','mcq'] as const).every(format=> {
+      const english=memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format,directions:['english-recall']}}).cards
+      const japanese=memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...flaggedScope,settings:{...scope.settings,format,directions:['japanese-recall']}}).cards
+      return english.length===1&&english.every(c=>c.flagged&&c.direction==='english-recall')&&japanese.length===0
+    }))
   check('Flagged English recall never appears in Japanese-only typed practice',memo.practice(englishOnlyFlag.words,englishOnlyFlag.cards,{...typed,flaggedOnly:true}).cards.length===0)
   const bothFlagged={...data,cards:data.cards.map(c=>({...c,flagged:c.wordId===snap.cards[0].wordId}))}
-  check('Flagging second recall immediately adds its distinct card',memo.practice(bothFlagged.words,bothFlagged.cards,{...flaggedScope,settings:{...scope.settings,directions:['japanese-recall']}}).cards.length===2)
+  check('Flagging both recalls adds two cards only for Mixed; single recall retains one',memo.practice(bothFlagged.words,bothFlagged.cards,{...flaggedScope,settings:{...scope.settings,directions:['english-recall','japanese-recall']}}).cards.length===2&&memo.practice(bothFlagged.words,bothFlagged.cards,{...flaggedScope,settings:{...scope.settings,directions:['japanese-recall']}}).cards.length===1)
   check('Unflagging second recall removes its card',memo.practice(flaggedData.words,flaggedData.cards,flaggedScope).cards.length===1)
   check('Flagged Review forecast excludes unflagged sibling direction',getVocabularyReviewForecast(flaggedData,{...flaggedScope,now}).total===1)
   check('Flagged Review filters eligible cards and memoizes separately',memo.pool(flaggedInput,flaggedSnap).ids.join()===snap.cards[0].id)

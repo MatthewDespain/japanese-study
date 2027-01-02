@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Japanese Study — Appearance interaction rehearsal</title>
+<link rel="stylesheet" href="/src/app/styles.css">
+<style>main{max-width:760px;margin:24px auto;padding:16px}pre{white-space:pre-wrap}.fixture{display:flex;gap:12px;flex-wrap:wrap}.probe{width:100px;height:20px;background:var(--color-primary)}[data-result="fail"]{color:var(--color-secondary)}[data-result="pass"]{color:var(--color-success)}</style>
+</head>
+<body>
+<main>
+<h1 id="status" role="status" data-result="running">Running appearance checks…</h1>
+<pre id="results"></pre>
+<div class="fixture">
+<div class="vocab-page"><div class="probe"></div></div>
+<div class="grammar-page"><div class="probe"></div></div>
+<div class="kanji-page"><div class="probe"></div></div>
+</div>
+<div class="study-card-rotor"><div class="study-card-content"><span class="study-japanese">漢字</span></div></div>
+<div class="study-enter-next">Navigation</div><button class="primary-button">Button</button>
+</main>
+<script type="module">
+import { applyAppearance, layoutPixels, navigationMotionEnabled } from '/src/shared/settings/appearance/appearanceRuntime.ts'
+import { createDefaultSettings } from '/src/shared/settings/defaults/settingsDefaults.ts'
+let passed=0;const failures=[]
+const check=(name,ok)=>{if(ok)passed++;else failures.push(name)}
+const defaults=createDefaultSettings().appearance
+const root=document.documentElement
+const q=selector=>document.querySelector(selector)
+const style=selector=>getComputedStyle(q(selector))
+try{
+  applyAppearance({...defaults,theme:'light'})
+  const light=style('body').color
+  const before=q('.probe').getBoundingClientRect().width
+  const font=parseFloat(style('.study-japanese').fontSize)
+  applyAppearance({...defaults,theme:'dark'})
+  check('Dark theme updates document and native color scheme',root.dataset.theme==='dark'&&getComputedStyle(root).colorScheme==='dark'&&style('body').color!==light)
+  const palettes=['.vocab-page','.grammar-page','.kanji-page'].map(selector=>style(selector).getPropertyValue('--module-accent').trim())
+  check('Each dark module maintains a distinct accent',new Set(palettes).size===3&&palettes.every(Boolean))
+  applyAppearance({...defaults,theme:'dark',interfaceScale:125,flashcardScale:100,sidebarWidth:250})
+  check('Interface zoom expands physical dimensions',Math.abs(q('.probe').getBoundingClientRect().width/before-1.25)<0.03)
+  check('Pointer coordinates convert back to unscaled layouts',layoutPixels(125)===100)
+  check('Sidebar preference updates root token',root.style.getPropertyValue('--preferred-sidebar-width')==='250px')
+  applyAppearance({...defaults,theme:'dark',flashcardScale:140})
+  check('Flashcard font scales independently',Math.abs(parseFloat(style('.study-japanese').fontSize)/font-1.4)<0.03)
+  applyAppearance({...defaults,reducedMotion:'enabled'})
+  check('Reduced motion switches off flip and navigation',style('.study-card-rotor').transitionDuration==='0s'&&style('.study-enter-next').animationName==='none'&&!navigationMotionEnabled())
+  check('Reduced motion suppresses interface transitions',style('.primary-button').transitionDuration.split(',').every(v=>parseFloat(v)===0))
+  applyAppearance({...defaults,reducedMotion:'disabled',flipAnimation:false,navigationAnimation:true,interfaceAnimation:true})
+  check('Animation options operate independently',style('.study-card-rotor').transitionDuration==='0s'&&style('.study-enter-next').animationName!=='none'&&navigationMotionEnabled())
+  applyAppearance({...defaults,theme:'system',reducedMotion:'system'})
+  check('System theme and motion follow browser media preferences',root.dataset.theme===(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')&&root.dataset.motionReduced===(matchMedia('(prefers-reduced-motion: reduce)').matches?'on':'off'))
+}catch(error){failures.push(String(error))}
+finally{
+  applyAppearance(defaults)
+  const success=passed===10&&failures.length===0
+  q('#status').dataset.result=success?'pass':'fail'
+  q('#status').textContent=success?'ALL APPEARANCE CHECKS PASSED':'APPEARANCE CHECK FAILED'
+  q('#results').textContent=JSON.stringify({passed,failed:failures.length,failures},null,2)
+}
+</script>
+</body></html>

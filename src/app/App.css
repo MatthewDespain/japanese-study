@@ -4,7 +4,7 @@
 
 .app-layout {
   display: flex;
-  min-height: 100vh;
+  min-height: calc(100vh / var(--interface-scale, 1));
 }
 
 .main-content {
@@ -263,7 +263,7 @@
 
 @media (max-width: 900px) {
   :root {
-    --sidebar-width: 180px;
+    --sidebar-width: min(180px, var(--preferred-sidebar-width, 220px));
   }
 
   .main-content {

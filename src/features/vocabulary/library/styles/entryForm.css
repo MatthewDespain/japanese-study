@@ -28,7 +28,7 @@
     border-top: 0;
   }
   .study-dialog .vocab-folder-assignment-field .folder-picker.assignment-mode {
-    max-height: min(420px, 48dvh);
+    max-height: min(420px, calc(48dvh / var(--interface-scale, 1)));
     overflow-y: auto;
   }
   .study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) .study-dialog-footer {
@@ -69,7 +69,7 @@
 .study-dialog[open]:has(.vocab-form-grid > .vocab-folder-assignment-field) {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 48px);
+  max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 48px);
   overflow: hidden;
 }
 .study-dialog:has(.vocab-form-grid > .vocab-folder-assignment-field) > form {
@@ -181,7 +181,7 @@
 }
 @media (max-height: 600px) {
   .study-dialog[open]:has(.vocab-form-grid > .vocab-folder-assignment-field) {
-    max-height: calc(100dvh - 16px);
+    max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px);
   }
 }
 

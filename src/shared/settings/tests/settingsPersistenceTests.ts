@@ -9,9 +9,10 @@ import { initializeSettings } from '../repository/initializeSettings'
 import type { SettingsPorts } from '../repository/initializeSettings'
 import type { DocumentStore, DocumentKey, DocumentTransaction } from '../repository/documentTransactions'
 import type { SettingsWrite } from '../repository/settingsRepository'
+import { appearanceDraft, prepareAppearanceEdit, saveAppearanceEdit } from '../repository/appearanceEdits'
 import { resolveSettings } from '../resolution/resolveSettings'
 
-export const SETTINGS_CONTRACT_ASSERTIONS=41
+export const SETTINGS_CONTRACT_ASSERTIONS=47
 const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 export async function rejects(fn:()=>unknown,code:RepositoryErrorCode){
   try{await fn();return false}catch(error){return error instanceof RepositoryError&&error.code===code}
@@ -62,7 +63,7 @@ export async function verifySettingsPersistence(a:SettingsPorts,b:SettingsPorts,
   check('Session layer read back',eq((await a.settings.read(id,'session')).document?.value,session))
   check('Device and session do not mutate user defaults',eq((await settings()).document?.value,value))
   const effective=resolveSettings(value,device,session).effective
-  check('Resolved layers respect precedence',effective.appearance.theme==='light'&&effective.appearance.folderWidth===320&&effective.practice.grammar.recall==='japanese'&&effective.goals.dailyCards===20)
+  check('Resolved layers respect precedence',effective.appearance.theme==='dark'&&effective.appearance.folderWidth===320&&effective.practice.grammar.recall==='japanese'&&effective.goals.dailyCards===20)
   const p=initial.profile.document!
   const profileWrite={userId:id,expectedRevision:initial.profile.revision,operationId:'save',document:{...p,profile:{...p.profile,displayName:'Student',updatedAt:now+1000}}}
   const profileReceipt=await a.profile.commit(profileWrite)
@@ -83,6 +84,18 @@ export async function verifySettingsPersistence(a:SettingsPorts,b:SettingsPorts,
   check('Concurrent revision conflict allows one winner',races.filter(r=>r.status==='fulfilled').length===1&&races.some(r=>r.status==='rejected'&&r.reason instanceof RepositoryError&&r.reason.code==='conflict'))
   check('Old replay cannot overwrite newer revision',(await a.settings.commit(req)).replayed&&(await settings()).revision!==saved.revision)
   check('Reinitialization does not reset modified state',(await initializeSettings(a,id,now+5000,'UTC')).profile.document?.profile.displayName==='Student'&&(await settings()).document?.value.goals.dailyCards===20)
+  const editBase=await settings()
+  const draft={...appearanceDraft(editBase.document!.value.appearance),theme:'system' as const,interfaceScale:120,flashcardScale:140,sidebarWidth:245,flipAnimation:false}
+  const plan=prepareAppearanceEdit(id,editBase,draft,'appearance')
+  check('Appearance plan preserves non-appearance fields',!!plan&&eq(plan.document.value,{...editBase.document!.value,appearance:{...editBase.document!.value.appearance,...draft}}))
+  check('Invalid scale rejected before repository write',await rejects(()=>prepareAppearanceEdit(id,editBase,{...draft,interfaceScale:200},'bad-appearance'),'invalid-request'))
+  const deviceBefore=await a.settings.read(id,'device'),sessionBefore=await a.settings.read(id,'session')
+  const edited=await saveAppearanceEdit(a.settings,id,editBase,draft,'appearance-save')
+  check('Appearance commit verified and other layers unchanged',eq(edited.document,plan?.document)&&eq(await a.settings.read(id,'device'),deviceBefore)&&eq(await a.settings.read(id,'session'),sessionBefore))
+  check('Identical appearance save performs no write',prepareAppearanceEdit(id,edited,draft,'no-op')===null&&eq(await saveAppearanceEdit(a.settings,id,edited,draft),edited))
+  check('Stale appearance edit detects revision conflict',await rejects(()=>saveAppearanceEdit(a.settings,id,editBase,draft,'appearance-stale'),'conflict'))
+  const restarted=await reopen()
+  check('Appearance reload preserves user settings and other owner',eq(await restarted.settings.read(id,'user'),edited)&&eq((await b.settings.read(other,'user')).document?.value,createDefaultSettings()))
   return {passed,failed:failures.length,failures}
 }
 

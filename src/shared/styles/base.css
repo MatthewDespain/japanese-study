@@ -17,9 +17,10 @@
 }
 
 body {
+  zoom: var(--interface-scale, 1);
   margin: 0;
-  min-width: 320px;
-  min-height: 100vh;
+  min-width: min(320px, calc(100vw / var(--interface-scale, 1)));
+  min-height: calc(100vh / var(--interface-scale, 1));
 }
 
 h1, h2, h3, p {

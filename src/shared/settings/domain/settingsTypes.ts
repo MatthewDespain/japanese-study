@@ -76,7 +76,9 @@ export interface StudyDaySettings {
 /** User defaults only. Module daily limits remain authoritative in the study repository. */
 export interface UserSettings {
   appearance: AppearanceSettings
+  /** Reserved v1 backup compatibility fields. Library layout and sort are managed in the library. */
   library: ModuleLibraryDefaults
+  /** Legacy v1 field retained for backup compatibility; live views always remember preferences. */
   libraryMemory: LibraryMemorySettings
   practice: PerModule<PracticeDefaults>
   kanjiReference: KanjiReferenceSettings

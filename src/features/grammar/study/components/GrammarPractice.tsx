@@ -16,6 +16,7 @@ import LibraryLayout from '../../../../shared/library/components/LibraryLayout'
 import StudyFolderExplorer from '../../../../shared/study/components/StudyFolderExplorer'
 import StudyCompletion from '../../../../shared/study/components/StudyCompletion'
 import StudyWindow from '../../../../shared/study/components/StudyWindow'
+import PracticeAnswerDirectionSelect from '../../../../shared/study/components/PracticeAnswerDirectionSelect'
 import StudySettingsPanel from '../../../../shared/study/components/StudySettingsPanel'
 import { useStudySession } from '../../../../shared/study/hooks/useStudySession'
 import { useStudyPreferences } from '../../../../shared/study/hooks/useStudyPreferences'
@@ -28,7 +29,6 @@ import type { useFolderSelection } from '../../../../shared/folders/useFolderSel
 import type { GrammarSnapshot, useGrammarLibrary } from '../../library/hooks/useGrammarLibrary'
 import GrammarEntryDialog from '../../library/components/GrammarEntryDialog'
 import GrammarStudyProgress from '../../library/components/GrammarStudyProgress'
-import { GRAMMAR_RECALL_DIRECTIONS } from '../../storage/grammarRecords'
 import { GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarAvailablePracticePreferences, grammarPracticeDirections } from '../adapters/grammarStudyPreferences'
 import { createGrammarStudyMemo } from '../adapters/grammarStudyMemo'
 import GrammarStudyFace from './GrammarStudyFace'
@@ -52,7 +52,7 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
   const { preferences, update, storageError } = useStudyPreferences(GRAMMAR_PRACTICE_PREFERENCES_KEY, normalizeGrammarAvailablePracticePreferences)
   const fullscreen = useStudyFullscreen()
   const flaggedOnly=useFlaggedOnly()
-  const directions = grammarPracticeDirections(preferences, flaggedOnly)
+  const directions = grammarPracticeDirections(preferences)
   const pool = memo.practice(snapshot, folders.selectedIds, directions, flaggedOnly)
   const directionKey = directions.join(',')
   const controller = useStudySession(pool.orderedIds, directionKey, id => pool.cardEntries.get(id) ?? id)
@@ -133,11 +133,7 @@ export default function GrammarPractice({ snapshot, library, folders, rowHeight 
     else if (controller.session.revealed) controller.toggleAnswer()
   }
   const settings = <StudySettingsPanel storageError={storageError}>
-    <label>Answer in<select disabled={typed || flaggedOnly} title={flaggedOnly && !typed ? 'Flagged only studies both recall directions' : undefined} value={typed ? 'japanese-recall' : flaggedOnly || preferences.directions.length === 2 ? 'mixed' : preferences.directions[0]} onChange={event => {
-      if (typed || flaggedOnly) return
-      const value = event.target.value
-      update({ ...preferences, directions: value === 'mixed' ? GRAMMAR_RECALL_DIRECTIONS : GRAMMAR_RECALL_DIRECTIONS.filter(direction => direction === value) })
-    }}><option value="english-recall">English</option><option value="japanese-recall">Japanese</option><option value="mixed">Mixed</option></select></label>
+    <PracticeAnswerDirectionSelect format={preferences.format} directions={preferences.directions} onChange={directions=>update({...preferences,directions})} />
     <label>Study format<select value={preferences.format} onChange={event => changeFormat(event.target.value === 'typed' ? 'typed' : event.target.value === 'mcq' ? 'mcq' : 'flashcards')}><option value="flashcards">Flashcards</option><option value="mcq">Multiple choice</option><option value="typed">Typed answer</option></select></label>
     <label className="study-setting-check"><input type="checkbox" checked={preferences.alwaysShowReading} onChange={event => update({ ...preferences, alwaysShowReading: event.target.checked })} /> Show furigana <kbd className="study-keycap" title="Hold Ctrl to temporarily show furigana">CTRL</kbd></label>
     <button type="button" className="secondary-button study-shuffle-button" disabled={!controller.canShuffle} onClick={controller.shuffle}><Shuffle size={16} /> Shuffle</button>

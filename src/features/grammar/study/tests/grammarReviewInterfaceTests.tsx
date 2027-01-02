@@ -25,7 +25,8 @@ import { localReviewDay } from '../../../../shared/study/scheduling/eligibility/
 export function runGrammarReviewInterfaceTests() {
   let passed=0,failed=0
   function check(name:string,ok:boolean){if(ok)passed++;else{failed++;console.error('FAIL: '+name)}}
-  const now=Date.now()-100
+  // Midday ensures a daily-limit completion is not a waiting state near midnight.
+  const now=new Date().setHours(12,0,0,0)
   const entry:GrammarEntryRecord={id:'one',position:0,createdAt:now,updatedAt:now,grammar:'間[あいだ]に',meaning:'During',
     formations:[{id:'f',category:'verb',rule:'Plain form'}],explanation:'**Specific description**',examples:[{id:'e',japanese:'今日[きょう]',english:'Today'}],jlpt:'N4'}
   const second={...entry,id:'two',position:1,grammar:'〜ながら',meaning:'While'}

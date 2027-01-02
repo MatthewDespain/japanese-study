@@ -15,7 +15,7 @@ import { runSettingsIndexedDbBrowserTests } from '/src/shared/settings/tests/set
 const status=document.querySelector('#status'),output=document.querySelector('#results')
 try{
   const result=await runSettingsIndexedDbBrowserTests()
-  const success=result.passed===48&&result.failed===0&&result.cleanup==='deleted'
+  const success=result.passed===78&&result.failed===0&&result.cleanup==='deleted'
   status.dataset.result=success?'pass':'fail'
   status.textContent=success?'ALL SETTINGS REPOSITORY CHECKS PASSED':'SETTINGS REPOSITORY CHECK FAILED'
   output.textContent=JSON.stringify(result,null,2)

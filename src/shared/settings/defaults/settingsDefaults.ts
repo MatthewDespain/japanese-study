@@ -15,7 +15,7 @@ export const DEFAULT_SCHEDULING_PRESET = Object.freeze({
   configuration: DEFAULT_SM2_CONFIG,
 } as const)
 
-function libraryDefaults<M extends StudyModule>(): LibraryDefaults<M> {
+export function createLibraryDefaults<M extends StudyModule>(): LibraryDefaults<M> {
   return { sort: { field: 'createdAt', direction: 'desc' }, textSize: DEFAULT_LIBRARY_ROW_HEIGHT,
     pageSize: DEFAULT_PAGE_SIZE, showExpandedDetails: false }
 }
@@ -30,8 +30,8 @@ export function createDefaultSettings(): UserSettings {
     appearance: { theme: 'light', interfaceScale: 100, flashcardScale: 100,
       sidebarWidth: DEFAULT_SIDEBAR_WIDTH, folderWidth: DEFAULT_FOLDER_PANE_WIDTH,
       reducedMotion: 'system', flipAnimation: true, navigationAnimation: true, interfaceAnimation: true },
-    library: { vocabulary: {...libraryDefaults<'vocabulary'>(), showFurigana: false},
-      grammar: {...libraryDefaults<'grammar'>(), showFurigana: false}, kanji: libraryDefaults<'kanji'>() },
+    library: { vocabulary: {...createLibraryDefaults<'vocabulary'>(), showFurigana: false},
+      grammar: {...createLibraryDefaults<'grammar'>(), showFurigana: false}, kanji: createLibraryDefaults<'kanji'>() },
     libraryMemory: { sortingAndFilters: true, scrollPosition: true, entriesPerPage: true,
       folders: true, activeTab: true, textSize: true },
     practice: { vocabulary: practiceDefaults(), grammar: practiceDefaults(), kanji: practiceDefaults() },

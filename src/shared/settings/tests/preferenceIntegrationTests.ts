@@ -1,16 +1,17 @@
+import { STUDY_MODULES } from '../domain/settingsTypes'
 import { createDefaultSettings } from '../defaults/settingsDefaults'
 import { canonicalJson } from '../../storage/repository/indexeddb/requestDigest'
 import { RepositoryError } from '../../storage/repository/contracts'
 import { createUserDocumentPorts } from '../repository/userDocumentPorts'
 import { memoryStore } from './settingsPersistenceTests'
 import type { SettingsRepository } from '../repository/settingsRepository'
-import { collectLegacyPreferences, applyPreference, readPreference, FOLDER_PANE_KEY, EXPANSION_KEY, LEGACY_EXPANSION_KEY, SELECTION_KEY } from '../integration/preferenceMapping'
+import { collectLegacyPreferences, applyPreference, emptyViewLayers, readPreference, FOLDER_PANE_KEY, EXPANSION_KEY, LEGACY_EXPANSION_KEY, SELECTION_KEY } from '../integration/preferenceMapping'
 import { migratePreferences } from '../integration/preferenceMigration'
 import { createPreferenceRuntime } from '../integration/preferenceRuntime'
 import { createFolderSelectionStore, selectedFolderIds } from '../../folders/folderSelectionStore'
 import type { FolderNode } from '../../folders/types'
 
-export const PREFERENCE_CONTRACT_ASSERTIONS=37
+export const PREFERENCE_CONTRACT_ASSERTIONS=44
 const eq=(a:unknown,b:unknown)=>canonicalJson(a)===canonicalJson(b)
 const key=(module:string,suffix:string)=>'japanese-study-'+module+'-'+suffix+'-v1'
 export function syntheticStorage(entries:Record<string,string>={}){
@@ -148,6 +149,42 @@ export async function verifyPreferenceIntegration(repo:SettingsRepository,userId
   check('User defaults and goals untouched by UI migration',eq(user,createDefaultSettings())&&(await repo.read(userId,'user')).document===null)
   check('Study data keys untouched',local.getItem('japanese-study-vocab-v1')==='never touch study data')
   check('Legacy raw keys are never used as authoritative after migration',(await migratePreferences(repo,userId,local,session)).device.appearance.folderWidth===348)
+  // A user who tested the retired S3C settings may have both opt-outs
+  // and altered defaults. Neither may override or purge the remembered view.
+  const legacyUser=createDefaultSettings()
+  legacyUser.libraryMemory={sortingAndFilters:false,scrollPosition:false,entriesPerPage:false,folders:false,activeTab:false,textSize:false}
+  for(const module of STUDY_MODULES){
+    legacyUser.library[module].sort={field:'meaning',direction:'asc'}
+    legacyUser.library[module].textSize=24
+    legacyUser.library[module].pageSize=7
+  }
+  await repo.commit({userId,layer:'user',expectedRevision:null,operationId:'retired-general-settings',document:{version:1,userId,value:legacyUser}})
+  const savedUser=await repo.read(userId,'user')
+  const storedView=await migratePreferences(repo,userId)
+  const storedRevisions=[(await repo.read(userId,'device')).revision,(await repo.read(userId,'session')).revision]
+  const always=createPreferenceRuntime(repo,userId,legacyUser,storedView,syntheticStorage())
+  await always.flush()
+  check('Retired opt-outs do not purge saved library views',eq(always.snapshot(),storedView)&&eq(storedRevisions,[(await repo.read(userId,'device')).revision,(await repo.read(userId,'session')).revision]))
+  const empty=createPreferenceRuntime(repo,userId,legacyUser,emptyViewLayers())
+  check('Retired defaults cannot change a fresh library view',STUDY_MODULES.every(module=>empty.getItem(key(module,'library-row-height'))==='60'&&empty.getItem(key(module,'library-page-size'))==='50'&&eq(JSON.parse(empty.getItem(key(module,'library-preferences'))!).sort,{field:'createdAt',direction:'desc'})))
+  for(const [i,module] of STUDY_MODULES.entries()){
+    always.setItem(key(module,'library-row-height'),String(62+i*2))
+    always.setItem(key(module,'library-page-size'),String(21+i))
+    always.setItem(key(module,'library-scroll'),String(100+i))
+    always.setItem(key(module,'library-pagination'),JSON.stringify({page:2+i,pageSize:21+i}))
+    always.setItem(key(module,'active-tab'),i===1?'review':'practice')
+    always.setItem(key(module,'library-preferences'),JSON.stringify({query:'search'+i,categories:[module==='vocabulary'?'Noun':'N3'],sort:{field:'meaning',direction:'asc'}}))
+  }
+  always.setItem(SELECTION_KEY,JSON.stringify({selection:['custom-a'],navigatedFolder:'custom-a'}))
+  always.setItem(EXPANSION_KEY,JSON.stringify(['root:usf','root:custom','custom-a']))
+  always.setItem(FOLDER_PANE_KEY,JSON.stringify({width:348,flaggedOnly:true}))
+  await always.flush()
+  const restored=createPreferenceRuntime(repo,userId,legacyUser,await migratePreferences(repo,userId),syntheticStorage())
+  check('Every module remembers text size and page size despite legacy opt-outs',STUDY_MODULES.every((module,i)=>restored.getItem(key(module,'library-row-height'))===String(62+i*2)&&restored.getItem(key(module,'library-page-size'))===String(21+i)))
+  check('Every module remembers sort, search and category filters',STUDY_MODULES.every((module,i)=>eq(JSON.parse(restored.getItem(key(module,'library-preferences'))!),{query:'search'+i,categories:[module==='vocabulary'?'Noun':'N3'],sort:{field:'meaning',direction:'asc'}})))
+  check('Every module remembers tab, scroll and pagination',STUDY_MODULES.every((module,i)=>restored.getItem(key(module,'active-tab'))===(i===1?'review':'practice')&&restored.getItem(key(module,'library-scroll'))===String(100+i)&&JSON.parse(restored.getItem(key(module,'library-pagination'))!).page===2+i))
+  check('Shared folders and Flagged only remain remembered',eq(JSON.parse(restored.getItem(SELECTION_KEY)!),{selection:['custom-a'],navigatedFolder:'custom-a'})&&eq(JSON.parse(restored.getItem(EXPANSION_KEY)!),['root:usf','root:custom','custom-a'])&&JSON.parse(restored.getItem(FOLDER_PANE_KEY)!).flaggedOnly)
+  check('Retired user document is preserved for backup compatibility',eq(await repo.read(userId,'user'),savedUser))
   return {passed,failed:failures.length,failures}
 }
 

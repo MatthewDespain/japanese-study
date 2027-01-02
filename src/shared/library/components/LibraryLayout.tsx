@@ -1,3 +1,4 @@
+import { layoutPixels } from '../../settings/appearance/appearanceRuntime'
 import { useId } from 'react'
 import type { CSSProperties, PointerEvent, ReactNode } from 'react'
 import { libraryRowMetrics } from '../rowDensity'
@@ -74,7 +75,7 @@ export default function LibraryLayout({ folderPane, children, folderPaneId, rowH
             if (!pane) return
             const left = pane.getBoundingClientRect().left
             const layoutWidth = pane.parentElement?.clientWidth ?? 1200
-            resize(Math.min(event.clientX - left, layoutWidth * 0.45), false)
+            resize(Math.min(layoutPixels(event.clientX - left), layoutWidth * 0.45), false)
           }}
           onPointerUp={releasePointer}
           onPointerCancel={releasePointer}

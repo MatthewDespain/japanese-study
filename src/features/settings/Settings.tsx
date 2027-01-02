@@ -1,36 +1,32 @@
-
-import DataSourcesList from '../../shared/reference/DataSourcesList'
-import { DATA_SOURCES } from '../../shared/reference/dataSources'
+import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../../shared/components/PageHeader'
 import { usePersistedSettings } from '../../shared/settings/repository/usePersistedSettings'
+import SettingsNavigation from './components/SettingsNavigation'
+import SettingsSectionPanel from './components/SettingsSectionPanel'
+import SettingsSectionContent from './components/SettingsSectionContent'
+import { useAppearanceEditor } from './appearance/useAppearanceEditor'
+import { useProfileEditor } from './profile/useProfileEditor'
+import { resolveSettingsSection } from './settingsSections'
+import './styles/settingsPage.css'
 
+/** The URL identifies the settings section. Navigation is not an account or
+ * device preference write, and there is one settings read for the page. */
 function Settings() {
-  const {state,retry}=usePersistedSettings()
+  const [params]=useSearchParams()
+  const section=resolveSettingsSection(params.get('section'))
+  const persistence=usePersistedSettings()
+  const {state,retry}=persistence
+  const profileEditor=useProfileEditor(persistence)
+  const appearanceEditor=useAppearanceEditor(persistence)
   return (
-    <div className="page">
-      <PageHeader
-        title="Settings"
-        japanese="設定"
-      />
-
-      <section className="card">
-        <h2>Preferences</h2>
-        <div className="empty-state">
-          {state.status==='error' ? <div role="alert">
-            <p>Could not load your settings. {state.message}</p>
-            <button type="button" className="secondary-button" onClick={retry}>Retry</button>
-          </div> : <p>Additional settings will be available later.</p>}
-        </div>
-      </section>
-      <section className="card">
-        <h2>Data Sources &amp; Licenses</h2>
-        <DataSourcesList sources={DATA_SOURCES}/>
-      </section>
-      {import.meta.env.DEV && <section className="card">
-        <h2>Data management</h2>
-        <p>Back up, verify and restore study materials, shared folders, your profile and settings with Collection Backup V3.</p>
-        <a className="secondary-button" href="/scripts/collection-backup.html">Collection Backup &amp; Recovery</a>
-      </section>}
+    <div className="page settings-page">
+      <PageHeader title="Settings" japanese="設定" description="Manage your profile and study preferences."/>
+      <div className="settings-layout">
+        <SettingsNavigation section={section}/>
+        <SettingsSectionPanel section={section}>
+          <SettingsSectionContent section={section} state={state} retry={retry} profileEditor={profileEditor} appearanceEditor={appearanceEditor} development={import.meta.env.DEV}/>
+        </SettingsSectionPanel>
+      </div>
     </div>
   )
 }

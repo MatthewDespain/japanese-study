@@ -5,8 +5,8 @@
   flex-direction: column;
   gap: 2px;
   width: 240px;
-  max-width: calc(100vw - 16px);
-  max-height: calc(100dvh - 16px);
+  max-width: calc(calc(100vw / var(--interface-scale, 1)) - 16px);
+  max-height: calc(calc(100dvh / var(--interface-scale, 1)) - 16px);
   overflow-y: auto;
   box-sizing: border-box;
   padding: 5px;
